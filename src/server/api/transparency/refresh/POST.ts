@@ -15,7 +15,7 @@
 import type { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 const SELF_AUDIT_PATH = '/shared-storage/public/assets/self-audit.json';
 

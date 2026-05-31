@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
 import { streamText } from 'ai';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 import { getJob } from '../../audit/POST.js';
 
 interface ChatMessage {

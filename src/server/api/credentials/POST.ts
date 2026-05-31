@@ -7,7 +7,7 @@
  */
 
 import type { Request, Response } from 'express';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 import { db } from '../../db/client.js';
 import { orders, siteCredentials } from '../../db/schema.js';
 import { sendEmail } from '../../email.js';

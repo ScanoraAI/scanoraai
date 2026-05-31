@@ -10,7 +10,7 @@
  * - Every finding carries a confidence label: verified | estimated | flagged
  */
 
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 import {
   getNextKey as poolGetNextKey,
   reportSuccess as poolReportSuccess,

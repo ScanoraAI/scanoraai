@@ -19,7 +19,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Stable secret so the derived key is deterministic within the test.
-vi.mock('#airo/secrets', () => ({
+vi.mock('@/lib/secrets', () => ({
   getSecret: (name: string) => (name === 'BETTER_AUTH_SECRET' ? 'test_secret_super_long_value_xxxxxx' : ''),
 }));
 
@@ -203,12 +203,12 @@ describe('credentials-crypto — key derivation guard', () => {
     // The key is cached on the module scope after first use, so we have to
     // reset modules and re-mock the secrets helper to return empty.
     vi.resetModules();
-    vi.doMock('#airo/secrets', () => ({
+    vi.doMock('@/lib/secrets', () => ({
       getSecret: (_name: string) => '',
     }));
     const fresh = await import('../credentials-crypto.js');
     expect(() => fresh.encrypt('anything')).toThrow(/BETTER_AUTH_SECRET/);
-    vi.doUnmock('#airo/secrets');
+    vi.doUnmock('@/lib/secrets');
     vi.resetModules();
   });
 });

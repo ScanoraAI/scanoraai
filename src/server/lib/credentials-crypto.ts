@@ -11,7 +11,7 @@
  */
 
 import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes } from 'crypto';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 const ALGORITHM = 'aes-256-gcm';
 const KEY_LEN = 32;       // 256 bits

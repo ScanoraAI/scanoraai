@@ -2,7 +2,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
-import { getSecret } from "#airo/secrets";
+import { getSecret } from "@/lib/secrets";
 import { startRateLimitCleanup } from "./lib/rate-limiter.js";
 import { getServerLocation } from "./lib/server-location.js";
 import { cleanupExpiredAudits } from "./audit-store.js";
@@ -662,41 +662,45 @@ if (process.env.NODE_ENV === "production") {
 		process.exit(1);
 	}
 	const host = process.env.HOST || "0.0.0.0";
-	const server = app.listen(port, host, () => {
-		const publicUrl = process.env.PUBLIC_URL || process.env.SITE_URL || `http://localhost:${port}`;
-		console.log([
-			'',
-			'  ╔══════════════════════════════════════════╗',
-			'  ║          ScanoraAI — Server Ready         ║',
-			'  ╚══════════════════════════════════════════╝',
-			`  ► Local:   http://${host}:${port}`,
-			`  ► Public:  ${publicUrl}`,
-			`  ► Node:    ${process.version}`,
-			`  ► Env:     ${process.env.NODE_ENV ?? 'production'}`,
-			'',
-			'  API keys configured:',
-			`    PAGESPEED_API_KEY            ${process.env.PAGESPEED_API_KEY ? '✓' : '✗ MISSING — audits will fail'}`,
-			`    GOOGLE_GENERATIVE_AI_API_KEY ${process.env.GOOGLE_GENERATIVE_AI_API_KEY ? '✓' : '✗ MISSING — AI chat disabled'}`,
-			(() => {
-				const liveOn = !!process.env.LIVE_API_KEY && !!process.env.LIVE_SECRET_KEY;
-				const testOn = !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
-				if (liveOn) return `    Razorpay keys                ✓ LIVE  (LIVE_API_KEY + LIVE_SECRET_KEY)`;
-				if (testOn) return `    Razorpay keys                ✓ TEST  (RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET)`;
-				return `    Razorpay keys                ✗ MISSING — payments disabled`;
-			})(),
-			`    RAZORPAY_WEBHOOK_SECRET      ${process.env.RAZORPAY_WEBHOOK_SECRET ? '✓' : '⚠ unset — webhook signature checks skipped'}`,
-			'',
-		].join('\n'));
-	});
-	server.on("error", (err: NodeJS.ErrnoException) => {
-		console.error("ssr.server.listen-failed", {
-			port,
-			host,
-			code: err.code,
-			error: err.message,
+	// Skip app.listen() on Vercel — the serverless adapter (api/index.ts)
+	// passes requests directly to the Express app without a TCP listener.
+	if (!process.env.VERCEL) {
+		const server = app.listen(port, host, () => {
+			const publicUrl = process.env.PUBLIC_URL || process.env.SITE_URL || `http://localhost:${port}`;
+			console.log([
+				'',
+				'  ╔══════════════════════════════════════════╗',
+				'  ║          ScanoraAI — Server Ready         ║',
+				'  ╚══════════════════════════════════════════╝',
+				`  ► Local:   http://${host}:${port}`,
+				`  ► Public:  ${publicUrl}`,
+				`  ► Node:    ${process.version}`,
+				`  ► Env:     ${process.env.NODE_ENV ?? 'production'}`,
+				'',
+				'  API keys configured:',
+				`    PAGESPEED_API_KEY            ${process.env.PAGESPEED_API_KEY ? '✓' : '✗ MISSING — audits will fail'}`,
+				`    GOOGLE_GENERATIVE_AI_API_KEY ${process.env.GOOGLE_GENERATIVE_AI_API_KEY ? '✓' : '✗ MISSING — AI chat disabled'}`,
+				(() => {
+					const liveOn = !!process.env.LIVE_API_KEY && !!process.env.LIVE_SECRET_KEY;
+					const testOn = !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
+					if (liveOn) return `    Razorpay keys                ✓ LIVE  (LIVE_API_KEY + LIVE_SECRET_KEY)`;
+					if (testOn) return `    Razorpay keys                ✓ TEST  (RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET)`;
+					return `    Razorpay keys                ✗ MISSING — payments disabled`;
+				})(),
+				`    RAZORPAY_WEBHOOK_SECRET      ${process.env.RAZORPAY_WEBHOOK_SECRET ? '✓' : '⚠ unset — webhook signature checks skipped'}`,
+				'',
+			].join('\n'));
 		});
-		process.exit(1);
-	});
+		server.on("error", (err: NodeJS.ErrnoException) => {
+			console.error("ssr.server.listen-failed", {
+				port,
+				host,
+				code: err.code,
+				error: err.message,
+			});
+			process.exit(1);
+		});
+	}
 }
 
 export default app;

@@ -129,6 +129,3 @@ We:
 ScanoraAI transforms website optimization from a complex, technical process into a simple, automated experience.
 
 From audit to action — in minutes.
-#ScanoraAI 
-" " 
-" " 

@@ -18,7 +18,7 @@
  */
 import type { Request, Response } from 'express';
 import { eq } from 'drizzle-orm';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 import { db } from '../../../db/client.js';
 import { orders, user as userTable } from '../../../db/schema.js';
 import { sendEmail } from '../../../email.js';

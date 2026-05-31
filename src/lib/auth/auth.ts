@@ -17,7 +17,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 import { db } from '@/server/db/client';
 import { user, session, account, verification } from '@/server/db/schema';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 // Lazy singleton — betterAuth() must NOT run at module init time.
 //

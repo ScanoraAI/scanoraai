@@ -31,7 +31,7 @@
  */
 
 import type { Request, Response } from 'express';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 import { isValidWebUrl } from '../../../lib/url-validation.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

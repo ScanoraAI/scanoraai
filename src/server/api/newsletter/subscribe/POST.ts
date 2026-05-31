@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { sendEmail } from '../../../email.js';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 const STORE_PATH = '/private/newsletter-subscribers.json';
 

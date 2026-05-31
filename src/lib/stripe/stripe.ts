@@ -6,7 +6,7 @@
  * All data is stored in Stripe - no local database required.
  */
 import Stripe from 'stripe';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 let stripeInstance: Stripe | null = null;
 

@@ -48,7 +48,7 @@ const secretState: Record<string, string> = {
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
-vi.mock('#airo/secrets', () => ({
+vi.mock('@/lib/secrets', () => ({
   getSecret: (name: string) => secretState[name] ?? '',
 }));
 

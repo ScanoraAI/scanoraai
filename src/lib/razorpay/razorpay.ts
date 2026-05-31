@@ -17,7 +17,7 @@
  */
 import Razorpay from 'razorpay';
 import crypto from 'node:crypto';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 let razorpayInstance: Razorpay | null = null;
 let cachedKeyId: string | null = null;

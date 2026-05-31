@@ -12,7 +12,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Mock the secrets module BEFORE importing the pool, so loadPool reads our values.
-vi.mock('#airo/secrets', () => {
+vi.mock('@/lib/secrets', () => {
   const store: Record<string, string> = {};
   return {
     getSecret: (name: string) => store[name],
@@ -26,7 +26,7 @@ vi.mock('#airo/secrets', () => {
   };
 });
 
-import * as secrets from '#airo/secrets';
+import * as secrets from '@/lib/secrets';
 import {
   getNextKey,
   reportSuccess as poolReportSuccess,

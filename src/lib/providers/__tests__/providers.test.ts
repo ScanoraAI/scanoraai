@@ -1023,7 +1023,7 @@ describe('AI Explanations: selectSignalsToExplain', () => {
 describe('AI Explanations: generateAiExplanations integration', () => {
   it('returns empty Map when no AI keys are configured', async () => {
     // Mock #airo/secrets to return null for both keys
-    vi.doMock('#airo/secrets', () => ({
+    vi.doMock('@/lib/secrets', () => ({
       getSecret: (_name: string) => null,
     }));
     // Force re-import after mock
@@ -1037,7 +1037,7 @@ describe('AI Explanations: generateAiExplanations integration', () => {
     }];
     const result = await generateAiExplanations(signals, undefined, []);
     expect(result.size).toBe(0);
-    vi.doUnmock('#airo/secrets');
+    vi.doUnmock('@/lib/secrets');
     vi.resetModules();
   });
 

@@ -37,7 +37,7 @@ interface SafeBrowsingResponse {
 /** Read the Safe Browsing key. Reuses the PSI key by default. */
 async function getSafeBrowsingKey(): Promise<string | null> {
   try {
-    const { getSecret } = await import('#airo/secrets');
+    const { getSecret } = await import('@/lib/secrets');
     return (
       getSecret('SAFE_BROWSING_API_KEY') ??
       getSecret('PAGESPEED_API_KEY') ??

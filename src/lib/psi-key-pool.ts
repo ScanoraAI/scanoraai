@@ -20,7 +20,7 @@
  * by getNextKey() and reporting the outcome via reportSuccess/reportFailure.
  */
 
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 export type CooldownReason = 'rate_limit' | 'forbidden' | 'transient_error';
 

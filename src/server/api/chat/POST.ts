@@ -8,7 +8,7 @@
 import type { Request, Response } from 'express';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { streamText } from 'ai';
-import { getSecret } from '#airo/secrets';
+import { getSecret } from '@/lib/secrets';
 
 interface ChatMessage {
   role: 'user' | 'assistant';

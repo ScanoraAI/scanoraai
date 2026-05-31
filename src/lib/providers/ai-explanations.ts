@@ -242,7 +242,7 @@ export async function generateAiExplanations(
   let generateFn: ((prompt: string, systemPrompt: string) => Promise<string | null>) | null = null;
 
   try {
-    const { getSecret } = await import('#airo/secrets');
+    const { getSecret } = await import('@/lib/secrets');
     const geminiKey = getSecret('GOOGLE_GENERATIVE_AI_API_KEY');
     const openaiKey = getSecret('OPENAI_API_KEY');
 
