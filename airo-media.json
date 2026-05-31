@@ -1,0 +1,384 @@
+{
+  "project": "AI Site Auditor",
+  "version": "1.0",
+  "assets": {
+    "logos": {
+      "primary": "/assets/logo.svg",
+      "icon": "/assets/favicon.ico"
+    },
+    "images": {
+      "before_mockup": "/assets/before.png",
+      "after_mockup": "/assets/after.png",
+      "dashboard_preview": "/assets/dashboard.png"
+    },
+    "icons": {
+      "audit": "search",
+      "optimize": "zap",
+      "rebuild": "refresh",
+      "launch": "rocket"
+    }
+  },
+  "demoData": {
+    "sampleUrls": [
+      "example.com",
+      "mybusiness.com",
+      "shoplocal.io"
+    ],
+    "scenarios": [
+      {
+        "type": "small_business",
+        "issues": [
+          "low_seo",
+          "slow_load",
+          "mobile_unoptimized"
+        ]
+      },
+      {
+        "type": "ecommerce",
+        "issues": [
+          "missing_meta",
+          "image_optimization",
+          "checkout_friction"
+        ]
+      },
+      {
+        "type": "portfolio",
+        "issues": [
+          "poor_accessibility",
+          "low_contrast",
+          "weak_structure"
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "poweredBy": "ScanoraAI",
+    "environment": "demo",
+    "lastUpdated": "2026-05-06"
+  },
+  "pages/home/revyra-ai-website-audit-before-and-after": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/pages-home-revyra-ai-website-audit-before-and-after-db4698d7.png",
+    "searchQuery": "",
+    "alternatives": [
+      "/airo-assets/uploads/pages-home-revyra-ai-website-audit-before-and-after-db4698d7.png"
+    ],
+    "userModified": false,
+    "sourceRef": "src/pages/index.tsx:1877",
+    "createdAt": "2026-05-20T08:38:40.815Z",
+    "lastUpdated": "2026-05-20T08:38:40.815Z"
+  },
+  "logo/primary": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png",
+    "searchQuery": "ScanoraAI",
+    "alternatives": [
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png"
+    ],
+    "solidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/solid-add34d783d96311c302dc363e2ff525f/logo-scanoraai-add34d.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/solid-424fe29fcc447602b1745a337f568932/logo-scanoraai-424fe2.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/solid-4f5a2fbc66ff1fb1167cdca0f95cd56a/logo-scanoraai-4f5a2f.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/solid-c9774d6a0ba2b537084d1d4427152edf/logo-scanoraai-c9774d.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/solid-725d329abc3af3236fecf7301f2d9ee3/logo-scanora-ai-725d32.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/solid-2c5cc358d3f40ff1bb4081116daaba1a/logo-scanora-ai-2c5cc3.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/solid-d19bf5cdd8bb9b364991d2fb0dbf47bb/logo-scanora-ai-d19bf5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/solid-c4a6e84bd052cd521d1dd0630ca20f7d/logo-scanora-ai-c4a6e8.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/solid-59f218326c3cbfcfffc2af22cfb64e5c/logo-scanora-ai-59f218.png"
+    },
+    "reversedUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/reversed-330535caf5455a11da682fb32c5e236e/logo-scanoraai-330535.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/reversed-bb16d5b1cbffbfc5d973ef66cfdd5371/logo-scanoraai-bb16d5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/reversed-9b500e60e8d8adf0ee7d2616515a48bd/logo-scanoraai-9b500e.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/reversed-6d4da0e714f014de151b512d81f239b1/logo-scanoraai-6d4da0.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/reversed-d910f32e8c87f0e835ab6cf39f27a62d/logo-scanora-ai-d910f3.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/reversed-8578f6c023bbecf1a884eaeeadad2e3e/logo-scanora-ai-8578f6.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/reversed-999029bc358be2cd9829ef68731d4c13/logo-scanora-ai-999029.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/reversed-e44ad6b4456bc1295f79e2023a2a3a99/logo-scanora-ai-e44ad6.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/reversed-e2b6f32c8a963ec9ec0329867b756064/logo-scanora-ai-e2b6f3.png"
+    },
+    "reversedSolidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/reversed-solid-1c07de8b415f76129fb03425e41a47b7/logo-scanoraai-1c07de.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/reversed-solid-3743b4108ce82a9df282e56c698824e2/logo-scanoraai-3743b4.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/reversed-solid-4e2e20f77d50b06bb2904abe098ae3fe/logo-scanoraai-4e2e20.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/reversed-solid-9fb6560fefe899d252846a59bdfd7f72/logo-scanoraai-9fb656.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/reversed-solid-c04b08d872cc4e85ac21a90f6509804c/logo-scanora-ai-c04b08.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/reversed-solid-c008a928f5fe3e02897e88e42bbebe51/logo-scanora-ai-c008a9.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/reversed-solid-8c81e54a12b466a6d9584d5155d8cb23/logo-scanora-ai-8c81e5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/reversed-solid-4097e2b4b93fe443afc9795cfeab6203/logo-scanora-ai-4097e2.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/reversed-solid-c7ca3ef0a36ee0f01c59f3c0349252cb/logo-scanora-ai-c7ca3e.png"
+    },
+    "mockupUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/mockup-7d6c223e62cffe16c56110c0fb0c5ca9/logo-scanoraai-7d6c22.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/mockup-75eb2a48f0b7363bbb63f85d09fdfc4f/logo-scanoraai-75eb2a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/mockup-5c43b1416856b56f7b54845457680c52/logo-scanoraai-5c43b1.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/mockup-46f06c77ecbc34f9381239b00400d0b2/logo-scanoraai-46f06c.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/mockup-44499b0313ac9d168aa43e7f4cf4f789/logo-scanora-ai-44499b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/mockup-ea8c4e65b31dcc69b5e68c167238192d/logo-scanora-ai-ea8c4e.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/mockup-e1da2bad57ad92459b28c82aadd72222/logo-scanora-ai-e1da2b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/mockup-5455e2ea4a2fc3474c64dea7bbafea39/logo-scanora-ai-5455e2.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/mockup-9ce2834f5744f87c21b80d130f97630a/logo-scanora-ai-9ce283.png"
+    },
+    "landscapeMockupUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/landscape-mockup-65de5ffd20d62d2a34dc1d498364884f/logo-scanoraai-65de5f.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/landscape-mockup-3e1366ad6d4a5e4c9f7ffe3dfa27bf7f/logo-scanoraai-3e1366.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/landscape-mockup-8b9e193b447f8995bad37fbcc65d2dd1/logo-scanoraai-8b9e19.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/landscape-mockup-d0377b46f1327ffb98188f3560fe4453/logo-scanoraai-d0377b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/landscape-mockup-b650d78458626931e208ae22ce74a9d6/logo-scanora-ai-b650d7.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/landscape-mockup-b466ac04d06ec7f434b7bd5ffbc0ff0d/logo-scanora-ai-b466ac.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/landscape-mockup-1ad15d53c7dab7f04dcebcf1eee2373f/logo-scanora-ai-1ad15d.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/landscape-mockup-660cb1a8cf464289785b4e134e4a6a0a/logo-scanora-ai-660cb1.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/landscape-mockup-2b3d08068b7b88457f1c604d6327c273/logo-scanora-ai-2b3d08.png"
+    },
+    "logoSourceMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/transparent-be75eabc6be358ff7258f6f51af4d663/logo-scanoraai-be75ea.png": {
+        "sessionId": "30393a4b-e454-4071-aeef-1aadcc3e4f11",
+        "logoId": "be75eabc"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/transparent-7e7c05ea837484b1923b7c3725c11d53/logo-scanoraai-7e7c05.png": {
+        "sessionId": "14463948-65a5-4a27-bddf-8b33decb97c7",
+        "logoId": "7e7c05ea"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/transparent-257dbb6e7f784364e3de628e693cfaa1/logo-scanoraai-257dbb.png": {
+        "sessionId": "fa5f43fb-946b-4ea1-9ca6-d1501241c84f",
+        "logoId": "257dbb6e"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/transparent-f3065102cab3ffb16ad4820cffbf608b/logo-scanoraai-f30651.png": {
+        "sessionId": "2e817f3a-6e1b-41a8-a132-bdc43dd60f69",
+        "logoId": "f3065102"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/transparent-7c35514f666a313bc3cd77d42d784124/logo-scanora-ai-7c3551.png": {
+        "sessionId": "c6b92aed-04d9-480f-b4a1-cda0d65629c5",
+        "logoId": "7c35514f"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/transparent-a84720b2ee54c75d1f1ad56eba536794/logo-scanora-ai-a84720.png": {
+        "sessionId": "232d3854-b251-40f0-8dbd-181560f9f1cb",
+        "logoId": "a84720b2"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/transparent-5917aa2649e2ec472e6afe724fa70f57/logo-scanora-ai-5917aa.png": {
+        "sessionId": "ce86a904-fa46-4e1e-8951-48a1a5b93bf6",
+        "logoId": "5917aa26"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/transparent-55143b60f1a6200a5dbec99954284f56/logo-scanora-ai-55143b.png": {
+        "sessionId": "253d1ff3-180c-4b14-8851-d2ac05b56ea0",
+        "logoId": "55143b60"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/transparent-f6bddbdd0efa61f621348bf2702587ef/logo-scanora-ai-f6bddb.png": {
+        "sessionId": "2be3b8a7-f116-4002-aaf2-26e9cf72f3b1",
+        "logoId": "f6bddbdd"
+      }
+    },
+    "userModified": true,
+    "createdAt": "2026-05-22T14:32:37.639Z",
+    "lastUpdated": "2026-05-22T14:38:16.326Z"
+  },
+  "logo/horizontal": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png",
+    "searchQuery": "ScanoraAI",
+    "alternatives": [
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png"
+    ],
+    "solidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-solid-755e2a95bf7a0ee37c0f3134c4dd0b75/logo-scanoraai-755e2a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-solid-c2892a449d3fb14637a83add18236737/logo-scanoraai-c2892a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-solid-c9a519e0567c862f1a0f75c4c9019701/logo-scanoraai-c9a519.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-solid-40f8e5e9b10ece8b7de7fd4b4ea1e278/logo-scanoraai-40f8e5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-solid-febf704768e75eef4b28a5347741d55f/logo-scanora-ai-febf70.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-solid-d2b4632b79cd05d1d661b7f3abd79606/logo-scanora-ai-d2b463.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-solid-78a49340349ac7e5d0e695f7eba9a87c/logo-scanora-ai-78a493.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-solid-2e24613eea0ae7c6030e4a02ae90cc05/logo-scanora-ai-2e2461.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-solid-60b3b193364706cefb72196e888a69f5/logo-scanora-ai-60b3b1.png"
+    },
+    "reversedUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-reversed-533f7e8b3097bfa1ef3e3cf9b7d6c58d/logo-scanoraai-533f7e.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-reversed-f8eb5a2efb0a47b122c7922561b730ca/logo-scanoraai-f8eb5a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-reversed-bf717a94c9644e152d3497cb3bf937cc/logo-scanoraai-bf717a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-reversed-951ef52f02222f9c2b66175ad23c70af/logo-scanoraai-951ef5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-reversed-21c37158a252759978c7ed413986f204/logo-scanora-ai-21c371.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-reversed-2371010e6f6864728a56d68d67cf04fa/logo-scanora-ai-237101.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-reversed-f17f572f95205dc416c9afd3e7c36b0c/logo-scanora-ai-f17f57.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-reversed-5c871a418e92cde4d2e2ba34c79215d8/logo-scanora-ai-5c871a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-reversed-4afe678a66a523d13bdaf0ec5f22935c/logo-scanora-ai-4afe67.png"
+    },
+    "reversedSolidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-reversed-solid-d49ca5d916149f0e244f588c30c81fec/logo-scanoraai-d49ca5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-reversed-solid-d1c0e1094ee1d9f5e1f0276c4b66fab8/logo-scanoraai-d1c0e1.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-reversed-solid-7aa4b461f47bab3ec788008def88d808/logo-scanoraai-7aa4b4.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-reversed-solid-3d59431a20eb4e32423662037039da3c/logo-scanoraai-3d5943.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-reversed-solid-076ee61cc682b0fa68a2d7761c816eaf/logo-scanora-ai-076ee6.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-reversed-solid-47b73c18cb92479059cd025e4ea0d571/logo-scanora-ai-47b73c.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-reversed-solid-c2a7314f9eb83c58505e4f61ae3c2cd4/logo-scanora-ai-c2a731.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-reversed-solid-70ce316f0ce1b553a5dba32fab023b54/logo-scanora-ai-70ce31.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-reversed-solid-55f6e3baa10481aa2bb61f0d1b5f2e1a/logo-scanora-ai-55f6e3.png"
+    },
+    "mockupUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-mockup-9f97c6a7b80c9b20e6e7588c534a41cf/logo-scanoraai-9f97c6.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-mockup-f07f51107c7144676154f76612912aa0/logo-scanoraai-f07f51.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-mockup-2bfbd57d5d7b363b8734f38d8154328e/logo-scanoraai-2bfbd5.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-mockup-771e44ab314948ccb818c721e9da7566/logo-scanoraai-771e44.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-mockup-5811d8992f78ceaa8a9cbcc148455019/logo-scanora-ai-5811d8.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-mockup-1757a1f306abe599c673d468bf285681/logo-scanora-ai-1757a1.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-mockup-579a95346ace843050db70f0beacb86a/logo-scanora-ai-579a95.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-mockup-5312ec459282927e980d3b6d075c4f05/logo-scanora-ai-5312ec.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-mockup-aefbd2a82b2f1a266c17dc36f3dd0ab7/logo-scanora-ai-aefbd2.png"
+    },
+    "landscapeMockupUrlMap": {},
+    "logoSourceMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/horizontal-transparent-15f283d432c5d5c32869970bc3767ec5/logo-scanoraai-15f283.png": {
+        "sessionId": "30393a4b-e454-4071-aeef-1aadcc3e4f11",
+        "logoId": "be75eabc"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/horizontal-transparent-0f5d9b134703f87a2b9c709f17df888d/logo-scanoraai-0f5d9b.png": {
+        "sessionId": "14463948-65a5-4a27-bddf-8b33decb97c7",
+        "logoId": "7e7c05ea"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/horizontal-transparent-92a711d3c2f269e0d8ed3e556817a5f5/logo-scanoraai-92a711.png": {
+        "sessionId": "fa5f43fb-946b-4ea1-9ca6-d1501241c84f",
+        "logoId": "257dbb6e"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/horizontal-transparent-c9d05db53612603ee245727a78ee55b0/logo-scanoraai-c9d05d.png": {
+        "sessionId": "2e817f3a-6e1b-41a8-a132-bdc43dd60f69",
+        "logoId": "f3065102"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/horizontal-transparent-8be1340a5b9b9e082e8d82c074def747/logo-scanora-ai-8be134.png": {
+        "sessionId": "c6b92aed-04d9-480f-b4a1-cda0d65629c5",
+        "logoId": "7c35514f"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/horizontal-transparent-d83b1648c1ce5335417719153c068361/logo-scanora-ai-d83b16.png": {
+        "sessionId": "232d3854-b251-40f0-8dbd-181560f9f1cb",
+        "logoId": "a84720b2"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/horizontal-transparent-dfa6ac9fff6eebc45de54fc87072af00/logo-scanora-ai-dfa6ac.png": {
+        "sessionId": "ce86a904-fa46-4e1e-8951-48a1a5b93bf6",
+        "logoId": "5917aa26"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/horizontal-transparent-d8a4db6d16a658d028723ea3ce54ab1f/logo-scanora-ai-d8a4db.png": {
+        "sessionId": "253d1ff3-180c-4b14-8851-d2ac05b56ea0",
+        "logoId": "55143b60"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/horizontal-transparent-bfabf32eb90ca418642e5d7e5c34182e/logo-scanora-ai-bfabf3.png": {
+        "sessionId": "2be3b8a7-f116-4002-aaf2-26e9cf72f3b1",
+        "logoId": "f6bddbdd"
+      }
+    },
+    "userModified": true,
+    "createdAt": "2026-05-22T14:32:37.774Z",
+    "lastUpdated": "2026-05-22T14:38:18.537Z"
+  },
+  "logo/vertical": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png",
+    "searchQuery": "ScanoraAI",
+    "alternatives": [
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png"
+    ],
+    "solidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-solid-41617700330bcfd27da6c6a3cd3da9aa/logo-scanoraai-416177.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-solid-6a612355d5a508621b89c4ff6cf1c023/logo-scanoraai-6a6123.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-solid-00cc6d1ed7af23f9da01feafc815cc23/logo-scanoraai-00cc6d.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-solid-d4c08650e37fa2d8a3db63741bc44037/logo-scanoraai-d4c086.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-solid-825eeda36cacf40bdea65dd14478fc56/logo-scanora-ai-825eed.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-solid-86366b25b6b8dc3ebc727b7037960cba/logo-scanora-ai-86366b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-solid-40a5fafc94bb5670fa6673cc07e32c0b/logo-scanora-ai-40a5fa.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-solid-2c00eeef773ae8f5a4fe558581324ac8/logo-scanora-ai-2c00ee.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-solid-26bbb921e4b590b6778c6112cb974cc5/logo-scanora-ai-26bbb9.png"
+    },
+    "reversedUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-reversed-031f4a255ce7c992469ab0f5d08f03fa/logo-scanoraai-031f4a.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-reversed-42c7f6e0a3bb2c847988257d9521d482/logo-scanoraai-42c7f6.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-reversed-a8f451d30d8d99a8defdf464a18546ac/logo-scanoraai-a8f451.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-reversed-0e45b2bdcddf47196007a4ebdca92640/logo-scanoraai-0e45b2.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-reversed-22a089c212c196e1e771f0b126b109ed/logo-scanora-ai-22a089.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-reversed-bc4b6784fd175e3dd1734e1e96a956a6/logo-scanora-ai-bc4b67.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-reversed-aa385eb52f5e2e8a733e6d3aaa7e7c92/logo-scanora-ai-aa385e.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-reversed-d60fdf87f030029327cfbeeb561a3df1/logo-scanora-ai-d60fdf.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-reversed-ab6403e278da18eb67851a6fc9beb463/logo-scanora-ai-ab6403.png"
+    },
+    "reversedSolidUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-reversed-solid-62ce373f7714541ccb0fc104a87c0ba9/logo-scanoraai-62ce37.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-reversed-solid-6616d380ffb309a3f32579862fe80971/logo-scanoraai-6616d3.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-reversed-solid-a7d393cbdc9a098f5df3d0cd168dd387/logo-scanoraai-a7d393.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-reversed-solid-5d8ced21ef26d22d0c63d131a07ee077/logo-scanoraai-5d8ced.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-reversed-solid-d551a9d2456b2ed07edc11c8e00c5453/logo-scanora-ai-d551a9.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-reversed-solid-4eed2b48b76c6401baf5028026eb45f0/logo-scanora-ai-4eed2b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-reversed-solid-7d1064ce25b9be3b6950e733f3fb9992/logo-scanora-ai-7d1064.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-reversed-solid-abe0eeac2be3ac6f8975b98481a0d36e/logo-scanora-ai-abe0ee.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-reversed-solid-e4a29e729d47111d736c7b35ff6c7652/logo-scanora-ai-e4a29e.png"
+    },
+    "mockupUrlMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-mockup-98aa3beb28ba878aef05dbd5f0b56547/logo-scanoraai-98aa3b.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-mockup-f10911309c0c9c5172a73b01338dd10c/logo-scanoraai-f10911.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-mockup-31ef20d83af33e69e4b155ee5201ff38/logo-scanoraai-31ef20.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-mockup-0ee94c6fcf5e9441bbefd5a1de209809/logo-scanoraai-0ee94c.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-mockup-4b7942db4aab2f00b467b06ce9e112a2/logo-scanora-ai-4b7942.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-mockup-612149738a58ef203d716f2e37b4c823/logo-scanora-ai-612149.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-mockup-6cc1fc0c58cbeadb2e08f4e011be37da/logo-scanora-ai-6cc1fc.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-mockup-bb7cb11183e3d247c836e105c0f281a2/logo-scanora-ai-bb7cb1.png",
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-mockup-76b04880f0feea2bac251ee67979aea2/logo-scanora-ai-76b048.png"
+    },
+    "landscapeMockupUrlMap": {},
+    "logoSourceMap": {
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/30393a4b-e454-4071-aeef-1aadcc3e4f11/vertical-transparent-af1adf682ebfbdf6c8ff4918926aa05f/logo-scanoraai-af1adf.png": {
+        "sessionId": "30393a4b-e454-4071-aeef-1aadcc3e4f11",
+        "logoId": "be75eabc"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/14463948-65a5-4a27-bddf-8b33decb97c7/vertical-transparent-6e813a54ff6922826d010710c1e1ed6b/logo-scanoraai-6e813a.png": {
+        "sessionId": "14463948-65a5-4a27-bddf-8b33decb97c7",
+        "logoId": "7e7c05ea"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/fa5f43fb-946b-4ea1-9ca6-d1501241c84f/vertical-transparent-0f6162d88bab2d68124383b306c44e7a/logo-scanoraai-0f6162.png": {
+        "sessionId": "fa5f43fb-946b-4ea1-9ca6-d1501241c84f",
+        "logoId": "257dbb6e"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2e817f3a-6e1b-41a8-a132-bdc43dd60f69/vertical-transparent-70f6e6589e075df612b9a065d59e23a5/logo-scanoraai-70f6e6.png": {
+        "sessionId": "2e817f3a-6e1b-41a8-a132-bdc43dd60f69",
+        "logoId": "f3065102"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/c6b92aed-04d9-480f-b4a1-cda0d65629c5/vertical-transparent-07f23a9744b588fa62d620171c835bf7/logo-scanora-ai-07f23a.png": {
+        "sessionId": "c6b92aed-04d9-480f-b4a1-cda0d65629c5",
+        "logoId": "7c35514f"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/232d3854-b251-40f0-8dbd-181560f9f1cb/vertical-transparent-babde45a81b1212db9bd188550c21779/logo-scanora-ai-babde4.png": {
+        "sessionId": "232d3854-b251-40f0-8dbd-181560f9f1cb",
+        "logoId": "a84720b2"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/ce86a904-fa46-4e1e-8951-48a1a5b93bf6/vertical-transparent-0223462aa2b04c56fca5c7f34486bc8a/logo-scanora-ai-022346.png": {
+        "sessionId": "ce86a904-fa46-4e1e-8951-48a1a5b93bf6",
+        "logoId": "5917aa26"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/253d1ff3-180c-4b14-8851-d2ac05b56ea0/vertical-transparent-15cea7970a6cdd6c4488825fd124be63/logo-scanora-ai-15cea7.png": {
+        "sessionId": "253d1ff3-180c-4b14-8851-d2ac05b56ea0",
+        "logoId": "55143b60"
+      },
+      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/b4cdff04-4e2c-4a80-853f-85e82010385c/session/2be3b8a7-f116-4002-aaf2-26e9cf72f3b1/vertical-transparent-146597b587f67a4756088a2ada600e0a/logo-scanora-ai-146597.png": {
+        "sessionId": "2be3b8a7-f116-4002-aaf2-26e9cf72f3b1",
+        "logoId": "f6bddbdd"
+      }
+    },
+    "userModified": true,
+    "createdAt": "2026-05-22T14:32:37.866Z",
+    "lastUpdated": "2026-05-22T14:38:20.329Z"
+  }
+}

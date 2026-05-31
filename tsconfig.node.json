@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    "types": ["node"],
+
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    "strict": true,
+
+    // 🔥 ADVANCED SAFETY
+    "noUncheckedIndexedAccess": true,
+    "useUnknownInCatchVariables": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+
+    // CLEAN CODE
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // INTEROP
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+
+    // CONSISTENCY
+    "forceConsistentCasingInFileNames": true,
+
+    // PERFORMANCE
+    "skipLibCheck": true
+  },
+
+  "include": ["vite.config.ts", "vitest.config.ts", "plugins"]
+}

@@ -1,0 +1,99 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScanoraAI — Print / PDF Report Stylesheet
+
+   Architecture:
+     PrintableReport is rendered into #scanora-print-portal, a <div> appended
+     directly to <body> by a useEffect in AuditResultsPage.
+
+     At rest:  portal is position:fixed; left:-9999px  (off-screen, invisible)
+     On print: JS sets portal to position:static before calling window.print()
+               This CSS then hides everything else and makes the report fill the page.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@media print {
+
+  /* ── 1. Hide every direct child of <body> except our portal ── */
+  body > *:not(#scanora-print-portal) {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* ── 2. Portal wrapper: full page, no clipping ── */
+  #scanora-print-portal {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    z-index: auto !important;
+    pointer-events: auto !important;
+    background: #ffffff !important;
+  }
+
+  /* ── 3. Report root: full width, no fixed/absolute positioning ── */
+  #siteforge-print-report {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;   /* @page margins handle spacing */
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ── 4. Page setup ── */
+  @page {
+    size: A4 portrait;
+    margin: 15mm 13mm 15mm 13mm;
+  }
+
+  /* ── 5. Body reset ── */
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif !important;
+    font-size: 10pt !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ── 6. Force colour backgrounds to render ── */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ── 7. Prevent any fixed/sticky UI chrome from bleeding into print ──
+     (covers modals, headers, chat widget, toasts, etc.) */
+  [style*="position: fixed"],
+  [style*="position:fixed"],
+  [style*="position: sticky"],
+  [style*="position:sticky"] {
+    display: none !important;
+  }
+
+  /* ── 8. Page break helpers ── */
+  .print-break-before { page-break-before: always; break-before: page; }
+  .print-break-avoid  { page-break-inside: avoid; break-inside: avoid; }
+
+  /* ── 9. Ensure SVG circles render (score rings) ── */
+  svg circle, svg path {
+    vector-effect: non-scaling-stroke;
+  }
+}
