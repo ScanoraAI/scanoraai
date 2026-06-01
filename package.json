@@ -36,7 +36,7 @@
     "dev:fast": "vite --force",
     "demo": "npm run dev",
     "build:og": "node scripts/build-og-image.mjs",
-    "vercel-build": "esbuild src/server/entry.ts --bundle --platform=node --target=node18 --outfile=api/index.js --tsconfig=tsconfig.json --external:mysql2 --external:better-auth --external:nodemailer --external:razorpay"
+    "vercel-build": "esbuild src/server/entry.ts --bundle --platform=node --target=node18 --outfile=api/index.js --tsconfig=tsconfig.json --external:mysql2 --external:better-auth --external:nodemailer --external:razorpay --format=esm && node -e \"require('fs').writeFileSync('api/index.ts', 'export default {}');\""
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.78",
