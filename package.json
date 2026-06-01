@@ -35,7 +35,8 @@
     "analyze": "vite build --mode analyze",
     "dev:fast": "vite --force",
     "demo": "npm run dev",
-    "build:og": "node scripts/build-og-image.mjs"
+    "build:og": "node scripts/build-og-image.mjs",
+    "vercel-build": "esbuild src/server/entry.ts --bundle --platform=node --target=node18 --outfile=api/index.js --tsconfig=tsconfig.json --external:mysql2 --external:better-auth --external:nodemailer --external:razorpay"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.78",
@@ -155,6 +156,7 @@
     "@vitest/ui": "^3.2.4",
     "autoprefixer": "^10.4.27",
     "baseline-browser-mapping": "^2.10.0",
+    "esbuild": "^0.28.0",
     "eslint": "^9.16.0",
     "eslint-plugin-no-unsanitized": "^4.1.2",
     "eslint-plugin-react": "^7.37.2",
