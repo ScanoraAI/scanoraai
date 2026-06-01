@@ -60,3 +60,13 @@ export function getDatabaseCredentials(): DatabaseCredentials {
     throw error;
   }
 }
+  const host = process.env.DB_HOST; 
+  const port = process.env.DB_PORT; 
+  const user = process.env.DB_USER; 
+  const password = process.env.DB_PASSWORD; 
+  const database = process.env.DB_NAME; 
+  if (!host || !user || !password || !database) { 
+    throw new Error('Missing database environment variables'); 
+  } 
+  return { host, port: parseInt(port || '3306', 10), user, password, database }; 
+} 
