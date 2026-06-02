@@ -5,11 +5,11 @@
 
 import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
-import { getDatabaseCredentials } from './config';
+import { getDbConfig } from './config';
 import * as schema from './schema';
 
 // Get database configuration
-const dbConfig = getDatabaseCredentials();
+const dbConfig = getDbConfig();
 
 // Create MySQL connection pool with SSL enabled
 const poolConnection = mysql.createPool({
