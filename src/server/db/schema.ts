@@ -219,3 +219,14 @@ export const siteAudits = mysqlTable('site_audits', {
   expiresAt:       timestamp('expires_at'),
   createdAt:       timestamp('created_at').notNull().defaultNow(),
 });
+/**
+ * newsletter_subscribers — email addresses collected from the footer subscribe form.
+ * Migrated from JSON file storage to DB.
+ */
+export const newsletterSubscribers = mysqlTable('newsletter_subscribers', {
+  id:           int('id').primaryKey().autoincrement(),
+  email:        varchar('email', { length: 255 }).notNull().unique(),
+  source:       varchar('source', { length: 64 }).default('footer'),
+  active:       boolean('active').notNull().default(true),
+  subscribedAt: timestamp('subscribed_at').notNull().defaultNow(),
+});
