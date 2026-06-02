@@ -32,9 +32,13 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     try {
-      await authClient.resetPassword({ newPassword: password, token });
-      setDone(true);
-      setTimeout(() => navigate('/login'), 3000);
+      const result = await authClient.resetPassword({ newPassword: password, token });
+      if (result?.error) {
+        setError(result.error.message || 'Reset failed. The link may have expired.');
+      } else {
+        setDone(true);
+        setTimeout(() => navigate('/login'), 3000);
+      }
     } catch {
       setError('Reset failed. The link may have expired — please request a new one.');
     } finally {
