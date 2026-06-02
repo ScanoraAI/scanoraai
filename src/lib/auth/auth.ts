@@ -124,13 +124,15 @@ export function getAuth() {
 
     emailAndPassword: {
   enabled: true,
-  sendResetPassword: async ({ user, url }) => {
-    const mod = await import('../../server/reset-password-email.js');
+  sendResetPassword: async ({ user, url }: { user: { email: string }, url: string }) => {
+    const mod = await import('../server/reset-password-email.js');
     await mod.sendResetPasswordEmail({
       email: user.email,
       resetUrl: url,
     });
   },
+  resetPasswordTokenExpiresIn: 3600, // 1 hour
+
 },
 
     // Fire welcome email immediately after a new user record is created.
