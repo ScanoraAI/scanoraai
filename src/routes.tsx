@@ -32,6 +32,8 @@ const AdminDatabasePage   = lazy(() => import('./pages/admin/database'));
 const AdminSubscribersPage = lazy(() => import('./pages/admin/subscribers'));
 const CartPage            = lazy(() => import('./pages/cart'));
 const AuthPage            = lazy(() => import('./pages/auth/AuthPage'));
+const ForgotPasswordPage  = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage   = lazy(() => import('./pages/auth/ResetPasswordPage'));
 const ProductsPage        = lazy(() => import('./pages/Products'));
 const GuaranteePage       = lazy(() => import('./pages/guarantee'));
 const SelfAuditPage       = lazy(() => import('./pages/self-audit'));
@@ -133,6 +135,8 @@ export const routes: RouteObject[] = [
   { path: '/cart',                element: withSuspense(<CartPage />),            errorElement: <RouteError /> },
   { path: '/login',               element: withSuspense(<AuthPage mode="login" />),  errorElement: <RouteError /> },
   { path: '/signup',              element: withSuspense(<AuthPage mode="signup" />), errorElement: <RouteError /> },
+  { path: '/forgot-password', element: withSuspense(<ForgotPasswordPage />), errorElement: <RouteError /> },
+{ path: '/reset-password',  element: withSuspense(<ResetPasswordPage />),  errorElement: <RouteError /> },
   { path: '/products',            element: withSuspense(<ProductsPage />),        errorElement: <RouteError /> },
   { path: '/guarantee',           element: withSuspense(<GuaranteePage />),       errorElement: <RouteError /> },
   { path: '/self-audit',          element: withSuspense(<SelfAuditPage />),       errorElement: <RouteError /> },
