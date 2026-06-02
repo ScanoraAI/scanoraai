@@ -12,11 +12,15 @@ export default function ForgotPasswordPage() {
     setError('');
     setLoading(true);
     try {
-      await authClient.forgetPassword({
+      const result = await authClient.forgetPassword({
         email: email.trim().toLowerCase(),
         redirectTo: '/reset-password',
       });
-      setSent(true);
+      if (result?.error) {
+        setError(result.error.message || 'Something went wrong. Please try again.');
+      } else {
+        setSent(true);
+      }
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
