@@ -333,8 +333,15 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-slate-500">
-              {isLogin ? "Don't have an account? " : 'Already have an account? '}
+            {isLogin && (
+  <p className="mt-4 text-center text-sm">
+    <a href="/forgot-password" className="text-slate-500 hover:text-indigo-400 transition-colors">
+      Forgot your password?
+    </a>
+  </p>
+)}
+<p className="mt-3 text-center text-sm text-slate-500">
+  {isLogin ? "Don't have an account? " : 'Already have an account? '}
               <a
                 href={isLogin ? '/signup' : '/login'}
                 className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
