@@ -22,55 +22,14 @@ export interface DatabaseCredentials {
  * Reads from $NOMAD_TASK_DIR/config.json (defaults to /local/config.json).
  *
  * @returns Database connection credentials
- * @throws Error if config file not found or invalid
  */
-export function getDatabaseCredentials(): DatabaseCredentials {
-  const configPath = join(env.NOMAD_TASK_DIR || '/local', 'config.json');
+export function getDbConfig(): DatabaseCredentials {
+  const host = env.DB_HOST;
+  const port = env.DB_PORT;
+  const user = env.DB_USER;
+  const password = env.DB_PASSWORD;
+  const database = env.DB_NAME;
 
-  if (!existsSync(configPath)) {
-    throw new Error(
-      `Database configuration file not found at ${configPath}`
-    );
-  }
-
-  try {
-    const config = JSON.parse(readFileSync(configPath, 'utf-8'));
-
-    if (!config.DATABASE?.VALUE) {
-      throw new Error('Invalid config.json structure: DATABASE.VALUE not found');
-    }
-
-    const db = config.DATABASE.VALUE;
-
-    if (!db.HOST || !db.PORT || !db.USERNAME || !db.PASSWORD || !db.NAME) {
-      throw new Error('Invalid config.json: Missing required database credentials');
-    }
-
-    return {
-      host: db.HOST,
-      port: parseInt(String(db.PORT), 10),
-      user: db.USERNAME,
-      password: db.PASSWORD,
-      database: db.NAME,
-    };
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw new Error(`Failed to parse ${configPath}: Invalid JSON format`);
-    }
-    throw error;
-  }
-}
-  const host = process.env.DB_HOST; 
-  const port = process.env.DB_PORT; 
-  const user = process.env.DB_USER; 
-  const password = process.env.DB_PASSWORD; 
-  const database = process.env.DB_NAME; 
-  if (!host || !user || !password || !database) { 
-    throw new Error('Missing database environment variables'); 
- function getDbConfig() {
-  if (!host || !user || !password || !database) {
-    throw new Error("Missing DB config");
-  export function getDbConfig(): DatabaseCredentials {
   if (!host || !user || !password || !database) {
     throw new Error("Missing DB config");
   }
@@ -83,5 +42,3 @@ export function getDatabaseCredentials(): DatabaseCredentials {
     database
   };
 }
-
-
