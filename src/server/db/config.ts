@@ -67,6 +67,11 @@ export function getDatabaseCredentials(): DatabaseCredentials {
   const database = process.env.DB_NAME; 
   if (!host || !user || !password || !database) { 
     throw new Error('Missing database environment variables'); 
-  } 
-  return { host, port: parseInt(port || '3306', 10), user, password, database }; 
-} 
+ function getDbConfig() {
+  if (!host || !user || !password || !database) {
+    throw new Error("Missing DB config");
+  }
+
+  return { host, port: parseInt(port || '3306', 10), user, password, database };
+}
+
