@@ -19,8 +19,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/build-wp-plugin-zip.cjs",
-    "build": "node --input-type=module -e \"import{execSync}from'child_process';import{rmSync}from'fs';process.env.NODE_ENV='production';process.env.NODE_OPTIONS=(process.env.NODE_OPTIONS||'')+' --max-old-space-size=4096';rmSync('dist',{recursive:true,force:true});execSync('npx vite build',{stdio:'inherit',env:process.env});execSync('npx vite build --ssr src/server/entry.ts',{stdio:'inherit',env:process.env});\"",    "postinstall": "node -e \"import('node:fs').then(({existsSync})=>{if(process.env.SKIP_POSTINSTALL_BUILD==='1'){console.log('[postinstall] SKIP_POSTINSTALL_BUILD=1 — skipping');return}if(existsSync('dist/server.bundle.mjs')){console.log('[postinstall] dist/server.bundle.mjs exists — skipping');return}if(!existsSync('src/server/entry.ts')){console.log('[postinstall] src/ missing — skipping (deploy artifact without src is expected)');return}console.log('[postinstall] src/ present and dist/ missing — building production bundle...');import('node:child_process').then(({execSync})=>{execSync('npm run build',{stdio:'inherit',env:{...process.env,NODE_ENV:'production'}})})})\"",
-    "preview": "vite preview",
+"build": "node --input-type=module -e \"import{execSync}from'child_process';import{rmSync}from'fs';process.env.NODE_ENV='production';process.env.NODE_OPTIONS=(process.env.NODE_OPTIONS||'')+' --max-old-space-size=4096';execSync('npx vite build',{stdio:'inherit',env:process.env});rmSync('dist/bin',{recursive:true,force:true});execSync('npx vite build --ssr src/server/entry.ts',{stdio:'inherit',env:process.env});\"",    "preview": "vite preview",
     "start": "node dist/server.bundle.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
