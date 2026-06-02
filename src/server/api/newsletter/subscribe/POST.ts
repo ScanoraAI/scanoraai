@@ -1,29 +1,9 @@
 import type { Request, Response } from 'express';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { sendEmail } from '../../../email.js';
 import { getSecret } from '@/lib/secrets';
-
-const STORE_PATH = '/private/newsletter-subscribers.json';
-
-interface Subscriber {
-  email: string;
-  subscribedAt: string;
-}
-
-async function readSubscribers(): Promise<Subscriber[]> {
-  try {
-    const raw = await fs.readFile(STORE_PATH, 'utf-8');
-    return JSON.parse(raw) as Subscriber[];
-  } catch {
-    return [];
-  }
-}
-
-async function writeSubscribers(subs: Subscriber[]): Promise<void> {
-  await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
-  await fs.writeFile(STORE_PATH, JSON.stringify(subs, null, 2), 'utf-8');
-}
+import { db } from '@/server/db/client';
+import { newsletterSubscribers } from '@/server/db/schema';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response) {
   const { email } = req.body as { email?: string };
@@ -40,14 +20,28 @@ export default async function handler(req: Request, res: Response) {
   const normalised = email.trim().toLowerCase();
 
   try {
-    const subs = await readSubscribers();
+    // Check for existing subscriber
+    const existing = await db
+      .select()
+      .from(newsletterSubscribers)
+      .where(eq(newsletterSubscribers.email, normalised))
+      .limit(1);
 
-    if (subs.some(s => s.email === normalised)) {
+    if (existing.length > 0) {
       return res.status(200).json({ ok: true, message: "You're already subscribed!" });
     }
 
-    subs.push({ email: normalised, subscribedAt: new Date().toISOString() });
-    await writeSubscribers(subs);
+    // Insert into DB
+    await db.insert(newsletterSubscribers).values({
+      email: normalised,
+      source: 'footer',
+      active: true,
+    });
+
+    // Get total count for operator email
+    const [{ count }] = await db
+      .select({ count: db.$count(newsletterSubscribers) })
+      .from(newsletterSubscribers);
 
     // ── 1. Confirmation email to the subscriber ──────────────────────────────
     sendEmail({
@@ -89,13 +83,13 @@ export default async function handler(req: Request, res: Response) {
             <h2 style="font-size:16px;font-weight:700;margin:0 0 12px;color:#a5b4fc">New newsletter subscriber</h2>
             <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Email:</strong> ${normalised}</p>
             <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Subscribed at:</strong> ${new Date().toUTCString()}</p>
-            <p style="font-size:14px;color:#94a3b8;margin:0 0 20px"><strong style="color:#e2e8f0">Total subscribers:</strong> ${subs.length}</p>
-            <a href="https://app.scanoraai.com/admin/subscribers" style="display:inline-block;padding:10px 20px;background:#6366f1;color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:600">
+            <p style="font-size:14px;color:#94a3b8;margin:0 0 20px"><strong style="color:#e2e8f0">Total subscribers:</strong> ${count}</p>
+            <a href="https://scanoraai.com/admin/subscribers" style="display:inline-block;padding:10px 20px;background:#6366f1;color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:600">
               View subscriber list →
             </a>
           </div>
         `,
-        text: `New newsletter subscriber: ${normalised}\nSubscribed at: ${new Date().toUTCString()}\nTotal subscribers: ${subs.length}\n\nView list: https://app.scanoraai.com/admin/subscribers`,
+        text: `New newsletter subscriber: ${normalised}\nSubscribed at: ${new Date().toUTCString()}\nTotal subscribers: ${count}\n\nView list: https://scanoraai.com/admin/subscribers`,
       }).catch(err => console.error('[newsletter/subscribe] operator notification failed:', err));
     }
 
