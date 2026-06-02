@@ -122,7 +122,16 @@ export function getAuth() {
       },
     }),
 
-    emailAndPassword: { enabled: true },
+    emailAndPassword: {
+  enabled: true,
+  sendResetPassword: async ({ user, url }) => {
+    const mod = await import('../server/reset-password-email.js');
+    await mod.sendResetPasswordEmail({
+      email: user.email,
+      resetUrl: url,
+    });
+  },
+},
 
     // Fire welcome email immediately after a new user record is created.
     // Server-side hook — does NOT depend on session-cookie timing the way a
