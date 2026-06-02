@@ -70,8 +70,18 @@ export function getDatabaseCredentials(): DatabaseCredentials {
  function getDbConfig() {
   if (!host || !user || !password || !database) {
     throw new Error("Missing DB config");
+  export function getDbConfig(): DatabaseCredentials {
+  if (!host || !user || !password || !database) {
+    throw new Error("Missing DB config");
   }
 
-  return { host, port: parseInt(port || '3306', 10), user, password, database };
+  return {
+    host,
+    port: parseInt(port || '3306', 10),
+    user,
+    password,
+    database
+  };
 }
+
 
