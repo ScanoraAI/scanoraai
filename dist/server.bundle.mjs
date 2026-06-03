@@ -123820,6 +123820,7 @@ async function handler$D(req, res) {
     const [{ count: count2 }] = await db.select({ count: db.$count(newsletterSubscribers) }).from(newsletterSubscribers);
     sendEmail({
       to: normalised,
+      from: "noreply@scanoraai.com",
       replyTo: "admin@scanoraai.com",
       subject: "You're subscribed to ScanoraAI updates",
       html: `
@@ -123854,6 +123855,7 @@ To unsubscribe, reply with "unsubscribe" in the subject.`
     if (operatorEmail && typeof operatorEmail === "string") {
       sendEmail({
         to: operatorEmail,
+        from: "noreply@scanoraai.com",
         replyTo: "admin@scanoraai.com",
         subject: `New subscriber: ${normalised}`,
         html: `
