@@ -44,9 +44,10 @@ export default async function handler(req: Request, res: Response) {
       .from(newsletterSubscribers);
 
     // ── 1. Confirmation email to the subscriber ──────────────────────────────
-    sendEmail({
-      to: normalised,
-      replyTo: 'admin@scanoraai.com',
+   sendEmail({
+  to: normalised,
+  from: 'noreply@scanoraai.com',
+  replyTo: 'admin@scanoraai.com',
       subject: "You're subscribed to ScanoraAI updates",
       html: `
         <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
@@ -75,8 +76,9 @@ export default async function handler(req: Request, res: Response) {
     const operatorEmail = getSecret('OPERATOR_EMAIL');
     if (operatorEmail && typeof operatorEmail === 'string') {
       sendEmail({
-        to: operatorEmail,
-        replyTo: 'admin@scanoraai.com',
+  to: operatorEmail,
+  from: 'noreply@scanoraai.com',
+  replyTo: 'admin@scanoraai.com',
         subject: `New subscriber: ${normalised}`,
         html: `
           <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0f0f1a;color:#e2e8f0;border-radius:10px">
