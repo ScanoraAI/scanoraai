@@ -88,3 +88,4 @@ pids
 # Pre-built production output from local builds. The hosting platform
 # rebuilds via the postinstall hook, so we don't ship dist/ either.
 # (already covered by `dist` above — listed here for future-proofing)
+"dist/" 
