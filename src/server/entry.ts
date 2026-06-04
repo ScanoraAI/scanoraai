@@ -443,9 +443,13 @@ app.get("/.well-known/audit-methodology.json", well_known_methodology_get);
 // NOTE: We check NODE_ENV strictly — not !!process.env.PORT — because the
 // platform sets PORT in development too, which would cause this block to run
 // from src/server/ (via ssrLoadModule) and fail to find dist/client/index.html.
-if (process.env.NODE_ENV === "production") {
-	const __dirname = dirname(fileURLToPath(import.meta.url));
-	const clientDir = join(__dirname, "client");
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const clientDir = join(__dirname, "client");
+const shouldServeStatic =
+	process.env.NODE_ENV === "production" ||
+	(process.env.NODE_ENV !== "development" && existsSync(join(clientDir, "index.html")));
+
+if (shouldServeStatic) {
 
 	app.use(
 		express.static(clientDir, {
