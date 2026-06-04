@@ -1,0 +1,3 @@
+engine: node/22
+buildType: javascript
+startScript: npm start
