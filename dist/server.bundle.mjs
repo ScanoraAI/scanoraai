@@ -35708,7 +35708,7 @@ function convertIndexToString(indexes) {
     return typeof idx === "object" ? idx.config.name : idx;
   });
 }
-function toArray$1(value) {
+function toArray(value) {
   return Array.isArray(value) ? value : [value];
 }
 class MySqlDeleteBase extends (_Kc = QueryPromise, _Jc = entityKind, _Kc) {
@@ -36840,13 +36840,13 @@ class MySqlSelectBuilder {
     let ignoreIndex = [];
     if (is(source, MySqlTable) && onIndex && typeof onIndex !== "string") {
       if (onIndex.useIndex) {
-        useIndex = convertIndexToString(toArray$1(onIndex.useIndex));
+        useIndex = convertIndexToString(toArray(onIndex.useIndex));
       }
       if (onIndex.forceIndex) {
-        forceIndex = convertIndexToString(toArray$1(onIndex.forceIndex));
+        forceIndex = convertIndexToString(toArray(onIndex.forceIndex));
       }
       if (onIndex.ignoreIndex) {
-        ignoreIndex = convertIndexToString(toArray$1(onIndex.ignoreIndex));
+        ignoreIndex = convertIndexToString(toArray(onIndex.ignoreIndex));
       }
     }
     return new MySqlSelectBase(
@@ -37322,13 +37322,13 @@ class MySqlSelectQueryBuilderBase extends (_Sc = TypedQueryBuilder, _Rc = entity
       let ignoreIndex = [];
       if (is(table, MySqlTable) && onIndex && typeof onIndex !== "string") {
         if (onIndex.useIndex) {
-          useIndex = convertIndexToString(toArray$1(onIndex.useIndex));
+          useIndex = convertIndexToString(toArray(onIndex.useIndex));
         }
         if (onIndex.forceIndex) {
-          forceIndex = convertIndexToString(toArray$1(onIndex.forceIndex));
+          forceIndex = convertIndexToString(toArray(onIndex.forceIndex));
         }
         if (onIndex.ignoreIndex) {
-          ignoreIndex = convertIndexToString(toArray$1(onIndex.ignoreIndex));
+          ignoreIndex = convertIndexToString(toArray(onIndex.ignoreIndex));
         }
       }
       this.config.joins.push({ on, table, joinType, alias: tableName, useIndex, forceIndex, ignoreIndex, lateral });
@@ -83593,80 +83593,35 @@ const drizzleAdapter = (db2, config2) => {
     return adapter(options);
   };
 };
-const EMAIL_GATEWAY_URL = "http://127.0.0.1:2525/api/email/send";
-const REQUEST_TIMEOUT_MS = 3e4;
-async function sendEmail(input) {
-  const payload = buildPayload(input);
-  let response2;
-  let body;
-  try {
-    response2 = await fetch(EMAIL_GATEWAY_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-    body = await parseBody(response2);
-  } catch (err) {
-    throw new Error(`email gateway unreachable: ${describeError(err)}`);
+async function sendEmail(options) {
+  const apiKey = await getSecret("RESEND_API_KEY");
+  const fromEmail = await getSecret("FROM_EMAIL") ?? "noreply@scanoraai.com";
+  if (!apiKey) {
+    console.error(JSON.stringify({ event: "email.error", reason: "missing_resend_api_key" }));
+    return;
   }
-  if (!response2.ok || !body.success) {
-    const detail = body.error ?? `HTTP ${response2.status}`;
-    const idSuffix = body.messageId ? ` (messageId=${body.messageId})` : "";
-    throw new Error(`email send failed: ${detail}${idSuffix}`);
+  const response2 = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: options.from ?? fromEmail,
+      to: options.to,
+      subject: options.subject,
+      html: options.html,
+      text: options.text,
+      reply_to: options.replyTo
+    })
+  });
+  if (!response2.ok) {
+    const error2 = await response2.text();
+    console.error(JSON.stringify({ event: "email.error", status: response2.status, error: error2 }));
+    throw new Error(`Resend API error: ${response2.status}`);
   }
-  if (!body.messageId) {
-    throw new Error("email send succeeded but gateway returned no messageId");
-  }
-  return { messageId: body.messageId };
-}
-function buildPayload(input) {
-  const payload = {
-    to: toArray(input.to),
-    subject: input.subject
-  };
-  const cc = toArray(input.cc);
-  if (cc.length > 0) payload.cc = cc;
-  const bcc = toArray(input.bcc);
-  if (bcc.length > 0) payload.bcc = bcc;
-  if (input.text) payload.text = input.text;
-  if (input.html) payload.html = input.html;
-  if (input.replyTo) payload.replyTo = input.replyTo;
-  if (input.from) payload.from = input.from;
-  if (input.attachments && input.attachments.length > 0) {
-    payload.attachments = input.attachments.map(encodeAttachment);
-  }
-  return payload;
-}
-function toArray(value) {
-  if (value === void 0) return [];
-  return Array.isArray(value) ? value : [value];
-}
-function encodeAttachment(att) {
-  const out = {
-    filename: att.filename,
-    content: Buffer.from(att.content).toString("base64")
-  };
-  if (att.contentType) out.contentType = att.contentType;
-  return out;
-}
-async function parseBody(response2) {
-  try {
-    return await response2.json();
-  } catch (err) {
-    if (isAbortLike(err)) throw err;
-    return { success: false, error: `non-JSON response (HTTP ${response2.status})` };
-  }
-}
-function isAbortLike(err) {
-  return err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
-}
-function describeError(err) {
-  if (err instanceof Error) {
-    if (isAbortLike(err)) return `timed out after ${REQUEST_TIMEOUT_MS}ms`;
-    return err.message;
-  }
-  return String(err);
+  const result = await response2.json();
+  console.log(JSON.stringify({ event: "email.sent", id: result.id, to: options.to }));
 }
 let _auth = null;
 function getAuth() {
