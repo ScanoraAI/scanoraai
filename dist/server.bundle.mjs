@@ -15,14 +15,13 @@ const require2 = createRequire(import.meta.url);
 if (!process.env.NODE_ENV || process.env.NODE_ENV === "development") {
   process.env.NODE_ENV = "production";
 }
-import require$$1$2 from "tty";
-import require$$0$5 from "util";
-import require$$0$4 from "os";
+import require$$0$5 from "tty";
+import require$$0$4 from "util";
 import path from "path";
 import require$$0$6 from "buffer";
-import require$$1$3 from "string_decoder";
+import require$$1$2 from "string_decoder";
 import require$$4$1 from "node:zlib";
-import require$$1$5, { once as once$1 } from "node:events";
+import require$$1$4, { once as once$1 } from "node:events";
 import require$$0$7 from "url";
 import path$1, { join, dirname, extname } from "node:path";
 import fs, { promises, existsSync, readFileSync } from "node:fs";
@@ -31,19 +30,20 @@ import require$$0$8, { randomBytes as randomBytes$2, createCipheriv, createDecip
 import fs$1 from "fs";
 import require$$6$1 from "node:querystring";
 import require$$7$1 from "node:buffer";
-import require$$1$4 from "node:net";
+import require$$1$3 from "node:net";
 import require$$5$1 from "stream";
 import { fileURLToPath } from "node:url";
 import crypto$1, { randomBytes as randomBytes$1, scrypt } from "node:crypto";
 import require$$0$a from "events";
 import require$$0$9 from "process";
 import require$$0$c from "net";
-import require$$1$7 from "tls";
-import require$$1$6 from "timers";
+import require$$1$6 from "tls";
+import require$$1$5 from "timers";
 import require$$0$b from "zlib";
 import { env as env$1 } from "node:process";
 import fsPromises from "node:fs/promises";
 import os from "node:os";
+import require$$2$2 from "os";
 import require$$3$2 from "http";
 import require$$4$2 from "https";
 import require$$3$3 from "assert";
@@ -548,128 +548,13 @@ function requireBrowser() {
   return browser.exports;
 }
 var node = { exports: {} };
-var hasFlag;
-var hasRequiredHasFlag;
-function requireHasFlag() {
-  if (hasRequiredHasFlag) return hasFlag;
-  hasRequiredHasFlag = 1;
-  hasFlag = (flag, argv = process.argv) => {
-    const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
-    const position = argv.indexOf(prefix + flag);
-    const terminatorPosition = argv.indexOf("--");
-    return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
-  };
-  return hasFlag;
-}
-var supportsColor_1;
-var hasRequiredSupportsColor;
-function requireSupportsColor() {
-  if (hasRequiredSupportsColor) return supportsColor_1;
-  hasRequiredSupportsColor = 1;
-  const os2 = require$$0$4;
-  const tty = require$$1$2;
-  const hasFlag2 = requireHasFlag();
-  const { env: env2 } = process;
-  let forceColor;
-  if (hasFlag2("no-color") || hasFlag2("no-colors") || hasFlag2("color=false") || hasFlag2("color=never")) {
-    forceColor = 0;
-  } else if (hasFlag2("color") || hasFlag2("colors") || hasFlag2("color=true") || hasFlag2("color=always")) {
-    forceColor = 1;
-  }
-  if ("FORCE_COLOR" in env2) {
-    if (env2.FORCE_COLOR === "true") {
-      forceColor = 1;
-    } else if (env2.FORCE_COLOR === "false") {
-      forceColor = 0;
-    } else {
-      forceColor = env2.FORCE_COLOR.length === 0 ? 1 : Math.min(parseInt(env2.FORCE_COLOR, 10), 3);
-    }
-  }
-  function translateLevel(level) {
-    if (level === 0) {
-      return false;
-    }
-    return {
-      level,
-      hasBasic: true,
-      has256: level >= 2,
-      has16m: level >= 3
-    };
-  }
-  function supportsColor(haveStream, streamIsTTY) {
-    if (forceColor === 0) {
-      return 0;
-    }
-    if (hasFlag2("color=16m") || hasFlag2("color=full") || hasFlag2("color=truecolor")) {
-      return 3;
-    }
-    if (hasFlag2("color=256")) {
-      return 2;
-    }
-    if (haveStream && !streamIsTTY && forceColor === void 0) {
-      return 0;
-    }
-    const min2 = forceColor || 0;
-    if (env2.TERM === "dumb") {
-      return min2;
-    }
-    if (process.platform === "win32") {
-      const osRelease = os2.release().split(".");
-      if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
-        return Number(osRelease[2]) >= 14931 ? 3 : 2;
-      }
-      return 1;
-    }
-    if ("CI" in env2) {
-      if (["TRAVIS", "CIRCLECI", "APPVEYOR", "GITLAB_CI", "GITHUB_ACTIONS", "BUILDKITE"].some((sign2) => sign2 in env2) || env2.CI_NAME === "codeship") {
-        return 1;
-      }
-      return min2;
-    }
-    if ("TEAMCITY_VERSION" in env2) {
-      return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env2.TEAMCITY_VERSION) ? 1 : 0;
-    }
-    if (env2.COLORTERM === "truecolor") {
-      return 3;
-    }
-    if ("TERM_PROGRAM" in env2) {
-      const version2 = parseInt((env2.TERM_PROGRAM_VERSION || "").split(".")[0], 10);
-      switch (env2.TERM_PROGRAM) {
-        case "iTerm.app":
-          return version2 >= 3 ? 3 : 2;
-        case "Apple_Terminal":
-          return 2;
-      }
-    }
-    if (/-256(color)?$/i.test(env2.TERM)) {
-      return 2;
-    }
-    if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env2.TERM)) {
-      return 1;
-    }
-    if ("COLORTERM" in env2) {
-      return 1;
-    }
-    return min2;
-  }
-  function getSupportLevel(stream) {
-    const level = supportsColor(stream, stream && stream.isTTY);
-    return translateLevel(level);
-  }
-  supportsColor_1 = {
-    supportsColor: getSupportLevel,
-    stdout: translateLevel(supportsColor(true, tty.isatty(1))),
-    stderr: translateLevel(supportsColor(true, tty.isatty(2)))
-  };
-  return supportsColor_1;
-}
 var hasRequiredNode;
 function requireNode() {
   if (hasRequiredNode) return node.exports;
   hasRequiredNode = 1;
   (function(module, exports$1) {
-    const tty = require$$1$2;
-    const util2 = require$$0$5;
+    const tty = require$$0$5;
+    const util2 = require$$0$4;
     exports$1.init = init2;
     exports$1.log = log;
     exports$1.formatArgs = formatArgs;
@@ -683,7 +568,7 @@ function requireNode() {
     );
     exports$1.colors = [6, 2, 3, 4, 5, 1];
     try {
-      const supportsColor = requireSupportsColor();
+      const supportsColor = require2("supports-color");
       if (supportsColor && (supportsColor.stderr || supportsColor).level >= 2) {
         exports$1.colors = [
           20,
@@ -1825,7 +1710,7 @@ function requireInternal() {
   }
   InternalCodec.prototype.encoder = InternalEncoder;
   InternalCodec.prototype.decoder = InternalDecoder;
-  var StringDecoder = require$$1$3.StringDecoder;
+  var StringDecoder = require$$1$2.StringDecoder;
   function InternalDecoder(options, codec) {
     this.decoder = new StringDecoder(codec.enc);
   }
@@ -9263,7 +9148,7 @@ var hasRequiredUtil_inspect;
 function requireUtil_inspect() {
   if (hasRequiredUtil_inspect) return util_inspect;
   hasRequiredUtil_inspect = 1;
-  util_inspect = require$$0$5.inspect;
+  util_inspect = require$$0$4.inspect;
   return util_inspect;
 }
 var objectInspect;
@@ -15531,7 +15416,7 @@ function requireRequest() {
   if (hasRequiredRequest) return request;
   hasRequiredRequest = 1;
   var accepts2 = requireAccepts();
-  var isIP = require$$1$4.isIP;
+  var isIP = require$$1$3.isIP;
   var typeis = requireTypeIs();
   var http = require$$2$1;
   var fresh = requireFresh();
@@ -16105,7 +15990,7 @@ function requireSend() {
   var path$12 = path;
   var statuses2 = requireStatuses();
   var Stream = require$$5$1;
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   var extname2 = path$12.extname;
   var join2 = path$12.join;
   var normalize = path$12.normalize;
@@ -17247,7 +17132,7 @@ function requireExpress$1() {
   hasRequiredExpress$1 = 1;
   (function(module, exports$1) {
     var bodyParser2 = requireBodyParser();
-    var EventEmitter = require$$1$5.EventEmitter;
+    var EventEmitter = require$$1$4.EventEmitter;
     var mixin = /* @__PURE__ */ requireMergeDescriptors();
     var proto = requireApplication();
     var Router = requireRouter();
@@ -28932,7 +28817,7 @@ function requireCommand() {
   if (hasRequiredCommand) return command;
   hasRequiredCommand = 1;
   const EventEmitter = require$$0$a.EventEmitter;
-  const Timers = require$$1$6;
+  const Timers = require$$1$5;
   class Command2 extends EventEmitter {
     constructor() {
       super();
@@ -28988,7 +28873,7 @@ function requireSha256_password() {
   const PLUGIN_NAME = "sha256_password";
   const crypto2 = require$$0$8;
   const { xorRotating } = requireAuth_41();
-  const Tls = require$$1$7;
+  const Tls = require$$1$6;
   const REQUEST_SERVER_KEY_PACKET = Buffer.from([1]);
   const STATE_INITIAL = 0;
   const STATE_WAIT_SERVER_KEY = 1;
@@ -29924,7 +29809,7 @@ var hasRequiredGenerateFunction;
 function requireGenerateFunction() {
   if (hasRequiredGenerateFunction) return generateFunction;
   hasRequiredGenerateFunction = 1;
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   var isProperty = requireIsProperty();
   var INDENT_START = /[\{\[]/;
   var INDENT_END = /[\}\]]/;
@@ -30403,7 +30288,7 @@ function requireQuery() {
   if (hasRequiredQuery) return query;
   hasRequiredQuery = 1;
   const process2 = require$$0$9;
-  const Timers = require$$1$6;
+  const Timers = require$$1$5;
   const Readable = require$$5$1.Readable;
   const Command2 = requireCommand();
   const Packets = requirePackets();
@@ -31976,8 +31861,8 @@ function requireConnection$2() {
   if (hasRequiredConnection$2) return connection$2;
   hasRequiredConnection$2 = 1;
   const Net = require$$0$c;
-  const Tls = require$$1$7;
-  const Timers = require$$1$6;
+  const Tls = require$$1$6;
+  const Timers = require$$1$5;
   const EventEmitter = require$$0$a.EventEmitter;
   const Readable = require$$5$1.Readable;
   const Queue = requireDenque();
@@ -42443,7 +42328,7 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
     };
     const report = generateAuditReport(normalizedUrl, processingTimeMs, extendedProbe);
     try {
-      const { runProviders } = await import("./bin/orchestrator-8sJszyzZ.js");
+      const { runProviders } = await import("./bin/orchestrator-DiJifoBk.js");
       await runProviders(normalizedUrl, extendedProbe, report);
     } catch {
     }
@@ -42577,7 +42462,7 @@ async function handler$T(req, res) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema$1),
-        import("./bin/index-4NEe9NwJ.js")
+        import("./bin/index-s9TbV0It.js")
       ]);
       const sessionUser = await getCurrentUser2(req);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -43129,7 +43014,7 @@ async function runSiteAudit(job) {
   if (typeof watchdog.unref === "function") watchdog.unref();
   try {
     job.status = "running";
-    const { runSinglePageAuditWithProbe } = await import("./bin/runner-B4vPefmE.js");
+    const { runSinglePageAuditWithProbe } = await import("./bin/runner-49Ajc4bj.js");
     job.pageLog[0].status = "running";
     let homepageReport;
     let homepageTopInternalPaths;
@@ -56797,7 +56682,7 @@ const noopOpenTelemetryAPI = createNoopOpenTelemetryAPI();
 let openTelemetryAPIPromise;
 let openTelemetryAPI;
 function getOpenTelemetryAPI() {
-  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = import("./bin/index-CROGZbAB.js").then((mod) => {
+  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = import("./bin/index-BZarGv8f.js").then((mod) => {
     openTelemetryAPI = mod;
   }).catch(() => void 0);
   return openTelemetryAPI ?? noopOpenTelemetryAPI;
@@ -64855,7 +64740,7 @@ async function getBaseAdapter(options, handleDirectDatabase) {
       acc[key] = [];
       return acc;
     }, {});
-    const { memoryAdapter } = await import("./bin/index-B4YPQEzI.js");
+    const { memoryAdapter } = await import("./bin/index-Bpjjji9S.js");
     adapter = memoryAdapter(memoryDB)(options);
   } else if (typeof options.database === "function") adapter = options.database(options);
   else adapter = await handleDirectDatabase(options);
@@ -64869,10 +64754,10 @@ async function getBaseAdapter(options, handleDirectDatabase) {
 }
 async function getAdapter(options) {
   return getBaseAdapter(options, async (opts) => {
-    const { createKyselyAdapter: createKyselyAdapter2 } = await import("./bin/index-DRwIZeoq.js");
+    const { createKyselyAdapter: createKyselyAdapter2 } = await import("./bin/index-BWzJxohR.js");
     const { kysely, databaseType, transaction } = await createKyselyAdapter2(opts);
     if (!kysely) throw new BetterAuthError("Failed to initialize database adapter");
-    const { kyselyAdapter: kyselyAdapter2 } = await import("./bin/index-DRwIZeoq.js");
+    const { kyselyAdapter: kyselyAdapter2 } = await import("./bin/index-BWzJxohR.js");
     return kyselyAdapter2(kysely, {
       type: databaseType || "sqlite",
       debugLogs: opts.database && "debugLogs" in opts.database ? opts.database.debugLogs : false,
@@ -81727,7 +81612,7 @@ const createKyselyAdapter = async (config2) => {
   if ("getConnection" in db2) dialect = new MysqlDialect(db2);
   if ("connect" in db2) dialect = new PostgresDialect({ pool: db2 });
   if ("fileControl" in db2) {
-    const { BunSqliteDialect } = await import("./bin/bun-sqlite-dialect-na--YwnN-Co__Ck7d.js");
+    const { BunSqliteDialect } = await import("./bin/bun-sqlite-dialect-na--YwnN-Dxeosjqu.js");
     dialect = new BunSqliteDialect({ database: db2 });
   }
   if ("createSession" in db2) {
@@ -81743,12 +81628,12 @@ const createKyselyAdapter = async (config2) => {
       if (error2 !== null && typeof error2 === "object" && "code" in error2 && error2.code !== "ERR_UNKNOWN_BUILTIN_MODULE") throw error2;
     }
     if (DatabaseSync && db2 instanceof DatabaseSync) {
-      const { NodeSqliteDialect } = await import("./bin/node-sqlite-dialect-DNUz0yyW.js");
+      const { NodeSqliteDialect } = await import("./bin/node-sqlite-dialect-DC-CcABZ.js");
       dialect = new NodeSqliteDialect({ database: db2 });
     }
   }
   if ("batch" in db2 && "exec" in db2 && "prepare" in db2) {
-    const { D1SqliteDialect } = await import("./bin/d1-sqlite-dialect-C2B7YsIT-BgGGhKKS.js");
+    const { D1SqliteDialect } = await import("./bin/d1-sqlite-dialect-C2B7YsIT-fSWUS1iI.js");
     dialect = new D1SqliteDialect({ database: db2 });
   }
   return {
@@ -83787,7 +83672,7 @@ function getAuth() {
     emailAndPassword: {
       enabled: true,
       sendResetPassword: async ({ user: user2, url }) => {
-        const mod = await import("./bin/reset-password-email-CTmrBi8m.js");
+        const mod = await import("./bin/reset-password-email-BVawfn2p.js");
         await mod.sendResetPasswordEmail({
           email: user2.email,
           resetUrl: url
@@ -100667,7 +100552,7 @@ function requireTokenIo() {
   tokenIo = __toCommonJS(token_io_exports);
   var import_path2 = __toESM(path);
   var import_fs2 = __toESM(fs$1);
-  var import_os2 = __toESM(require$$0$4);
+  var import_os2 = __toESM(require$$2$2);
   var import_token_error = requireTokenError();
   function findRootDir() {
     try {
@@ -100819,7 +100704,7 @@ function requireOauth() {
     refreshTokenRequest: () => refreshTokenRequest
   });
   oauth = __toCommonJS(oauth_exports);
-  var import_os2 = require$$0$4;
+  var import_os2 = require$$2$2;
   const VERCEL_ISSUER = "https://vercel.com";
   const VERCEL_CLI_CLIENT_ID = "cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp";
   const userAgent = `@vercel/oidc node-${process.version} ${(0, import_os2.platform)()} (${(0, import_os2.arch)()}) ${(0, import_os2.hostname)()}`;
@@ -124190,7 +124075,7 @@ function requireDelayed_stream() {
   if (hasRequiredDelayed_stream) return delayed_stream;
   hasRequiredDelayed_stream = 1;
   var Stream = require$$5$1.Stream;
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   delayed_stream = DelayedStream;
   function DelayedStream() {
     this.source = null;
@@ -124281,7 +124166,7 @@ var hasRequiredCombined_stream;
 function requireCombined_stream() {
   if (hasRequiredCombined_stream) return combined_stream;
   hasRequiredCombined_stream = 1;
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   var Stream = require$$5$1.Stream;
   var DelayedStream = requireDelayed_stream();
   combined_stream = CombinedStream;
@@ -127114,7 +126999,7 @@ function requireForm_data() {
   if (hasRequiredForm_data) return form_data;
   hasRequiredForm_data = 1;
   var CombinedStream = requireCombined_stream();
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   var path$12 = path;
   var http = require$$3$2;
   var https = require$$4$2;
@@ -127735,7 +127620,7 @@ function requireAgent() {
   };
   Object.defineProperty(agent, "__esModule", { value: true });
   const net_1 = __importDefault(require$$0$c);
-  const tls_1 = __importDefault(require$$1$7);
+  const tls_1 = __importDefault(require$$1$6);
   const url_1 = __importDefault(require$$0$7);
   const assert_1 = __importDefault(require$$3$3);
   const debug_12 = __importDefault(requireSrc$1());
@@ -128423,7 +128308,7 @@ function requireAxios() {
   var http = require$$3$2;
   var https = require$$4$2;
   var http2 = require$$6$2;
-  var util2 = require$$0$5;
+  var util2 = require$$0$4;
   var path$12 = path;
   var followRedirects2 = requireFollowRedirects();
   var zlib = require$$0$b;
@@ -137615,7 +137500,7 @@ if (process.env.NODE_ENV === "production") {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-8muSNl5k.js").then((n) => n.ai).then(
+  import("./bin/entry-server-BneJTUxY.js").then((n) => n.ai).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
