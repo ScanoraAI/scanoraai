@@ -14,7 +14,7 @@
   ],
   "author": "ScanoraAI",
   "scripts": {
-    "dev": "vite",
+    "dev": "node dist/server.bundle.mjs",
     "prebuild": "echo done",
     "build": "echo done",
     "preview": "vite preview",
@@ -124,7 +124,6 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.7.2",
     "vaul": "^1.1.2",
-    "vite": "^6.4.2",
     "zod": "^3.25.76",
     "zustand": "^5.0.2"
   },
