@@ -42328,7 +42328,7 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
     };
     const report = generateAuditReport(normalizedUrl, processingTimeMs, extendedProbe);
     try {
-      const { runProviders } = await import("./bin/orchestrator-DiJifoBk.js");
+      const { runProviders } = await import("./bin/orchestrator-BVaEnKdT.js");
       await runProviders(normalizedUrl, extendedProbe, report);
     } catch {
     }
@@ -43014,7 +43014,7 @@ async function runSiteAudit(job) {
   if (typeof watchdog.unref === "function") watchdog.unref();
   try {
     job.status = "running";
-    const { runSinglePageAuditWithProbe } = await import("./bin/runner-49Ajc4bj.js");
+    const { runSinglePageAuditWithProbe } = await import("./bin/runner-C5x6FS0s.js");
     job.pageLog[0].status = "running";
     let homepageReport;
     let homepageTopInternalPaths;
@@ -56682,7 +56682,7 @@ const noopOpenTelemetryAPI = createNoopOpenTelemetryAPI();
 let openTelemetryAPIPromise;
 let openTelemetryAPI;
 function getOpenTelemetryAPI() {
-  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = import("./bin/index-BZarGv8f.js").then((mod) => {
+  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = import("./bin/index-fbgWE5cE.js").then((mod) => {
     openTelemetryAPI = mod;
   }).catch(() => void 0);
   return openTelemetryAPI ?? noopOpenTelemetryAPI;
@@ -64740,7 +64740,7 @@ async function getBaseAdapter(options, handleDirectDatabase) {
       acc[key] = [];
       return acc;
     }, {});
-    const { memoryAdapter } = await import("./bin/index-Bpjjji9S.js");
+    const { memoryAdapter } = await import("./bin/index-Cs6_bYC6.js");
     adapter = memoryAdapter(memoryDB)(options);
   } else if (typeof options.database === "function") adapter = options.database(options);
   else adapter = await handleDirectDatabase(options);
@@ -81612,7 +81612,7 @@ const createKyselyAdapter = async (config2) => {
   if ("getConnection" in db2) dialect = new MysqlDialect(db2);
   if ("connect" in db2) dialect = new PostgresDialect({ pool: db2 });
   if ("fileControl" in db2) {
-    const { BunSqliteDialect } = await import("./bin/bun-sqlite-dialect-na--YwnN-Dxeosjqu.js");
+    const { BunSqliteDialect } = await import("./bin/bun-sqlite-dialect-na--YwnN-BzRpK4jW.js");
     dialect = new BunSqliteDialect({ database: db2 });
   }
   if ("createSession" in db2) {
@@ -81628,12 +81628,12 @@ const createKyselyAdapter = async (config2) => {
       if (error2 !== null && typeof error2 === "object" && "code" in error2 && error2.code !== "ERR_UNKNOWN_BUILTIN_MODULE") throw error2;
     }
     if (DatabaseSync && db2 instanceof DatabaseSync) {
-      const { NodeSqliteDialect } = await import("./bin/node-sqlite-dialect-DC-CcABZ.js");
+      const { NodeSqliteDialect } = await import("./bin/node-sqlite-dialect-DsqCDOi_.js");
       dialect = new NodeSqliteDialect({ database: db2 });
     }
   }
   if ("batch" in db2 && "exec" in db2 && "prepare" in db2) {
-    const { D1SqliteDialect } = await import("./bin/d1-sqlite-dialect-C2B7YsIT-fSWUS1iI.js");
+    const { D1SqliteDialect } = await import("./bin/d1-sqlite-dialect-C2B7YsIT-CmrK_C4Q.js");
     dialect = new D1SqliteDialect({ database: db2 });
   }
   return {
@@ -83593,28 +83593,97 @@ const drizzleAdapter = (db2, config2) => {
     return adapter(options);
   };
 };
+const EMAIL_GATEWAY_URL = "http://127.0.0.1:2525/api/email/send";
+const REQUEST_TIMEOUT_MS = 3e4;
+async function sendEmail(input) {
+  const payload = buildPayload(input);
+  let response2;
+  let body;
+  try {
+    response2 = await fetch(EMAIL_GATEWAY_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    body = await parseBody(response2);
+  } catch (err) {
+    throw new Error(`email gateway unreachable: ${describeError(err)}`);
+  }
+  if (!response2.ok || !body.success) {
+    const detail = body.error ?? `HTTP ${response2.status}`;
+    const idSuffix = body.messageId ? ` (messageId=${body.messageId})` : "";
+    throw new Error(`email send failed: ${detail}${idSuffix}`);
+  }
+  if (!body.messageId) {
+    throw new Error("email send succeeded but gateway returned no messageId");
+  }
+  return { messageId: body.messageId };
+}
+function buildPayload(input) {
+  const payload = {
+    to: toArray(input.to),
+    subject: input.subject
+  };
+  const cc = toArray(input.cc);
+  if (cc.length > 0) payload.cc = cc;
+  const bcc = toArray(input.bcc);
+  if (bcc.length > 0) payload.bcc = bcc;
+  if (input.text) payload.text = input.text;
+  if (input.html) payload.html = input.html;
+  if (input.replyTo) payload.replyTo = input.replyTo;
+  if (input.from) payload.from = input.from;
+  if (input.attachments && input.attachments.length > 0) {
+    payload.attachments = input.attachments.map(encodeAttachment);
+  }
+  return payload;
+}
+function toArray(value) {
+  if (value === void 0) return [];
+  return Array.isArray(value) ? value : [value];
+}
+function encodeAttachment(att) {
+  const out = {
+    filename: att.filename,
+    content: Buffer.from(att.content).toString("base64")
+  };
+  if (att.contentType) out.contentType = att.contentType;
+  return out;
+}
+async function parseBody(response2) {
+  try {
+    return await response2.json();
+  } catch (err) {
+    if (isAbortLike(err)) throw err;
+    return { success: false, error: `non-JSON response (HTTP ${response2.status})` };
+  }
+}
+function isAbortLike(err) {
+  return err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
+}
+function describeError(err) {
+  if (err instanceof Error) {
+    if (isAbortLike(err)) return `timed out after ${REQUEST_TIMEOUT_MS}ms`;
+    return err.message;
+  }
+  return String(err);
+}
 let _auth = null;
 function getAuth() {
   if (_auth) return _auth;
   const authSecret = getSecret("BETTER_AUTH_SECRET");
   if (!authSecret || typeof authSecret !== "string") {
-    throw new Error("BETTER_AUTH_SECRET is not set or invalid — run requestSecrets() first");
+    throw new Error("BETTER_AUTH_SECRET is not set or invalid");
   }
   if (!db) {
-    throw new Error("Database not configured. Install the database skill first, then configure auth.");
+    throw new Error("Database not configured.");
   }
   const auth = betterAuth({
-    // Schema passed explicitly — avoids BetterAuth's runtime schema inference.
     database: drizzleAdapter(db, {
       provider: "mysql",
       schema: { user, session, account, verification }
     }),
     secret: authSecret,
-    // Base URL — required for absolute callback/redirect URLs in production
-    // (password reset, email verification, OAuth). In preview/dev, BetterAuth
-    // can derive this from the request, so we only set it when an explicit
-    // BETTER_AUTH_URL secret is configured. For app.scanoraai.com, set
-    // BETTER_AUTH_URL=https://app.scanoraai.com in production secrets.
     ...(() => {
       const explicit = getSecret("BETTER_AUTH_URL");
       if (typeof explicit === "string" && explicit.length > 0) {
@@ -83622,79 +83691,65 @@ function getAuth() {
       }
       return {};
     })(),
-    // Protect admin status field from user input
     user: {
       additionalFields: {
-        isAdmin: {
-          type: "boolean",
-          defaultValue: false,
-          input: false,
-          // Prevent clients from writing this field
-          returned: true
-        }
+        isAdmin: { type: "boolean", defaultValue: false, input: false, returned: true }
       }
     },
-    // CORS: Trusts .airoapp.ai subdomains and localhost by default.
-    // If your app has a custom domain, add it here or set BETTER_AUTH_TRUSTED_ORIGINS.
     trustedOrigins: (request2) => {
       if (!request2) return [];
       const origin = request2.headers.get("origin");
       if (!origin) return [];
       try {
-        const originUrl = new URL(origin);
-        const hostname2 = originUrl.hostname;
-        if (hostname2 === "scanoraai.com" || hostname2 === "www.scanoraai.com") {
-          return [origin];
-        }
-        if (hostname2.endsWith(".airoapp.ai") || hostname2.endsWith(".test-airoapp.ai")) {
-          return [origin];
-        }
-        if (hostname2 === "localhost" || hostname2 === "127.0.0.1") {
-          return [origin];
-        }
+        const hostname2 = new URL(origin).hostname;
+        if (hostname2 === "scanoraai.com" || hostname2 === "www.scanoraai.com") return [origin];
+        if (hostname2.endsWith(".airoapp.ai") || hostname2.endsWith(".test-airoapp.ai")) return [origin];
+        if (hostname2 === "localhost" || hostname2 === "127.0.0.1") return [origin];
         return [];
       } catch {
         return [];
       }
     },
-    // In preview mode the site runs in an iframe embedded by the builder on a different
-    // origin, so cookies need SameSite=None + Secure + Partitioned (CHIPS) for cross-site
-    // access. In publish mode (standalone) we use the safer SameSite=Lax default.
     ...process.env.AIRO_PREVIEW === "true" && {
       advanced: {
-        defaultCookieAttributes: {
-          sameSite: "none",
-          secure: true,
-          partitioned: true
-        }
+        defaultCookieAttributes: { sameSite: "none", secure: true, partitioned: true }
       }
     },
+    // --- HERE IS THE FIX ---
     emailAndPassword: {
       enabled: true,
       sendResetPassword: async ({ user: user2, url }) => {
-        const mod = await import("./bin/reset-password-email-BVawfn2p.js");
-        await mod.sendResetPasswordEmail({
-          email: user2.email,
-          resetUrl: url
-        });
+        try {
+          console.log("Sending native BetterAuth reset email to:", user2.email);
+          await sendEmail({
+            to: user2.email,
+            replyTo: "admin@scanoraai.com",
+            subject: "Reset your ScanoraAI password",
+            html: `
+              <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
+                <h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Reset your password</h1>
+                <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">
+                  We received a request to reset the password for your ScanoraAI account.
+                </p>
+                <a href="${url}" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">
+                  Reset password →
+                </a>
+              </div>
+            `,
+            text: `Click this link to reset your password:
+${url}`
+          });
+        } catch (err) {
+          console.error("BetterAuth Email Error:", String(err));
+        }
       },
       resetPasswordTokenExpiresIn: 3600
       // 1 hour
     },
-    // Fire welcome email immediately after a new user record is created.
-    // Server-side hook — does NOT depend on session-cookie timing the way a
-    // client-side fetch after signUp.email() does. Errors are swallowed so a
-    // mail-gateway hiccup never blocks signup.
     databaseHooks: {
       user: {
         create: {
           after: async (newUser) => {
-            var _a22;
-            console.log(JSON.stringify({
-              event: "welcome_email.hook.entry",
-              userId: newUser == null ? void 0 : newUser.id,
-              email: newUser == null ? void 0 : newUser.email
-            }));
             try {
               const mod = await Promise.resolve().then(() => welcomeEmail);
               await mod.sendWelcomeEmail({
@@ -83703,27 +83758,12 @@ function getAuth() {
                 userId: newUser.id
               });
             } catch (err) {
-              console.error(JSON.stringify({
-                event: "welcome_email.hook.error",
-                userId: newUser == null ? void 0 : newUser.id,
-                error: err instanceof Error ? err.message : String(err),
-                stack: err instanceof Error ? (_a22 = err.stack) == null ? void 0 : _a22.split("\n").slice(0, 4).join(" | ") : void 0
-              }));
+              console.error("Welcome email error");
             }
           }
         }
       }
     }
-    // socialProviders: {
-    //   google: {
-    //     clientId: getSecret('GOOGLE_CLIENT_ID') as string,
-    //     clientSecret: getSecret('GOOGLE_CLIENT_SECRET') as string,
-    //   },
-    //   github: {
-    //     clientId: getSecret('GITHUB_CLIENT_ID') as string,
-    //     clientSecret: getSecret('GITHUB_CLIENT_SECRET') as string,
-    //   },
-    // },
   });
   _auth = auth;
   return auth;
@@ -100436,8 +100476,8 @@ function requireGetVercelOidcToken() {
     }
     try {
       const [{ getTokenPayload, isExpired }, { refreshToken: refreshToken2 }] = await Promise.all([
-        await import("./bin/token-util-nfM6fzS3.js").then((n) => n.t),
-        await import("./bin/token-C8_RmkXS.js").then((n) => n.t)
+        await import("./bin/token-util-DF9uiuc_.js").then((n) => n.t),
+        await import("./bin/token-DS7Uskke.js").then((n) => n.t)
       ]);
       if (!token || isExpired(getTokenPayload(token), options == null ? void 0 : options.expirationBufferMs)) {
         await refreshToken2(options);
@@ -123426,81 +123466,6 @@ function safeHostname(raw) {
     return "";
   }
 }
-const EMAIL_GATEWAY_URL = "http://127.0.0.1:2525/api/email/send";
-const REQUEST_TIMEOUT_MS = 3e4;
-async function sendEmail(input) {
-  const payload = buildPayload(input);
-  let response2;
-  let body;
-  try {
-    response2 = await fetch(EMAIL_GATEWAY_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-    body = await parseBody(response2);
-  } catch (err) {
-    throw new Error(`email gateway unreachable: ${describeError(err)}`);
-  }
-  if (!response2.ok || !body.success) {
-    const detail = body.error ?? `HTTP ${response2.status}`;
-    const idSuffix = body.messageId ? ` (messageId=${body.messageId})` : "";
-    throw new Error(`email send failed: ${detail}${idSuffix}`);
-  }
-  if (!body.messageId) {
-    throw new Error("email send succeeded but gateway returned no messageId");
-  }
-  return { messageId: body.messageId };
-}
-function buildPayload(input) {
-  const payload = {
-    to: toArray(input.to),
-    subject: input.subject
-  };
-  const cc = toArray(input.cc);
-  if (cc.length > 0) payload.cc = cc;
-  const bcc = toArray(input.bcc);
-  if (bcc.length > 0) payload.bcc = bcc;
-  if (input.text) payload.text = input.text;
-  if (input.html) payload.html = input.html;
-  if (input.replyTo) payload.replyTo = input.replyTo;
-  if (input.from) payload.from = input.from;
-  if (input.attachments && input.attachments.length > 0) {
-    payload.attachments = input.attachments.map(encodeAttachment);
-  }
-  return payload;
-}
-function toArray(value) {
-  if (value === void 0) return [];
-  return Array.isArray(value) ? value : [value];
-}
-function encodeAttachment(att) {
-  const out = {
-    filename: att.filename,
-    content: Buffer.from(att.content).toString("base64")
-  };
-  if (att.contentType) out.contentType = att.contentType;
-  return out;
-}
-async function parseBody(response2) {
-  try {
-    return await response2.json();
-  } catch (err) {
-    if (isAbortLike(err)) throw err;
-    return { success: false, error: `non-JSON response (HTTP ${response2.status})` };
-  }
-}
-function isAbortLike(err) {
-  return err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
-}
-function describeError(err) {
-  if (err instanceof Error) {
-    if (isAbortLike(err)) return `timed out after ${REQUEST_TIMEOUT_MS}ms`;
-    return err.message;
-  }
-  return String(err);
-}
 const ADMIN_EMAIL$1 = "admin@scanoraai.com";
 const SITE_URL$2 = "https://scanoraai.com";
 function buildUserConfirmation(args) {
@@ -137500,7 +137465,7 @@ if (process.env.NODE_ENV === "production") {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BneJTUxY.js").then((n) => n.ai).then(
+  import("./bin/entry-server-CXHU3cwf.js").then((n) => n.ai).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
@@ -137731,49 +137696,48 @@ export {
   generateAuditReport as b1,
   generateAuditId as b2,
   saveAudit as b3,
-  sendEmail as b4,
-  CompiledQuery as b5,
-  DefaultQueryCompiler as b6,
-  DEFAULT_MIGRATION_TABLE as b7,
-  DEFAULT_MIGRATION_LOCK_TABLE as b8,
-  sql as b9,
-  isValidTraceId as bA,
-  deriveEvidenceLabel as bB,
-  getAugmentedNamespace as bC,
-  getBaseURL as bD,
-  createFetch as bE,
-  defu as bF,
-  capitalizeFirstLetter as bG,
-  secrets as bH,
-  index$2 as bI,
-  index$1 as bJ,
-  index as bK,
-  SqliteQueryCompiler as ba,
-  SqliteAdapter as bb,
-  getDefaultExportFromCjs as bc,
-  requireTokenUtil as bd,
-  createAdapterFactory as be,
-  logger as bf,
-  requireTokenError as bg,
-  DiagAPI as bh,
-  registerGlobal as bi,
-  getGlobal as bj,
-  unregisterGlobal as bk,
-  ContextAPI as bl,
-  createContextKey as bm,
-  trace as bn,
-  context as bo,
-  DiagLogLevel as bp,
-  INVALID_SPANID as bq,
-  INVALID_SPAN_CONTEXT as br,
-  INVALID_TRACEID as bs,
-  ProxyTracer as bt,
-  ProxyTracerProvider as bu,
-  ROOT_CONTEXT as bv,
-  SpanStatusCode as bw,
-  TraceFlags as bx,
-  isSpanContextValid as by,
-  isValidSpanId as bz,
+  CompiledQuery as b4,
+  DefaultQueryCompiler as b5,
+  DEFAULT_MIGRATION_TABLE as b6,
+  DEFAULT_MIGRATION_LOCK_TABLE as b7,
+  sql as b8,
+  SqliteQueryCompiler as b9,
+  deriveEvidenceLabel as bA,
+  getAugmentedNamespace as bB,
+  getBaseURL as bC,
+  createFetch as bD,
+  defu as bE,
+  capitalizeFirstLetter as bF,
+  secrets as bG,
+  index$2 as bH,
+  index$1 as bI,
+  index as bJ,
+  SqliteAdapter as ba,
+  getDefaultExportFromCjs as bb,
+  requireTokenUtil as bc,
+  createAdapterFactory as bd,
+  logger as be,
+  requireTokenError as bf,
+  DiagAPI as bg,
+  registerGlobal as bh,
+  getGlobal as bi,
+  unregisterGlobal as bj,
+  ContextAPI as bk,
+  createContextKey as bl,
+  trace as bm,
+  context as bn,
+  DiagLogLevel as bo,
+  INVALID_SPANID as bp,
+  INVALID_SPAN_CONTEXT as bq,
+  INVALID_TRACEID as br,
+  ProxyTracer as bs,
+  ProxyTracerProvider as bt,
+  ROOT_CONTEXT as bu,
+  SpanStatusCode as bv,
+  TraceFlags as bw,
+  isSpanContextValid as bx,
+  isValidSpanId as by,
+  isValidTraceId as bz,
   createKyselyAdapter as c,
   Columns as d,
   app as default,
