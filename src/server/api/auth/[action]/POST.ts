@@ -63,6 +63,7 @@ export default async function handler(req: Request, res: Response) {
       
       await sendEmail({
         to: normalised,
+        from: 'noreply@scanoraai.com', // Explicitly sets your domain to avoid spam filters!
         replyTo: 'admin@scanoraai.com',
         subject: 'Reset your ScanoraAI password',
         html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
