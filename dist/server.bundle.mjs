@@ -83866,6 +83866,52 @@ async function handler$L(req, res) {
       return;
     }
   }
+  if (action === "forget-password") {
+    const { email: email2 } = req.body ?? {};
+    if (!email2 || typeof email2 !== "string") {
+      res.status(400).json({ error: "Email is required" });
+      return;
+    }
+    try {
+      const normalised = email2.toLowerCase().trim();
+      const users = await db.select().from(user).where(eq(user.email, normalised)).limit(1);
+      if (users.length === 0) {
+        res.json({ success: true });
+        return;
+      }
+      const token = randomBytes$2(32).toString("hex");
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1e3);
+      await db.insert(verification).values({
+        id: randomBytes$2(16).toString("hex"),
+        identifier: `reset-password:${normalised}`,
+        value: token,
+        expiresAt
+      });
+      const baseUrl2 = await getSecret("BETTER_AUTH_URL") ?? "https://scanoraai.com";
+      const resetUrl = `${baseUrl2}/reset-password?token=${token}&email=${encodeURIComponent(normalised)}`;
+      await sendEmail({
+        to: normalised,
+        replyTo: "admin@scanoraai.com",
+        subject: "Reset your ScanoraAI password",
+        html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
+          <span style="font-size:22px;font-weight:700;background:linear-gradient(135deg,#6366f1,#a763f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ScanoraAI</span>
+          <h1 style="font-size:20px;font-weight:700;margin:24px 0 12px;color:#f1f5f9">Reset your password</h1>
+          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Click the button below to reset your password.</p>
+          <a href="${resetUrl}" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Reset password →</a>
+          <p style="font-size:14px;color:#94a3b8;margin-top:24px">This link expires in <strong style="color:#e2e8f0">1 hour</strong>. If you didn't request this, ignore this email.</p>
+        </div>`,
+        text: `Reset your ScanoraAI password
+
+Click this link (expires in 1 hour):
+${resetUrl}`
+      });
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Forgot password error:", err);
+      res.status(500).json({ error: "Failed to send reset email" });
+    }
+    return;
+  }
   await authHandler(req, res);
 }
 async function handler$K(req, res) {
