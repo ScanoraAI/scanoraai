@@ -17,6 +17,7 @@
     "dev": "node dist/server.bundle.mjs",
     "prebuild": "echo done",
     "build": "vite build",
+    "postinstall": "npm run build",
     "preview": "vite preview",
     "start": "node dist/server.bundle.mjs",
     "test": "vitest",
