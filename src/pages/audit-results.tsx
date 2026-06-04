@@ -2339,14 +2339,11 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold" style={{ color: '#fbbf24' }}>
-                  Structural-only mode — Core Web Vitals not measured this run
-                </p>
-                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1' }}>
-                  Google&apos;s PageSpeed servers were busy when we ran this audit — all 5 Lighthouse
-                  runs timed out. The scores below are based on structural signals (SEO tags, security
-                  headers, response time, robots.txt, sitemap) but do not include LCP, CLS, TBT, or
-                  other measured vitals. <strong style={{ color: '#fbbf24' }}>Re-run the audit in a
-                  minute or two</strong> to get full Lighthouse scores, or{' '}
+          Performance scores estimated — re-run for full Lighthouse data
+        </p>
+        <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1' }}>
+          This audit used structural analysis (SEO tags, security headers, response time, robots.txt, sitemap). Core Web Vitals (LCP, CLS, TBT) require Google&apos;s PageSpeed servers which were briefly unavailable. <strong style={{ color: '#fbbf24' }}>Re-run the audit in a
+          minute or two</strong> to get full Lighthouse scores, or{' '}
                   <a
                     href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(result.url)}`}
                     target="_blank" rel="noopener noreferrer"
