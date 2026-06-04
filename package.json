@@ -13,12 +13,12 @@
     "performance audit"
   ],
   "author": "ScanoraAI",
-    "scripts": {
+  "scripts": {
     "dev": "vite",
     "prebuild": "echo done",
     "build": "echo done",
     "preview": "vite preview",
-"start": "node dist/server.bundle.mjs",
+    "start": "node dist/server.bundle.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
@@ -85,7 +85,6 @@
     "@types/nodemailer": "^8.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@vercel/node": "^5.8.8",
     "@vitejs/plugin-react": "^4.3.4",
     "ai": "^6.0.188",
     "autoprefixer": "^10.4.27",
