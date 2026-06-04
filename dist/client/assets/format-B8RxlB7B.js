@@ -1,1 +1,0 @@
-const n=new Set(["bif","clp","djf","gnf","jpy","kmf","krw","mga","pyg","rwf","ugx","vnd","vuv","xaf","xof","xpf"]);function f(e,r="usd"){const o=r.toLowerCase(),t=n.has(o)?1:100;return new Intl.NumberFormat(void 0,{style:"currency",currency:r.toUpperCase()}).format(e/t)}export{f};
