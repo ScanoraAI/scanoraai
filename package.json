@@ -126,11 +126,6 @@
     "zod": "^3.25.76",
     "zustand": "^5.0.2"
   },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.0.0",
-    "typescript": "^5.7.2"
-  },
   "engines": {
     "node": ">=22"
   }
