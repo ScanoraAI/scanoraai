@@ -2078,29 +2078,14 @@ export default function HomePage() {
         <LiveProofSection onAuditClick={() => scrollTo('hero-input')} />
       </Suspense>
 
-      {/* ── SOCIAL PROOF STRIP ───────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 120, background: '#020308' }} />}>
-        <SocialProofStrip />
-      </Suspense>
-
       {/* ── TRUST LOGOS (powered by / compliant with) ───────────────────── */}
       <Suspense fallback={<div style={{ height: 120, background: '#050818' }} />}>
         <TrustLogosStrip />
       </Suspense>
 
-      {/* ── TRUST SEALS ──────────────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 200, background: '#020308' }} />}>
-        <TrustSeals />
-      </Suspense>
-
       {/* ── HOW IT WORKS (4-step) ────────────────────────────────────────── */}
       <Suspense fallback={<div style={{ height: 540, background: '#03040e' }} />}>
         <HowItWorksSection />
-      </Suspense>
-
-      {/* ── SOCIAL PROOF STATS BAR ───────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 64, background: 'rgba(3,4,16,0.98)' }} />}>
-        <SocialProofBar />
       </Suspense>
 
       {/* ── SAMPLE REPORT LINK ───────────────────────────────────────────── */}
@@ -2125,16 +2110,6 @@ export default function HomePage() {
         <PricingSnapshotSection onAuditClick={() => scrollTo('hero-input')} />
       </Suspense>
 
-      {/* ── ENGINE TRANSPARENCY — BENTO GRID ─────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#07091a' }} />}>
-        <EngineTransparencySection />
-      </Suspense>
-
-      {/* ── WHY PROFESSIONALS TRUST SCANORAAI ────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#060818' }} />}>
-        <TrustProfessionalsSection />
-      </Suspense>
-
       {/* ── INSTANT AI FIXES YOU CAN APPLY TODAY ─────────────────────────── */}
       <Suspense fallback={<div style={{ height: 600, background: '#060818' }} />}>
         <InstantFixesSection onScrollToHero={() => scrollTo('hero-input')} />
@@ -2143,16 +2118,6 @@ export default function HomePage() {
       {/* ── BEFORE / AFTER ────────────────────────────────────────────────── */}
       <Suspense fallback={<div style={{ height: 600, background: '#020308' }} />}>
         <BeforeAfterSection />
-      </Suspense>
-      {/* ── TESTIMONIALS ──────────────────────────────────────────────────── */}
-      {/* ── Trust Strip ───────────────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 240, background: '#080a18' }} />}>
-        <TrustStripSection onAuditClick={() => scrollTo('hero-input')} />
-      </Suspense>
-
-      {/* ── Built in the open (replaces testimonials pre-launch) ──────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#030510' }} />}>
-        <BuiltInOpenSection onAuditClick={() => scrollTo('hero-input')} />
       </Suspense>
 
       {/* ── CASE STUDY — self-audit before/after ─────────────────────────── */}
@@ -2165,29 +2130,14 @@ export default function HomePage() {
         <ComparisonTable onAuditClick={() => scrollTo('hero-input')} />
       </Suspense>
 
-      {/* ── EVIDENCE VOCABULARY (credibility moat) ────────────────────────── */}
-      <Suspense fallback={null}>
-        <EvidenceVocabularySection />
-      </Suspense>
-
       {/* ── FAQ ───────────────────────────────────────────────────────────── */}
       <Suspense fallback={null}>
         <FaqSection faqRef={faqRef} fadeUp={fadeUp} stagger={stagger} />
       </Suspense>
 
-      {/* ── Why Scanora — feature grid ─────────────────────────────────────── */}
-      <Suspense fallback={null}>
-        <WhyScanoraSection />
-      </Suspense>
-
       {/* ── Pricing teaser ────────────────────────────────────────────────── */}
       <Suspense fallback={null}>
         <PricingTeaserSection onAuditClick={(e) => {e.preventDefault();scrollTo('hero-input');}} />
-      </Suspense>
-
-      {/* ── API / Embed / WP virality ─────────────────────────────────────── */}
-      <Suspense fallback={null}>
-        <ViralitySection />
       </Suspense>
 
       {/* ── Final conversion ──────────────────────────────────────────────── */}

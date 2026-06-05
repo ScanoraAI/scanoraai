@@ -436,6 +436,70 @@ app.get("/sample-report", (_req, res) => {
 // Referenced from /methodology page. Must be registered before the SSR catch-all.
 app.get("/.well-known/audit-methodology.json", well_known_methodology_get);
 
+// ─── Social crawler OG tags for shared reports ───────────────────────────────
+// Social platforms (Twitter, LinkedIn, Facebook, Telegram) fetch the URL with
+// their own bot user-agent to extract OG meta tags. Our /report/:id page loads
+// data client-side (shows "Loading..." during SSR), so bots see no OG tags.
+// This middleware intercepts bot requests to /report/:id, fetches the report
+// data from the audit store, and serves a minimal HTML with proper OG tags +
+// a redirect so humans still get the full page.
+const SOCIAL_BOT_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|WhatsApp/i;
+app.get("/report/:id", async (req: Request, res: Response, next: NextFunction) => {
+	const ua = req.headers["user-agent"] ?? "";
+	if (!SOCIAL_BOT_RE.test(ua)) return next(); // not a bot → render SPA normally
+
+	try {
+		// Inline the same fetch the client would make
+		const port = process.env.PORT || "3000";
+		const apiRes = await fetch(`http://127.0.0.1:${port}/api/report/${req.params.id}`, {
+			signal: AbortSignal.timeout(5_000),
+		});
+		if (!apiRes.ok) return next(); // fallback to normal SSR
+
+		const data = await apiRes.json() as {
+			url?: string;
+			report?: { scores?: { overall?: number }; metrics?: { criticalCount?: number }; domain?: string };
+		};
+		const report = data.report;
+		const score = report?.scores?.overall ?? null;
+		const domain = report?.domain ?? data.url ?? "";
+		const displayDomain = domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
+		const title = score !== null
+			? `${displayDomain} scored ${score}/100 — ScanoraAI Audit`
+			: `Audit Report: ${displayDomain} — ScanoraAI`;
+		const desc = score !== null
+			? `AI-powered audit of ${displayDomain}. Score: ${score}/100. ${report?.metrics?.criticalCount ?? 0} critical issues found. Run yours free.`
+			: `AI-powered website audit for ${displayDomain}. Run your own free audit at scanoraai.com.`;
+		const base = baseUrl(req);
+		const ogImage = `${base}/api/og?score=${score ?? ""}&url=${encodeURIComponent(displayDomain)}&title=${encodeURIComponent(title.slice(0, 80))}`;
+		const canonical = `${base}/report/${req.params.id}`;
+
+		// Serve minimal HTML with OG tags — bots don't execute JS anyway
+		res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "public, max-age=300").send(`<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"/>
+<title>${title}</title>
+<meta name="description" content="${desc}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="${title}"/>
+<meta property="og:description" content="${desc}"/>
+<meta property="og:image" content="${ogImage}"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:url" content="${canonical}"/>
+<meta property="og:site_name" content="ScanoraAI"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${title}"/>
+<meta name="twitter:description" content="${desc}"/>
+<meta name="twitter:image" content="${ogImage}"/>
+<meta name="robots" content="noindex"/>
+<meta http-equiv="refresh" content="0;url=${canonical}"/>
+</head><body><p>Redirecting to <a href="${canonical}">${title}</a>…</p></body></html>`);
+	} catch {
+		next(); // on any failure, fall through to normal SSR
+	}
+});
+
 // NOTE: Do NOT use `import.meta.env.PROD` here. Vite replaces that constant
 // with `false` during `vite build --ssr`, causing Rollup to tree-shake this
 // entire block out of the bundle — the server would start with no HTTP listener
