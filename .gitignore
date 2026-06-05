@@ -84,7 +84,8 @@ pids
 # the deployment zip (would push it over the 100MB platform limit).
 .source-site/
 
-# Pre-built production output from local builds. The hosting platform
-# rebuilds via the postinstall hook, so we don't ship dist/ either.
-# (already covered by `dist` above — listed here for future-proofing)
-"dist/" 
+# Pre-built production output. The hosting platform rebuilds dist/ during
+# deploy (`npm run build`), so we never commit it. NOTE: the previous rule
+# here was the malformed pattern "dist/" (wrapped in quotes), which git did
+# NOT treat as ignoring the dist directory. Use a plain pattern instead.
+dist/
