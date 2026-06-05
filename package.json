@@ -15,8 +15,9 @@
   "author": "ScanoraAI",
   "scripts": {
     "dev": "node dist/server.bundle.mjs",
-    "prebuild": "echo done",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
+    "build:client": "vite build",
+    "build:server": "vite build --ssr src/server/entry.ts",
     "preview": "vite preview",
     "start": "node dist/server.bundle.mjs",
     "test": "vitest",
