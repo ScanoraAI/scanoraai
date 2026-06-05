@@ -12,7 +12,7 @@
 // (client-only) is what caused the GoDaddy deploy error:
 //   Error: Cannot find module '/app/dist/server.bundle.mjs'
 import { execSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { rmSync, chmodSync, readdirSync, existsSync } from "node:fs";
 
 // React's production JSX runtime + smaller, faster build output.
 process.env.NODE_ENV = "production";
@@ -24,8 +24,34 @@ process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, "--max-old-space-size=4096
 
 const run = (cmd) => execSync(cmd, { stdio: "inherit", env: process.env });
 
+// We install with `ignore-scripts=true` (see .npmrc) because the hosting
+// sandbox denies the child-process spawn in esbuild's postinstall. That
+// script normally also guarantees the binary's execute bit, so restore it
+// ourselves before Vite (which drives esbuild) needs to spawn it. Best-effort.
+function ensureEsbuildExecutable() {
+	const candidates = ["node_modules/esbuild/bin/esbuild"];
+	const platformDir = "node_modules/@esbuild";
+	if (existsSync(platformDir)) {
+		for (const pkg of readdirSync(platformDir)) {
+			candidates.push(`${platformDir}/${pkg}/bin/esbuild`);
+		}
+	}
+	for (const bin of candidates) {
+		try {
+			if (existsSync(bin)) {
+				chmodSync(bin, 0o755);
+				console.log(`[build] Ensured executable: ${bin}`);
+			}
+		} catch (err) {
+			console.warn(`[build] Could not chmod ${bin}: ${err.message}`);
+		}
+	}
+}
+
 console.log("[build] Cleaning previous dist/ output...");
 rmSync("dist", { recursive: true, force: true });
+
+ensureEsbuildExecutable();
 
 console.log("[build] Building client bundle -> dist/client ...");
 run("vite build");
