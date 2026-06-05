@@ -11,6 +11,10 @@ node_modules
 dist-ssr
 *.local
 pnpm-lock.yaml
+main site.zip
+/node
+/npm
+/scanoraai@*
 
 # Backup / scratch files (must never ship)
 *.bak
