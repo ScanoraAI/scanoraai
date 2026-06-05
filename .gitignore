@@ -84,8 +84,6 @@ pids
 # the deployment zip (would push it over the 100MB platform limit).
 .source-site/
 
-# Pre-built production output. The hosting platform rebuilds dist/ during
-# deploy (`npm run build`), so we never commit it. NOTE: the previous rule
-# here was the malformed pattern "dist/" (wrapped in quotes), which git did
-# NOT treat as ignoring the dist directory. Use a plain pattern instead.
-dist/
+# Pre-built production output. For GoDaddy (which cannot run esbuild in its
+# sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
+# dist/
