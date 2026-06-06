@@ -25936,7 +25936,14 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall = Function.prototype.call;
+var functionCall;
+var hasRequiredFunctionCall;
+function requireFunctionCall() {
+  if (hasRequiredFunctionCall) return functionCall;
+  hasRequiredFunctionCall = 1;
+  functionCall = Function.prototype.call;
+  return functionCall;
+}
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -25948,12 +25955,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$5 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = functionCall;
+var $call$2 = requireFunctionCall();
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$5.call($call$2, $apply$1);
 var bind$4 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = functionCall;
+var $call$1 = requireFunctionCall();
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26061,7 +26068,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = functionCall;
+var $call = requireFunctionCall();
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -42784,27 +42791,21 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-var hasRequiredField_flags;
-function requireField_flags() {
-  if (hasRequiredField_flags) return field_flags;
-  hasRequiredField_flags = 1;
-  field_flags.NOT_NULL = 1;
-  field_flags.PRI_KEY = 2;
-  field_flags.UNIQUE_KEY = 4;
-  field_flags.MULTIPLE_KEY = 8;
-  field_flags.BLOB = 16;
-  field_flags.UNSIGNED = 32;
-  field_flags.ZEROFILL = 64;
-  field_flags.BINARY = 128;
-  field_flags.ENUM = 256;
-  field_flags.AUTO_INCREMENT = 512;
-  field_flags.TIMESTAMP = 1024;
-  field_flags.SET = 2048;
-  field_flags.NO_DEFAULT_VALUE = 4096;
-  field_flags.ON_UPDATE_NOW = 8192;
-  field_flags.NUM = 32768;
-  return field_flags;
-}
+field_flags.NOT_NULL = 1;
+field_flags.PRI_KEY = 2;
+field_flags.UNIQUE_KEY = 4;
+field_flags.MULTIPLE_KEY = 8;
+field_flags.BLOB = 16;
+field_flags.UNSIGNED = 32;
+field_flags.ZEROFILL = 64;
+field_flags.BINARY = 128;
+field_flags.ENUM = 256;
+field_flags.AUTO_INCREMENT = 512;
+field_flags.TIMESTAMP = 1024;
+field_flags.SET = 2048;
+field_flags.NO_DEFAULT_VALUE = 4096;
+field_flags.ON_UPDATE_NOW = 8192;
+field_flags.NUM = 32768;
 const Packet$d = packet;
 const StringParser$2 = string$5;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42868,7 +42869,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = requireField_flags();
+    const fiedFlags = field_flags;
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45696,7 +45697,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$9 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = requireField_flags();
+const FieldFlags$1 = field_flags;
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45885,7 +45886,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = requireField_flags();
+const FieldFlags = field_flags;
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -53785,9 +53786,6 @@ const poolConnection = mysql.createPool({
   user: dbConfig.user,
   password: dbConfig.password,
   database: dbConfig.database,
-  ssl: {
-    rejectUnauthorized: false
-  },
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
@@ -98537,8 +98535,20 @@ ${url2}`
           console.error("BetterAuth Email Error:", String(err));
         }
       },
-      resetPasswordTokenExpiresIn: 3600
-      // 1 hour
+      resetPasswordTokenExpiresIn: 3600,
+      onPasswordReset: async ({ user: user2 }) => {
+        try {
+          await sendEmail({
+            to: user2.email,
+            replyTo: "admin@scanoraai.com",
+            subject: "Your ScanoraAI password has been reset",
+            html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px"><h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Password reset successful</h1><p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Your password has been successfully reset. If you did not make this change, please contact us immediately.</p><a href="https://scanoraai.com/login" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Sign in →</a></div>`,
+            text: "Your ScanoraAI password has been successfully reset."
+          });
+        } catch (err) {
+          console.error("Password reset confirmation email error:", String(err));
+        }
+      }
     },
     databaseHooks: {
       user: {
@@ -98677,8 +98687,8 @@ async function handler$L(req2, res2) {
       const expiresAt = new Date(Date.now() + 60 * 60 * 1e3);
       await db.insert(verification).values({
         id: randomBytes$2(16).toString("hex"),
-        identifier: `reset-password:${normalised}`,
-        value: token,
+        identifier: `reset-password:${token}`,
+        value: users[0].id,
         expiresAt
       });
       const baseUrl2 = await getSecret("BETTER_AUTH_URL") ?? "https://scanoraai.com";
@@ -160447,7 +160457,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-qXC6bo_7.js").then((n) => n.ai).then(
+  import("./bin/entry-server-B-N2xXuO.js").then((n) => n.ai).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
