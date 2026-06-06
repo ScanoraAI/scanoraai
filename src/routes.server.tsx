@@ -40,7 +40,9 @@ import AdminAuditLogPage   from './pages/admin/audit-log';
 import AdminDatabasePage   from './pages/admin/database';
 import AdminSubscribersPage from './pages/admin/subscribers';
 import CartPage            from './pages/cart';
-import AuthPage            from './pages/auth/AuthPage';
+import AuthPage from './pages/auth/AuthPage';
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import ProductsPage        from './pages/Products';
 import GuaranteePage       from './pages/guarantee';
 import SelfAuditPage       from './pages/self-audit';
@@ -118,7 +120,9 @@ export const routes: RouteObject[] = [
   { path: '/admin/subscribers',   element: <AdminSubscribersPage />,  errorElement: <RouteError /> },
   { path: '/cart',                element: <CartPage />,              errorElement: <RouteError /> },
   { path: '/login',               element: <AuthPage mode="login" />,  errorElement: <RouteError /> },
-  { path: '/signup',              element: <AuthPage mode="signup" />, errorElement: <RouteError /> },
+  { path: '/signup', element: <AuthPage mode="signup" />, errorElement: <RouteError /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage />, errorElement: <RouteError /> },
+  { path: '/reset-password', element: <ResetPasswordPage />, errorElement: <RouteError /> },
   { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
   { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
   { path: '/self-audit',          element: <SelfAuditPage />,         errorElement: <RouteError /> },
