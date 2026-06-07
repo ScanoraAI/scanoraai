@@ -1,3 +1,4 @@
+import "@/styles/print-report.css";
 import { useEffect, useRef, useState, type ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
