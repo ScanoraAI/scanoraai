@@ -278,6 +278,7 @@ export default function Header() {
     { to: '/examples',       label: 'Demo',           Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
     { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
     { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
+    { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
   ];
 
   function handleDemoClick(e: React.MouseEvent) {
