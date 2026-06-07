@@ -42784,27 +42784,21 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-var hasRequiredField_flags;
-function requireField_flags() {
-  if (hasRequiredField_flags) return field_flags;
-  hasRequiredField_flags = 1;
-  field_flags.NOT_NULL = 1;
-  field_flags.PRI_KEY = 2;
-  field_flags.UNIQUE_KEY = 4;
-  field_flags.MULTIPLE_KEY = 8;
-  field_flags.BLOB = 16;
-  field_flags.UNSIGNED = 32;
-  field_flags.ZEROFILL = 64;
-  field_flags.BINARY = 128;
-  field_flags.ENUM = 256;
-  field_flags.AUTO_INCREMENT = 512;
-  field_flags.TIMESTAMP = 1024;
-  field_flags.SET = 2048;
-  field_flags.NO_DEFAULT_VALUE = 4096;
-  field_flags.ON_UPDATE_NOW = 8192;
-  field_flags.NUM = 32768;
-  return field_flags;
-}
+field_flags.NOT_NULL = 1;
+field_flags.PRI_KEY = 2;
+field_flags.UNIQUE_KEY = 4;
+field_flags.MULTIPLE_KEY = 8;
+field_flags.BLOB = 16;
+field_flags.UNSIGNED = 32;
+field_flags.ZEROFILL = 64;
+field_flags.BINARY = 128;
+field_flags.ENUM = 256;
+field_flags.AUTO_INCREMENT = 512;
+field_flags.TIMESTAMP = 1024;
+field_flags.SET = 2048;
+field_flags.NO_DEFAULT_VALUE = 4096;
+field_flags.ON_UPDATE_NOW = 8192;
+field_flags.NUM = 32768;
 const Packet$d = packet;
 const StringParser$2 = string$5;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42868,7 +42862,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = requireField_flags();
+    const fiedFlags = field_flags;
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45696,7 +45690,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$9 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = requireField_flags();
+const FieldFlags$1 = field_flags;
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45885,7 +45879,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = requireField_flags();
+const FieldFlags = field_flags;
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -57298,7 +57292,7 @@ async function handler$T(req2, res2) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema$1),
-        import("./bin/index-s9TbV0It.js")
+        import("./bin/index-DjXHWwSl.js")
       ]);
       const sessionUser = await getCurrentUser2(req2);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -57981,6 +57975,21 @@ async function handler$Q(req2, res2) {
   if (!isValidWebUrl(normalized)) {
     res2.status(400).json({ success: false, error: "Invalid URL", code: "INVALID_URL" });
     return;
+  }
+  let siteAuditUserId = null;
+  let siteAuditIsPaid = false;
+  try {
+    const { getCurrentUser: getCurrentUser2 } = await Promise.resolve().then(() => userSession);
+    const s2 = await getCurrentUser2(req2);
+    if (s2 == null ? void 0 : s2.userId) {
+      siteAuditUserId = s2.userId;
+      const { db: db2 } = await Promise.resolve().then(() => client);
+      const { orders: orders2 } = await Promise.resolve().then(() => schema$1);
+      const { eq: eq2 } = await import("./bin/index-DjXHWwSl.js");
+      const r = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, s2.userId)).limit(1);
+      siteAuditIsPaid = r.length > 0;
+    }
+  } catch {
   }
   const jobId = generateJobId();
   const job = {
@@ -160589,19 +160598,19 @@ if (shouldServeStatic) {
   }
 }
 export {
-  createMany as $,
-  applyMixins as A,
+  countDistinct as $,
+  and as A,
   BaseName as B,
   Column as C,
   DefaultLogger as D,
   ExtraConfigBuilder as E,
   FakePrimitiveParam as F,
-  arrayContained as G,
-  arrayContains as H,
+  applyMixins as G,
+  arrayContained as H,
   IsAlias as I,
-  arrayOverlaps as J,
-  asc as K,
-  avg as L,
+  arrayContains as J,
+  arrayOverlaps as K,
+  asc as L,
   Many as M,
   Name as N,
   One as O,
@@ -160610,20 +160619,20 @@ export {
   Relation as R,
   SQL as S,
   Table as T,
-  avgDistinct as U,
+  avg as U,
   View as V,
   WithSubquery as W,
-  between as X,
-  bindIfParam as Y,
-  count as Z,
-  countDistinct as _,
+  avgDistinct as X,
+  between as Y,
+  bindIfParam as Z,
+  count as _,
   ColumnAliasProxyHandler as a,
   fetchLighthouseWithRetry as a$,
-  createOne as a0,
-  createTableRelationsHelpers as a1,
-  desc as a2,
-  entityKind as a3,
-  eq as a4,
+  createMany as a0,
+  createOne as a1,
+  createTableRelationsHelpers as a2,
+  desc as a3,
+  entityKind as a4,
   exists as a5,
   extractTablesRelationalConfig as a6,
   fillPlaceholders as a7,
@@ -160732,26 +160741,26 @@ export {
   createKyselyAdapter as c,
   Columns as d,
   app as default,
-  ConsoleLogWriter as e,
-  DrizzleError as f,
+  eq as e,
+  ConsoleLogWriter as f,
   getKyselyDatabaseType as g,
-  DrizzleQueryError as h,
-  ExtraConfigColumns as i,
-  NoopLogger as j,
+  DrizzleError as h,
+  DrizzleQueryError as i,
+  ExtraConfigColumns as j,
   kyselyAdapter as k,
-  OriginalName as l,
-  Placeholder as m,
-  RelationTableAliasProxyHandler as n,
-  Relations as o,
-  Schema as p,
-  StringChunk as q,
-  Subquery as r,
+  NoopLogger as l,
+  OriginalName as m,
+  Placeholder as n,
+  RelationTableAliasProxyHandler as o,
+  Relations as p,
+  Schema as q,
+  StringChunk as r,
   sql$1 as s,
-  TableAliasProxyHandler as t,
-  TransactionRollbackError as u,
-  ViewBaseConfig as v,
-  aliasedRelation as w,
-  aliasedTable as x,
-  aliasedTableColumn as y,
-  and as z
+  Subquery as t,
+  TableAliasProxyHandler as u,
+  TransactionRollbackError as v,
+  ViewBaseConfig as w,
+  aliasedRelation as x,
+  aliasedTable as y,
+  aliasedTableColumn as z
 };
