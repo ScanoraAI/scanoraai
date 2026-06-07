@@ -56200,11 +56200,11 @@ async function fetchSingleRun(url2, strategy, apiKey) {
 const NUM_RUNS = 5;
 async function fetchLighthouse(url2, strategy = "mobile", clientApiKey) {
   var _a22, _b16, _c2;
-  const apiKey = (clientApiKey && clientApiKey.length > 10 ? clientApiKey : null) ?? resolveApiKey();
+  const clientKey = clientApiKey && clientApiKey.length > 10 ? clientApiKey : void 0;
   console.log(`[pagespeed] Starting ${NUM_RUNS}-run audit → ${url2} (${strategy})`);
   const runPromises = Array.from(
     { length: NUM_RUNS },
-    (_, i) => fetchSingleRun(url2, strategy, apiKey).then((r) => {
+    (_, i) => fetchSingleRun(url2, strategy, clientKey).then((r) => {
       if (r) console.log(`[pagespeed] Run ${i + 1}/${NUM_RUNS} → perf:${r.performanceScore}`);
       return r;
     }).catch((err) => {
