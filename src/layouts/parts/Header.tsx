@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
