@@ -42784,27 +42784,21 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-var hasRequiredField_flags;
-function requireField_flags() {
-  if (hasRequiredField_flags) return field_flags;
-  hasRequiredField_flags = 1;
-  field_flags.NOT_NULL = 1;
-  field_flags.PRI_KEY = 2;
-  field_flags.UNIQUE_KEY = 4;
-  field_flags.MULTIPLE_KEY = 8;
-  field_flags.BLOB = 16;
-  field_flags.UNSIGNED = 32;
-  field_flags.ZEROFILL = 64;
-  field_flags.BINARY = 128;
-  field_flags.ENUM = 256;
-  field_flags.AUTO_INCREMENT = 512;
-  field_flags.TIMESTAMP = 1024;
-  field_flags.SET = 2048;
-  field_flags.NO_DEFAULT_VALUE = 4096;
-  field_flags.ON_UPDATE_NOW = 8192;
-  field_flags.NUM = 32768;
-  return field_flags;
-}
+field_flags.NOT_NULL = 1;
+field_flags.PRI_KEY = 2;
+field_flags.UNIQUE_KEY = 4;
+field_flags.MULTIPLE_KEY = 8;
+field_flags.BLOB = 16;
+field_flags.UNSIGNED = 32;
+field_flags.ZEROFILL = 64;
+field_flags.BINARY = 128;
+field_flags.ENUM = 256;
+field_flags.AUTO_INCREMENT = 512;
+field_flags.TIMESTAMP = 1024;
+field_flags.SET = 2048;
+field_flags.NO_DEFAULT_VALUE = 4096;
+field_flags.ON_UPDATE_NOW = 8192;
+field_flags.NUM = 32768;
 const Packet$d = packet;
 const StringParser$2 = string$5;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42868,7 +42862,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = requireField_flags();
+    const fiedFlags = field_flags;
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45696,7 +45690,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$9 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = requireField_flags();
+const FieldFlags$1 = field_flags;
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45885,7 +45879,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = requireField_flags();
+const FieldFlags = field_flags;
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -53757,6 +53751,18 @@ const siteAudits = mysqlTable("site_audits", {
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").notNull().defaultNow()
 });
+const scheduledAudits = mysqlTable("scheduled_audits", {
+  id: int$2("id").primaryKey().autoincrement(),
+  userId: varchar("user_id", { length: 36 }).notNull().references(() => user.id, { onDelete: "cascade" }),
+  url: varchar("url", { length: 512 }).notNull(),
+  frequency: varchar("frequency", { length: 16 }).notNull().default("weekly"),
+  active: boolean$5("active").notNull().default(true),
+  lastRunAt: timestamp("last_run_at"),
+  nextRunAt: timestamp("next_run_at").notNull(),
+  lastScore: int$2("last_score"),
+  lastAuditId: varchar("last_audit_id", { length: 24 }),
+  createdAt: timestamp("created_at").notNull().defaultNow()
+});
 const newsletterSubscribers = mysqlTable("newsletter_subscribers", {
   id: int$2("id").primaryKey().autoincrement(),
   email: varchar("email", { length: 255 }).notNull().unique(),
@@ -53772,6 +53778,7 @@ const schema$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProp
   credentialAuditLog,
   newsletterSubscribers,
   orders: orders$1,
+  scheduledAudits,
   session,
   siteAudits,
   siteCredentials,
@@ -53927,7 +53934,7 @@ async function cleanupExpiredAudits() {
     return 0;
   }
 }
-async function handler$U(req2, res2) {
+async function handler$X(req2, res2) {
   try {
     const payload = req2.body;
     const safe = {
@@ -57262,7 +57269,7 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
 const _inFlight = globalThis.__scanoraInFlight ?? /* @__PURE__ */ new Map();
 globalThis.__scanoraInFlight = _inFlight;
 const DEDUP_WINDOW_MS = 2e3;
-async function handler$T(req2, res2) {
+async function handler$W(req2, res2) {
   const accept = String(req2.headers.accept ?? "");
   const isFormFallback = !accept.includes("application/json") && accept.includes("text/html") && String(req2.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
   const respondError = (status3, message2) => {
@@ -57298,7 +57305,7 @@ async function handler$T(req2, res2) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema$1),
-        import("./bin/index-DjXHWwSl.js")
+        import("./bin/index-ECAgUhrj.js")
       ]);
       const sessionUser = await getCurrentUser2(req2);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -57351,7 +57358,7 @@ async function handler$T(req2, res2) {
     respondError(500, "Audit failed unexpectedly. Please try again.");
   }
 }
-function handler$S(req2, res2) {
+function handler$V(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -57377,7 +57384,7 @@ function handler$S(req2, res2) {
     serverLocation: job.serverLocation
   });
 }
-function handler$R(req2, res2) {
+function handler$U(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -57959,7 +57966,7 @@ async function runSiteAudit(job) {
     console.error("[site-audit.job.error]", { jobId: job.id, error: job.error });
   }
 }
-async function handler$Q(req2, res2) {
+async function handler$T(req2, res2) {
   var _a22, _b16, _c2;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip2, 2, 10 * 60 * 1e3, "site-audit-post");
@@ -57991,7 +57998,7 @@ async function handler$Q(req2, res2) {
       siteAuditUserId = s2.userId;
       const { db: db2 } = await Promise.resolve().then(() => client);
       const { orders: orders2 } = await Promise.resolve().then(() => schema$1);
-      const { eq: eq2 } = await import("./bin/index-DjXHWwSl.js");
+      const { eq: eq2 } = await import("./bin/index-ECAgUhrj.js");
       const r = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, s2.userId)).limit(1);
       siteAuditIsPaid = r.length > 0;
     }
@@ -58039,7 +58046,7 @@ function getJobStatus(req2, res2) {
     completedAt: job.completedAt
   });
 }
-async function handler$P(req2, res2) {
+async function handler$S(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "report-get");
@@ -58228,7 +58235,7 @@ function buildSummary(resolvedCount, introducedCount, severityChangeCount, overa
   return parts.join(" · ");
 }
 const ID_RE = /^[A-Za-z0-9]{16}$/;
-async function handler$O(req2, res2) {
+async function handler$R(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "audit-diff");
@@ -58405,7 +58412,7 @@ function normaliseUrl(input) {
     return null;
   }
 }
-async function handler$N(req2, res2) {
+async function handler$Q(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 1, 10 * 6e4, "competitor-benchmark");
@@ -64621,7 +64628,7 @@ const uuid$1 = (version2) => {
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
   return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
-const email$2 = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+const email$3 = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 const _emoji$3 = `^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$`;
 function emoji$1() {
   return new RegExp(_emoji$3, "u");
@@ -65257,7 +65264,7 @@ const $ZodUUID$1 = /* @__PURE__ */ $constructor$1("$ZodUUID", (inst, def) => {
   $ZodStringFormat$1.init(inst, def);
 });
 const $ZodEmail$1 = /* @__PURE__ */ $constructor$1("$ZodEmail", (inst, def) => {
-  def.pattern ?? (def.pattern = email$2);
+  def.pattern ?? (def.pattern = email$3);
   $ZodStringFormat$1.init(inst, def);
 });
 const $ZodURL$1 = /* @__PURE__ */ $constructor$1("$ZodURL", (inst, def) => {
@@ -68041,7 +68048,7 @@ const ZodEmail$1 = /* @__PURE__ */ $constructor$1("ZodEmail", (inst, def) => {
   $ZodEmail$1.init(inst, def);
   ZodStringFormat$1.init(inst, def);
 });
-function email$1(params) {
+function email$2(params) {
   return /* @__PURE__ */ _email$1(ZodEmail$1, params);
 }
 const ZodGUID$1 = /* @__PURE__ */ $constructor$1("ZodGUID", (inst, def) => {
@@ -76943,7 +76950,7 @@ const sendVerificationEmail = createAuthEndpoint("/send-verification-email", {
   method: "POST",
   operationId: "sendVerificationEmail",
   body: object$2({
-    email: email$1().meta({ description: "The email to send the verification email to" }),
+    email: email$2().meta({ description: "The email to send the verification email to" }),
     callbackURL: string$3().meta({ description: "The URL to use for email verification callback" }).optional()
   }),
   metadata: { openapi: {
@@ -77072,7 +77079,7 @@ const verifyEmail = createAuthEndpoint("/verify-email", {
     return redirectOnError(BASE_ERROR_CODES.INVALID_TOKEN);
   }
   const parsed = object$2({
-    email: email$1(),
+    email: email$2(),
     updateTo: string$3().optional(),
     requestType: string$3().optional()
   }).parse(jwt.payload);
@@ -77939,7 +77946,7 @@ function redirectCallback(ctx, callbackURL, query3) {
 const requestPasswordReset = createAuthEndpoint("/request-password-reset", {
   method: "POST",
   body: object$2({
-    email: email$1().meta({ description: "The email address of the user to send a password reset email to" }),
+    email: email$2().meta({ description: "The email address of the user to send a password reset email to" }),
     redirectTo: string$3().meta({ description: "The URL to redirect the user to reset their password. If the token isn't valid or expired, it'll be redirected with a query parameter `?error=INVALID_TOKEN`. If the token is valid, it'll be redirected with a query parameter `?token=VALID_TOKEN" }).optional()
   }),
   metadata: { openapi: {
@@ -78298,7 +78305,7 @@ const signInEmail = () => createAuthEndpoint("/sign-in/email", {
     });
   }
   const { email: email2, password } = ctx.body;
-  if (!email$1().safeParse(email2).success) throw APIError.from("BAD_REQUEST", BASE_ERROR_CODES.INVALID_EMAIL);
+  if (!email$2().safeParse(email2).success) throw APIError.from("BAD_REQUEST", BASE_ERROR_CODES.INVALID_EMAIL);
   const user2 = await ctx.context.internalAdapter.findUserByEmail(email2, { includeAccounts: true });
   if (!user2) {
     await ctx.context.password.hash(password);
@@ -78382,7 +78389,7 @@ const signOut = createAuthEndpoint("/sign-out", {
 });
 const signUpEmailBodySchema = object$2({
   name: string$3(),
-  email: email$1(),
+  email: email$2(),
   password: string$3().nonempty(),
   image: string$3().optional(),
   callbackURL: string$3().optional(),
@@ -78516,7 +78523,7 @@ const signUpEmail = () => createAuthEndpoint("/sign-up/email", {
     });
     const body = ctx.body;
     const { name: name21, email: email2, password, image, callbackURL: _callbackURL, rememberMe, ...rest } = body;
-    if (!email$1().safeParse(email2).success) throw APIError.from("BAD_REQUEST", BASE_ERROR_CODES.INVALID_EMAIL);
+    if (!email$2().safeParse(email2).success) throw APIError.from("BAD_REQUEST", BASE_ERROR_CODES.INVALID_EMAIL);
     if (!password || typeof password !== "string") throw APIError.from("BAD_REQUEST", BASE_ERROR_CODES.INVALID_PASSWORD);
     const minPasswordLength = ctx.context.password.config.minPasswordLength;
     if (password.length < minPasswordLength) {
@@ -79032,7 +79039,7 @@ const deleteUserCallback = createAuthEndpoint("/delete-user/callback", {
 const changeEmail = createAuthEndpoint("/change-email", {
   method: "POST",
   body: object$2({
-    newEmail: email$1().meta({ description: "The new email address to set must be a valid email address" }),
+    newEmail: email$2().meta({ description: "The new email address to set must be a valid email address" }),
     callbackURL: string$3().meta({ description: "The URL to redirect to after email verification" }).optional()
   }),
   use: [sensitiveSessionMiddleware],
@@ -98474,6 +98481,10 @@ async function sendEmail(options) {
   const result = await response2.json();
   console.log(JSON.stringify({ event: "email.sent", id: result.id, to: options.to }));
 }
+const email$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  sendEmail
+}, Symbol.toStringTag, { value: "Module" }));
 let _auth = null;
 function getAuth() {
   if (_auth) return _auth;
@@ -98664,10 +98675,10 @@ async function authHandler(req2, res2) {
     res2.status(500).json({ error: "Authentication request failed" });
   }
 }
-async function handler$M(req2, res2) {
+async function handler$P(req2, res2) {
   await authHandler(req2, res2);
 }
-async function handler$L(req2, res2) {
+async function handler$O(req2, res2) {
   var _a22, _b16;
   const action = req2.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
@@ -98732,11 +98743,11 @@ ${resetUrl}`
   }
   await authHandler(req2, res2);
 }
-async function handler$K(req2, res2) {
+async function handler$N(req2, res2) {
   await authHandler(req2, res2);
 }
 const RATE_LIMITED_ACTIONS = /* @__PURE__ */ new Set(["reset-password", "verify-email", "forget-password"]);
-async function handler$J(req2, res2) {
+async function handler$M(req2, res2) {
   var _a22, _b16;
   const action = req2.params.action ?? "unknown";
   if (RATE_LIMITED_ACTIONS.has(action)) {
@@ -131342,7 +131353,7 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   zodSchema
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
-async function handler$I(req2, res2) {
+async function handler$L(req2, res2) {
   var _a22;
   const messages = (_a22 = req2.body) == null ? void 0 : _a22.messages;
   if (!Array.isArray(messages)) {
@@ -138109,7 +138120,7 @@ function extractMessages(input) {
     content: typeof m2.content === "string" ? m2.content : String(m2.content ?? "")
   })).filter((m2) => ALLOWED_ROLES.has(m2.role) && m2.content.trim().length > 0);
 }
-async function handler$H(req2, res2) {
+async function handler$K(req2, res2) {
   var _a22, _b16;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -138372,7 +138383,7 @@ function buildUserConfirmation(args) {
 function escapeHtml$3(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$G(req2, res2) {
+async function handler$J(req2, res2) {
   const { name: name21, email: email2, website, message: message2, reason, type: type3 } = req2.body;
   const isWaitlist = type3 === "waitlist";
   if (!(email2 == null ? void 0 : email2.trim())) {
@@ -138432,7 +138443,7 @@ async function handler$G(req2, res2) {
 }
 const startedAt = (/* @__PURE__ */ new Date()).toISOString();
 const startedMs = Date.now();
-function handler$F(_req, res2) {
+function handler$I(_req, res2) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
   res2.json({
     status: "ok",
@@ -138444,7 +138455,7 @@ function handler$F(_req, res2) {
     env: process.env.NODE_ENV ?? "unknown"
   });
 }
-function handler$E(_req, res2) {
+function handler$H(_req, res2) {
   let hasKey = false;
   try {
     const raw = getSecret("PAGESPEED_API_KEY");
@@ -138458,7 +138469,7 @@ function handler$E(_req, res2) {
     message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
   });
 }
-async function handler$D(req2, res2) {
+async function handler$G(req2, res2) {
   const { email: email2 } = req2.body;
   if (!email2 || typeof email2 !== "string") {
     return res2.status(400).json({ error: "A valid email address is required." });
@@ -138546,7 +138557,7 @@ View list: https://scanoraai.com/admin/subscribers`
 const STORE_DIR = "/private/scanora";
 const STORE_FILE = path$6.join(STORE_DIR, "notify-queue.jsonl");
 const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$C(req2, res2) {
+async function handler$F(req2, res2) {
   var _a22, _b16;
   try {
     const body = req2.body ?? {};
@@ -138576,7 +138587,7 @@ const SITE_URL$1 = "https://scanoraai.com";
 function escapeHtml$2(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$B(req2, res2) {
+async function handler$E(req2, res2) {
   const { name: name21, email: email2, company, website, message: message2, plan, auditScore } = req2.body;
   if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
     return res2.status(400).json({ error: "Missing required fields: name, email, website." });
@@ -138748,7 +138759,7 @@ function auditToSignal(id, audit) {
   const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
   return { id, title, severity, category, description };
 }
-async function handler$A(req2, res2) {
+async function handler$D(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -157750,7 +157761,7 @@ function verifyWebhookSignature(rawBody2, signature) {
   if (a.length !== b.length) return false;
   return crypto$6.timingSafeEqual(a, b);
 }
-async function handler$z(req2, res2) {
+async function handler$C(req2, res2) {
   try {
     const body = req2.body ?? {};
     const amount = Number(body.amount);
@@ -157937,7 +157948,7 @@ const userSession = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineP
   getCurrentUser,
   requireUser
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$y(req2, res2) {
+async function handler$B(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const body = req2.body ?? {};
   const orderId = String(body.razorpay_order_id ?? "");
@@ -158105,7 +158116,7 @@ function getDefaultData() {
     }
   };
 }
-function handler$x(_req, res2) {
+function handler$A(_req, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   res2.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   try {
@@ -158145,7 +158156,7 @@ async function runSelfAudit() {
   const overall = Math.round(perf * 0.35 + seo * 0.3 + a11y * 0.2 + bp * 0.15);
   return { overall, performance: perf, seo, ux: a11y, design: bp };
 }
-async function handler$w(req2, res2) {
+async function handler$z(req2, res2) {
   var _a22, _b16;
   const secret = getSecret("TRANSPARENCY_REFRESH_SECRET");
   if (!secret) {
@@ -158185,7 +158196,7 @@ async function handler$w(req2, res2) {
   }
 }
 const PLACEHOLDER_RE = /^placeholder/i;
-async function handler$v(req2, res2) {
+async function handler$y(req2, res2) {
   var _a22, _b16;
   const webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
   const sigHeader = req2.headers["x-razorpay-signature"];
@@ -158387,7 +158398,7 @@ function decryptField(value) {
     return "[decryption error]";
   }
 }
-async function handler$u(req2, res2) {
+async function handler$x(req2, res2) {
   try {
     const body = req2.body;
     const razorpayOrderId = typeof body.orderId === "string" ? body.orderId : "";
@@ -158480,7 +158491,7 @@ const STATUS_PROGRESS = {
   delivered: 100,
   refunded: 0
 };
-async function handler$t(req2, res2) {
+async function handler$w(req2, res2) {
   const user2 = await requireUser(req2, res2);
   if (!user2) return;
   try {
@@ -158536,7 +158547,7 @@ async function handler$t(req2, res2) {
     res2.status(500).json({ error: "Failed to load your orders." });
   }
 }
-async function handler$s(req2, res2) {
+async function handler$v(req2, res2) {
   var _a22;
   const u = await requireUser(req2, res2);
   if (!u) return;
@@ -158578,7 +158589,7 @@ async function handler$s(req2, res2) {
     res2.status(500).json({ error: "Failed to load your profile." });
   }
 }
-async function handler$r(req2, res2) {
+async function handler$u(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   try {
@@ -158603,7 +158614,7 @@ async function handler$r(req2, res2) {
     res2.status(500).json({ error: "Failed to update your profile." });
   }
 }
-async function handler$q(req2, res2) {
+async function handler$t(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const body = req2.body ?? {};
@@ -158647,7 +158658,7 @@ async function handler$q(req2, res2) {
     res2.status(500).json({ error: "Failed to delete account." });
   }
 }
-async function handler$p(req2, res2) {
+async function handler$s(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const limit2 = Math.min(100, Math.max(1, Number(req2.query.limit) || 20));
@@ -158705,6 +158716,96 @@ async function handler$p(req2, res2) {
       error: err instanceof Error ? err.message : String(err)
     }));
     res2.status(500).json({ error: "Failed to load your audit history." });
+  }
+}
+async function handler$r(req2, res2) {
+  const u = await requireUser(req2, res2);
+  if (!u) return;
+  try {
+    const rows = await db.select().from(scheduledAudits).where(eq(scheduledAudits.userId, u.userId)).orderBy(desc(scheduledAudits.createdAt));
+    res2.json({ schedules: rows });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "schedules.get.error", error: err instanceof Error ? err.message : String(err) }));
+    res2.status(500).json({ error: "Failed to load schedules." });
+  }
+}
+function nextRunDate(frequency) {
+  const d2 = /* @__PURE__ */ new Date();
+  if (frequency === "weekly") {
+    d2.setDate(d2.getDate() + 7);
+  } else {
+    d2.setMonth(d2.getMonth() + 1);
+  }
+  return d2;
+}
+function isValidUrl(url2) {
+  try {
+    const u = new URL(url2);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+async function handler$q(req2, res2) {
+  const u = await requireUser(req2, res2);
+  if (!u) return;
+  const { url: url2, frequency } = req2.body;
+  if (!url2 || !isValidUrl(url2)) {
+    res2.status(400).json({ error: "Invalid URL." });
+    return;
+  }
+  if (frequency !== "weekly" && frequency !== "monthly") {
+    res2.status(400).json({ error: "frequency must be weekly or monthly." });
+    return;
+  }
+  try {
+    const existing = await db.select({ id: scheduledAudits.id }).from(scheduledAudits).where(and(
+      eq(scheduledAudits.userId, u.userId),
+      eq(scheduledAudits.url, url2),
+      eq(scheduledAudits.active, true)
+    )).limit(1);
+    if (existing.length > 0) {
+      res2.status(409).json({ error: "An active schedule already exists for this URL." });
+      return;
+    }
+    const activeCount = await db.select({ id: scheduledAudits.id }).from(scheduledAudits).where(and(
+      eq(scheduledAudits.userId, u.userId),
+      eq(scheduledAudits.active, true)
+    ));
+    if (activeCount.length >= 5) {
+      res2.status(429).json({ error: "Maximum of 5 active schedules per account." });
+      return;
+    }
+    await db.insert(scheduledAudits).values({
+      userId: u.userId,
+      url: url2.trim(),
+      frequency,
+      active: true,
+      nextRunAt: nextRunDate(frequency)
+    });
+    res2.status(201).json({ ok: true, message: `${frequency === "weekly" ? "Weekly" : "Monthly"} audit scheduled for ${url2}` });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "schedules.post.error", error: err instanceof Error ? err.message : String(err) }));
+    res2.status(500).json({ error: "Failed to create schedule." });
+  }
+}
+async function handler$p(req2, res2) {
+  const u = await requireUser(req2, res2);
+  if (!u) return;
+  const id = Number(req2.params.id);
+  if (!id || isNaN(id)) {
+    res2.status(400).json({ error: "Invalid schedule ID." });
+    return;
+  }
+  try {
+    await db.update(scheduledAudits).set({ active: false }).where(and(
+      eq(scheduledAudits.id, id),
+      eq(scheduledAudits.userId, u.userId)
+    ));
+    res2.json({ ok: true });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "schedules.delete.error", error: err instanceof Error ? err.message : String(err) }));
+    res2.status(500).json({ error: "Failed to delete schedule." });
   }
 }
 function summariseUA(ua) {
@@ -160206,6 +160307,81 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, ONE_DAY_MS).unref();
   }, 6e4).unref();
 }
+async function runDueScheduledAudits() {
+  var _a22;
+  try {
+    const { db: dbInst } = await Promise.resolve().then(() => client);
+    const { scheduledAudits: tbl } = await Promise.resolve().then(() => schema$1);
+    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-ECAgUhrj.js");
+    const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
+    const { buildScheduledAuditEmail } = await import("./bin/scheduled-audit-email-ssGJJIqD.js");
+    const { user: user2 } = await Promise.resolve().then(() => schema$1);
+    const now2 = /* @__PURE__ */ new Date();
+    const due = await dbInst.select().from(tbl).where(and2(eq2(tbl.active, true), lte2(tbl.nextRunAt, now2))).limit(10);
+    for (const schedule of due) {
+      try {
+        const [userRow] = await dbInst.select({ email: user2.email }).from(user2).where(eq2(user2.id, schedule.userId)).limit(1);
+        if (!userRow) continue;
+        const port = process.env.PORT;
+        const base = port ? `http://127.0.0.1:${port}` : "http://localhost:3000";
+        const jobRes = await fetch(`${base}/api/audit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: schedule.url, _scheduledUserId: schedule.userId }),
+          signal: AbortSignal.timeout(3e5)
+        });
+        if (!jobRes.ok) continue;
+        const { jobId } = await jobRes.json();
+        if (!jobId) continue;
+        let report = null;
+        let auditId = "";
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 5e3));
+          const pollRes = await fetch(`${base}/api/audit/${jobId}`);
+          if (!pollRes.ok) continue;
+          const data = await pollRes.json();
+          if (data.status === "done" && data.result) {
+            report = { overallScore: (_a22 = data.result.scores) == null ? void 0 : _a22.overall, signals: data.result.signals };
+            auditId = data.result.id || data.id || jobId;
+            break;
+          }
+          if (data.status === "error") break;
+        }
+        if (!(report == null ? void 0 : report.overallScore)) continue;
+        const nextRun = /* @__PURE__ */ new Date();
+        if (schedule.frequency === "weekly") nextRun.setDate(nextRun.getDate() + 7);
+        else nextRun.setMonth(nextRun.getMonth() + 1);
+        await dbInst.update(tbl).set({
+          lastRunAt: now2,
+          nextRunAt: nextRun,
+          lastScore: report.overallScore,
+          lastAuditId: auditId
+        }).where(eq2(tbl.id, schedule.id));
+        const topIssues = (report.signals ?? []).filter((s2) => s2.severity === "Critical" || s2.severity === "Medium" || s2.severity === "Low").slice(0, 3);
+        const { html: html2, text: text2, subject } = buildScheduledAuditEmail({
+          to: userRow.email,
+          url: schedule.url,
+          frequency: schedule.frequency,
+          score: { current: report.overallScore, previous: schedule.lastScore ?? null },
+          topIssues,
+          reportUrl: `https://scanoraai.com/report/${auditId}`,
+          auditId
+        });
+        await sendEmail2({ to: userRow.email, subject, html: html2, text: text2 });
+        console.log(`[scheduled-audit] Sent report for ${schedule.url} to ${userRow.email}`);
+      } catch (err) {
+        console.warn(`[scheduled-audit] Failed for schedule ${schedule.id}:`, err instanceof Error ? err.message : String(err));
+      }
+    }
+  } catch (err) {
+    console.warn("[scheduled-audit.runner] Error:", err instanceof Error ? err.message : String(err));
+  }
+}
+if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
+  setInterval(() => {
+    void runDueScheduledAudits();
+  }, 60 * 60 * 1e3).unref();
+}
 void getServerLocation();
 const SELF_AUDIT_PATH_ENTRY = "/shared-storage/public/assets/self-audit.json";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1e3;
@@ -160240,26 +160416,26 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, SEVEN_DAYS_MS).unref();
   }, 3e4).unref();
 }
-app.post("/api/analytics", handler$U);
-app.get("/api/audit/:id", handler$S);
-app.post("/api/audit", handler$T);
-app.get("/api/audit/:id/raw", handler$R);
-app.post("/api/site-audit", handler$Q);
+app.post("/api/analytics", handler$X);
+app.get("/api/audit/:id", handler$V);
+app.post("/api/audit", handler$W);
+app.get("/api/audit/:id/raw", handler$U);
+app.post("/api/site-audit", handler$T);
 app.get("/api/site-audit/:jobId", getJobStatus);
-app.get("/api/report/:id", handler$P);
+app.get("/api/report/:id", handler$S);
 app.post("/api/report/email", handler$4);
 app.get("/api/stats/audits", handler$3);
 app.get("/api/badge", handler$2);
 app.get("/api/og", handler$1);
-app.get("/api/audit-diff", handler$O);
-app.post("/api/competitor-benchmark", handler$N);
-app.get("/api/auth/:action", handler$M);
-app.post("/api/auth/:action", handler$L);
-app.get("/api/auth/:action/:detail", handler$K);
-app.post("/api/auth/:action/:detail", handler$J);
-app.post("/api/chat", handler$I);
-app.post("/api/chat/audit", handler$H);
-app.post("/api/contact", handler$G);
+app.get("/api/audit-diff", handler$R);
+app.post("/api/competitor-benchmark", handler$Q);
+app.get("/api/auth/:action", handler$P);
+app.post("/api/auth/:action", handler$O);
+app.get("/api/auth/:action/:detail", handler$N);
+app.post("/api/auth/:action/:detail", handler$M);
+app.post("/api/chat", handler$L);
+app.post("/api/chat/audit", handler$K);
+app.post("/api/contact", handler$J);
 app.get("/dl/deploy.tar.gz", (_req, res2) => {
   const candidates = [
     "/app/scanoraai-deploy.tar.gz",
@@ -160274,23 +160450,26 @@ app.get("/dl/deploy.tar.gz", (_req, res2) => {
   res2.setHeader("Content-Type", "application/gzip");
   res2.sendFile(tarPath);
 });
-app.get("/api/health", handler$F);
-app.get("/api/lighthouse-status", handler$E);
-app.post("/api/newsletter/subscribe", handler$D);
-app.post("/api/notify-when-done", handler$C);
-app.post("/api/rebuild-request", handler$B);
-app.post("/api/scan", handler$A);
-app.post("/api/razorpay/create-order", handler$z);
-app.post("/api/razorpay/verify-payment", handler$y);
-app.get("/api/transparency", handler$x);
-app.post("/api/transparency/refresh", handler$w);
-app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$v);
-app.post("/api/credentials", handler$u);
-app.get("/api/my/orders", handler$t);
-app.get("/api/my/profile", handler$s);
-app.patch("/api/my/profile", handler$r);
-app.delete("/api/my/profile", handler$q);
-app.get("/api/my/audits", handler$p);
+app.get("/api/health", handler$I);
+app.get("/api/lighthouse-status", handler$H);
+app.post("/api/newsletter/subscribe", handler$G);
+app.post("/api/notify-when-done", handler$F);
+app.post("/api/rebuild-request", handler$E);
+app.post("/api/scan", handler$D);
+app.post("/api/razorpay/create-order", handler$C);
+app.post("/api/razorpay/verify-payment", handler$B);
+app.get("/api/transparency", handler$A);
+app.post("/api/transparency/refresh", handler$z);
+app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$y);
+app.post("/api/credentials", handler$x);
+app.get("/api/my/orders", handler$w);
+app.get("/api/my/profile", handler$v);
+app.patch("/api/my/profile", handler$u);
+app.delete("/api/my/profile", handler$t);
+app.get("/api/my/audits", handler$s);
+app.get("/api/schedules", handler$r);
+app.post("/api/schedules", handler$q);
+app.delete("/api/schedules/:id", handler$p);
 app.get("/api/my/sessions", handler$o);
 app.delete("/api/my/sessions/:sessionId", handler$n);
 app.get("/api/admin/orders", handler$m);
@@ -160471,7 +160650,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-CF24d-Ce.js").then((n) => n.ai).then(
+  import("./bin/entry-server-Cqe4tFqK.js").then((n) => n.ai).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
@@ -160604,19 +160783,19 @@ if (shouldServeStatic) {
   }
 }
 export {
-  countDistinct as $,
-  and as A,
+  count as $,
+  aliasedTable as A,
   BaseName as B,
   Column as C,
   DefaultLogger as D,
   ExtraConfigBuilder as E,
   FakePrimitiveParam as F,
-  applyMixins as G,
-  arrayContained as H,
+  aliasedTableColumn as G,
+  applyMixins as H,
   IsAlias as I,
-  arrayContains as J,
-  arrayOverlaps as K,
-  asc as L,
+  arrayContained as J,
+  arrayContains as K,
+  arrayOverlaps as L,
   Many as M,
   Name as N,
   One as O,
@@ -160625,25 +160804,25 @@ export {
   Relation as R,
   SQL as S,
   Table as T,
-  avg as U,
+  asc as U,
   View as V,
   WithSubquery as W,
-  avgDistinct as X,
-  between as Y,
-  bindIfParam as Z,
-  count as _,
-  ColumnAliasProxyHandler as a,
+  avg as X,
+  avgDistinct as Y,
+  between as Z,
+  bindIfParam as _,
+  and as a,
   fetchLighthouseWithRetry as a$,
-  createMany as a0,
-  createOne as a1,
-  createTableRelationsHelpers as a2,
-  desc as a3,
-  entityKind as a4,
-  exists as a5,
-  extractTablesRelationalConfig as a6,
-  fillPlaceholders as a7,
-  getColumnNameAndConfig as a8,
-  getOperators as a9,
+  countDistinct as a0,
+  createMany as a1,
+  createOne as a2,
+  createTableRelationsHelpers as a3,
+  desc as a4,
+  entityKind as a5,
+  exists as a6,
+  extractTablesRelationalConfig as a7,
+  fillPlaceholders as a8,
+  getColumnNameAndConfig as a9,
   mapRelationalRow as aA,
   mapResultRow as aB,
   mapUpdateSet as aC,
@@ -160671,33 +160850,33 @@ export {
   textDecoder as aY,
   fetchLighthouse as aZ,
   probeUrl as a_,
-  getOrderByOperators as aa,
-  getTableColumns as ab,
-  getTableLikeName as ac,
-  getTableName as ad,
-  getTableUniqueName as ae,
-  getViewName as af,
-  getViewSelectedFields as ag,
-  gt as ah,
-  gte as ai,
-  hasOwnEntityKind as aj,
-  haveSameKeys as ak,
-  ilike as al,
-  inArray as am,
-  is2 as an,
-  isConfig as ao,
-  isDriverValueEncoder as ap,
-  isNotNull as aq,
-  isNull$1 as ar,
-  isSQLWrapper as as,
-  isTable as at,
-  isView as au,
-  like as av,
-  lt as aw,
-  lte as ax,
+  getOperators as aa,
+  getOrderByOperators as ab,
+  getTableColumns as ac,
+  getTableLikeName as ad,
+  getTableName as ae,
+  getTableUniqueName as af,
+  getViewName as ag,
+  getViewSelectedFields as ah,
+  gt as ai,
+  gte as aj,
+  hasOwnEntityKind as ak,
+  haveSameKeys as al,
+  ilike as am,
+  inArray as an,
+  is2 as ao,
+  isConfig as ap,
+  isDriverValueEncoder as aq,
+  isNotNull as ar,
+  isNull$1 as as,
+  isSQLWrapper as at,
+  isTable as au,
+  isView as av,
+  like as aw,
+  lt as ax,
   mapColumnsInAliasedSQLToAlias as ay,
   mapColumnsInSQLToAlias as az,
-  ColumnBuilder as b,
+  ColumnAliasProxyHandler as b,
   evaluatePreScanGate as b0,
   generateAuditReport as b1,
   generateAuditId as b2,
@@ -160745,28 +160924,28 @@ export {
   isValidSpanId as by,
   isValidTraceId as bz,
   createKyselyAdapter as c,
-  Columns as d,
+  ColumnBuilder as d,
   app as default,
   eq as e,
-  ConsoleLogWriter as f,
+  Columns as f,
   getKyselyDatabaseType as g,
-  DrizzleError as h,
-  DrizzleQueryError as i,
-  ExtraConfigColumns as j,
+  ConsoleLogWriter as h,
+  DrizzleError as i,
+  DrizzleQueryError as j,
   kyselyAdapter as k,
-  NoopLogger as l,
-  OriginalName as m,
-  Placeholder as n,
-  RelationTableAliasProxyHandler as o,
-  Relations as p,
-  Schema as q,
-  StringChunk as r,
+  lte as l,
+  ExtraConfigColumns as m,
+  NoopLogger as n,
+  OriginalName as o,
+  Placeholder as p,
+  RelationTableAliasProxyHandler as q,
+  Relations as r,
   sql$1 as s,
-  Subquery as t,
-  TableAliasProxyHandler as u,
-  TransactionRollbackError as v,
-  ViewBaseConfig as w,
-  aliasedRelation as x,
-  aliasedTable as y,
-  aliasedTableColumn as z
+  Schema as t,
+  StringChunk as u,
+  Subquery as v,
+  TableAliasProxyHandler as w,
+  TransactionRollbackError as x,
+  ViewBaseConfig as y,
+  aliasedRelation as z
 };

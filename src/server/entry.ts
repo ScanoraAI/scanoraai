@@ -43,6 +43,9 @@ import my_profile_get from "./api/my/profile/GET";
 import my_profile_patch from "./api/my/profile/PATCH";
 import my_profile_delete from "./api/my/profile/DELETE";
 import my_audits_get from "./api/my/audits/GET";
+import schedules_get from "./api/schedules/GET";
+import schedules_post from "./api/schedules/POST";
+import schedules_delete from "./api/schedules/id/DELETE";
 import my_sessions_get from "./api/my/sessions/GET";
 import my_sessions_delete from "./api/my/sessions/[sessionId]/DELETE";
 import admin_orders_get from "./api/admin/orders/GET";
@@ -213,6 +216,110 @@ if (process.env.NODE_ENV === 'production' || !!process.env.PORT) {
   }, 60_000).unref();
 }
 
+// ─── Scheduled audit runner ──────────────────────────────────────────────────
+// Checks every hour for due scheduled audits and runs them, then emails results.
+async function runDueScheduledAudits(): Promise<void> {
+  try {
+    const { db: dbInst } = await import('./db/client.js');
+    const { scheduledAudits: tbl } = await import('./db/schema.js');
+    const { lte, eq, and } = await import('drizzle-orm');
+    const { sendEmail } = await import('./email.js');
+    const { buildScheduledAuditEmail } = await import('./scheduled-audit-email.js');
+    const { user } = await import('./db/schema.js');
+
+    const now = new Date();
+    const due = await dbInst
+      .select()
+      .from(tbl)
+      .where(and(eq(tbl.active, true), lte(tbl.nextRunAt, now)))
+      .limit(10); // process max 10 per tick to avoid overloading PSI
+
+    for (const schedule of due) {
+      try {
+        // Fetch user email
+        const [userRow] = await dbInst
+          .select({ email: user.email })
+          .from(user)
+          .where(eq(user.id, schedule.userId))
+          .limit(1);
+        if (!userRow) continue;
+
+        // Run the audit via internal HTTP
+        const port = process.env.PORT;
+        const base = port ? `http://127.0.0.1:${port}` : 'http://localhost:3000';
+        const jobRes = await fetch(`${base}/api/audit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: schedule.url, _scheduledUserId: schedule.userId }),
+          signal: AbortSignal.timeout(300_000),
+        });
+        if (!jobRes.ok) continue;
+        const { jobId } = await jobRes.json() as { jobId?: string };
+        if (!jobId) continue;
+
+        // Poll for completion (max 5 min)
+        let report: { overallScore?: number; signals?: Array<{ title: string; severity: string; category: string }> } | null = null;
+        let auditId = '';
+        for (let i = 0; i < 60; i++) {
+          await new Promise(r => setTimeout(r, 5000));
+          const pollRes = await fetch(`${base}/api/audit/${jobId}`);
+          if (!pollRes.ok) continue;
+          const data = await pollRes.json() as { status: string; result?: { scores?: { overall?: number }; signals?: unknown[]; id?: string }; id?: string };
+          if (data.status === 'done' && data.result) {
+            report = { overallScore: data.result.scores?.overall, signals: data.result.signals as Array<{ title: string; severity: string; category: string }> };
+            auditId = (data.result.id as string) || (data.id as string) || jobId;
+            break;
+          }
+          if (data.status === 'error') break;
+        }
+
+        if (!report?.overallScore) continue;
+
+        // Calculate next run date
+        const nextRun = new Date();
+        if (schedule.frequency === 'weekly') nextRun.setDate(nextRun.getDate() + 7);
+        else nextRun.setMonth(nextRun.getMonth() + 1);
+
+        // Update schedule record
+        await dbInst.update(tbl).set({
+          lastRunAt:   now,
+          nextRunAt:   nextRun,
+          lastScore:   report.overallScore,
+          lastAuditId: auditId,
+        }).where(eq(tbl.id, schedule.id));
+
+        // Send email
+        const topIssues = (report.signals ?? [])
+          .filter((s): s is { title: string; severity: 'Critical' | 'Medium' | 'Low'; category: string } =>
+            s.severity === 'Critical' || s.severity === 'Medium' || s.severity === 'Low')
+          .slice(0, 3);
+
+        const { html, text, subject } = buildScheduledAuditEmail({
+          to:         userRow.email,
+          url:        schedule.url,
+          frequency:  schedule.frequency as 'weekly' | 'monthly',
+          score:      { current: report.overallScore, previous: schedule.lastScore ?? null },
+          topIssues,
+          reportUrl:  `https://scanoraai.com/report/${auditId}`,
+          auditId,
+        });
+
+        await sendEmail({ to: userRow.email, subject, html, text });
+        console.log(`[scheduled-audit] Sent report for ${schedule.url} to ${userRow.email}`);
+      } catch (err) {
+        console.warn(`[scheduled-audit] Failed for schedule ${schedule.id}:`, err instanceof Error ? err.message : String(err));
+      }
+    }
+  } catch (err) {
+    console.warn('[scheduled-audit.runner] Error:', err instanceof Error ? err.message : String(err));
+  }
+}
+
+if (process.env.NODE_ENV === 'production' || !!process.env.PORT) {
+  // Check for due scheduled audits every hour
+  setInterval(() => { void runDueScheduledAudits(); }, 60 * 60 * 1000).unref();
+}
+
 // Warm the server-location cache at boot so the first audit doesn't pay
 // the geolocation API latency. Failures are swallowed inside the helper —
 // it falls back to "Unknown location" rather than blocking startup.
@@ -325,6 +432,9 @@ app.get("/api/my/profile", my_profile_get);
 app.patch("/api/my/profile", my_profile_patch);
 app.delete("/api/my/profile", my_profile_delete);
 app.get("/api/my/audits", my_audits_get);
+app.get("/api/schedules", schedules_get);
+app.post("/api/schedules", schedules_post);
+app.delete("/api/schedules/:id", schedules_delete);
 app.get("/api/my/sessions", my_sessions_get);
 app.delete("/api/my/sessions/:sessionId", my_sessions_delete);
 // Admin orders panel (requires admin session)
