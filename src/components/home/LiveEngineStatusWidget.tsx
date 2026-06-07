@@ -37,6 +37,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
   const [showSkeleton, setShowSkeleton] = useState(false);
   const [lastAuditSec, setLastAuditSec] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
+  const [auditTotal, setAuditTotal] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,13 +64,25 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       } catch { /* non-critical */ }
     }
 
+    // Fetch total audit count
+    async function fetchAuditTotal() {
+      try {
+        const res = await fetch('/api/stats/audits', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json() as { total: number };
+        if (!cancelled) setAuditTotal(data.total);
+      } catch { /* non-critical */ }
+    }
+
     fetchHealth();
     fetchLastAudit();
+    fetchAuditTotal();
 
     // Refresh every 30s
     const interval = setInterval(() => {
       fetchHealth();
       fetchLastAudit();
+      fetchAuditTotal();
       setTick(t => t + 1);
     }, 30_000);
 
@@ -130,6 +143,17 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+
+        {/* Audit count */}
+        {auditTotal !== null && (
+          <>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono"
+              style={{ color: 'rgba(148,163,184,0.6)' }}>
+              {auditTotal.toLocaleString()} audits run
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+          </>
+        )}
 
         {/* Sources */}
         <span className="inline-flex items-center gap-1 text-[10px] font-mono"
