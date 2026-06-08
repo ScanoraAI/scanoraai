@@ -70,12 +70,11 @@ echo "────────────────────────�
 # ══════════════════════════════════════════════════════════════════════════════
 section "1. Core Pages"
 # ══════════════════════════════════════════════════════════════════════════════
-for path in "/pricing" "/about" "/contact" "/methodology" "/transparency" \
+for path in "/" "/pricing" "/about" "/contact" "/methodology" "/transparency" \
             "/privacy" "/terms" "/guarantee" "/reliability" \
             "/forgot-password" "/reset-password"; do
   check_page "$path" "$BASE$path" 200
 done
-check_page "/" "$BASE/" 200
 # SPA catch-all intentionally returns 200 for unknown routes (client renders 404)
 code=$(http_code "$BASE/404-test-page")
 if [ "$code" = "200" ]; then
@@ -163,9 +162,15 @@ WRONG_RESP=$(json_post "$BASE/api/auth/sign-in/email" \
   -d "{\"email\":\"nouser_$(date +%s)@devnull.invalid\",\"password\":\"wrongpass\"}")
 WRONG_CODE=$(echo "$WRONG_RESP" | python3 -c \
   "import sys,json; d=json.load(sys.stdin); print(d.get('code',''))" 2>/dev/null)
-[ "$WRONG_CODE" = "INVALID_EMAIL_OR_PASSWORD" ] \
-  && pass "Wrong password rejected correctly" \
-  || fail "Wrong password — unexpected response: $WRONG_RESP"
+WRONG_MSG=$(echo "$WRONG_RESP" | python3 -c \
+  "import sys,json; d=json.load(sys.stdin); print(d.get('message',''))" 2>/dev/null)
+if [ "$WRONG_CODE" = "INVALID_EMAIL_OR_PASSWORD" ]; then
+  pass "Wrong password rejected correctly"
+elif echo "$WRONG_MSG" | grep -qi "too many\|rate"; then
+  warn "Wrong password test rate-limited (auth rate limiter working)"
+else
+  fail "Wrong password — unexpected response: $WRONG_RESP"
+fi
 
 # ══════════════════════════════════════════════════════════════════════════════
 section "5. Auth — Forgot Password & Email Verification"
@@ -289,7 +294,7 @@ if [ -n "$JOB_ID" ]; then
   if [ "$AUDIT_STATUS" = "done" ]; then
     pass "Audit completed successfully"
     AUDIT_ID=$(echo "$STATUS_RESP" | python3 -c \
-      "import sys,json; d=json.load(sys.stdin); print(d.get('report',{}).get('auditId',''))" 2>/dev/null)
+      "import sys,json; d=json.load(sys.stdin); print(d.get('auditId','') or d.get('report',{}).get('auditId','') or d.get('id',''))" 2>/dev/null)
     if [ -n "$AUDIT_ID" ]; then
       pass "Audit has auditId: $AUDIT_ID"
       REPORT_CODE=$(http_code "$BASE/api/report/$AUDIT_ID")
