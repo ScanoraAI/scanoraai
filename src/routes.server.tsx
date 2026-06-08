@@ -34,6 +34,9 @@ import CredentialsPage     from './pages/credentials';
 import MyOrdersPage        from './pages/my-orders';
 import ProfilePage         from './pages/profile';
 import AdminIndexPage      from './pages/admin/index';
+import BlogIndexPage       from './pages/blog/index';
+import BlogPostPage        from './pages/blog/post';
+
 import AdminOrdersPage     from './pages/admin/orders';
 import AdminUsersPage      from './pages/admin/users';
 import AdminAuditLogPage   from './pages/admin/audit-log';
@@ -126,5 +129,7 @@ export const routes: RouteObject[] = [
   { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
   { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
   { path: '/self-audit',          element: <SelfAuditPage />,         errorElement: <RouteError /> },
+  { path: '/blog',           element: <BlogIndexPage />,         errorElement: <RouteError /> },
+  { path: '/blog/:slug',     element: <BlogPostPage />,          errorElement: <RouteError /> },
   { path: '*',                    element: <NotFoundPage />,          errorElement: <RouteError /> },
 ];
