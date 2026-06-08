@@ -95,6 +95,35 @@ export function getAuth() {
         }
       },
       resetPasswordTokenExpiresIn: 3600,
+      requireEmailVerification: false,   // don't block sign-in, just show banner
+      sendVerificationEmail: async ({ user, url }: { user: { email: string }, url: string }) => {
+        try {
+          const { sendEmail } = await import('../../server/email.js');
+          await sendEmail({
+            to: user.email,
+            replyTo: 'admin@scanoraai.com',
+            subject: 'Verify your ScanoraAI email address',
+            html: `
+              <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
+                <h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Verify your email</h1>
+                <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">
+                  Click the button below to confirm your ScanoraAI email address.
+                  This link expires in 24 hours.
+                </p>
+                <a href="${url}" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">
+                  Verify email →
+                </a>
+                <p style="font-size:13px;color:#64748b;margin:20px 0 0">
+                  If you didn't create a ScanoraAI account, you can safely ignore this email.
+                </p>
+              </div>
+            `,
+            text: `Click this link to verify your ScanoraAI email address:\n${url}\n\nIf you didn't create an account, ignore this email.`,
+          });
+        } catch (err) {
+          console.error('Verification email error:', String(err));
+        }
+      },
       onPasswordReset: async ({ user }: { user: { email: string; name?: string | null } }) => {
         try {
           await sendEmail({
