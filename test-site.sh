@@ -9,7 +9,7 @@ ADMIN_EMAIL="admin@scanoraai.com"
 ADMIN_PASS="Naami@3952"
 USER_EMAIL="imaandanish@outlook.com"
 USER_PASS="Danger@11"
-TEST_URL="https://example.com"
+TEST_URL="https://scanoraai.com"
 
 # Temp cookie jars — cleaned up on exit
 ADMIN_JAR=$(mktemp /tmp/scanora-admin-XXXXXX.txt)
@@ -70,11 +70,12 @@ echo "────────────────────────�
 # ══════════════════════════════════════════════════════════════════════════════
 section "1. Core Pages"
 # ══════════════════════════════════════════════════════════════════════════════
-for path in "/" "/pricing" "/about" "/contact" "/methodology" "/transparency" \
+for path in "/pricing" "/about" "/contact" "/methodology" "/transparency" \
             "/privacy" "/terms" "/guarantee" "/reliability" \
             "/forgot-password" "/reset-password"; do
   check_page "$path" "$BASE$path" 200
 done
+check_page "/" "$BASE/" 200
 # SPA catch-all intentionally returns 200 for unknown routes (client renders 404)
 code=$(http_code "$BASE/404-test-page")
 if [ "$code" = "200" ]; then
@@ -159,7 +160,7 @@ USER_ID=$(echo "$USER_RESP" | python3 -c \
 
 # Wrong password
 WRONG_RESP=$(json_post "$BASE/api/auth/sign-in/email" \
-  -d '{"email":"nobody@example.com","password":"wrongpass"}')
+  -d "{\"email\":\"nouser_$(date +%s)@devnull.invalid\",\"password\":\"wrongpass\"}")
 WRONG_CODE=$(echo "$WRONG_RESP" | python3 -c \
   "import sys,json; d=json.load(sys.stdin); print(d.get('code',''))" 2>/dev/null)
 [ "$WRONG_CODE" = "INVALID_EMAIL_OR_PASSWORD" ] \
