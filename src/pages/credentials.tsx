@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
 import { Lock, Server, Globe, Key, CheckCircle, AlertCircle, Eye, EyeOff, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';

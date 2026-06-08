@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   CheckCircle2, Minus, Zap, ArrowRight, Shield,
   Sparkles, BarChart2, Wrench, HeartHandshake, ChevronDown,

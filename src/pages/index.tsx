@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, useInView, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight, CheckCircle, Eye,
   Clock, Shield, Zap, Rocket, Globe,

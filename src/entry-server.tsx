@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
-import { HelmetProvider } from '@dr.pogodin/react-helmet';
-import type { HelmetServerState } from '@dr.pogodin/react-helmet';
+import { HelmetProvider } from 'react-helmet-async';
+import type { HelmetServerState } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CartProvider } from './contexts/cart-context';
 import {
@@ -68,7 +68,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   }
 
   const router = createStaticRouter(routeTree, context);
-  let helmetState: HelmetServerState | undefined;
+  const helmetContext: { helmet?: any } = {};
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -84,7 +84,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   const html = renderToString(
     <StrictMode>
       <SSRHostProvider host={host}>
-        <HelmetProvider onServerState={(s) => { helmetState = s; }}>
+        <HelmetProvider context={helmetContext}>
           <QueryClientProvider client={queryClient}>
             <CartProvider>
               <StaticRouterProvider router={router} context={context} />
@@ -95,7 +95,7 @@ export async function render(url: string, host: string | null = null): Promise<R
     </StrictMode>
   );
 
-  const h = helmetState;
+  const h = helmetContext.helmet;
   const head = h
     ? [
         h.title?.toString() ?? '',

@@ -1,4 +1,4 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { type ReactElement } from 'react';
 import { ScrollRestoration } from 'react-router-dom';
 

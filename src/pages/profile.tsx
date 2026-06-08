@@ -6,7 +6,7 @@
  * Email is read-only because it's the BetterAuth identity key.
  */
 import { useEffect, useState } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
 import {
   User as UserIcon, Mail, ShieldCheck, Crown, Calendar, Package,

@@ -12,7 +12,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { HelmetProvider, type HelmetServerState } from '@dr.pogodin/react-helmet';
+import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { StrictMode, type ReactNode } from 'react';
 import RootLayout from '@/layouts/RootLayout';

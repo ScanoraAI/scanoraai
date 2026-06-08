@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useInView } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, AlertTriangle,
   Zap, Globe, Clock, Smartphone, TrendingUp,

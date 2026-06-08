@@ -1,4 +1,4 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Shield, CheckCircle2, RefreshCw, Clock, ArrowRight, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
