@@ -68,7 +68,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   }
 
   const router = createStaticRouter(routeTree, context);
-  const helmetContext: { helmet?: HelmetServerState } = {};
+  let helmetState: HelmetServerState | undefined;
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -84,7 +84,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   const html = renderToString(
     <StrictMode>
       <SSRHostProvider host={host}>
-        <HelmetProvider context={helmetContext}>
+        <HelmetProvider onServerState={(s) => { helmetState = s; }}>
           <QueryClientProvider client={queryClient}>
             <CartProvider>
               <StaticRouterProvider router={router} context={context} />
@@ -95,7 +95,7 @@ export async function render(url: string, host: string | null = null): Promise<R
     </StrictMode>
   );
 
-  const h = helmetContext.helmet;
+  const h = helmetState;
   const head = h
     ? [
         h.title?.toString() ?? '',
