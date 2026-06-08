@@ -31,7 +31,7 @@ section() { echo -e "\n${CYAN}${BOLD}▶ $1${NC}"; }
 # http_code URL [extra curl args...]
 http_code() {
   local url="$1"; shift
-  curl -s -o /dev/null -w "%{http_code}" "$url" "$@"
+  curl -s -o /dev/null -w "%{http_code}" "$url" "$@" | tr -d '\r'
 }
 
 # json_post URL [extra curl args...]
@@ -45,9 +45,11 @@ json_post() {
 check_page() {
   local label="$1" url="$2" expected="${3:-200}"
   local code; code=$(http_code "$url")
-  [ "$code" = "$expected" ] \
-    && pass "$label ($code)" \
-    || fail "$label — expected $expected, got $code"
+  if [ "$code" = "$expected" ]; then
+    pass "$label ($code)"
+  else
+    fail "$label — expected $expected, got $code"
+  fi
 }
 
 # Sign in with cookie jar; sets USER_ID as side-effect for user login
