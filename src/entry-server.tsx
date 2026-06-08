@@ -107,5 +107,13 @@ export async function render(url: string, host: string | null = null): Promise<R
         .join('\n')
     : '';
 
-  return { html, head, status: context.statusCode ?? 200 };
+  // react-helmet-async v3 SSR emits all Helmet instances (RootLayout default +
+  // per-page override) as separate tags. Keep only the last <title> so crawlers
+  // and browsers don't see duplicates.
+  const dedupedHead = head.replace(/<title[^>]*>[^<]*<\/title>\s*/g, (match, _offset, str) => {
+    const lastIndex = str.lastIndexOf(match);
+    return _offset === lastIndex ? match : '';
+  });
+
+  return { html, head: dedupedHead, status: context.statusCode ?? 200 };
 }
