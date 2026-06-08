@@ -42784,27 +42784,21 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-var hasRequiredField_flags;
-function requireField_flags() {
-  if (hasRequiredField_flags) return field_flags;
-  hasRequiredField_flags = 1;
-  field_flags.NOT_NULL = 1;
-  field_flags.PRI_KEY = 2;
-  field_flags.UNIQUE_KEY = 4;
-  field_flags.MULTIPLE_KEY = 8;
-  field_flags.BLOB = 16;
-  field_flags.UNSIGNED = 32;
-  field_flags.ZEROFILL = 64;
-  field_flags.BINARY = 128;
-  field_flags.ENUM = 256;
-  field_flags.AUTO_INCREMENT = 512;
-  field_flags.TIMESTAMP = 1024;
-  field_flags.SET = 2048;
-  field_flags.NO_DEFAULT_VALUE = 4096;
-  field_flags.ON_UPDATE_NOW = 8192;
-  field_flags.NUM = 32768;
-  return field_flags;
-}
+field_flags.NOT_NULL = 1;
+field_flags.PRI_KEY = 2;
+field_flags.UNIQUE_KEY = 4;
+field_flags.MULTIPLE_KEY = 8;
+field_flags.BLOB = 16;
+field_flags.UNSIGNED = 32;
+field_flags.ZEROFILL = 64;
+field_flags.BINARY = 128;
+field_flags.ENUM = 256;
+field_flags.AUTO_INCREMENT = 512;
+field_flags.TIMESTAMP = 1024;
+field_flags.SET = 2048;
+field_flags.NO_DEFAULT_VALUE = 4096;
+field_flags.ON_UPDATE_NOW = 8192;
+field_flags.NUM = 32768;
 const Packet$d = packet;
 const StringParser$2 = string$5;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42868,7 +42862,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = requireField_flags();
+    const fiedFlags = field_flags;
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45696,7 +45690,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$9 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = requireField_flags();
+const FieldFlags$1 = field_flags;
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45885,7 +45879,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = requireField_flags();
+const FieldFlags = field_flags;
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -98567,8 +98561,24 @@ ${url2}`
         }
       },
       resetPasswordTokenExpiresIn: 3600,
-      requireEmailVerification: false,
-      // don't block sign-in, just show banner
+      onPasswordReset: async ({ user: user2 }) => {
+        try {
+          await sendEmail({
+            to: user2.email,
+            replyTo: "admin@scanoraai.com",
+            subject: "Your ScanoraAI password has been reset",
+            html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px"><h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Password reset successful</h1><p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Your password has been successfully reset. If you did not make this change, please contact us immediately.</p><a href="https://scanoraai.com/login" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Sign in →</a></div>`,
+            text: "Your ScanoraAI password has been successfully reset."
+          });
+        } catch (err) {
+          console.error("Password reset confirmation email error:", String(err));
+        }
+      }
+    },
+    emailVerification: {
+      sendOnSignUp: false,
+      // don't auto-send on every registration
+      autoSignInAfterVerification: false,
       sendVerificationEmail: async ({ user: user2, url: url2 }) => {
         try {
           const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
@@ -98598,19 +98608,6 @@ If you didn't create an account, ignore this email.`
           });
         } catch (err) {
           console.error("Verification email error:", String(err));
-        }
-      },
-      onPasswordReset: async ({ user: user2 }) => {
-        try {
-          await sendEmail({
-            to: user2.email,
-            replyTo: "admin@scanoraai.com",
-            subject: "Your ScanoraAI password has been reset",
-            html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px"><h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Password reset successful</h1><p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Your password has been successfully reset. If you did not make this change, please contact us immediately.</p><a href="https://scanoraai.com/login" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Sign in →</a></div>`,
-            text: "Your ScanoraAI password has been successfully reset."
-          });
-        } catch (err) {
-          console.error("Password reset confirmation email error:", String(err));
         }
       }
     },

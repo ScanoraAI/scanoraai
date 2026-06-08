@@ -95,7 +95,25 @@ export function getAuth() {
         }
       },
       resetPasswordTokenExpiresIn: 3600,
-      requireEmailVerification: false,   // don't block sign-in, just show banner
+
+      onPasswordReset: async ({ user }: { user: { email: string; name?: string | null } }) => {
+        try {
+          await sendEmail({
+            to: user.email,
+            replyTo: "admin@scanoraai.com",
+            subject: "Your ScanoraAI password has been reset",
+            html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px"><h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Password reset successful</h1><p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Your password has been successfully reset. If you did not make this change, please contact us immediately.</p><a href="https://scanoraai.com/login" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Sign in →</a></div>`,
+            text: "Your ScanoraAI password has been successfully reset.",
+          });
+        } catch (err) {
+          console.error("Password reset confirmation email error:", String(err));
+        }
+      },
+    },
+
+    emailVerification: {
+      sendOnSignUp: false,          // don't auto-send on every registration
+      autoSignInAfterVerification: false,
       sendVerificationEmail: async ({ user, url }: { user: { email: string }, url: string }) => {
         try {
           const { sendEmail } = await import('../../server/email.js');
@@ -124,22 +142,9 @@ export function getAuth() {
           console.error('Verification email error:', String(err));
         }
       },
-      onPasswordReset: async ({ user }: { user: { email: string; name?: string | null } }) => {
-        try {
-          await sendEmail({
-            to: user.email,
-            replyTo: "admin@scanoraai.com",
-            subject: "Your ScanoraAI password has been reset",
-            html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px"><h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">Password reset successful</h1><p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">Your password has been successfully reset. If you did not make this change, please contact us immediately.</p><a href="https://scanoraai.com/login" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">Sign in →</a></div>`,
-            text: "Your ScanoraAI password has been successfully reset.",
-          });
-        } catch (err) {
-          console.error("Password reset confirmation email error:", String(err));
-        }
-      },
     },
 
-    databaseHooks: {
+        databaseHooks: {
       user: {
         create: {
           after: async (newUser: { id: string; email: string; name?: string | null }) => {
