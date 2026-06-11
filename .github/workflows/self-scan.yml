@@ -1,0 +1,144 @@
+name: Self-Scan Quality Gate
+
+on:
+  # Runs automatically after a successful deployment to production.
+  # Wire this to your deployment workflow via `workflow_run`, or call it
+  # from your deployment step as: `gh workflow run self-scan.yml`
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'URL to audit (defaults to production)'
+        required: false
+        default: 'https://scanoraai.com'
+      min_score:
+        description: 'Minimum overall score to pass (default 95)'
+        required: false
+        default: '95'
+
+  # Automatically chain after the CI build succeeds on main
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  self-scan:
+    name: ScanoraAI Self-Audit Gate
+    runs-on: ubuntu-latest
+    # Only run the self-scan when CI itself passed
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+
+    steps:
+      - name: Set variables
+        id: vars
+        run: |
+          TARGET="${{ github.event.inputs.target_url || 'https://scanoraai.com' }}"
+          MIN="${{ github.event.inputs.min_score || '95' }}"
+          echo "target=$TARGET" >> $GITHUB_OUTPUT
+          echo "min_score=$MIN"  >> $GITHUB_OUTPUT
+
+      - name: Trigger audit via ScanoraAI API
+        id: audit
+        run: |
+          echo "Triggering audit for ${{ steps.vars.outputs.target }}..."
+
+          RESPONSE=$(curl -sS -X POST \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
+            -d '{"url": "${{ steps.vars.outputs.target }}", "mode": "full", "source": "ci-self-scan"}' \
+            "${{ steps.vars.outputs.target }}/api/audit/start")
+
+          echo "Start response: $RESPONSE"
+          AUDIT_ID=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('auditId',''))")
+
+          if [ -z "$AUDIT_ID" ]; then
+            echo "::error::Failed to start audit — no auditId returned."
+            exit 1
+          fi
+
+          echo "audit_id=$AUDIT_ID" >> $GITHUB_OUTPUT
+          echo "Started audit: $AUDIT_ID"
+
+      - name: Poll for audit completion (max 10 minutes)
+        id: poll
+        run: |
+          AUDIT_ID="${{ steps.audit.outputs.audit_id }}"
+          TARGET="${{ steps.vars.outputs.target }}"
+          MAX_WAIT=600  # 10 minutes
+          ELAPSED=0
+          INTERVAL=15
+
+          while [ $ELAPSED -lt $MAX_WAIT ]; do
+            STATUS_RESP=$(curl -sS \
+              -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
+              "$TARGET/api/audit/$AUDIT_ID/status")
+
+            STATUS=$(echo "$STATUS_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('status',''))")
+            echo "[$ELAPSED s] Status: $STATUS"
+
+            if [ "$STATUS" = "complete" ] || [ "$STATUS" = "done" ]; then
+              SCORE=$(echo "$STATUS_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('overallScore', d.get('score', 0)))")
+              echo "overall_score=$SCORE" >> $GITHUB_OUTPUT
+              echo "Audit complete. Overall score: $SCORE"
+              break
+            fi
+
+            if [ "$STATUS" = "error" ] || [ "$STATUS" = "failed" ]; then
+              echo "::error::Audit failed with status: $STATUS"
+              exit 1
+            fi
+
+            sleep $INTERVAL
+            ELAPSED=$((ELAPSED + INTERVAL))
+          done
+
+          if [ $ELAPSED -ge $MAX_WAIT ]; then
+            echo "::error::Audit timed out after ${MAX_WAIT}s"
+            exit 1
+          fi
+
+      - name: Enforce minimum score
+        run: |
+          SCORE="${{ steps.poll.outputs.overall_score }}"
+          MIN="${{ steps.vars.outputs.min_score }}"
+
+          echo "Overall score: $SCORE / 100"
+          echo "Required minimum: $MIN"
+
+          # Use python for float comparison
+          python3 -c "
+import sys
+score = float('$SCORE')
+min_score = float('$MIN')
+if score < min_score:
+    print(f'FAIL: Score {score} is below the required minimum of {min_score}.')
+    print('We require our own site to score at least {min_score}/100 on our own engine.')
+    print('This is our strongest marketing proof point — do not ship below this bar.')
+    sys.exit(1)
+else:
+    print(f'PASS: Score {score} >= {min_score}. Ship it!')
+"
+
+      - name: Post score badge comment on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const score = '${{ steps.poll.outputs.overall_score }}';
+            const passed = parseFloat(score) >= parseFloat('${{ steps.vars.outputs.min_score }}');
+            const emoji = passed ? '✅' : '❌';
+            const body = `## ${emoji} ScanoraAI Self-Scan Result\n\n` +
+              `| Metric | Value |\n|--------|-------|\n` +
+              `| Overall Score | **${score}/100** |\n` +
+              `| Minimum Required | ${{ steps.vars.outputs.min_score }} |\n` +
+              `| Target URL | ${{ steps.vars.outputs.target }} |\n` +
+              `| Status | ${passed ? '✅ PASSED' : '❌ FAILED — fix before merging'} |\n\n` +
+              `> Scan yourself at [scanoraai.com](https://scanoraai.com)`;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
