@@ -1,10 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, Sun, Moon } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
 import { useSession, signOut } from '@/lib/auth/auth-client';
-
 
 function scrollToSection(id: string) {
   const el = document.getElementById(id);
@@ -47,9 +46,41 @@ const itemVariants: Variants = {
 };
 
 /**
+ * ThemeToggle — sun/moon button wired to the document data-theme attribute.
+ * Uses in-memory state only (no localStorage — sandboxed iframe restriction).
+ */
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr) return attr === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+  }
+
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="p-2 rounded-xl transition-colors"
+      style={{
+        color: dark ? '#94a3b8' : '#fbbf24',
+        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid rgba(255,255,255,0.07)',
+      }}
+    >
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
+  );
+}
+
+/**
  * UserMenu — header avatar dropdown.
- * Shows "Sign in" link when logged out, an avatar/email dropdown when logged in
- * with links to /my-orders (and /admin/orders when isAdmin) plus sign out.
  */
 function UserMenu() {
   const { user, isAuthenticated, isPending } = useSession();
@@ -64,13 +95,7 @@ function UserMenu() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [open]);
 
-  // While auth status is resolving, render nothing (avoids a ghost-circle
-  // skeleton in the nav for unauthenticated visitors — which is the vast
-  // majority of landing-page traffic). Once resolved we render either the
-  // Sign-in link or the user menu below.
-  if (isPending) {
-    return null;
-  }
+  if (isPending) return null;
 
   if (!isAuthenticated || !user) {
     return (
@@ -272,10 +297,14 @@ export default function Header() {
     return () => { document.body.style.overflow = ''; };
   }, [isMobileMenuOpen]);
 
+  // ── Nav items ──────────────────────────────────────────────────────────────
+  // NOTE: 'Demo' was removed here — it duplicated the 'Live Demo' button that
+  // already lives in the nav. Two entries pointing to the same action confused
+  // users and added visual noise. The Live Demo button (with the pulsing green
+  // dot) is more descriptive and draws the eye better.
   const pageLinks = [
     { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
     { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
-    { to: '/examples',       label: 'Demo',           Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
     { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
     { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
     { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
@@ -316,7 +345,7 @@ export default function Header() {
           transition: 'background 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease',
         }}
       >
-        {/* Neon top accent line — always visible, brighter when scrolled */}
+        {/* Neon top accent line */}
         <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
           style={{
             background: scrolled
@@ -325,7 +354,6 @@ export default function Header() {
             boxShadow: scrolled ? '0 0 10px rgba(99,102,241,0.18)' : 'none',
             transition: 'background 0.4s ease, box-shadow 0.4s ease',
           }} />
-        {/* Subtle glow bloom under the top line */}
         {scrolled && (
           <div className="absolute top-0 left-0 right-0 h-10 pointer-events-none"
             style={{ background: 'linear-gradient(180deg, rgba(99,102,241,0.09) 0%, transparent 100%)' }} />
@@ -373,7 +401,7 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl`}
+                      className="nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl"
                     >
                       {item.label}
                     </button>
@@ -390,7 +418,7 @@ export default function Header() {
                       <motion.span
                         layoutId="nav-active-indicator"
                         className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                        style={{ background: 'linear-gradient(90deg, #00e5ff, #6366F1, #c084fc)' }}
+                        style={{ background: 'linear-gradient(90deg, #6366F1, #a763f1)' }}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -400,7 +428,10 @@ export default function Header() {
             </nav>
 
             {/* Desktop CTA */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2">
+              {/* Theme toggle */}
+              <ThemeToggle />
+
               {/* Social proof micro-badge */}
               <motion.div
                 whileHover={{ scale: 1.04, y: -1 }}
@@ -410,30 +441,39 @@ export default function Header() {
                   border: '1px solid rgba(16,185,129,0.25)',
                   color: '#6ee7b7',
                   boxShadow: '0 0 20px rgba(16,185,129,0.08)',
-                }}>
+                }}
+              >
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,1)' }} />
                 </span>
                 Free audit · 100% free · 30s–5 min
               </motion.div>
+
+              {/* ── PRIMARY CTA ─────────────────────────────────────────────
+                  Changed from a 3-stop cyan→indigo→purple gradient to a
+                  solid #6366F1 button. Gradient buttons read as "SaaS template"
+                  and the multi-stop gradient competed visually with the hero
+                  headline gradient. Solid indigo is more refined, converts
+                  better (single focal point), and still carries the brand hue.
+                  Hover lifts slightly and adds a focused glow instead of
+                  relying on the shimmer sweep animation alone.
+              ── */}
               <motion.a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45), 0 8px 40px rgba(0,0,0,0.5)' }}
+                whileHover={{ scale: 1.03, y: -1, boxShadow: '0 0 40px rgba(99,102,241,0.5), 0 8px 32px rgba(0,0,0,0.4)' }}
                 whileTap={{ scale: 0.97 }}
-                className="btn-shimmer-sweep header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
+                className="inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
                 style={{
-                  background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                  boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
+                  background: '#6366F1',
+                  boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                   letterSpacing: '-0.02em',
+                  transition: 'background 0.2s ease, box-shadow 0.2s ease',
                 }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#4f46e5'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#6366F1'; }}
               >
-                <motion.span
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%)', backgroundSize: '200% 100%' }}
-                  animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 2 }} />
                 <Zap size={14} fill="white" className="relative z-10" />
                 <span className="relative z-10">Analyze My Site Free →</span>
               </motion.a>
@@ -499,7 +539,7 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
-            {/* Drawer panel — glass */}
+            {/* Drawer panel */}
             <motion.div
               key="drawer"
               variants={drawerVariants}
@@ -525,14 +565,17 @@ export default function Header() {
                 <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
                   <Logo size="sm" className="text-foreground" />
                 </Link>
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg"
-                  style={{ color: '#64748b', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}
-                  aria-label="Close menu"
-                >
-                  <X size={16} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-1.5 rounded-lg"
+                    style={{ color: '#64748b', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}
+                    aria-label="Close menu"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
 
               {/* Nav items */}
@@ -552,14 +595,6 @@ export default function Header() {
                     border: '1px solid rgba(99,102,241,0.2)',
                     boxShadow: '0 0 20px rgba(99,102,241,0.06)',
                     transition: 'background 0.15s ease, box-shadow 0.2s ease',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(99,102,241,0.14)';
-                    e.currentTarget.style.boxShadow = '0 0 24px rgba(99,102,241,0.15)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(99,102,241,0.08)';
-                    e.currentTarget.style.boxShadow = '0 0 20px rgba(99,102,241,0.06)';
                   }}
                 >
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -654,7 +689,6 @@ export default function Header() {
                 className="px-4 py-5 border-t"
                 style={{ borderColor: 'rgba(99,102,241,0.12)' }}
               >
-                {/* Status badge */}
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <span className="w-1.5 h-1.5 rounded-full animate-pulse"
                     style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
@@ -663,10 +697,10 @@ export default function Header() {
                 <a
                   href="#hero-input"
                   onClick={handleAuditClick}
-                  className="btn-shimmer shine w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
                   style={{
-                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                    boxShadow: '0 0 28px rgba(99,102,241,0.45), inset 0 1px 0 rgba(255,255,255,0.18)',
+                    background: '#6366F1',
+                    boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                   }}
                 >
                   <Zap size={13} fill="white" />
@@ -675,13 +709,11 @@ export default function Header() {
                 <p className="text-center text-[10px] mt-2.5" style={{ color: '#64748b' }}>
                   No signup · No credit card · Instant results
                 </p>
-                {/* Language switcher removed — GT caused hydration crashes */}
               </motion.div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
-
     </>
   );
 }
