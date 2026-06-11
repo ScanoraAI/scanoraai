@@ -1,0 +1,143 @@
+/*
+ * ScanoraAI — Audit Fix Styles
+ * Applies the 10 audit fixes that required CSS changes.
+ * Import this file in your global stylesheet or main.tsx after your base styles.
+ */
+
+/* ─────────────────────────────────────────────────────────────────
+ * FIX 2 — Solid indigo CTA button (replaces 3-stop gradient)
+ * Target: .btn-primary-cta  (apply this class to the header CTA
+ *         and the hero form submit button in your TSX)
+ * ───────────────────────────────────────────────────────────────── */
+.btn-primary-cta {
+  background: #6366f1;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 4px 16px rgba(99, 102, 241, 0.35);
+  transition:
+    background 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Remove any gradient overrides from btn-shimmer-sweep */
+  background-image: none !important;
+}
+
+.btn-primary-cta:hover {
+  background: #4f46e5;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 6px 24px rgba(99, 102, 241, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-primary-cta:active {
+  background: #4338ca;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  transform: translateY(0);
+}
+
+/* Disable the shimmer sweep animation on primary CTAs — it adds noise on a solid button */
+.btn-primary-cta .btn-shimmer-sweep-overlay {
+  display: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * FIX 4 — Simplified hero headline gradient (4-stop → 2-stop)
+ * Target: .hero-headline-glow span on the "in Seconds with AI" line
+ * ───────────────────────────────────────────────────────────────── */
+.hero-headline-glow {
+  background: linear-gradient(135deg, #00e5ff 0%, #6366f1 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * FIX 3 — Remove excess hero background orbs
+ * These classes target the 3 orbs to hide (magenta, small violet,
+ * small cyan). Add class="hero-orb-remove" to those 3 divs in TSX.
+ * ───────────────────────────────────────────────────────────────── */
+.hero-orb-remove {
+  display: none !important;
+}
+
+/* Reduce the remaining 2 orbs to quieter opacity */
+.hero-orb-primary {
+  opacity: 0.7;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * FIX 5 — Mobile hero form — responsive stacking
+ * Target: .hero-form-row wrapper div around the input + submit button
+ * ───────────────────────────────────────────────────────────────── */
+.hero-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .hero-form-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.hero-form-row .hero-input-field {
+  width: 100%;
+  min-width: 0; /* prevents flex overflow on small screens */
+  font-size: 1rem; /* ≥16px prevents iOS Safari auto-zoom on focus */
+}
+
+.hero-form-row .hero-submit-btn {
+  width: 100%;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-form-row .hero-submit-btn {
+    width: auto;
+    min-width: 200px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * FIX 6 — Theme toggle button
+ * .theme-toggle-btn is the nav button; styles ensure consistent
+ * sizing and smooth icon swap
+ * ───────────────────────────────────────────────────────────────── */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #94a3b8;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.theme-toggle-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='light'] .theme-toggle-btn {
+  color: #475569;
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='light'] .theme-toggle-btn:hover {
+  color: #1e293b;
+  background: rgba(0, 0, 0, 0.08);
+}

@@ -13,10 +13,11 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
 
-    <!-- Cache bust: force reload of this file after GT removal -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
+    <!--
+      FIX 8: Removed ineffective <meta http-equiv="Cache-Control"> tags.
+      These are HTML4 artefacts ignored by all modern browsers and CDNs.
+      Real caching is controlled via HTTP response headers in vercel.json.
+    -->
 
     <!-- Theme init: apply stored preference before first paint to avoid flash -->
     <script>
@@ -99,20 +100,10 @@
           opacity: 1 !important;
           transform: none !important;
         }
-        /* Reveal-on-scroll elements rely on IntersectionObserver to add
-           `.in-view`. Without JS that observer never runs, so force them
-           visible as a baseline. */
         .reveal-up {
           opacity: 1 !important;
           transform: none !important;
         }
-        /* Progress/score bars use motion initial={{ width: 0 }} which SSR
-           serialises as style="width:0". Without JS they stay empty.
-           The BeforeAfterSlider already renders a <noscript> child with the
-           correct percentage width inline — so we only need to make the
-           motion wrapper itself visible (height/opacity), not force width.
-           We do NOT override width here to avoid showing 100% bars for
-           elements whose real score is, say, 38. */
         [style*="width:0"] > noscript,
         [style*="width: 0"] > noscript {
           display: block;

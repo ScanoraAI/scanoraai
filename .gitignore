@@ -36,7 +36,10 @@ pnpm-lock.yaml
 .env.test.local
 .env.production.local
 
-# Build outputs
+# Build outputs — always build in CI, never commit
+# If your host cannot run esbuild (e.g. shared hosting), use a CI artifact
+# upload step instead of committing dist/.
+dist/
 build/
 .next/
 out/
@@ -92,7 +95,3 @@ env.example
 
 # Large media/data JSON generated at runtime — not source code
 airo-media.json
-
-# Pre-built production output. For GoDaddy (which cannot run esbuild in its
-# sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
-# dist/
