@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from '@dr.pogodin/react-helmet';
 import { type ReactElement } from 'react';
 import { ScrollRestoration } from 'react-router-dom';
 
@@ -24,7 +24,7 @@ import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
  *   • <title>                 ← page-level <Helmet> owns this
  *   • <meta name="description"> ← page-level <Helmet> owns this
  *
- * Why: react-helmet(-async) uses last-mounted-wins for deduplication.
+ * Why: @dr.pogodin/react-helmet uses last-mounted-wins for deduplication.
  * When both the layout AND the page emit <title>, SSR serialises BOTH
  * tags into the HTML string before the client can deduplicate — producing
  * the duplicate <title> / <meta description> that the audit flagged.
@@ -41,6 +41,12 @@ import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
  * pattern (*.airoapp.ai, *.scanoraai.com other than apex/www, localhost), we
  * inject `<meta name="robots" content="noindex,nofollow">` so search engines
  * don't index the preview before the real custom domain ships.
+ *
+ * IMPORTANT: this decision runs DURING render (not in useEffect) using the
+ * SSR-host context. That means the meta tag is in the initial SSR HTML
+ * response, before any JavaScript runs. Without this, Googlebot would index
+ * the SSR snapshot and only later re-crawl the JS-rendered version with
+ * noindex — a window the test subdomain could leak through.
  */
 interface RootLayoutProps {
   children: ReactElement;
@@ -52,7 +58,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   const ogImage = ogImageUrl();
   // OG/Twitter fallback strings — used only when a page does not override
-  // these specific tags. They are intentionally NOT used for <title> or
+  // these specific tags. Intentionally NOT used for <title> or
   // <meta name="description"> (see head ownership model above).
   const defaultOgTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';
   const defaultOgDescription =
@@ -67,9 +73,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
             Removing them from the layout eliminates the duplicate-tag bug
             found in the SSR HTML audit (two <title> tags, two description
             metas). Each page's own <Helmet> is the single source of truth.
-        ────────────────────────────────────────────────────────────────── */}
+        ─────────────────────────────────────────────────────────────────── */}
 
         <meta name="author" content="ScanoraAI" />
+
+        {/* Note: <meta name="keywords"> intentionally omitted — ignored by Google
+            since 2009 and treated as a low-quality signal by some other engines. */}
 
         {/* Open Graph defaults — per-page <Helmet> overrides these */}
         <meta property="og:site_name" content="ScanoraAI" />
@@ -87,19 +96,32 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <meta name="twitter:description" content={defaultOgDescription} />
         <meta name="twitter:image" content={ogImage} />
 
-        {/* Region/language signals */}
+        {/* Region/language signals — tells Google this site serves all regions in English.
+            Without this, Google may treat regional variants as missing and rank competitors
+            higher in non-US results. x-default catches every other locale. */}
         <meta httpEquiv="content-language" content="en" />
         <link rel="alternate" hrefLang="en" href="https://scanoraai.com/" />
         <link rel="alternate" hrefLang="x-default" href="https://scanoraai.com/" />
 
-        {/* Robots directive — host-aware, single source of truth */}
+        {/* Robots directive — host-aware. RootLayout is the single source of
+            truth for the indexing policy of public pages: on production hosts
+            (scanoraai.com / www) we emit the rich `index,follow,...` set; on
+            preview/staging hosts (test.*, *.airoapp.ai, localhost) we emit
+            `noindex,nofollow`. Public pages do NOT also emit a `<meta
+            name="robots">` — Helmet's last-one-wins would let a page's
+            hardcoded `index,follow` override the layout's noindex on the
+            test subdomain (which is exactly the regression V-3 caught).
+            Pages that legitimately need to be hidden from indexing (admin,
+            dashboards, credentials, draft reports) still emit their own
+            explicit `noindex` — that's correct because page-level overrides
+            SHOULD win for those routes regardless of host. */}
         {noindex
           ? <meta name="robots" content="noindex,nofollow" />
           : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
       </Helmet>
       <ScrollRestoration />
 
-      {/* Skip-to-content link */}
+      {/* Skip-to-content link — visually hidden until focused; critical for keyboard/screen-reader users */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:text-white"
