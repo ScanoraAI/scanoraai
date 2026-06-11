@@ -21,13 +21,18 @@ on:
     types: [completed]
     branches: [main]
 
+  # Allow PR badge comments to fire
+  pull_request:
+    branches: [main]
+
 jobs:
   self-scan:
     name: ScanoraAI Self-Audit Gate
     runs-on: ubuntu-latest
-    # Only run the self-scan when CI itself passed
+    # Only run the self-scan when CI itself passed (or on manual/PR triggers)
     if: >
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
 
     steps:
@@ -42,13 +47,18 @@ jobs:
       - name: Trigger audit via ScanoraAI API
         id: audit
         run: |
-          echo "Triggering audit for ${{ steps.vars.outputs.target }}..."
+          TARGET="${{ steps.vars.outputs.target }}"
+          echo "Triggering audit for $TARGET..."
+
+          # Use jq to safely build the JSON payload — prevents shell injection
+          # if target_url contains quotes or special characters.
+          PAYLOAD=$(jq -n --arg url "$TARGET" '{url: $url, mode: "full", source: "ci-self-scan"}')
 
           RESPONSE=$(curl -sS -X POST \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
-            -d '{"url": "${{ steps.vars.outputs.target }}", "mode": "full", "source": "ci-self-scan"}' \
-            "${{ steps.vars.outputs.target }}/api/audit/start")
+            -d "$PAYLOAD" \
+            "$TARGET/api/audit/start")
 
           echo "Start response: $RESPONSE"
           AUDIT_ID=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('auditId',''))")
@@ -110,11 +120,15 @@ jobs:
           # Use python for float comparison
           python3 -c "
 import sys
-score = float('$SCORE')
+score_str = '$SCORE'
+if not score_str:
+    print('FAIL: No score was returned — the audit may have timed out or not run.')
+    sys.exit(1)
+score = float(score_str)
 min_score = float('$MIN')
 if score < min_score:
     print(f'FAIL: Score {score} is below the required minimum of {min_score}.')
-    print('We require our own site to score at least {min_score}/100 on our own engine.')
+    print(f'We require our own site to score at least {min_score}/100 on our own engine.')
     print('This is our strongest marketing proof point — do not ship below this bar.')
     sys.exit(1)
 else:

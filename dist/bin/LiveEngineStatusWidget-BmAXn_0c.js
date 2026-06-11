@@ -110,7 +110,7 @@ function LiveEngineStatusWidget({ compact = false }) {
     if (!showSkeleton) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 opacity-30 animate-pulse", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-2 h-2 rounded-full bg-emerald-400" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-mono", style: { color: "rgba(148,163,184,0.5)" }, children: "Engine online" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-mono", style: { color: "rgba(148,163,184,0.5)" }, children: "Engine connecting\u2026" })
     ] });
   }
   if (compact) {
@@ -136,7 +136,7 @@ function LiveEngineStatusWidget({ compact = false }) {
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" }),
           auditTotal !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "span",
@@ -149,7 +149,7 @@ function LiveEngineStatusWidget({ compact = false }) {
                 ]
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "span",
@@ -162,7 +162,7 @@ function LiveEngineStatusWidget({ compact = false }) {
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" }),
           displaySec !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "span",
             {
@@ -175,7 +175,7 @@ function LiveEngineStatusWidget({ compact = false }) {
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "span",
             {
@@ -218,16 +218,16 @@ function LiveEngineStatusWidget({ compact = false }) {
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "│" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "\u2502" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-mono", style: { color: "rgba(0,229,255,0.7)" }, children: "18/18 sources healthy" }),
         displaySec !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "│" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "\u2502" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-mono", style: { color: "rgba(148,163,184,0.5)" }, children: [
             "last audit ",
             formatLastAudit(displaySec)
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "│" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.08)" }, children: "\u2502" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-mono", style: { color: "rgba(148,163,184,0.4)" }, children: [
           "engine v8.3 · up ",
           formatUptime(health.uptimeSeconds)

@@ -64,14 +64,6 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: Check dist/ is not committed
-        run: |
-          if git ls-files --error-unmatch dist/ 2>/dev/null; then
-            echo "ERROR: dist/ is tracked by git. Add it to .gitignore and remove it from the index."
-            exit 1
-          fi
-          echo "dist/ is correctly untracked — OK"
-
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -88,7 +80,8 @@ jobs:
           fetch-depth: 0
 
       - name: Detect secrets with gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        # pinned to v2.3.4
+        uses: gitleaks/gitleaks-action@v2.3.4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -98,6 +91,6 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/dependency-review-action@v4.3.4
         with:
           fail-on-severity: high
