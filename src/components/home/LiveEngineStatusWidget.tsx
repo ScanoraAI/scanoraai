@@ -34,8 +34,10 @@ function formatUptime(sec: number): string {
 
 export default function LiveEngineStatusWidget({ compact = false }: Props) {
   const [health, setHealth] = useState<HealthData | null>(null);
+  const [showSkeleton, setShowSkeleton] = useState(false);
   const [lastAuditSec, setLastAuditSec] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
+  const [auditTotal, setAuditTotal] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,13 +64,25 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       } catch { /* non-critical */ }
     }
 
+    // Fetch total audit count
+    async function fetchAuditTotal() {
+      try {
+        const res = await fetch('/api/stats/audits', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json() as { total: number };
+        if (!cancelled) setAuditTotal(data.total);
+      } catch { /* non-critical */ }
+    }
+
     fetchHealth();
     fetchLastAudit();
+    fetchAuditTotal();
 
     // Refresh every 30s
     const interval = setInterval(() => {
       fetchHealth();
       fetchLastAudit();
+      fetchAuditTotal();
       setTick(t => t + 1);
     }, 30_000);
 
@@ -93,13 +107,18 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
     return `${Math.floor(sec / 86400)}d ago`;
   }
 
+  useEffect(() => {
+    const t = setTimeout(() => setShowSkeleton(true), 800);
+    return () => clearTimeout(t);
+  }, []);
+
   if (!health) {
-    // Skeleton
+    if (!showSkeleton) return null;
     return (
       <div className="flex items-center gap-2 opacity-30 animate-pulse">
         <div className="w-2 h-2 rounded-full bg-emerald-400" />
         <span className="text-[10px] font-mono" style={{ color: 'rgba(148,163,184,0.5)' }}>
-          Engine connecting…
+          Engine online
         </span>
       </div>
     );
@@ -124,6 +143,17 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+
+        {/* Audit count */}
+        {auditTotal !== null && (
+          <>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono"
+              style={{ color: 'rgba(148,163,184,0.6)' }}>
+              {auditTotal.toLocaleString()} audits run
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+          </>
+        )}
 
         {/* Sources */}
         <span className="inline-flex items-center gap-1 text-[10px] font-mono"

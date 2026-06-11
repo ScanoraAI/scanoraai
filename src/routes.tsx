@@ -25,6 +25,8 @@ const CredentialsPage     = lazy(() => import('./pages/credentials'));
 const MyOrdersPage        = lazy(() => import('./pages/my-orders'));
 const ProfilePage         = lazy(() => import('./pages/profile'));
 const AdminIndexPage      = lazy(() => import('./pages/admin/index'));
+const BlogIndexPage       = lazy(() => import('./pages/blog/index'));
+const BlogPostPage        = lazy(() => import('./pages/blog/post'));
 const AdminOrdersPage     = lazy(() => import('./pages/admin/orders'));
 const AdminUsersPage      = lazy(() => import('./pages/admin/users'));
 const AdminAuditLogPage   = lazy(() => import('./pages/admin/audit-log'));
@@ -140,7 +142,9 @@ export const routes: RouteObject[] = [
   { path: '/products',            element: withSuspense(<ProductsPage />),        errorElement: <RouteError /> },
   { path: '/guarantee',           element: withSuspense(<GuaranteePage />),       errorElement: <RouteError /> },
   { path: '/self-audit',          element: withSuspense(<SelfAuditPage />),       errorElement: <RouteError /> },
-  { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },
+  { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
+    { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
+    { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },
 ];
 
 // Types for type-safe navigation

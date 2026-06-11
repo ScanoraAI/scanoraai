@@ -223,6 +223,19 @@ export const siteAudits = mysqlTable('site_audits', {
  * newsletter_subscribers — email addresses collected from the footer subscribe form.
  * Migrated from JSON file storage to DB.
  */
+export const scheduledAudits = mysqlTable('scheduled_audits', {
+  id:          int('id').primaryKey().autoincrement(),
+  userId:      varchar('user_id', { length: 36 }).notNull().references(() => user.id, { onDelete: 'cascade' }),
+  url:         varchar('url', { length: 512 }).notNull(),
+  frequency:   varchar('frequency', { length: 16 }).notNull().default('weekly'),
+  active:      boolean('active').notNull().default(true),
+  lastRunAt:   timestamp('last_run_at'),
+  nextRunAt:   timestamp('next_run_at').notNull(),
+  lastScore:   int('last_score'),
+  lastAuditId: varchar('last_audit_id', { length: 24 }),
+  createdAt:   timestamp('created_at').notNull().defaultNow(),
+});
+
 export const newsletterSubscribers = mysqlTable('newsletter_subscribers', {
   id:           int('id').primaryKey().autoincrement(),
   email:        varchar('email', { length: 255 }).notNull().unique(),

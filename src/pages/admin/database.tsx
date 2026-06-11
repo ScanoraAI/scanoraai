@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { authClient } from '@/lib/auth/auth-client';
 import {
   Database, Lock, AlertCircle, RefreshCw, LogOut, Wifi, WifiOff,

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   Mail, MessageSquare, Zap, CheckCircle2,
   ArrowRight, Building2, HelpCircle, Rocket,

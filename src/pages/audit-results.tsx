@@ -1,8 +1,9 @@
+import "@/styles/print-report.css";
 import { useEffect, useRef, useState, type ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useInView } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, AlertTriangle,
   Zap, Globe, Clock, Smartphone, TrendingUp,
@@ -1627,6 +1628,32 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     });
   };
   const [printLoading, setPrintLoading] = useState(false);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleActive, setScheduleActive] = useState(false);
+
+  async function handleSchedule() {
+    if (scheduleLoading || !result?.url) return;
+    setScheduleLoading(true);
+    try {
+      const res = await fetch('/api/schedules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: result.url, frequency: 'weekly' }),
+      });
+      if (res.ok || res.status === 409) {
+        setScheduleActive(true);
+      } else if (res.status === 401) {
+        window.location.href = '/auth/sign-in?redirect=' + encodeURIComponent(window.location.pathname);
+      } else {
+        const d = await res.json() as { error?: string };
+        alert(d.error ?? 'Could not create schedule.');
+      }
+    } catch {
+      alert('Network error. Please try again.');
+    } finally {
+      setScheduleLoading(false);
+    }
+  }
   const [rawJsonLoading, setRawJsonLoading] = useState(false);
   // Ref-guard prevents double-fire from rapid PDF clicks
   const printingRef = useRef(false);
@@ -2261,6 +2288,15 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 
                 <Download size={11} />
                 {printLoading ? 'Preparing…' : 'PDF'}
+              </button>
+              <button
+                onClick={handleSchedule}
+                disabled={scheduleLoading || scheduleActive}
+                aria-label="Schedule weekly re-audit"
+                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
+                <Clock size={11} />
+                {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
               </button>
               <button onClick={() => setUpgradeOpen(true)}
               aria-label="Get a managed AI rebuild"

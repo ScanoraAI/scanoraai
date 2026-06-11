@@ -6,7 +6,6 @@ import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useSession, signOut } from '@/lib/auth/auth-client';
 
-
 function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (el) {
@@ -48,9 +47,41 @@ const itemVariants: Variants = {
 };
 
 /**
+ * ThemeToggle — sun/moon button wired to the document data-theme attribute.
+ * Uses in-memory state only (no localStorage — sandboxed iframe restriction).
+ */
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr) return attr === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+  }
+
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="p-2 rounded-xl transition-colors"
+      style={{
+        color: dark ? '#94a3b8' : '#fbbf24',
+        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid rgba(255,255,255,0.07)',
+      }}
+    >
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
+  );
+}
+
+/**
  * UserMenu — header avatar dropdown.
- * Shows "Sign in" link when logged out, an avatar/email dropdown when logged in
- * with links to /my-orders (and /admin/orders when isAdmin) plus sign out.
  */
 function UserMenu() {
   const { user, isAuthenticated, isPending } = useSession();
@@ -65,13 +96,7 @@ function UserMenu() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [open]);
 
-  // While auth status is resolving, render nothing (avoids a ghost-circle
-  // skeleton in the nav for unauthenticated visitors — which is the vast
-  // majority of landing-page traffic). Once resolved we render either the
-  // Sign-in link or the user menu below.
-  if (isPending) {
-    return null;
-  }
+  if (isPending) return null;
 
   if (!isAuthenticated || !user) {
     return (
@@ -273,6 +298,11 @@ export default function Header() {
     return () => { document.body.style.overflow = ''; };
   }, [isMobileMenuOpen]);
 
+  // ── Nav items ──────────────────────────────────────────────────────────────
+  // NOTE: 'Demo' was removed here — it duplicated the 'Live Demo' button that
+  // already lives in the nav. Two entries pointing to the same action confused
+  // users and added visual noise. The Live Demo button (with the pulsing green
+  // dot) is more descriptive and draws the eye better.
   const pageLinks = [
     { to: null,              label: 'Features',  Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
     { to: '/pricing',        label: 'Pricing',   Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
@@ -316,7 +346,7 @@ export default function Header() {
           transition: 'background 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease',
         }}
       >
-        {/* Neon top accent line — always visible, brighter when scrolled */}
+        {/* Neon top accent line */}
         <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
           style={{
             background: scrolled
@@ -325,7 +355,6 @@ export default function Header() {
             boxShadow: scrolled ? '0 0 10px rgba(99,102,241,0.18)' : 'none',
             transition: 'background 0.4s ease, box-shadow 0.4s ease',
           }} />
-        {/* Subtle glow bloom under the top line */}
         {scrolled && (
           <div className="absolute top-0 left-0 right-0 h-10 pointer-events-none"
             style={{ background: 'linear-gradient(180deg, rgba(99,102,241,0.09) 0%, transparent 100%)' }} />
@@ -373,7 +402,7 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl`}
+                      className="nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl"
                     >
                       {item.label}
                     </button>
@@ -390,7 +419,7 @@ export default function Header() {
                       <motion.span
                         layoutId="nav-active-indicator"
                         className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                        style={{ background: 'linear-gradient(90deg, #00e5ff, #6366F1, #c084fc)' }}
+                        style={{ background: 'linear-gradient(90deg, #6366F1, #a763f1)' }}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -400,7 +429,10 @@ export default function Header() {
             </nav>
 
             {/* Desktop CTA */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2">
+              {/* Theme toggle */}
+              <ThemeToggle />
+
               {/* Social proof micro-badge */}
               <motion.div
                 whileHover={{ scale: 1.04, y: -1 }}
@@ -410,7 +442,8 @@ export default function Header() {
                   border: '1px solid rgba(16,185,129,0.25)',
                   color: '#6ee7b7',
                   boxShadow: '0 0 20px rgba(16,185,129,0.08)',
-                }}>
+                }}
+              >
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,1)' }} />
@@ -431,7 +464,10 @@ export default function Header() {
                   background: '#6366F1',
                   boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                   letterSpacing: '-0.02em',
+                  transition: 'background 0.2s ease, box-shadow 0.2s ease',
                 }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#4f46e5'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#6366F1'; }}
               >
                 <Zap size={14} fill="white" className="relative z-10" />
                 <span className="relative z-10">Analyze My Site Free →</span>

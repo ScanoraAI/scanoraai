@@ -5,7 +5,7 @@
  * status, and a progress timeline. Calls GET /api/my/orders.
  */
 import { useEffect, useState } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
 import {
   Lock, CheckCircle, AlertCircle, Clock, Hammer, Sparkles,

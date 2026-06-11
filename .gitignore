@@ -84,6 +84,15 @@ pids
 # the deployment zip (would push it over the 100MB platform limit).
 .source-site/
 
+# Temporary working directory — runtime scratch files, never commit
+tmp/
+
+# Duplicate / legacy env example — canonical version is .env.example
+env.example
+
+# Large media/data JSON generated at runtime — not source code
+airo-media.json
+
 # Pre-built production output. For GoDaddy (which cannot run esbuild in its
 # sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
 # dist/

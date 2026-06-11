@@ -21,7 +21,7 @@
  *   unavailable?" link.
  */
 
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Shield, Activity, AlertTriangle, CheckCircle2, ExternalLink, Clock, Database } from 'lucide-react';

@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
-import { HelmetProvider } from '@dr.pogodin/react-helmet';
-import type { HelmetServerState } from '@dr.pogodin/react-helmet';
+import { HelmetProvider } from 'react-helmet-async';
+import type { HelmetServerState } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CartProvider } from './contexts/cart-context';
 import {
@@ -68,7 +68,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   }
 
   const router = createStaticRouter(routeTree, context);
-  const helmetContext: { helmet?: HelmetServerState } = {};
+  const helmetContext: { helmet?: any } = {};
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -107,5 +107,12 @@ export async function render(url: string, host: string | null = null): Promise<R
         .join('\n')
     : '';
 
-  return { html, head, status: context.statusCode ?? 200 };
+  // react-helmet-async v3 SSR emits all Helmet instances (RootLayout default +
+  // per-page override) as separate tags. Keep only the last <title> so crawlers
+  // and browsers don't see duplicates.
+  const titleMatches = [...head.matchAll(/<title[^>]*>[^<]*<\/title>/g)];
+  const lastTitle = titleMatches.length > 0 ? titleMatches[titleMatches.length - 1][0] : '';
+  const dedupedHead = lastTitle + '\n' + head.replace(/<title[^>]*>[^<]*<\/title>/g, '');
+
+  return { html, head: dedupedHead, status: context.statusCode ?? 200 };
 }

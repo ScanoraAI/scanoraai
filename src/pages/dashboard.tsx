@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   LayoutDashboard, Trash2, Pin, PinOff, Search, SortAsc, SortDesc,
   ArrowRight, TrendingUp, TrendingDown, Minus, Clock, Globe,

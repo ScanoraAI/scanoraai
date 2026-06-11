@@ -298,6 +298,8 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
+  let siteAuditUserId=null;let siteAuditIsPaid=false;try{const {getCurrentUser}=await import("../../user-session.js");const s=await getCurrentUser(req);if(s?.userId){siteAuditUserId=s.userId;const {db}=await import("../../db/client.js");const {orders}=await import("../../db/schema.js");const {eq}=await import("drizzle-orm");const r=await db.select({id:orders.id}).from(orders).where(eq(orders.userId,s.userId)).limit(1);siteAuditIsPaid=r.length>0;}}catch{}
+
   const jobId = generateJobId();
   const job: SiteAuditJob = {
     id: jobId,

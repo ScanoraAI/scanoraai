@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState, useRef } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { motion, useInView } from 'motion/react';
 import {
   RefreshCw, CheckCircle2, AlertTriangle, AlertCircle, ExternalLink,
