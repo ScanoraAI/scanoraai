@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, User, Package, LogOut } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 import { useSession, signOut } from '@/lib/auth/auth-client';
 
 
@@ -273,11 +274,11 @@ export default function Header() {
   }, [isMobileMenuOpen]);
 
   const pageLinks = [
-    { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
-    { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
-    { to: '/examples',       label: 'Demo',           Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
-    { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
-    { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
+    { to: null,              label: 'Features',  Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
+    { to: '/pricing',        label: 'Pricing',   Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
+    { to: '/examples',       label: 'Examples',  Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
+    { to: '/about',          label: 'About',     Icon: Info,        desc: 'Our mission and team',            anchor: null },
+    { to: '/contact',        label: 'Contact',   Icon: Mail,        desc: 'Get in touch',                    anchor: null },
   ];
 
   function handleDemoClick(e: React.MouseEvent) {
@@ -416,23 +417,22 @@ export default function Header() {
                 </span>
                 Free audit · 100% free · 30s–5 min
               </motion.div>
+
+              {/* Theme toggle — surface the existing component that was built but never wired in */}
+              <ThemeToggle />
+
               <motion.a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45), 0 8px 40px rgba(0,0,0,0.5)' }}
+                whileHover={{ scale: 1.04, boxShadow: '0 0 40px rgba(99,102,241,0.55), 0 8px 32px rgba(0,0,0,0.5)' }}
                 whileTap={{ scale: 0.97 }}
-                className="btn-shimmer-sweep header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
+                className="header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
                 style={{
-                  background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                  boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
+                  background: '#6366F1',
+                  boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                   letterSpacing: '-0.02em',
                 }}
               >
-                <motion.span
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%)', backgroundSize: '200% 100%' }}
-                  animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 2 }} />
                 <Zap size={14} fill="white" className="relative z-10" />
                 <span className="relative z-10">Analyze My Site Free →</span>
               </motion.a>
@@ -498,7 +498,7 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
-            {/* Drawer panel — glass */}
+            {/* Drawer panel */}
             <motion.div
               key="drawer"
               variants={drawerVariants}
@@ -512,105 +512,48 @@ export default function Header() {
                 backdropFilter: 'blur(28px) saturate(180%)',
                 WebkitBackdropFilter: 'blur(28px) saturate(180%)',
                 borderLeft: '1px solid rgba(99,102,241,0.22)',
-                boxShadow: '-20px 0 80px rgba(0,0,0,0.7), inset 1px 0 0 rgba(255,255,255,0.03)',
+                boxShadow: '-20px 0 80px rgba(0,0,0,0.7)',
               }}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation menu"
             >
               {/* Drawer header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b"
-                style={{ borderColor: 'rgba(99,102,241,0.14)' }}>
-                <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
-                  <Logo size="sm" className="text-foreground" />
-                </Link>
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg"
-                  style={{ color: '#64748b', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}
-                  aria-label="Close menu"
-                >
-                  <X size={16} />
-                </button>
+              <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
+                <Logo size="sm" className="text-foreground" />
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    aria-label="Close menu"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
               </div>
 
-              {/* Nav items */}
-              <nav className="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-1.5"
-                role="navigation" aria-label="Mobile navigation">
-
-                {/* Live Demo pill */}
+              {/* Nav links */}
+              <nav className="flex-1 overflow-y-auto px-4 py-4" aria-label="Mobile navigation">
+                {/* Live Demo */}
                 <motion.button
                   custom={0}
                   variants={itemVariants}
                   initial="hidden"
                   animate="visible"
                   onClick={handleDemoClick}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left shine"
-                  style={{
-                    background: 'rgba(99,102,241,0.08)',
-                    border: '1px solid rgba(99,102,241,0.2)',
-                    boxShadow: '0 0 20px rgba(99,102,241,0.06)',
-                    transition: 'background 0.15s ease, box-shadow 0.2s ease',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(99,102,241,0.14)';
-                    e.currentTarget.style.boxShadow = '0 0 24px rgba(99,102,241,0.15)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(99,102,241,0.08)';
-                    e.currentTarget.style.boxShadow = '0 0 20px rgba(99,102,241,0.06)';
-                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 text-left"
+                  style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.18)' }}
                 >
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(99,102,241,0.15)', boxShadow: '0 0 10px rgba(99,102,241,0.2)' }}>
-                    <BarChart2 size={14} style={{ color: '#818cf8' }} />
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
+                    <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: '#10b981' }} />
+                  </span>
+                  <div>
+                    <div className="text-sm font-semibold text-white">Live Demo</div>
+                    <div className="text-xs text-slate-400">See ScanoraAI in action</div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold" style={{ color: '#818cf8' }}>Live Demo</span>
-                      <span className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0"
-                        style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
-                    </div>
-                    <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>See a live audit in action</p>
-                  </div>
-                  <ArrowRight size={14} style={{ color: '#94a3b8', flexShrink: 0 }} />
                 </motion.button>
 
-                {/* Divider */}
-                <div className="h-px my-1" style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.15), transparent)' }} />
-
-                {/* Page links */}
                 {pageLinks.map((item, i) => {
-                  const isActive = item.to ? location.pathname === item.to : false;
-                  const inner = (
-                    <>
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{
-                          background: isActive ? 'rgba(99,102,241,0.2)' : 'rgba(255,255,255,0.04)',
-                          boxShadow: isActive ? '0 0 10px rgba(99,102,241,0.25)' : 'none',
-                        }}>
-                        <item.Icon size={14} style={{ color: isActive ? '#818cf8' : '#94a3b8' }} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium" style={{ color: isActive ? '#e2e8f0' : '#94a3b8' }}>
-                          {item.label}
-                        </p>
-                        <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>
-                          {item.desc}
-                        </p>
-                      </div>
-                      {isActive && (
-                        <div className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                          style={{ background: '#6366F1', boxShadow: '0 0 6px rgba(99,102,241,0.8)' }} />
-                      )}
-                    </>
-                  );
-                  const sharedStyle = {
-                    background: isActive ? 'rgba(99,102,241,0.12)' : 'transparent',
-                    border: `1px solid ${isActive ? 'rgba(99,102,241,0.25)' : 'transparent'}`,
-                    boxShadow: isActive ? '0 0 16px rgba(99,102,241,0.1)' : 'none',
-                    transition: 'background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
-                  };
+                  const Icon = item.Icon;
                   return (
                     <motion.div
                       key={item.label}
@@ -621,19 +564,26 @@ export default function Header() {
                     >
                       {item.anchor ? (
                         <button
-                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl shine text-left"
-                          style={sharedStyle}
                           onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
                         >
-                          {inner}
+                          <Icon className="w-4 h-4 text-indigo-400 shrink-0" />
+                          <div>
+                            <div className="text-sm font-medium">{item.label}</div>
+                            <div className="text-xs text-slate-500">{item.desc}</div>
+                          </div>
                         </button>
                       ) : (
                         <Link
                           to={item.to!}
-                          className="flex items-center gap-3 px-4 py-3 rounded-xl shine"
-                          style={sharedStyle}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
                         >
-                          {inner}
+                          <Icon className="w-4 h-4 text-indigo-400 shrink-0" />
+                          <div>
+                            <div className="text-sm font-medium">{item.label}</div>
+                            <div className="text-xs text-slate-500">{item.desc}</div>
+                          </div>
                         </Link>
                       )}
                     </motion.div>
@@ -641,46 +591,29 @@ export default function Header() {
                 })}
               </nav>
 
-              {/* Account quick links (mobile) */}
-              <MobileAccountSection onNavigate={() => setIsMobileMenuOpen(false)} />
-
-              {/* Bottom CTA strip */}
-              <motion.div
-                custom={pageLinks.length + 1}
-                variants={itemVariants}
-                initial="hidden"
-                animate="visible"
-                className="px-4 py-5 border-t"
-                style={{ borderColor: 'rgba(99,102,241,0.12)' }}
-              >
-                {/* Status badge */}
-                <div className="flex items-center justify-center gap-2 mb-4">
-                  <span className="w-1.5 h-1.5 rounded-full animate-pulse"
-                    style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
-                  <span className="text-xs" style={{ color: '#64748b' }}>AI engine online · 100% free</span>
-                </div>
-                <a
+              {/* Mobile CTA */}
+              <div className="px-4 pb-4 pt-2 border-t" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
+                <motion.a
                   href="#hero-input"
                   onClick={handleAuditClick}
-                  className="btn-shimmer shine w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-[15px] font-black text-white"
                   style={{
-                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                    boxShadow: '0 0 28px rgba(99,102,241,0.45), inset 0 1px 0 rgba(255,255,255,0.18)',
+                    background: '#6366F1',
+                    boxShadow: '0 0 20px rgba(99,102,241,0.35)',
+                    letterSpacing: '-0.02em',
                   }}
                 >
-                  <Zap size={13} fill="white" />
-                  Get My Free AI Audit
-                </a>
-                <p className="text-center text-[10px] mt-2.5" style={{ color: '#64748b' }}>
-                  No signup · No credit card · Instant results
-                </p>
-                {/* Language switcher removed — GT caused hydration crashes */}
-              </motion.div>
+                  <Zap size={15} fill="white" />
+                  Analyze My Site Free →
+                </motion.a>
+              </div>
+
+              <MobileAccountSection onNavigate={() => setIsMobileMenuOpen(false)} />
             </motion.div>
           </>
         )}
       </AnimatePresence>
-
     </>
   );
 }
