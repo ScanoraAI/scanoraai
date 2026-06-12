@@ -1,12 +1,12 @@
 import type { Request, Response } from 'express';
 import { authHandler } from '@/server/auth-middleware';
 import { checkRateLimit } from '../../../lib/rate-limiter.js';
-import { db } from '../../db/client.js';
-import { user, verification } from '../../db/schema.js';
+import { db } from '@/server/db/index.js';
+import { user, verification } from '@/server/db/schema.js';
 import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
-import { sendEmail } from '../../email.js';
-import { getSecret } from '../../../lib/secrets.js';
+import { getSecret } from '@/server/lib/secrets.js';
+import { sendEmail } from '@/server/email.js';
 
 export default async function handler(req: Request, res: Response) {
   const action = (req.params as { action?: string }).action ?? 'unknown';
@@ -54,7 +54,7 @@ export default async function handler(req: Request, res: Response) {
       await db.insert(verification).values({
         id: randomBytes(16).toString('hex'),
         identifier: `reset-password:${token}`,
-        value: users[0].id,
+        value: users[0]!.id,
         expiresAt,
       });
       
@@ -80,7 +80,7 @@ export default async function handler(req: Request, res: Response) {
       console.error('Forgot password error:', err);
       res.status(500).json({ error: 'Failed to send reset email' });
     }
-    return; // STOP execution here so it doesn't pass down to Better-Auth
+    return;
   }
 
   // 3. Let Better-Auth handle everything else (login, register, etc.)
