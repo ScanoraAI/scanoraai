@@ -15,6 +15,10 @@ on:
         required: false
         default: '95'
 
+  # Run on every PR targeting main — posts a score badge comment on the PR
+  pull_request:
+    branches: [main]
+
   # Automatically chain after the CI build succeeds on main
   workflow_run:
     workflows: [CI]
@@ -28,6 +32,7 @@ jobs:
     # Only run the self-scan when CI itself passed
     if: >
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
 
     steps:
@@ -48,7 +53,7 @@ jobs:
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
             -d '{"url": "${{ steps.vars.outputs.target }}", "mode": "full", "source": "ci-self-scan"}' \
-            "${{ steps.vars.outputs.target }}/api/audit/start")
+            "${{ steps.vars.outputs.target }}/api/audit")
 
           echo "Start response: $RESPONSE"
           AUDIT_ID=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('auditId',''))")
@@ -73,7 +78,7 @@ jobs:
           while [ $ELAPSED -lt $MAX_WAIT ]; do
             STATUS_RESP=$(curl -sS \
               -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
-              "$TARGET/api/audit/$AUDIT_ID/status")
+              "$TARGET/api/audit/$AUDIT_ID")
 
             STATUS=$(echo "$STATUS_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('status',''))")
             echo "[$ELAPSED s] Status: $STATUS"
