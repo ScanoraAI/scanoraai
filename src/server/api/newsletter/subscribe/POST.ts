@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import { sendEmail } from '../../../email.js';
-import { getSecret } from '@/lib/secrets';
-import { db } from '@/server/db/client';
-import { newsletterSubscribers } from '@/server/db/schema';
+import { getSecret } from '../../../lib/secrets.js';
+import { db } from '../../db/client.js';
+import { newsletterSubscribers } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response) {
@@ -43,11 +43,11 @@ export default async function handler(req: Request, res: Response) {
       .select({ count: db.$count(newsletterSubscribers) })
       .from(newsletterSubscribers);
 
-    // ── 1. Confirmation email to the subscriber ──────────────────────────────
-   sendEmail({
-  to: normalised,
-  from: 'noreply@scanoraai.com',
-  replyTo: 'admin@scanoraai.com',
+    // ── 1. Confirmation email to the subscriber ────────────────────────────────────────
+    await sendEmail({
+      to: normalised,
+      from: 'noreply@scanoraai.com',
+      replyTo: 'admin@scanoraai.com',
       subject: "You're subscribed to ScanoraAI updates",
       html: `
         <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
@@ -72,13 +72,13 @@ export default async function handler(req: Request, res: Response) {
       text: `You're subscribed to ScanoraAI updates.\n\nThanks for subscribing. We'll send product updates and SEO tips — at most once a week, no spam.\n\nRun a free audit: https://scanoraai.com\n\nTo unsubscribe, reply with "unsubscribe" in the subject.`,
     }).catch(err => console.error('[newsletter/subscribe] confirmation email failed:', err));
 
-    // ── 2. Operator notification ─────────────────────────────────────────────
+    // ── 2. Operator notification ─────────────────────────────────────────────────
     const operatorEmail = getSecret('OPERATOR_EMAIL');
     if (operatorEmail && typeof operatorEmail === 'string') {
       sendEmail({
-  to: operatorEmail,
-  from: 'noreply@scanoraai.com',
-  replyTo: 'admin@scanoraai.com',
+        to: operatorEmail,
+        from: 'noreply@scanoraai.com',
+        replyTo: 'admin@scanoraai.com',
         subject: `New subscriber: ${normalised}`,
         html: `
           <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0f0f1a;color:#e2e8f0;border-radius:10px">

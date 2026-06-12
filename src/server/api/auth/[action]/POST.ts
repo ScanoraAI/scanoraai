@@ -1,6 +1,12 @@
 import type { Request, Response } from 'express';
 import { authHandler } from '@/server/auth-middleware';
 import { checkRateLimit } from '../../../lib/rate-limiter.js';
+import { db } from '../../db/client.js';
+import { user, verification } from '../../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { randomBytes } from 'node:crypto';
+import { sendEmail } from '../../email.js';
+import { getSecret } from '../../../lib/secrets.js';
 
 export default async function handler(req: Request, res: Response) {
   const action = (req.params as { action?: string }).action ?? 'unknown';

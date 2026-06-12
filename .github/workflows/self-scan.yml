@@ -84,7 +84,21 @@ jobs:
             echo "[$ELAPSED s] Status: $STATUS"
 
             if [ "$STATUS" = "complete" ] || [ "$STATUS" = "done" ]; then
-              SCORE=$(echo "$STATUS_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('overallScore', d.get('score', 0)))")
+              # Score is nested at result.scores.overall — fall back through
+              # result.score and top-level overallScore for forward-compat.
+              SCORE=$(echo "$STATUS_RESP" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+result = d.get('result') or {}
+score = (
+    result.get('scores', {}).get('overall')
+    or result.get('score')
+    or d.get('overallScore')
+    or d.get('score')
+    or 0
+)
+print(score)
+")
               echo "overall_score=$SCORE" >> $GITHUB_OUTPUT
               echo "Audit complete. Overall score: $SCORE"
               break
@@ -133,13 +147,13 @@ else:
           script: |
             const score = '${{ steps.poll.outputs.overall_score }}';
             const passed = parseFloat(score) >= parseFloat('${{ steps.vars.outputs.min_score }}');
-            const emoji = passed ? '✅' : '❌';
+            const emoji = passed ? '\u2705' : '\u274c';
             const body = `## ${emoji} ScanoraAI Self-Scan Result\n\n` +
               `| Metric | Value |\n|--------|-------|\n` +
               `| Overall Score | **${score}/100** |\n` +
               `| Minimum Required | ${{ steps.vars.outputs.min_score }} |\n` +
               `| Target URL | ${{ steps.vars.outputs.target }} |\n` +
-              `| Status | ${passed ? '✅ PASSED' : '❌ FAILED — fix before merging'} |\n\n` +
+              `| Status | ${passed ? '\u2705 PASSED' : '\u274c FAILED — fix before merging'} |\n\n` +
               `> Scan yourself at [scanoraai.com](https://scanoraai.com)`;
             github.rest.issues.createComment({
               issue_number: context.issue.number,
