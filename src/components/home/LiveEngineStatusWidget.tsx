@@ -114,11 +114,12 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
   if (!health) {
     if (!showSkeleton) return null;
+    // Skeleton: neutral "connecting" text — never claim engine is online before data loads
     return (
       <div className="flex items-center gap-2 opacity-30 animate-pulse">
-        <div className="w-2 h-2 rounded-full bg-emerald-400" />
+        <div className="w-2 h-2 rounded-full bg-slate-400" />
         <span className="text-[10px] font-mono" style={{ color: 'rgba(148,163,184,0.5)' }}>
-          Engine online
+          Engine connecting…
         </span>
       </div>
     );
@@ -162,15 +163,16 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
           18/18 sources
         </span>
 
-        <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
-
-        {/* Last audit */}
+        {/* Last audit — separator only rendered when data is available */}
         {displaySec !== null && (
-          <span className="inline-flex items-center gap-1 text-[10px] font-mono"
-            style={{ color: 'rgba(148,163,184,0.5)' }}>
-            <Clock size={9} />
-            last audit {formatLastAudit(displaySec)}
-          </span>
+          <>
+            <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono"
+              style={{ color: 'rgba(148,163,184,0.5)' }}>
+              <Clock size={9} />
+              last audit {formatLastAudit(displaySec)}
+            </span>
+          </>
         )}
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
