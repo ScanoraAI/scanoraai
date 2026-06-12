@@ -90,6 +90,10 @@ jobs:
 
             if [ "$STATUS" = "complete" ] || [ "$STATUS" = "done" ]; then
               SCORE=$(echo "$STATUS_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('overallScore', d.get('score', 0)))")
+              if [ -z "$SCORE" ]; then
+                echo "::error::Audit reported complete but returned no score."
+                exit 1
+              fi
               echo "overall_score=$SCORE" >> $GITHUB_OUTPUT
               echo "Audit complete. Overall score: $SCORE"
               break
@@ -105,7 +109,7 @@ jobs:
           done
 
           if [ $ELAPSED -ge $MAX_WAIT ]; then
-            echo "::error::Audit timed out after ${MAX_WAIT}s"
+            echo "::error::Audit timed out after ${MAX_WAIT}s — no score available."
             exit 1
           fi
 
@@ -117,14 +121,20 @@ jobs:
           echo "Overall score: $SCORE / 100"
           echo "Required minimum: $MIN"
 
-          # Use python for float comparison
+          # Guard: if score is still empty here the poll step should have already
+          # failed, but defend in depth against any edge-case bypass.
           python3 -c "
 import sys
-score_str = '$SCORE'
+score_str = '$SCORE'.strip()
 if not score_str:
-    print('FAIL: No score was returned — the audit may have timed out or not run.')
+    print('FAIL: overall_score is empty — poll step did not produce a score.')
+    print('This should not happen; check the poll step logs for errors.')
     sys.exit(1)
-score = float(score_str)
+try:
+    score = float(score_str)
+except ValueError:
+    print(f'FAIL: overall_score value {score_str!r} is not a valid number.')
+    sys.exit(1)
 min_score = float('$MIN')
 if score < min_score:
     print(f'FAIL: Score {score} is below the required minimum of {min_score}.')
