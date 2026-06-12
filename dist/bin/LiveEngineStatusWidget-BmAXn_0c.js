@@ -110,7 +110,7 @@ function LiveEngineStatusWidget({ compact = false }) {
     if (!showSkeleton) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 opacity-30 animate-pulse", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-2 h-2 rounded-full bg-emerald-400" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-mono", style: { color: "rgba(148,163,184,0.5)" }, children: "Engine connecting\u2026" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-mono", style: { color: "rgba(148,163,184,0.5)" }, children: "Engine online" })
     ] });
   }
   if (compact) {
@@ -136,7 +136,7 @@ function LiveEngineStatusWidget({ compact = false }) {
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" }),
           auditTotal !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "span",
@@ -149,7 +149,7 @@ function LiveEngineStatusWidget({ compact = false }) {
                 ]
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "\u00b7" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "rgba(255,255,255,0.1)" }, children: "·" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "span",

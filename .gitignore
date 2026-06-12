@@ -38,6 +38,7 @@ pnpm-lock.yaml
 
 # Build outputs
 build/
+dist/
 .next/
 out/
 
@@ -93,6 +94,13 @@ env.example
 # Large media/data JSON generated at runtime — not source code
 airo-media.json
 
-# Pre-built production output. For GoDaddy (which cannot run esbuild in its
-# sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
-# dist/
+# Deploy archives — prebuilt artifacts, never commit to source control.
+# To deploy to a host that can't run esbuild (e.g. GoDaddy), build locally
+# and upload the dist/ folder via the host's file manager instead.
+public/scanoraai-deploy.tar.gz
+*.tar.gz
+*.zip
+
+# Pre-built production output — do not commit.
+# Build locally and deploy dist/ via your host's file manager or CI pipeline.
+dist/

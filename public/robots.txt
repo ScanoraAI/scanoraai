@@ -1,0 +1,47 @@
+# robots.txt — scanoraai.com
+# Updated: 2026-06-11
+
+User-agent: *
+
+# Public marketing & product pages — crawl freely
+Allow: /
+Allow: /site-audit
+Allow: /self-audit
+Allow: /pricing
+Allow: /products
+Allow: /examples
+Allow: /about
+Allow: /contact
+Allow: /transparency
+Allow: /methodology
+Allow: /reliability
+Allow: /audit-compare
+Allow: /guarantee
+Allow: /blog
+Allow: /blog/
+Allow: /privacy
+Allow: /terms
+
+# Authenticated, transactional & admin pages — do not index
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /my-orders
+Disallow: /credentials
+Disallow: /cart
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /report
+Disallow: /report/
+Disallow: /audit-results
+
+# Polite crawl rate
+Crawl-delay: 1
+
+# Sitemap
+Sitemap: https://www.scanoraai.com/sitemap.xml

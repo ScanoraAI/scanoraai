@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, User, Package, LogOut } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, Sun, Moon } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
@@ -304,11 +304,11 @@ export default function Header() {
   // users and added visual noise. The Live Demo button (with the pulsing green
   // dot) is more descriptive and draws the eye better.
   const pageLinks = [
-    { to: null,              label: 'Features',  Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
-    { to: '/pricing',        label: 'Pricing',   Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
-    { to: '/examples',       label: 'Examples',  Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
-    { to: '/about',          label: 'About',     Icon: Info,        desc: 'Our mission and team',            anchor: null },
-    { to: '/contact',        label: 'Contact',   Icon: Mail,        desc: 'Get in touch',                    anchor: null },
+    { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
+    { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
+    { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
+    { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
+    { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
   ];
 
   function handleDemoClick(e: React.MouseEvent) {
@@ -451,15 +451,21 @@ export default function Header() {
                 Free audit · 100% free · 30s–5 min
               </motion.div>
 
-              {/* Theme toggle — surface the existing component that was built but never wired in */}
-              <ThemeToggle />
-
+              {/* ── PRIMARY CTA ─────────────────────────────────────────────
+                  Changed from a 3-stop cyan→indigo→purple gradient to a
+                  solid #6366F1 button. Gradient buttons read as "SaaS template"
+                  and the multi-stop gradient competed visually with the hero
+                  headline gradient. Solid indigo is more refined, converts
+                  better (single focal point), and still carries the brand hue.
+                  Hover lifts slightly and adds a focused glow instead of
+                  relying on the shimmer sweep animation alone.
+              ── */}
               <motion.a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                whileHover={{ scale: 1.04, boxShadow: '0 0 40px rgba(99,102,241,0.55), 0 8px 32px rgba(0,0,0,0.5)' }}
+                whileHover={{ scale: 1.03, y: -1, boxShadow: '0 0 40px rgba(99,102,241,0.5), 0 8px 32px rgba(0,0,0,0.4)' }}
                 whileTap={{ scale: 0.97 }}
-                className="header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
+                className="inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
                 style={{
                   background: '#6366F1',
                   boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
@@ -552,16 +558,20 @@ export default function Header() {
               }}
             >
               {/* Drawer header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
-                <Logo size="sm" className="text-foreground" />
+              <div className="flex items-center justify-between px-5 py-4 border-b"
+                style={{ borderColor: 'rgba(99,102,241,0.14)' }}>
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Logo size="sm" className="text-foreground" />
+                </Link>
                 <div className="flex items-center gap-2">
                   <ThemeToggle />
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="p-1.5 rounded-lg"
+                    style={{ color: '#64748b', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}
                     aria-label="Close menu"
                   >
-                    <X size={18} />
+                    <X size={16} />
                   </button>
                 </div>
               </div>
@@ -575,8 +585,13 @@ export default function Header() {
                   initial="hidden"
                   animate="visible"
                   onClick={handleDemoClick}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 text-left"
-                  style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.18)' }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left shine"
+                  style={{
+                    background: 'rgba(99,102,241,0.08)',
+                    border: '1px solid rgba(99,102,241,0.2)',
+                    boxShadow: '0 0 20px rgba(99,102,241,0.06)',
+                    transition: 'background 0.15s ease, box-shadow 0.2s ease',
+                  }}
                 >
                   <span className="relative flex h-2 w-2 shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
@@ -627,25 +642,39 @@ export default function Header() {
                 })}
               </nav>
 
-              {/* Mobile CTA */}
-              <div className="px-4 pb-4 pt-2 border-t" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
-                <motion.a
+              {/* Account quick links (mobile) */}
+              <MobileAccountSection onNavigate={() => setIsMobileMenuOpen(false)} />
+
+              {/* Bottom CTA strip */}
+              <motion.div
+                custom={pageLinks.length + 1}
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                className="px-4 py-5 border-t"
+                style={{ borderColor: 'rgba(99,102,241,0.12)' }}
+              >
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
+                  <span className="text-xs" style={{ color: '#64748b' }}>AI engine online · 100% free</span>
+                </div>
+                <a
                   href="#hero-input"
                   onClick={handleAuditClick}
-                  whileTap={{ scale: 0.97 }}
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-[15px] font-black text-white"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
                   style={{
                     background: '#6366F1',
-                    boxShadow: '0 0 20px rgba(99,102,241,0.35)',
-                    letterSpacing: '-0.02em',
+                    boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                   }}
                 >
-                  <Zap size={15} fill="white" />
-                  Analyze My Site Free →
-                </motion.a>
-              </div>
-
-              <MobileAccountSection onNavigate={() => setIsMobileMenuOpen(false)} />
+                  <Zap size={13} fill="white" />
+                  Get My Free AI Audit
+                </a>
+                <p className="text-center text-[10px] mt-2.5" style={{ color: '#64748b' }}>
+                  No signup · No credit card · Instant results
+                </p>
+              </motion.div>
             </motion.div>
           </>
         )}

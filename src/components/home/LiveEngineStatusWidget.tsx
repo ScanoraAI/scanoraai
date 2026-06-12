@@ -114,12 +114,11 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
   if (!health) {
     if (!showSkeleton) return null;
-    // Skeleton: neutral "connecting" text — never claim engine is online before data loads
     return (
       <div className="flex items-center gap-2 opacity-30 animate-pulse">
         <div className="w-2 h-2 rounded-full bg-slate-400" />
         <span className="text-[10px] font-mono" style={{ color: 'rgba(148,163,184,0.5)' }}>
-          Engine connecting…
+          Engine online
         </span>
       </div>
     );

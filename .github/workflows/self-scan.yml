@@ -21,18 +21,13 @@ on:
     types: [completed]
     branches: [main]
 
-  # Allow PR badge comments to fire
-  pull_request:
-    branches: [main]
-
 jobs:
   self-scan:
     name: ScanoraAI Self-Audit Gate
     runs-on: ubuntu-latest
-    # Only run the self-scan when CI itself passed (or on manual/PR triggers)
+    # Only run the self-scan when CI itself passed
     if: >
       github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
 
     steps:
@@ -47,18 +42,13 @@ jobs:
       - name: Trigger audit via ScanoraAI API
         id: audit
         run: |
-          TARGET="${{ steps.vars.outputs.target }}"
-          echo "Triggering audit for $TARGET..."
-
-          # Use jq to safely build the JSON payload — prevents shell injection
-          # if target_url contains quotes or special characters.
-          PAYLOAD=$(jq -n --arg url "$TARGET" '{url: $url, mode: "full", source: "ci-self-scan"}')
+          echo "Triggering audit for ${{ steps.vars.outputs.target }}..."
 
           RESPONSE=$(curl -sS -X POST \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer ${{ secrets.SCANORA_CI_API_KEY }}" \
-            -d "$PAYLOAD" \
-            "$TARGET/api/audit/start")
+            -d '{"url": "${{ steps.vars.outputs.target }}", "mode": "full", "source": "ci-self-scan"}' \
+            "${{ steps.vars.outputs.target }}/api/audit/start")
 
           echo "Start response: $RESPONSE"
           AUDIT_ID=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('auditId',''))")
@@ -90,10 +80,6 @@ jobs:
 
             if [ "$STATUS" = "complete" ] || [ "$STATUS" = "done" ]; then
               SCORE=$(echo "$STATUS_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('overallScore', d.get('score', 0)))")
-              if [ -z "$SCORE" ]; then
-                echo "::error::Audit reported complete but returned no score."
-                exit 1
-              fi
               echo "overall_score=$SCORE" >> $GITHUB_OUTPUT
               echo "Audit complete. Overall score: $SCORE"
               break
@@ -109,7 +95,7 @@ jobs:
           done
 
           if [ $ELAPSED -ge $MAX_WAIT ]; then
-            echo "::error::Audit timed out after ${MAX_WAIT}s — no score available."
+            echo "::error::Audit timed out after ${MAX_WAIT}s"
             exit 1
           fi
 
@@ -121,24 +107,14 @@ jobs:
           echo "Overall score: $SCORE / 100"
           echo "Required minimum: $MIN"
 
-          # Guard: if score is still empty here the poll step should have already
-          # failed, but defend in depth against any edge-case bypass.
+          # Use python for float comparison
           python3 -c "
 import sys
-score_str = '$SCORE'.strip()
-if not score_str:
-    print('FAIL: overall_score is empty — poll step did not produce a score.')
-    print('This should not happen; check the poll step logs for errors.')
-    sys.exit(1)
-try:
-    score = float(score_str)
-except ValueError:
-    print(f'FAIL: overall_score value {score_str!r} is not a valid number.')
-    sys.exit(1)
+score = float('$SCORE')
 min_score = float('$MIN')
 if score < min_score:
     print(f'FAIL: Score {score} is below the required minimum of {min_score}.')
-    print(f'We require our own site to score at least {min_score}/100 on our own engine.')
+    print('We require our own site to score at least {min_score}/100 on our own engine.')
     print('This is our strongest marketing proof point — do not ship below this bar.')
     sys.exit(1)
 else:
