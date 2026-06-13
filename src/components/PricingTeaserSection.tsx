@@ -37,7 +37,8 @@ const PLANS = [
     name: 'Free Audit',
     price: '$0',
     priceSub: 'forever — no card',
-    badge: 'Most Popular',
+    badge: 'Free Forever',
+
     badgeGradient: 'linear-gradient(135deg, #6366F1, #a763f1)',
     accent: '#6366F1',
     accentAlt: '#a763f1',
@@ -67,7 +68,8 @@ const PLANS = [
     name: 'Site Optimization',
     price: '$499',
     priceSub: 'one-time · no subscription',
-    badge: 'Popular',
+    badge: 'Most Popular',
+
     badgeGradient: 'linear-gradient(135deg, #a763f1, #c084fc)',
     accent: '#a763f1',
     accentAlt: '#c084fc',
