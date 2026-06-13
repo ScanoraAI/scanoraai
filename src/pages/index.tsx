@@ -1135,7 +1135,7 @@ export default function HomePage() {
             </div>
 
             {/* Scan-in-progress demo — only shown when idle */}
-            {auditState === 'idle' && (
+            {auditState === 'idle' && url.trim().length > 0 && (
               <div className="max-w-xl mx-auto w-full px-1">
                 <ScanProgressDemo />
               </div>

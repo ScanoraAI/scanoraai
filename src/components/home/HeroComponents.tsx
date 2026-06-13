@@ -547,7 +547,7 @@ export function ScanProgressDemo() {
             <span className="w-2 h-2 rounded-full" style={{ background: '#f87171' }} />
             <span className="w-2 h-2 rounded-full" style={{ background: '#fbbf24' }} />
             <span className="w-2 h-2 rounded-full" style={{ background: '#4ade80' }} />
-            <span className="ml-2 text-[9px] font-mono" style={{ color: 'rgba(148,163,184,0.35)' }}>scanora.ai/audit-results</span>
+            <span className="ml-2 text-[9px] font-mono" style={{ color: 'rgba(148,163,184,0.35)' }}>scanoraai.com/audit-results</span>
             <span className="ml-auto text-[9px] font-semibold px-1.5 py-0.5 rounded-full animate-pulse"
               style={{ background: 'rgba(0,229,255,0.1)', color: '#67e8f9', border: '1px solid rgba(0,229,255,0.2)' }}>
               ● LIVE
