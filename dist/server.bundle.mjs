@@ -40504,6 +40504,69 @@ function removeSignal(signals, id) {
   const idx = signals.findIndex((s) => s.id === id);
   if (idx !== -1) signals.splice(idx, 1);
 }
+function promoteWithRenderedMeta(categories, renderedMeta) {
+  [
+    ...categories.seo.signals,
+    ...categories.design.signals,
+    ...categories.ux.signals,
+    ...categories.perf.signals
+  ];
+  function upgradeSignal(id, sourceLabel) {
+    for (const cat of Object.values(categories)) {
+      const sig = cat.signals.find((s) => s.id === id);
+      if (sig) {
+        sig.confidence = "verified";
+        sig.confidenceLabel = "VERIFIED";
+        sig.confidenceReason = `Directly measured by Lighthouse rendered DOM (${sourceLabel}).`;
+      }
+    }
+  }
+  function dropSignal(id) {
+    for (const cat of Object.values(categories)) {
+      removeSignal(cat.signals, id);
+    }
+  }
+  if (renderedMeta.metaDescription && renderedMeta.metaDescription.length > 10) {
+    dropSignal("missing-meta-desc");
+  } else if (renderedMeta.metaDescription !== void 0) {
+    upgradeSignal("missing-meta-desc", "meta description absent in rendered DOM");
+  }
+  if (renderedMeta.hasOgTags === true) {
+    dropSignal("missing-og-tags");
+  } else if (renderedMeta.hasOgTags === false) {
+    upgradeSignal("missing-og-tags", "OG tags absent in rendered DOM");
+  }
+  if (renderedMeta.hasSchema === true) {
+    dropSignal("no-schema");
+  } else if (renderedMeta.hasSchema === false) {
+    upgradeSignal("no-schema", "no JSON-LD or Microdata in rendered DOM");
+  }
+  if (renderedMeta.hasCanonical === true) {
+    dropSignal("no-canonical");
+  } else if (renderedMeta.hasCanonical === false) {
+    upgradeSignal("no-canonical", "canonical link absent in rendered DOM");
+  }
+  if (renderedMeta.hasImagesWithoutAlt === false) {
+    dropSignal("missing-alt-text");
+  } else if (renderedMeta.hasImagesWithoutAlt === true) {
+    upgradeSignal("missing-alt-text", "images without alt detected in rendered DOM");
+  }
+  if (renderedMeta.hasLang === true) {
+    dropSignal("missing-lang-attribute");
+  } else if (renderedMeta.hasLang === false) {
+    upgradeSignal("missing-lang-attribute", "html lang attribute absent in rendered DOM");
+  }
+  if (renderedMeta.hasViewportMeta === true) {
+    dropSignal("missing-viewport-meta");
+  } else if (renderedMeta.hasViewportMeta === false) {
+    upgradeSignal("missing-viewport-meta", "viewport meta absent in rendered DOM");
+  }
+  if (renderedMeta.robotsNoindex === true) {
+    upgradeSignal("robots-noindex", "is-crawlable audit failed in Lighthouse");
+  } else if (renderedMeta.robotsNoindex === false) {
+    dropSignal("robots-noindex");
+  }
+}
 function deriveMetrics(_url3, perf) {
   return {
     lcpSeconds: "",
@@ -40679,7 +40742,7 @@ function buildRecommendations(seo, design, ux, perf, probe) {
   return recs;
 }
 function generateAuditReport(url, processingTimeMs, probe) {
-  var _a23;
+  var _a23, _b16;
   let domain;
   try {
     domain = new URL(url).hostname.replace(/^www\./, "");
@@ -40695,6 +40758,9 @@ function generateAuditReport(url, processingTimeMs, probe) {
     applyProbeSignals(url, probe, seo, design, ux, perf);
     if (probe.lighthouse) {
       applyLighthouseOpportunities(probe.lighthouse, perf);
+    }
+    if ((_a23 = probe.lighthouse) == null ? void 0 : _a23.renderedMeta) {
+      promoteWithRenderedMeta({ seo, design, ux, perf }, probe.lighthouse.renderedMeta);
     }
   }
   seo.score = safeScore(seo.score, 50, 8, 96);
@@ -40827,7 +40893,7 @@ function generateAuditReport(url, processingTimeMs, probe) {
         probe ? "Live HTTP probe completed" : "Structural analysis applied",
         lighthouseAvailable ? `Lighthouse verified across ${(lh == null ? void 0 : lh.runCount) ?? 1} run${((lh == null ? void 0 : lh.runCount) ?? 1) > 1 ? "s" : ""}` : "Core Web Vitals estimated",
         lighthouseAvailable ? "Lighthouse opportunity audits parsed" : "Performance heuristics applied",
-        ((_a23 = lh == null ? void 0 : lh.crux) == null ? void 0 : _a23.available) ? "CrUX field data (real user measurements) available" : "CrUX field data unavailable — insufficient traffic",
+        ((_b16 = lh == null ? void 0 : lh.crux) == null ? void 0 : _b16.available) ? "CrUX field data (real user measurements) available" : "CrUX field data unavailable — insufficient traffic",
         `WCAG 2.1 accessibility checked`,
         `Schema.org markup scanned`
       ]

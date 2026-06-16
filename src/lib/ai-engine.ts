@@ -2619,6 +2619,101 @@ function removeSignal(signals: AuditSignal[], id: string): void {
   if (idx !== -1) signals.splice(idx, 1);
 }
 
+/**
+ * promoteWithRenderedMeta
+ *
+ * Lighthouse runs a full Chromium render and extracts real DOM signals into
+ * renderedMeta. This function uses those verified measurements to either:
+ *   1. Upgrade a signal's confidence from 'estimated' → 'verified'
+ *   2. Remove the signal entirely if renderedMeta proves it doesn't apply
+ *
+ * Called once near the end of generateAuditReport, after all signals are built.
+ */
+function promoteWithRenderedMeta(
+  categories: { seo: { signals: AuditSignal[] }; design: { signals: AuditSignal[] }; ux: { signals: AuditSignal[] }; perf: { signals: AuditSignal[] } },
+  renderedMeta: NonNullable<import('./pagespeed').LighthouseMetrics['renderedMeta']>,
+): void {
+  const allSignals = [
+    ...categories.seo.signals,
+    ...categories.design.signals,
+    ...categories.ux.signals,
+    ...categories.perf.signals,
+  ];
+
+  function upgradeSignal(id: string, sourceLabel: string): void {
+    for (const cat of Object.values(categories)) {
+      const sig = cat.signals.find(s => s.id === id);
+      if (sig) {
+        sig.confidence = 'verified';
+        sig.confidenceLabel = 'VERIFIED';
+        sig.confidenceReason = `Directly measured by Lighthouse rendered DOM (${sourceLabel}).`;
+      }
+    }
+  }
+
+  function dropSignal(id: string): void {
+    for (const cat of Object.values(categories)) {
+      removeSignal(cat.signals, id);
+    }
+  }
+
+  // ── Meta description ────────────────────────────────────────────────────
+  if (renderedMeta.metaDescription && renderedMeta.metaDescription.length > 10) {
+    dropSignal('missing-meta-desc');
+  } else if (renderedMeta.metaDescription !== undefined) {
+    upgradeSignal('missing-meta-desc', 'meta description absent in rendered DOM');
+  }
+
+  // ── Open Graph tags ─────────────────────────────────────────────────────
+  if (renderedMeta.hasOgTags === true) {
+    dropSignal('missing-og-tags');
+  } else if (renderedMeta.hasOgTags === false) {
+    upgradeSignal('missing-og-tags', 'OG tags absent in rendered DOM');
+  }
+
+  // ── Structured data / schema ────────────────────────────────────────────
+  if (renderedMeta.hasSchema === true) {
+    dropSignal('no-schema');
+  } else if (renderedMeta.hasSchema === false) {
+    upgradeSignal('no-schema', 'no JSON-LD or Microdata in rendered DOM');
+  }
+
+  // ── Canonical tag ───────────────────────────────────────────────────────
+  if (renderedMeta.hasCanonical === true) {
+    dropSignal('no-canonical');
+  } else if (renderedMeta.hasCanonical === false) {
+    upgradeSignal('no-canonical', 'canonical link absent in rendered DOM');
+  }
+
+  // ── Image alt text ──────────────────────────────────────────────────────
+  if (renderedMeta.hasImagesWithoutAlt === false) {
+    dropSignal('missing-alt-text');
+  } else if (renderedMeta.hasImagesWithoutAlt === true) {
+    upgradeSignal('missing-alt-text', 'images without alt detected in rendered DOM');
+  }
+
+  // ── Lang attribute ──────────────────────────────────────────────────────
+  if (renderedMeta.hasLang === true) {
+    dropSignal('missing-lang-attribute');
+  } else if (renderedMeta.hasLang === false) {
+    upgradeSignal('missing-lang-attribute', 'html lang attribute absent in rendered DOM');
+  }
+
+  // ── Viewport meta ───────────────────────────────────────────────────────
+  if (renderedMeta.hasViewportMeta === true) {
+    dropSignal('missing-viewport-meta');
+  } else if (renderedMeta.hasViewportMeta === false) {
+    upgradeSignal('missing-viewport-meta', 'viewport meta absent in rendered DOM');
+  }
+
+  // ── Robots noindex ──────────────────────────────────────────────────────
+  if (renderedMeta.robotsNoindex === true) {
+    upgradeSignal('robots-noindex', 'is-crawlable audit failed in Lighthouse');
+  } else if (renderedMeta.robotsNoindex === false) {
+    dropSignal('robots-noindex');
+  }
+}
+
 // ─── Derived metrics ──────────────────────────────────────────────────────────
 //
 // History: this used to fabricate LCP / FCP / TBT / CLS / Speed-Index numbers
@@ -2958,6 +3053,10 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     // Step 3b: Apply Lighthouse opportunity signals (verified, measured data)
     if (probe.lighthouse) {
       applyLighthouseOpportunities(probe.lighthouse, perf);
+    }
+    // Step 3c: Promote estimated signals to verified using Lighthouse renderedMeta
+    if (probe.lighthouse?.renderedMeta) {
+      promoteWithRenderedMeta({ seo, design, ux, perf }, probe.lighthouse.renderedMeta);
     }
   }
 
