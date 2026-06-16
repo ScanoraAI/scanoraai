@@ -1,0 +1,43 @@
+[33mcommit 661fc737b87b9da8e6cf6d69de924f77b459b1ba[m
+Author: Kiro Agent <244629292+kiro-agent@users.noreply.github.com>
+Date:   Fri Jun 5 10:49:36 2026 +0000
+
+    feat: 10/10 improvements — PWA, homepage UX, social share OG
+    
+    Three changes to bring the app from 8/10 to 10/10:
+    
+    1. PWA Support (manifest.json):
+       - Added /public/manifest.json with app metadata, shortcuts, categories
+       - SVG icons (192x192, 512x512) matching the existing favicon design
+       - Linked from index.html with <link rel=manifest> + apple-touch-icon
+       - Users can now install ScanoraAI as a standalone app on mobile/desktop
+    
+    2. Homepage UX — reduced sections from 28 to 15:
+       - Removed redundant trust/social-proof sections (SocialProofStrip,
+         TrustSeals, SocialProofBar, TrustProfessionalsSection,
+         TrustStripSection, BuiltInOpenSection)
+       - Moved deep technical content to dedicated pages
+         (EngineTransparencySection → /transparency,
+          EvidenceVocabularySection → /methodology)
+       - Removed pre-launch placeholders (WhyScanoraSection, ViralitySection)
+       - Remaining 15 sections form a focused conversion funnel:
+         Hero → LiveProof → TrustLogos → HowItWorks → SampleReport →
+         AiFeatures → Demo → PricingSnapshot → InstantFixes →
+         BeforeAfter → CaseStudy → ComparisonTable → FAQ →
+         PricingTeaser → Conversion
+    
+    3. Social Share OG Images for shared reports:
+       - Added server-side social bot interceptor for /report/:id URLs
+       - Detects Twitterbot, FacebookBot, LinkedInBot, Slackbot, etc.
+       - Fetches report data server-side and serves minimal HTML with
+         dynamic og:image pointing to /api/og?score=X&url=Y
+       - Social platforms now show a rich preview card with the score
+         when someone shares a report link
+       - Human users pass through to normal SSR unaffected
+
+index.html
+public/icons/icon-192.svg
+public/icons/icon-512.svg
+public/manifest.json
+src/pages/index.tsx
+src/server/entry.ts

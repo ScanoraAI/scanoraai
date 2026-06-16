@@ -985,7 +985,7 @@ export default function HomePage() {
                   <div className="relative flex-1">
                     <Globe size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                     style={{ color: inputFocused ? '#00e5ff' : '#64748b', filter: inputFocused ? 'drop-shadow(0 0 5px rgba(0,229,255,0.7))' : 'none', transition: 'color 0.2s, filter 0.2s' }} />
-                    <input type="url" value={url}
+                    <input type="text" value={url}
                     id="hero-url-input"
                     name="url"
                     aria-label="Enter your website URL to audit"
@@ -999,7 +999,7 @@ export default function HomePage() {
                         setUrl(`https://${v}`);
                       }
                     }}
-                    placeholder="https://yoursite.com" autoComplete="url" spellCheck={false}
+                    placeholder="yoursite.com" autoComplete="url" spellCheck={false}
                     className="w-full pl-11 pr-4 py-4 rounded-xl text-base font-medium text-foreground outline-none bg-transparent"
                     style={{ caretColor: '#00e5ff' }} />
                   </div>
@@ -1497,7 +1497,7 @@ export default function HomePage() {
 
                       {/* Text input — larger font, more presence */}
                       <input
-                          type="url"
+                          type="text"
                           id="hero-url-input-desktop"
                           name="url"
                           aria-label="Enter your website URL to audit"
@@ -1516,7 +1516,7 @@ export default function HomePage() {
                           // handleRunAudit() once for the keypress and a
                           // second time when the form submits, double-firing
                           // the audit API call.
-                          placeholder="https://yoursite.com"
+                          placeholder="yoursite.com"
                           autoComplete="url"
                           spellCheck={false}
                           className="flex-1 py-2 text-[1.75rem] text-foreground outline-none bg-transparent font-semibold placeholder:text-slate-500"

@@ -54,7 +54,7 @@ export default async function handler(req: Request, res: Response) {
       await db.insert(verification).values({
         id: randomBytes(16).toString('hex'),
         identifier: `reset-password:${token}`,
-        value: users[0].id,
+        value: users[0]?.id ?? '',
         expiresAt,
       });
       

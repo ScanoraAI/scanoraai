@@ -760,6 +760,37 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       .slice(0, 10)
       .map(([path, count]) => ({ path, count }));
 
+    // ── Engine v10: Broken link sampling ──
+    // HEAD-request the top internal paths to detect 404s, redirects, and
+    // timeouts. Capped at 10 paths, 4s timeout each, run in parallel.
+    const brokenLinks: Array<{ path: string; status: number; label: string }> = [];
+    const redirectedLinks: Array<{ path: string; status: number }> = [];
+    try {
+      const linkChecks = await Promise.allSettled(
+        topInternalPaths.slice(0, 10).map(({ path }) =>
+          fetch(`${origin}${path}`, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(4000),
+            redirect: 'manual',
+            headers: { 'User-Agent': 'ScanoraAI-LinkChecker/1.0' },
+          }).then(r => ({ path, status: r.status }))
+        )
+      );
+      for (const result of linkChecks) {
+        if (result.status === 'fulfilled') {
+          const { path, status } = result.value;
+          if (status === 404 || status === 410) {
+            brokenLinks.push({ path, status, label: status === 410 ? 'Gone' : 'Not Found' });
+          } else if (status === 301 || status === 302 || status === 307 || status === 308) {
+            redirectedLinks.push({ path, status });
+          }
+        }
+      }
+    } catch { /* network failure — skip silently */ }
+    const hasBrokenLinks = brokenLinks.length > 0;
+    const brokenLinkCount = brokenLinks.length;
+    const hasRedirectChains = redirectedLinks.length > 2;
+
     // ── Security headers ──
     const hasXFrameOptions = res.headers.has('x-frame-options');
     const hasContentSecurityPolicy = res.headers.has('content-security-policy');
@@ -914,6 +945,144 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       else imageFormats.other++;
     }
 
+    // ── Engine v9: Mixed content detection ──
+    // Checks for HTTP resources on an HTTPS page — a security and trust issue.
+    const mixedContentUrls: string[] = [];
+    if (hasHttps) {
+      const srcMatches = [...html.matchAll(/\s(src|href|action)=["'](http:\/\/[^"']+)["']/gi)];
+      for (const m of srcMatches) {
+        const u = m[1] ?? '';
+        // Skip internal anchors and mailto/tel
+        if (u && !u.startsWith('mailto:') && !u.startsWith('tel:')) {
+          mixedContentUrls.push(u);
+        }
+      }
+    }
+    const hasMixedContent = mixedContentUrls.length > 0;
+    const mixedContentCount = mixedContentUrls.length;
+
+    // ── Engine v9: Third-party script domain count ──
+    // Counts unique external script domains — too many = performance risk.
+    const thirdPartyScriptDomains = new Set<string>();
+    const scriptSrcMatches = [...html.matchAll(/<script[^>]+\bsrc=["']([^"']+)["']/gi)];
+    for (const m of scriptSrcMatches) {
+      try {
+        const scriptUrl = new URL(m[1] ?? '', targetUrl);
+        const pageHost = new URL(targetUrl).hostname.replace(/^www\./, '');
+        const scriptHost = scriptUrl.hostname.replace(/^www\./, '');
+        if (scriptHost && scriptHost !== pageHost) {
+          // Group by root domain (e.g. cdn.google.com → google.com)
+          const parts = scriptHost.split('.');
+          const rootDomain = parts.slice(-2).join('.');
+          thirdPartyScriptDomains.add(rootDomain);
+        }
+      } catch { /* skip malformed */ }
+    }
+    const thirdPartyScriptCount = thirdPartyScriptDomains.size;
+
+    // ── Engine v9: CDN detection ──
+    const cdnHeaders = [
+      'cf-ray',          // Cloudflare
+      'x-cache',         // Generic CDN / CloudFront
+      'x-served-by',     // Fastly
+      'x-cdn',           // Generic
+      'x-amz-cf-id',     // AWS CloudFront
+      'x-azure-ref',     // Azure CDN
+      'x-varnish',       // Varnish
+      'x-cache-hits',    // Varnish/Fastly
+      'x-fastly-request-id', // Fastly
+      'x-sucuri-id',     // Sucuri
+    ];
+    const hasCdn = cdnHeaders.some(h => res.headers.has(h));
+    const cdnProvider = (() => {
+      if (res.headers.has('cf-ray')) return 'Cloudflare';
+      if (res.headers.has('x-amz-cf-id')) return 'AWS CloudFront';
+      if (res.headers.has('x-azure-ref')) return 'Azure CDN';
+      if (res.headers.has('x-fastly-request-id')) return 'Fastly';
+      if (res.headers.has('x-sucuri-id')) return 'Sucuri';
+      if (res.headers.has('x-served-by')) return 'Fastly';
+      if (res.headers.has('x-varnish')) return 'Varnish';
+      if (res.headers.has('x-cache')) return 'CDN';
+      return null;
+    })();
+
+    // ── Engine v9: Image lazy loading ──
+    const imagesWithoutLazyLoad = imgMatches.filter(tag =>
+      !/\bloading=["']lazy["']/i.test(tag) &&
+      !/\bdata-src=/i.test(tag) // JS lazy loaders use data-src
+    ).length;
+    const hasLazyLoadedImages = imageCount > 0 && imagesWithoutLazyLoad < imageCount;
+
+    // ── Engine v9: WebP/AVIF adoption ratio ──
+    const modernImageCount = (imageFormats.webp ?? 0) + (imageFormats.avif ?? 0);
+    // const legacyImageCount = (imageFormats.jpg ?? 0) + (imageFormats.png ?? 0) + (imageFormats.gif ?? 0);
+    const hasModernImageFormats = modernImageCount > 0;
+    const modernImageRatio = imageCount > 0 ? modernImageCount / imageCount : 0;
+
+    // ── Engine v9: Cookie security flags ──
+    const setCookieHeader = res.headers.get('set-cookie') ?? '';
+    const hasCookies = setCookieHeader.length > 0;
+    const cookieMissingSecure = hasCookies && !/\bSecure\b/i.test(setCookieHeader);
+    const cookieMissingHttpOnly = hasCookies && !/\bHttpOnly\b/i.test(setCookieHeader);
+    const cookieMissingSameSite = hasCookies && !/\bSameSite\b/i.test(setCookieHeader);
+    const hasInsecureCookies = hasCookies && (cookieMissingSecure || cookieMissingHttpOnly || cookieMissingSameSite);
+
+    // ── Engine v9: Server version disclosure ──
+    const serverVersionDisclosed = (() => {
+      const sig = (serverSignature ?? '').toLowerCase();
+      const powered = (poweredBy ?? '').toLowerCase();
+      // Version numbers in server header = information disclosure
+      return /[0-9]+\.[0-9]+/.test(sig) || /[0-9]+\.[0-9]+/.test(powered) ||
+        /apache|nginx|iis|lighttpd|php|asp\.net/i.test(powered);
+    })();
+
+    // ── Engine v9: Contact info presence ──
+    const hasContactInfo = /mailto:|tel:|phone|contact|address/i.test(html);
+
+    // ── Engine v9: Privacy policy link ──
+    const hasPrivacyPolicy = /privacy[-_]?policy|privacy|datenschutz|gdpr/i.test(html);
+
+    // ── Engine v9: Font-display check ──
+    // Detects @font-face without font-display — causes invisible text during load (FOIT)
+    const fontFaceBlocks = [...html.matchAll(/@font-face\s*\{([^}]+)\}/gi)].map(m => m[1] ?? '');
+    const hasFontDisplayIssue = fontFaceBlocks.length > 0 && 
+      fontFaceBlocks.some(block => !/font-display\s*:/i.test(block));
+
+    // ── Engine v9: Print stylesheet ──
+    const hasPrintStylesheet = /<link[^>]+media=["']print["']/i.test(html);
+
+    // ── Engine v9: Lang attribute ──
+    const hasLangAttribute = !!htmlLang && htmlLang.length >= 2;
+
+    // ── Engine v9: Exposed sensitive files ──
+    // Sends 4 HEAD requests to check for accidentally public files.
+    // These are silent — a 200 response means a critical exposure.
+    const sensitivePathsToCheck = [
+      { path: '/.env',               label: '.env environment file' },
+      { path: '/.git/config',        label: '.git/config repository file' },
+      { path: '/wp-config.php.bak',  label: 'wp-config.php backup' },
+      { path: '/phpinfo.php',        label: 'phpinfo.php diagnostic file' },
+    ];
+    const exposedFiles: string[] = [];
+    try {
+      const origin = new URL(targetUrl).origin;
+      const sensitiveChecks = await Promise.allSettled(
+        sensitivePathsToCheck.map(({ path, label }) =>
+          fetch(`${origin}${path}`, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(4000),
+            headers: { 'User-Agent': 'ScanoraAI-SecurityAudit/1.0' },
+          }).then(r => ({ status: r.status, label }))
+        )
+      );
+      for (const result of sensitiveChecks) {
+        if (result.status === 'fulfilled' && result.value.status === 200) {
+          exposedFiles.push(result.value.label);
+        }
+      }
+    } catch { /* network failure — skip silently */ }
+    const hasExposedFiles = exposedFiles.length > 0;
+
     return {
       reachable: res.ok,  // reachable = server responded successfully, regardless of content
       parked,
@@ -980,6 +1149,34 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       externalScriptCount,
       imageFormats,
       responseHeaders,
+      // Engine v9 fields
+      hasMixedContent,
+      mixedContentCount,
+      thirdPartyScriptCount,
+      hasCdn,
+      cdnProvider: cdnProvider ?? null,
+      imagesWithoutLazyLoad,
+      hasLazyLoadedImages,
+      modernImageRatio,
+      hasModernImageFormats,
+      hasInsecureCookies,
+      cookieMissingSecure,
+      cookieMissingHttpOnly,
+      cookieMissingSameSite,
+      serverVersionDisclosed,
+      hasContactInfo,
+      hasPrivacyPolicy,
+      hasFontDisplayIssue,
+      hasPrintStylesheet,
+      hasLangAttribute,
+      // Part 4 fields
+      hasExposedFiles,
+      exposedFiles,
+      hasBrokenLinks,
+      brokenLinkCount,
+      brokenLinks,
+      hasRedirectChains,
+      redirectedLinkCount: redirectedLinks.length,
     };
   } catch (err: unknown) {
     const responseTimeMs = Date.now() - start;
@@ -1267,6 +1464,29 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
       ...(probe.externalStylesheetCount !== undefined ? { externalStylesheetCount: probe.externalStylesheetCount } : {}),
       ...(probe.externalScriptCount !== undefined ? { externalScriptCount: probe.externalScriptCount } : {}),
       ...(probe.imageFormats !== undefined ? { imageFormats: probe.imageFormats } : {}),
+      // Engine v9 fields
+      ...(probe.hasMixedContent !== undefined ? { hasMixedContent: probe.hasMixedContent } : {}),
+      ...(probe.mixedContentCount !== undefined ? { mixedContentCount: probe.mixedContentCount } : {}),
+      ...(probe.thirdPartyScriptCount !== undefined ? { thirdPartyScriptCount: probe.thirdPartyScriptCount } : {}),
+      ...(probe.hasCdn !== undefined ? { hasCdn: probe.hasCdn } : {}),
+      ...(probe.cdnProvider !== undefined ? { cdnProvider: probe.cdnProvider } : {}),
+      ...(probe.imagesWithoutLazyLoad !== undefined ? { imagesWithoutLazyLoad: probe.imagesWithoutLazyLoad } : {}),
+      ...(probe.hasLazyLoadedImages !== undefined ? { hasLazyLoadedImages: probe.hasLazyLoadedImages } : {}),
+      ...(probe.modernImageRatio !== undefined ? { modernImageRatio: probe.modernImageRatio } : {}),
+      ...(probe.hasModernImageFormats !== undefined ? { hasModernImageFormats: probe.hasModernImageFormats } : {}),
+      ...(probe.hasInsecureCookies !== undefined ? { hasInsecureCookies: probe.hasInsecureCookies } : {}),
+      ...(probe.cookieMissingSecure !== undefined ? { cookieMissingSecure: probe.cookieMissingSecure } : {}),
+      ...(probe.cookieMissingHttpOnly !== undefined ? { cookieMissingHttpOnly: probe.cookieMissingHttpOnly } : {}),
+      ...(probe.cookieMissingSameSite !== undefined ? { cookieMissingSameSite: probe.cookieMissingSameSite } : {}),
+      ...(probe.serverVersionDisclosed !== undefined ? { serverVersionDisclosed: probe.serverVersionDisclosed } : {}),
+      ...(probe.hasContactInfo !== undefined ? { hasContactInfo: probe.hasContactInfo } : {}),
+      ...(probe.hasPrivacyPolicy !== undefined ? { hasPrivacyPolicy: probe.hasPrivacyPolicy } : {}),
+      ...(probe.hasFontDisplayIssue !== undefined ? { hasFontDisplayIssue: probe.hasFontDisplayIssue } : {}),
+      ...(probe.hasPrintStylesheet !== undefined ? { hasPrintStylesheet: probe.hasPrintStylesheet } : {}),
+      ...(probe.hasLangAttribute !== undefined ? { hasLangAttribute: probe.hasLangAttribute } : {}),
+      // Engine v9 sensitive files fields
+      ...(probe.hasExposedFiles !== undefined ? { hasExposedFiles: probe.hasExposedFiles } : {}),
+      ...(probe.exposedFiles !== undefined ? { exposedFiles: probe.exposedFiles } : {}),
       ...(lh ? {
         lighthouse: {
           performanceScore: lh.performanceScore,

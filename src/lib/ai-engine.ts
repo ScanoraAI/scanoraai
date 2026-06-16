@@ -366,6 +366,50 @@ export interface AuditReport {
     wwwFallbackUsed?: boolean;
     /** True when liveness probe had to fall back to http://. */
     httpFallbackUsed?: boolean;
+
+    /** True when a CDN was detected via response headers. */
+    hasCdn?: boolean;
+    /** Name of detected CDN provider e.g. "Cloudflare", "AWS CloudFront". */
+    cdnProvider?: string | null;
+    /** True when HTTP resources are found on an HTTPS page. */
+    hasMixedContent?: boolean;
+    /** Number of mixed content resources found. */
+    mixedContentCount?: number;
+    /** Number of unique third-party script domains. */
+    thirdPartyScriptCount?: number;
+    /** Number of images missing loading="lazy". */
+    imagesWithoutLazyLoad?: number;
+    /** True when at least one WebP or AVIF image is used. */
+    hasModernImageFormats?: boolean;
+    /** Ratio of modern format images to total (0–1). */
+    modernImageRatio?: number;
+    /** True when Set-Cookie is missing Secure/HttpOnly/SameSite flags. */
+    hasInsecureCookies?: boolean;
+    /** True when server header discloses software version. */
+    serverVersionDisclosed?: boolean;
+    /** True when contact info (phone/email/address) is detected. */
+    hasContactInfo?: boolean;
+    /** True when a privacy policy link is detected. */
+    hasPrivacyPolicy?: boolean;
+    /** True when @font-face blocks lack font-display. */
+    hasFontDisplayIssue?: boolean;
+    /** True when <html lang="..."> is present and valid. */
+    hasLangAttribute?: boolean;
+    /** True when one or more sensitive files are publicly accessible. */
+    hasExposedFiles?: boolean;
+    /** List of exposed file labels. */
+    exposedFiles?: string[];
+
+    /** True when any internal links returned 404 or 410. */
+    hasBrokenLinks?: boolean;
+    /** Number of broken internal links found. */
+    brokenLinkCount?: number;
+    /** Broken link details. */
+    brokenLinks?: Array<{ path: string; status: number; label: string }>;
+    /** True when more than 2 internal links redirect unnecessarily. */
+    hasRedirectChains?: boolean;
+    /** Number of redirecting internal links. */
+    redirectedLinkCount?: number;
   };
 }
 
@@ -684,6 +728,73 @@ export interface RealProbeData {
       thirdPartyBlockingMs?: number;
     };
   };
+
+  // ── Engine v9: New probe fields ──
+
+  /** True when HTTP resources are found on an HTTPS page (mixed content). */
+  hasMixedContent?: boolean;
+  /** Count of mixed content URLs found. */
+  mixedContentCount?: number;
+
+  /** Number of unique third-party script domains loaded. */
+  thirdPartyScriptCount?: number;
+
+  /** True when a CDN is detected via response headers. */
+  hasCdn?: boolean;
+  /** Name of detected CDN provider (Cloudflare, AWS CloudFront, etc.) */
+  cdnProvider?: string | null;
+
+  /** Number of images missing loading="lazy". */
+  imagesWithoutLazyLoad?: number;
+  /** True when at least some images use lazy loading. */
+  hasLazyLoadedImages?: boolean;
+
+  /** Ratio of modern format images (WebP/AVIF) to total images. */
+  modernImageRatio?: number;
+  /** True when at least one WebP or AVIF image is used. */
+  hasModernImageFormats?: boolean;
+
+  /** True when Set-Cookie header is missing Secure, HttpOnly, or SameSite flags. */
+  hasInsecureCookies?: boolean;
+  /** True when Secure flag is missing from cookies. */
+  cookieMissingSecure?: boolean;
+  /** True when HttpOnly flag is missing from cookies. */
+  cookieMissingHttpOnly?: boolean;
+  /** True when SameSite flag is missing from cookies. */
+  cookieMissingSameSite?: boolean;
+
+  /** True when server or X-Powered-By header discloses software version. */
+  serverVersionDisclosed?: boolean;
+
+  /** True when contact information (phone, email, address) is detected. */
+  hasContactInfo?: boolean;
+  /** True when a privacy policy link is detected. */
+  hasPrivacyPolicy?: boolean;
+
+  /** True when @font-face blocks exist without font-display property. */
+  hasFontDisplayIssue?: boolean;
+
+  /** True when a print stylesheet is linked. */
+  hasPrintStylesheet?: boolean;
+
+  /** True when <html lang="..."> attribute is present and valid. */
+  hasLangAttribute?: boolean;
+
+  /** True when one or more sensitive files are publicly accessible. */
+  hasExposedFiles?: boolean;
+  /** List of exposed file labels (e.g. ['.env environment file']). */
+  exposedFiles?: string[];
+
+  /** True when any internal links returned 404 or 410. */
+  hasBrokenLinks?: boolean;
+  /** Number of broken internal links found. */
+  brokenLinkCount?: number;
+  /** List of broken links with path and status code. */
+  brokenLinks?: Array<{ path: string; status: number; label: string }>;
+  /** True when more than 2 internal links redirect. */
+  hasRedirectChains?: boolean;
+  /** Number of redirecting internal links. */
+  redirectedLinkCount?: number;
 }
 
 // ─── Signal definitions ───────────────────────────────────────────────────────
@@ -1423,7 +1534,7 @@ function applyProbeSignals(
   if (probe.metaDescription && probe.metaDescription.length > 50) {
     // Real meta desc found → remove seeded "missing" signal and reward
     removeSignal(seo.signals, 'missing-meta-desc');
-    seo.score = Math.min(96, seo.score + 18);
+    // No reward — deductions only for honest scoring
   } else if (probe.metaDescription && probe.metaDescription.length > 0) {
     // Very short meta desc — thin
     removeSignal(seo.signals, 'missing-meta-desc');
@@ -1462,7 +1573,7 @@ function applyProbeSignals(
   // ── Canonical tag ──
   if (probe.hasCanonical === true) {
     removeSignal(seo.signals, 'no-canonical');
-    seo.score = Math.min(96, seo.score + 4);
+    // No reward — deductions only for honest scoring
   } else if (probe.hasCanonical === false) {
     ensureSignal(seo.signals, {
       id: 'no-canonical',
@@ -1482,7 +1593,7 @@ function applyProbeSignals(
   // ── Open Graph tags ──
   if (probe.hasOgTags === true) {
     removeSignal(seo.signals, 'missing-og-tags');
-    seo.score = Math.min(96, seo.score + 6);
+    // No reward — deductions only for honest scoring
   } else if (probe.hasOgTags === false) {
     ensureSignal(seo.signals, {
       id: 'missing-og-tags',
@@ -1502,7 +1613,7 @@ function applyProbeSignals(
   // ── Schema.org structured data ──
   if (probe.hasSchema === true) {
     removeSignal(seo.signals, 'no-schema');
-    seo.score = Math.min(96, seo.score + 8);
+    // No reward — deductions only for honest scoring
   } else if (probe.hasSchema === false) {
     ensureSignal(seo.signals, {
       id: 'no-schema',
@@ -1523,7 +1634,7 @@ function applyProbeSignals(
   if (probe.hasViewportMeta === true) {
     // Good — remove any seeded mobile layout issues
     removeSignal(ux.signals, 'no-viewport-meta');
-    ux.score = Math.min(96, ux.score + 6);
+    // No reward — deductions only for honest scoring
   } else if (probe.hasViewportMeta === false) {
     ux.score = Math.max(8, ux.score - 14);
     design.score = Math.max(8, design.score - 10);
@@ -1578,7 +1689,7 @@ function applyProbeSignals(
       });
     } else if (probe.h1Count === 1) {
       removeSignal(seo.signals, 'missing-h1');
-      seo.score = Math.min(96, seo.score + 5);
+      // No reward — deductions only for honest scoring
     } else if (probe.h1Count > 2) {
       seo.score = Math.max(8, seo.score - 6);
       ensureSignal(seo.signals, {
@@ -1663,7 +1774,7 @@ function applyProbeSignals(
       });
     } else if (probe.contentLength > 3000) {
       // Rich content — reward SEO
-      seo.score = Math.min(96, seo.score + 4);
+      // No reward — deductions only for honest scoring
     }
   }
 
@@ -1770,7 +1881,7 @@ function applyProbeSignals(
     } else if (titleLen > 10 && titleLen <= 65) {
       // Good title — remove seeded title-too-long if present
       removeSignal(seo.signals, 'title-too-long');
-      seo.score = Math.min(96, seo.score + 3);
+      // No reward — deductions only for honest scoring
     } else if (titleLen <= 10) {
       ensureSignal(seo.signals, {
         id: 'title-too-short',
@@ -1837,11 +1948,11 @@ function applyProbeSignals(
       });
     } else {
       // Well-formed robots.txt — small SEO reward
-      seo.score = Math.min(96, seo.score + 3);
+      // No reward — deductions only for honest scoring
     }
     // Sitemap directive in robots.txt is a bonus
     if (probe.sitemapFoundViaRobots) {
-      seo.score = Math.min(96, seo.score + 2);
+      // No reward — deductions only for honest scoring
     }
   } else if (probe.hasRobotsTxt === false) {
     // No robots.txt — minor issue, not critical
@@ -1864,7 +1975,7 @@ function applyProbeSignals(
   if (probe.hasSitemap === true) {
     // Sitemap found — remove seeded "no-sitemap" signal and reward
     removeSignal(seo.signals, 'no-sitemap');
-    seo.score = Math.min(96, seo.score + 6);
+    // No reward — deductions only for honest scoring
     // If sitemap has very few URLs, note it
     if (probe.sitemapUrlCount !== undefined && probe.sitemapUrlCount > 0 && probe.sitemapUrlCount < 3) {
       ensureSignal(seo.signals, {
@@ -1989,7 +2100,7 @@ function applyProbeSignals(
     if (probe.imagesWithoutAlt === 0) {
       // All images have alt text — remove seeded signal and reward
       removeSignal(seo.signals, 'missing-alt-text');
-      seo.score = Math.min(96, seo.score + 5);
+      // No reward — deductions only for honest scoring
     } else {
       removeSignal(seo.signals, 'missing-alt-text');
       ensureSignal(seo.signals, {
@@ -2026,7 +2137,7 @@ function applyProbeSignals(
     ux.score = Math.max(8, ux.score - 5);
   } else if (probe.hasXFrameOptions === true || probe.hasContentSecurityPolicy === true) {
     // At least one security header present — small reward
-    ux.score = Math.min(96, ux.score + 2);
+    // No reward — deductions only for honest scoring
   }
 
   if (probe.hasHttps && probe.hasStrictTransportSecurity === false) {
@@ -2045,7 +2156,7 @@ function applyProbeSignals(
     });
     ux.score = Math.max(8, ux.score - 4);
   } else if (probe.hasStrictTransportSecurity === true) {
-    ux.score = Math.min(96, ux.score + 2);
+    // No reward — deductions only for honest scoring
   }
 
   // ── Internal link count ──
@@ -2066,7 +2177,7 @@ function applyProbeSignals(
       seo.score = Math.max(8, seo.score - 5);
     } else if (probe.internalLinkCount >= 10) {
       // Good internal linking — small reward
-      seo.score = Math.min(96, seo.score + 2);
+      // No reward — deductions only for honest scoring
     }
   }
 
@@ -2085,6 +2196,305 @@ function applyProbeSignals(
       confidence: 'verified',
       scoreDeduction: 6,
     });
+  }
+
+  // ── Engine v9: Mixed content ──
+  if (probe.hasMixedContent) {
+    const count = probe.mixedContentCount ?? 1;
+    ensureSignal(seo.signals, {
+      id: 'mixed-content',
+      category: 'seo',
+      severity: 'Critical',
+      title: 'Mixed content detected',
+      description: `${count} resource${count !== 1 ? 's' : ''} on this HTTPS page load over HTTP. Browsers block or warn on mixed content, breaking functionality and destroying user trust. This also prevents the page from being marked as "Secure" in Chrome.`,
+      impact: 'Eliminating mixed content ensures page security and restores browser trust',
+      detail: `${count} resource${count !== 1 ? 's' : ''} loaded over HTTP`,
+      fixTime: '~30 min',
+      confidence: 'verified',
+      scoreDeduction: 12,
+      sourceUrl: 'https://web.dev/what-is-mixed-content/',
+      sourceLabel: 'web.dev',
+    });
+    seo.score = Math.max(8, seo.score - 12);
+    design.score = Math.max(8, design.score - 8);
+  }
+
+  // ── Engine v9: Third-party scripts ──
+  if ((probe.thirdPartyScriptCount ?? 0) > 5) {
+    const count = probe.thirdPartyScriptCount!;
+    const severity = count > 10 ? 'Critical' : 'Warning';
+    const fixTime = count > 10 ? '~2 hours' : '~1 hour';
+    const deduction = Math.min(18, (count - 5) * 2);
+    ensureSignal(perf.signals, {
+      id: 'excessive-third-party-scripts',
+      category: 'performance',
+      severity,
+      title: `${count} third-party script domains detected`,
+      description: `Loading scripts from ${count} external domains adds DNS lookup time, introduces render-blocking risk, and creates privacy exposure. Each additional script origin adds ~100–300ms of latency. Common culprits: chat widgets, analytics stacks, ad networks, and social embeds.`,
+      impact: 'Reducing external script domains speeds up DNS resolution and page render',
+      detail: `${count} external domains detected`,
+      fixTime,
+      confidence: 'verified',
+      scoreDeduction: deduction,
+      sourceUrl: 'https://web.dev/third-party-summary/',
+      sourceLabel: 'web.dev',
+    });
+    perf.score = Math.max(8, perf.score - deduction);
+  }
+
+  // ── Engine v9: CDN ──
+  if (!probe.hasCdn) {
+    ensureSignal(perf.signals, {
+      id: 'no-cdn',
+      category: 'performance',
+      severity: 'Warning',
+      title: 'No CDN detected',
+      description: 'This site appears to serve all content directly from its origin server with no Content Delivery Network. A CDN reduces latency by 40–60% for visitors outside your server region, improves uptime, and absorbs DDoS traffic. Cloudflare offers a free tier that takes under an hour to set up.',
+      impact: 'CDNs speed up asset delivery globally and reduce origin server load',
+      detail: 'No CDN headers found (Cloudflare, CloudFront, Fastly, etc.)',
+      fixTime: '~1 hour',
+      confidence: 'verified',
+      scoreDeduction: 8,
+      sourceUrl: 'https://web.dev/content-delivery-networks/',
+      sourceLabel: 'web.dev',
+    });
+    perf.score = Math.max(8, perf.score - 8);
+  }
+
+  // ── Engine v9: Image lazy loading ──
+  if (
+    (probe.imageCount ?? 0) > 3 &&
+    (probe.imagesWithoutLazyLoad ?? 0) > 2 &&
+    !probe.hasLazyLoadedImages
+  ) {
+    const missing = probe.imagesWithoutLazyLoad ?? 0;
+    ensureSignal(perf.signals, {
+      id: 'missing-lazy-load',
+      category: 'performance',
+      severity: 'Warning',
+      title: `${missing} image${missing !== 1 ? 's' : ''} missing lazy loading`,
+      description: 'Images without loading="lazy" are fetched immediately on page load regardless of whether the user ever scrolls to them. This wastes bandwidth, delays Largest Contentful Paint, and hurts Core Web Vitals scores. Adding lazy loading is a one-line fix per image.',
+      impact: 'Lazy loading defers loading offscreen images, saving bandwidth',
+      detail: `${missing} image${missing !== 1 ? 's' : ''} lack loading="lazy"`,
+      fixTime: '~15 min',
+      confidence: 'verified',
+      scoreDeduction: 6,
+      sourceUrl: 'https://web.dev/lazy-loading-images/',
+      sourceLabel: 'web.dev',
+    });
+    perf.score = Math.max(8, perf.score - 6);
+    ux.score = Math.max(8, ux.score - 4);
+  }
+
+  // ── Engine v9: Modern image formats ──
+  if (
+    (probe.imageCount ?? 0) > 2 &&
+    !probe.hasModernImageFormats &&
+    (probe.modernImageRatio ?? 0) < 0.3
+  ) {
+    ensureSignal(perf.signals, {
+      id: 'no-modern-image-formats',
+      category: 'performance',
+      severity: 'Warning',
+      title: 'No WebP or AVIF images detected',
+      description: 'All images appear to be in legacy formats (JPEG, PNG, GIF). WebP reduces image file size by 25–35% vs JPEG with identical visual quality. AVIF reduces it by 50%. Switching to modern formats is one of the highest-ROI performance improvements available, directly improving LCP and reducing data usage.',
+      impact: 'WebP/AVIF images reduce file sizes by 25-50% with no quality loss',
+      detail: 'All images use legacy formats (JPEG/PNG/GIF)',
+      fixTime: '~1 hour',
+      confidence: 'verified',
+      scoreDeduction: 8,
+      sourceUrl: 'https://web.dev/choose-the-right-image-format/',
+      sourceLabel: 'web.dev',
+    });
+    perf.score = Math.max(8, perf.score - 8);
+  }
+
+  // ── Engine v9: Insecure cookies ──
+  if (probe.hasInsecureCookies) {
+    const flags: string[] = [];
+    if (probe.cookieMissingSecure) flags.push('Secure');
+    if (probe.cookieMissingHttpOnly) flags.push('HttpOnly');
+    if (probe.cookieMissingSameSite) flags.push('SameSite');
+    const missing = flags.join(', ');
+    ensureSignal(seo.signals, {
+      id: 'insecure-cookies',
+      category: 'seo',
+      severity: 'Critical',
+      title: `Cookies missing security flags: ${missing}`,
+      description: `This site sets cookies without the ${missing} flag${flags.length > 1 ? 's' : ''}. Missing Secure allows cookies to be sent over HTTP. Missing HttpOnly exposes cookies to JavaScript injection attacks. Missing SameSite enables cross-site request forgery (CSRF). These are OWASP Top 10 vulnerabilities.`,
+      impact: 'Adding security flags protects session tokens and prevents CSRF/XSS',
+      detail: `Missing: ${missing}`,
+      fixTime: '~20 min',
+      confidence: 'verified',
+      scoreDeduction: 10,
+      sourceUrl: 'https://owasp.org/www-community/controls/SecureCookieAttribute',
+      sourceLabel: 'OWASP',
+    });
+    seo.score = Math.max(8, seo.score - 10);
+    design.score = Math.max(8, design.score - 6);
+  }
+
+  // ── Engine v9: Server version disclosure ──
+  if (probe.serverVersionDisclosed) {
+    ensureSignal(seo.signals, {
+      id: 'server-version-disclosure',
+      category: 'seo',
+      severity: 'Warning',
+      title: 'Server software version exposed in HTTP headers',
+      description: 'The server is advertising its software and version number in HTTP response headers (Server or X-Powered-By). This gives attackers a precise target for known CVEs. For example, "Apache/2.4.49" immediately tells an attacker which exploits apply. Suppressing this header is a one-line config change.',
+      impact: 'Hiding server version prevents targeted attacks based on known CVEs',
+      detail: 'Server or X-Powered-By headers contain version strings',
+      fixTime: '~10 min',
+      confidence: 'verified',
+      scoreDeduction: 6,
+      sourceUrl: 'https://owasp.org/www-project-web-security-testing-guide/',
+      sourceLabel: 'OWASP',
+    });
+    seo.score = Math.max(8, seo.score - 6);
+  }
+
+  // ── Engine v9: Contact info ──
+  if (!probe.hasContactInfo) {
+    ensureSignal(ux.signals, {
+      id: 'no-contact-info',
+      category: 'ux',
+      severity: 'Warning',
+      title: 'No contact information detected',
+      description: 'No phone number, email address, or physical address was found on this page. Contact information is a critical trust signal for Google\'s E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) guidelines, directly influencing local SEO rankings and conversion rates.',
+      impact: 'Providing contact details improves search trust and conversion rates',
+      detail: 'No phone number, email, or physical address found',
+      fixTime: '~15 min',
+      confidence: 'verified',
+      scoreDeduction: 6,
+      sourceUrl: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+      sourceLabel: 'Google Search Central',
+    });
+    ux.score = Math.max(8, ux.score - 6);
+    seo.score = Math.max(8, seo.score - 4);
+  }
+
+  // ── Engine v9: Privacy policy ──
+  if (!probe.hasPrivacyPolicy) {
+    ensureSignal(ux.signals, {
+      id: 'no-privacy-policy',
+      category: 'ux',
+      severity: 'Warning',
+      title: 'No privacy policy detected',
+      description: 'No privacy policy link was found. A privacy policy is legally required in most jurisdictions (GDPR in Europe, CCPA in California, PIPEDA in Canada) if you collect any user data, including analytics cookies. Its absence also reduces trust signals for Google Search and for users.',
+      impact: 'A privacy policy ensures legal compliance and builds user trust',
+      detail: 'No link containing "privacy policy" or similar text found',
+      fixTime: '~30 min',
+      confidence: 'verified',
+      scoreDeduction: 5,
+      sourceUrl: 'https://gdpr.eu/privacy-notice/',
+      sourceLabel: 'GDPR.eu',
+    });
+    ux.score = Math.max(8, ux.score - 5);
+  }
+
+  // ── Engine v9: Font-display ──
+  if (probe.hasFontDisplayIssue) {
+    ensureSignal(perf.signals, {
+      id: 'font-display-missing',
+      category: 'performance',
+      severity: 'Warning',
+      title: 'Custom fonts may cause invisible text during load (FOIT)',
+      description: 'One or more @font-face declarations in inline CSS lack a font-display property. Without font-display: swap or optional, browsers hide text until the custom font loads — a Flash of Invisible Text (FOIT) that hurts both user experience and Core Web Vitals (CLS). Adding font-display: swap is a one-line fix.',
+      impact: 'font-display: swap avoids FOIT and keeps text visible during load',
+      detail: 'Inline @font-face declarations missing font-display attribute',
+      fixTime: '~10 min',
+      confidence: 'verified',
+      scoreDeduction: 5,
+      sourceUrl: 'https://web.dev/font-display/',
+      sourceLabel: 'web.dev',
+    });
+    perf.score = Math.max(8, perf.score - 5);
+    ux.score = Math.max(8, ux.score - 3);
+  }
+
+  // ── Engine v9: Lang attribute ──
+  if (!probe.hasLangAttribute) {
+    ensureSignal(ux.signals, {
+      id: 'missing-lang-attribute',
+      category: 'ux',
+      severity: 'Warning',
+      title: 'HTML lang attribute missing',
+      description: 'The <html> element has no lang attribute. This prevents screen readers from selecting the correct language profile, breaking accessibility for visually impaired users. It also affects search engines\' language detection for multilingual results. Adding lang="en" (or the appropriate language code) to the <html> tag takes seconds.',
+      impact: 'Adding the lang attribute ensures screen reader accessibility and search engine localization',
+      detail: '<html> tag is missing a lang attribute',
+      fixTime: '~5 min',
+      confidence: 'verified',
+      scoreDeduction: 5,
+      sourceUrl: 'https://www.w3.org/International/questions/qa-html-language-declarations',
+      sourceLabel: 'W3C',
+    });
+    ux.score = Math.max(8, ux.score - 5);
+    seo.score = Math.max(8, seo.score - 3);
+  }
+
+  // ── Engine v9: Exposed sensitive files ──
+  if (probe.hasExposedFiles && (probe.exposedFiles?.length ?? 0) > 0) {
+    const fileList = probe.exposedFiles!.join(', ');
+    ensureSignal(seo.signals, {
+      id: 'exposed-sensitive-files',
+      category: 'seo',
+      severity: 'Critical',
+      title: 'Critical: sensitive files publicly accessible',
+      description: `The following files are publicly accessible on this server: ${fileList}. This is a critical security vulnerability. A publicly readable .env file exposes database credentials, API keys, and secrets. An exposed .git/config reveals repository structure. These must be blocked immediately via server configuration or .htaccess rules.`,
+      impact: 'Blocking access to sensitive files prevents credentials theft and repository exposure',
+      detail: `Exposed: ${fileList}`,
+      fixTime: '~15 min',
+      confidence: 'verified',
+      scoreDeduction: 20,
+      sourceUrl: 'https://owasp.org/www-project-web-security-testing-guide/',
+      sourceLabel: 'OWASP',
+    });
+    seo.score = Math.max(8, seo.score - 20);
+    design.score = Math.max(8, design.score - 10);
+    ux.score = Math.max(8, ux.score - 8);
+  }
+
+  // ── Engine v10: Broken links ──
+  if (probe.hasBrokenLinks && (probe.brokenLinkCount ?? 0) > 0) {
+    const count = probe.brokenLinkCount!;
+    const paths = (probe.brokenLinks ?? []).map(l => l.path).slice(0, 3).join(', ');
+    ensureSignal(seo.signals, {
+      id: 'broken-internal-links',
+      category: 'seo',
+      severity: 'Critical',
+      title: `${count} broken internal link${count !== 1 ? 's' : ''} detected`,
+      description: `${count} internal link${count !== 1 ? 's' : ''} return a 404 or 410 error: ${paths}${count > 3 ? ` and ${count - 3} more` : ''}. Broken links waste crawl budget, damage user experience, and are a direct negative ranking signal. Each broken link tells Google this site is poorly maintained.`,
+      impact: 'Fixing broken links recovers crawl budget, restores search equity, and improves user experience',
+      detail: `${count} internal link${count !== 1 ? 's' : ''} returned 404/410 errors`,
+      fixTime: count > 5 ? '~2 hours' : '~30 min',
+      confidence: 'verified',
+      scoreDeduction: Math.min(20, count * 4),
+      sourceUrl: 'https://developers.google.com/search/docs/crawling-indexing/links-crawlable',
+      sourceLabel: 'Google Search Central',
+    });
+    seo.score = Math.max(8, seo.score - Math.min(20, count * 4));
+    ux.score = Math.max(8, ux.score - Math.min(12, count * 2));
+  }
+
+  // ── Engine v10: Redirect chains ──
+  if (probe.hasRedirectChains) {
+    const count = probe.redirectedLinkCount ?? 3;
+    ensureSignal(perf.signals, {
+      id: 'internal-redirect-chains',
+      category: 'performance',
+      severity: 'Warning',
+      title: `${count} internal links use redirects`,
+      description: `${count} internal links on this page redirect to another URL instead of linking directly to the final destination. Each redirect adds ~100–300ms of latency and splits link equity. Update internal links to point directly to the canonical final URL.`,
+      impact: 'Direct links avoid redirect latency, speed up rendering, and consolidate link equity',
+      detail: `${count} internal links redirect to another destination`,
+      fixTime: '~30 min',
+      confidence: 'verified',
+      scoreDeduction: 5,
+      sourceUrl: 'https://developers.google.com/search/docs/crawling-indexing/301-redirects',
+      sourceLabel: 'Google Search Central',
+    });
+    perf.score = Math.max(8, perf.score - 5);
+    seo.score = Math.max(8, seo.score - 4);
   }
 }
 
@@ -2559,10 +2969,10 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   // Use safeScore (NaN/Infinity-safe) as the final defense — any upstream bug
   // that produces a non-finite score gets caught here and replaced with a sane
   // fallback rather than cascading into the overall average and grade calc.
-  seo.score    = safeScore(seo.score,    50, 8, 96);
+  seo.score = safeScore(seo.score, 50, 8, 96);
   design.score = safeScore(design.score, 50, 8, 96);
-  ux.score     = safeScore(ux.score,     50, 8, 96);
-  perf.score   = safeScore(perf.score,   50, 8, 96);
+  ux.score = safeScore(ux.score, 50, 8, 96);
+  perf.score = safeScore(perf.score, 50, 8, 96);
 
   // Step 5b: Override with real Lighthouse scores when available
   // Lighthouse scores are authoritative — blend them in with a 70/30 weight
@@ -2614,9 +3024,9 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     }
     metrics.accessibilityScore = safeScore(lh.accessibilityScore, metrics.accessibilityScore);
     // Re-clamp after Lighthouse override (defense-in-depth — already done above per-field)
-    perf.score   = safeScore(perf.score,   50, 8, 96);
-    seo.score    = safeScore(seo.score,    50, 8, 96);
-    ux.score     = safeScore(ux.score,     50, 8, 96);
+    perf.score = safeScore(perf.score, 50, 8, 96);
+    seo.score = safeScore(seo.score, 50, 8, 96);
+    ux.score = safeScore(ux.score, 50, 8, 96);
     design.score = safeScore(design.score, 50, 8, 96);
   }
 
@@ -2874,7 +3284,33 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
       if (probe.imageFormats !== undefined) sf.imageFormats = probe.imageFormats;
       if (probe.wwwFallbackUsed !== undefined) sf.wwwFallbackUsed = probe.wwwFallbackUsed;
       if (probe.httpFallbackUsed !== undefined) sf.httpFallbackUsed = probe.httpFallbackUsed;
-      return { siteFacts: sf };
+      return {
+        siteFacts: {
+          ...sf,
+          // Engine v9 fields
+          ...(probe.hasCdn !== undefined ? { hasCdn: probe.hasCdn } : {}),
+          ...(probe.cdnProvider !== undefined ? { cdnProvider: probe.cdnProvider } : {}),
+          ...(probe.hasMixedContent !== undefined ? { hasMixedContent: probe.hasMixedContent } : {}),
+          ...(probe.mixedContentCount !== undefined ? { mixedContentCount: probe.mixedContentCount } : {}),
+          ...(probe.thirdPartyScriptCount !== undefined ? { thirdPartyScriptCount: probe.thirdPartyScriptCount } : {}),
+          ...(probe.imagesWithoutLazyLoad !== undefined ? { imagesWithoutLazyLoad: probe.imagesWithoutLazyLoad } : {}),
+          ...(probe.hasModernImageFormats !== undefined ? { hasModernImageFormats: probe.hasModernImageFormats } : {}),
+          ...(probe.modernImageRatio !== undefined ? { modernImageRatio: probe.modernImageRatio } : {}),
+          ...(probe.hasInsecureCookies !== undefined ? { hasInsecureCookies: probe.hasInsecureCookies } : {}),
+          ...(probe.serverVersionDisclosed !== undefined ? { serverVersionDisclosed: probe.serverVersionDisclosed } : {}),
+          ...(probe.hasContactInfo !== undefined ? { hasContactInfo: probe.hasContactInfo } : {}),
+          ...(probe.hasPrivacyPolicy !== undefined ? { hasPrivacyPolicy: probe.hasPrivacyPolicy } : {}),
+          ...(probe.hasFontDisplayIssue !== undefined ? { hasFontDisplayIssue: probe.hasFontDisplayIssue } : {}),
+          ...(probe.hasLangAttribute !== undefined ? { hasLangAttribute: probe.hasLangAttribute } : {}),
+          ...(probe.hasExposedFiles !== undefined ? { hasExposedFiles: probe.hasExposedFiles } : {}),
+          ...(probe.exposedFiles !== undefined ? { exposedFiles: probe.exposedFiles } : {}),
+          ...(probe.hasBrokenLinks !== undefined ? { hasBrokenLinks: probe.hasBrokenLinks } : {}),
+          ...(probe.brokenLinkCount !== undefined ? { brokenLinkCount: probe.brokenLinkCount } : {}),
+          ...(probe.brokenLinks !== undefined ? { brokenLinks: probe.brokenLinks } : {}),
+          ...(probe.hasRedirectChains !== undefined ? { hasRedirectChains: probe.hasRedirectChains } : {}),
+          ...(probe.redirectedLinkCount !== undefined ? { redirectedLinkCount: probe.redirectedLinkCount } : {}),
+        }
+      };
     })() : {}),
 
     // psiUnavailable flag (engine v8.2)

@@ -162,6 +162,7 @@ export default async function handler(req: Request, res: Response) {
       replyTo: email.trim(),
       subject: `[ScanoraAI Contact] ${reasonLabel} — ${resolvedName}`,
       text: adminTextBody,
+      html: `<p>${adminTextBody.replace(/\n/g, '<br>')}</p>`,
     });
   } catch (err) {
     console.error('[contact] admin email send failed:', err);

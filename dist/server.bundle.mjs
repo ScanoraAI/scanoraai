@@ -39623,6 +39623,7 @@ function applyLighthouseOpportunities(lh, perf) {
   }
 }
 function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
+  var _a23;
   if (!probe.hasHttps) {
     seo.score = Math.max(8, seo.score - 16);
     ux.score = Math.max(8, ux.score - 10);
@@ -39641,7 +39642,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.metaDescription && probe.metaDescription.length > 50) {
     removeSignal(seo.signals, "missing-meta-desc");
-    seo.score = Math.min(96, seo.score + 18);
   } else if (probe.metaDescription && probe.metaDescription.length > 0) {
     removeSignal(seo.signals, "missing-meta-desc");
     ensureSignal(seo.signals, {
@@ -39676,7 +39676,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.hasCanonical === true) {
     removeSignal(seo.signals, "no-canonical");
-    seo.score = Math.min(96, seo.score + 4);
   } else if (probe.hasCanonical === false) {
     ensureSignal(seo.signals, {
       id: "no-canonical",
@@ -39694,7 +39693,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.hasOgTags === true) {
     removeSignal(seo.signals, "missing-og-tags");
-    seo.score = Math.min(96, seo.score + 6);
   } else if (probe.hasOgTags === false) {
     ensureSignal(seo.signals, {
       id: "missing-og-tags",
@@ -39712,7 +39710,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.hasSchema === true) {
     removeSignal(seo.signals, "no-schema");
-    seo.score = Math.min(96, seo.score + 8);
   } else if (probe.hasSchema === false) {
     ensureSignal(seo.signals, {
       id: "no-schema",
@@ -39730,7 +39727,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.hasViewportMeta === true) {
     removeSignal(ux.signals, "no-viewport-meta");
-    ux.score = Math.min(96, ux.score + 6);
   } else if (probe.hasViewportMeta === false) {
     ux.score = Math.max(8, ux.score - 14);
     design.score = Math.max(8, design.score - 10);
@@ -39780,7 +39776,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
       });
     } else if (probe.h1Count === 1) {
       removeSignal(seo.signals, "missing-h1");
-      seo.score = Math.min(96, seo.score + 5);
     } else if (probe.h1Count > 2) {
       seo.score = Math.max(8, seo.score - 6);
       ensureSignal(seo.signals, {
@@ -39859,9 +39854,7 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
         confidence: "verified",
         scoreDeduction: 8
       });
-    } else if (probe.contentLength > 3e3) {
-      seo.score = Math.min(96, seo.score + 4);
-    }
+    } else if (probe.contentLength > 3e3) ;
   }
   if (probe.responseTimeMs > 0) {
     const ms2 = probe.responseTimeMs;
@@ -39943,7 +39936,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
       seo.score = Math.max(8, seo.score - 5);
     } else if (titleLen > 10 && titleLen <= 65) {
       removeSignal(seo.signals, "title-too-long");
-      seo.score = Math.min(96, seo.score + 3);
     } else if (titleLen <= 10) {
       ensureSignal(seo.signals, {
         id: "title-too-short",
@@ -40003,12 +39995,8 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
         confidence: "verified",
         scoreDeduction: 12
       });
-    } else {
-      seo.score = Math.min(96, seo.score + 3);
-    }
-    if (probe.sitemapFoundViaRobots) {
-      seo.score = Math.min(96, seo.score + 2);
-    }
+    } else ;
+    if (probe.sitemapFoundViaRobots) ;
   } else if (probe.hasRobotsTxt === false) {
     ensureSignal(seo.signals, {
       id: "no-robots-txt",
@@ -40026,7 +40014,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   }
   if (probe.hasSitemap === true) {
     removeSignal(seo.signals, "no-sitemap");
-    seo.score = Math.min(96, seo.score + 6);
     if (probe.sitemapUrlCount !== void 0 && probe.sitemapUrlCount > 0 && probe.sitemapUrlCount < 3) {
       ensureSignal(seo.signals, {
         id: "sitemap-sparse",
@@ -40122,7 +40109,6 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
   if (probe.imagesWithoutAlt !== void 0 && probe.imageCount !== void 0 && probe.imageCount > 0) {
     if (probe.imagesWithoutAlt === 0) {
       removeSignal(seo.signals, "missing-alt-text");
-      seo.score = Math.min(96, seo.score + 5);
     } else {
       removeSignal(seo.signals, "missing-alt-text");
       ensureSignal(seo.signals, {
@@ -40154,9 +40140,7 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
       scoreDeduction: 5
     });
     ux.score = Math.max(8, ux.score - 5);
-  } else if (probe.hasXFrameOptions === true || probe.hasContentSecurityPolicy === true) {
-    ux.score = Math.min(96, ux.score + 2);
-  }
+  } else if (probe.hasXFrameOptions === true || probe.hasContentSecurityPolicy === true) ;
   if (probe.hasHttps && probe.hasStrictTransportSecurity === false) {
     ensureSignal(ux.signals, {
       id: "no-hsts",
@@ -40171,9 +40155,7 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
       scoreDeduction: 4
     });
     ux.score = Math.max(8, ux.score - 4);
-  } else if (probe.hasStrictTransportSecurity === true) {
-    ux.score = Math.min(96, ux.score + 2);
-  }
+  } else if (probe.hasStrictTransportSecurity === true) ;
   if (probe.internalLinkCount !== void 0) {
     if (probe.internalLinkCount < 3) {
       ensureSignal(seo.signals, {
@@ -40189,9 +40171,7 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
         scoreDeduction: 5
       });
       seo.score = Math.max(8, seo.score - 5);
-    } else if (probe.internalLinkCount >= 10) {
-      seo.score = Math.min(96, seo.score + 2);
-    }
+    } else if (probe.internalLinkCount >= 10) ;
   }
   if (probe.redirectChainLength !== void 0 && probe.redirectChainLength > 1) {
     perf.score = Math.max(8, perf.score - 6);
@@ -40207,6 +40187,269 @@ function applyProbeSignals(url, probe, seo, design, ux, perf, metrics) {
       confidence: "verified",
       scoreDeduction: 6
     });
+  }
+  if (probe.hasMixedContent) {
+    const count2 = probe.mixedContentCount ?? 1;
+    ensureSignal(seo.signals, {
+      id: "mixed-content",
+      category: "seo",
+      severity: "Critical",
+      title: "Mixed content detected",
+      description: `${count2} resource${count2 !== 1 ? "s" : ""} on this HTTPS page load over HTTP. Browsers block or warn on mixed content, breaking functionality and destroying user trust. This also prevents the page from being marked as "Secure" in Chrome.`,
+      impact: "Eliminating mixed content ensures page security and restores browser trust",
+      detail: `${count2} resource${count2 !== 1 ? "s" : ""} loaded over HTTP`,
+      fixTime: "~30 min",
+      confidence: "verified",
+      scoreDeduction: 12,
+      sourceUrl: "https://web.dev/what-is-mixed-content/",
+      sourceLabel: "web.dev"
+    });
+    seo.score = Math.max(8, seo.score - 12);
+    design.score = Math.max(8, design.score - 8);
+  }
+  if ((probe.thirdPartyScriptCount ?? 0) > 5) {
+    const count2 = probe.thirdPartyScriptCount;
+    const severity = count2 > 10 ? "Critical" : "Warning";
+    const fixTime = count2 > 10 ? "~2 hours" : "~1 hour";
+    const deduction = Math.min(18, (count2 - 5) * 2);
+    ensureSignal(perf.signals, {
+      id: "excessive-third-party-scripts",
+      category: "performance",
+      severity,
+      title: `${count2} third-party script domains detected`,
+      description: `Loading scripts from ${count2} external domains adds DNS lookup time, introduces render-blocking risk, and creates privacy exposure. Each additional script origin adds ~100–300ms of latency. Common culprits: chat widgets, analytics stacks, ad networks, and social embeds.`,
+      impact: "Reducing external script domains speeds up DNS resolution and page render",
+      detail: `${count2} external domains detected`,
+      fixTime,
+      confidence: "verified",
+      scoreDeduction: deduction,
+      sourceUrl: "https://web.dev/third-party-summary/",
+      sourceLabel: "web.dev"
+    });
+    perf.score = Math.max(8, perf.score - deduction);
+  }
+  if (!probe.hasCdn) {
+    ensureSignal(perf.signals, {
+      id: "no-cdn",
+      category: "performance",
+      severity: "Warning",
+      title: "No CDN detected",
+      description: "This site appears to serve all content directly from its origin server with no Content Delivery Network. A CDN reduces latency by 40–60% for visitors outside your server region, improves uptime, and absorbs DDoS traffic. Cloudflare offers a free tier that takes under an hour to set up.",
+      impact: "CDNs speed up asset delivery globally and reduce origin server load",
+      detail: "No CDN headers found (Cloudflare, CloudFront, Fastly, etc.)",
+      fixTime: "~1 hour",
+      confidence: "verified",
+      scoreDeduction: 8,
+      sourceUrl: "https://web.dev/content-delivery-networks/",
+      sourceLabel: "web.dev"
+    });
+    perf.score = Math.max(8, perf.score - 8);
+  }
+  if ((probe.imageCount ?? 0) > 3 && (probe.imagesWithoutLazyLoad ?? 0) > 2 && !probe.hasLazyLoadedImages) {
+    const missing = probe.imagesWithoutLazyLoad ?? 0;
+    ensureSignal(perf.signals, {
+      id: "missing-lazy-load",
+      category: "performance",
+      severity: "Warning",
+      title: `${missing} image${missing !== 1 ? "s" : ""} missing lazy loading`,
+      description: 'Images without loading="lazy" are fetched immediately on page load regardless of whether the user ever scrolls to them. This wastes bandwidth, delays Largest Contentful Paint, and hurts Core Web Vitals scores. Adding lazy loading is a one-line fix per image.',
+      impact: "Lazy loading defers loading offscreen images, saving bandwidth",
+      detail: `${missing} image${missing !== 1 ? "s" : ""} lack loading="lazy"`,
+      fixTime: "~15 min",
+      confidence: "verified",
+      scoreDeduction: 6,
+      sourceUrl: "https://web.dev/lazy-loading-images/",
+      sourceLabel: "web.dev"
+    });
+    perf.score = Math.max(8, perf.score - 6);
+    ux.score = Math.max(8, ux.score - 4);
+  }
+  if ((probe.imageCount ?? 0) > 2 && !probe.hasModernImageFormats && (probe.modernImageRatio ?? 0) < 0.3) {
+    ensureSignal(perf.signals, {
+      id: "no-modern-image-formats",
+      category: "performance",
+      severity: "Warning",
+      title: "No WebP or AVIF images detected",
+      description: "All images appear to be in legacy formats (JPEG, PNG, GIF). WebP reduces image file size by 25–35% vs JPEG with identical visual quality. AVIF reduces it by 50%. Switching to modern formats is one of the highest-ROI performance improvements available, directly improving LCP and reducing data usage.",
+      impact: "WebP/AVIF images reduce file sizes by 25-50% with no quality loss",
+      detail: "All images use legacy formats (JPEG/PNG/GIF)",
+      fixTime: "~1 hour",
+      confidence: "verified",
+      scoreDeduction: 8,
+      sourceUrl: "https://web.dev/choose-the-right-image-format/",
+      sourceLabel: "web.dev"
+    });
+    perf.score = Math.max(8, perf.score - 8);
+  }
+  if (probe.hasInsecureCookies) {
+    const flags = [];
+    if (probe.cookieMissingSecure) flags.push("Secure");
+    if (probe.cookieMissingHttpOnly) flags.push("HttpOnly");
+    if (probe.cookieMissingSameSite) flags.push("SameSite");
+    const missing = flags.join(", ");
+    ensureSignal(seo.signals, {
+      id: "insecure-cookies",
+      category: "seo",
+      severity: "Critical",
+      title: `Cookies missing security flags: ${missing}`,
+      description: `This site sets cookies without the ${missing} flag${flags.length > 1 ? "s" : ""}. Missing Secure allows cookies to be sent over HTTP. Missing HttpOnly exposes cookies to JavaScript injection attacks. Missing SameSite enables cross-site request forgery (CSRF). These are OWASP Top 10 vulnerabilities.`,
+      impact: "Adding security flags protects session tokens and prevents CSRF/XSS",
+      detail: `Missing: ${missing}`,
+      fixTime: "~20 min",
+      confidence: "verified",
+      scoreDeduction: 10,
+      sourceUrl: "https://owasp.org/www-community/controls/SecureCookieAttribute",
+      sourceLabel: "OWASP"
+    });
+    seo.score = Math.max(8, seo.score - 10);
+    design.score = Math.max(8, design.score - 6);
+  }
+  if (probe.serverVersionDisclosed) {
+    ensureSignal(seo.signals, {
+      id: "server-version-disclosure",
+      category: "seo",
+      severity: "Warning",
+      title: "Server software version exposed in HTTP headers",
+      description: 'The server is advertising its software and version number in HTTP response headers (Server or X-Powered-By). This gives attackers a precise target for known CVEs. For example, "Apache/2.4.49" immediately tells an attacker which exploits apply. Suppressing this header is a one-line config change.',
+      impact: "Hiding server version prevents targeted attacks based on known CVEs",
+      detail: "Server or X-Powered-By headers contain version strings",
+      fixTime: "~10 min",
+      confidence: "verified",
+      scoreDeduction: 6,
+      sourceUrl: "https://owasp.org/www-project-web-security-testing-guide/",
+      sourceLabel: "OWASP"
+    });
+    seo.score = Math.max(8, seo.score - 6);
+  }
+  if (!probe.hasContactInfo) {
+    ensureSignal(ux.signals, {
+      id: "no-contact-info",
+      category: "ux",
+      severity: "Warning",
+      title: "No contact information detected",
+      description: "No phone number, email address, or physical address was found on this page. Contact information is a critical trust signal for Google's E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) guidelines, directly influencing local SEO rankings and conversion rates.",
+      impact: "Providing contact details improves search trust and conversion rates",
+      detail: "No phone number, email, or physical address found",
+      fixTime: "~15 min",
+      confidence: "verified",
+      scoreDeduction: 6,
+      sourceUrl: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      sourceLabel: "Google Search Central"
+    });
+    ux.score = Math.max(8, ux.score - 6);
+    seo.score = Math.max(8, seo.score - 4);
+  }
+  if (!probe.hasPrivacyPolicy) {
+    ensureSignal(ux.signals, {
+      id: "no-privacy-policy",
+      category: "ux",
+      severity: "Warning",
+      title: "No privacy policy detected",
+      description: "No privacy policy link was found. A privacy policy is legally required in most jurisdictions (GDPR in Europe, CCPA in California, PIPEDA in Canada) if you collect any user data, including analytics cookies. Its absence also reduces trust signals for Google Search and for users.",
+      impact: "A privacy policy ensures legal compliance and builds user trust",
+      detail: 'No link containing "privacy policy" or similar text found',
+      fixTime: "~30 min",
+      confidence: "verified",
+      scoreDeduction: 5,
+      sourceUrl: "https://gdpr.eu/privacy-notice/",
+      sourceLabel: "GDPR.eu"
+    });
+    ux.score = Math.max(8, ux.score - 5);
+  }
+  if (probe.hasFontDisplayIssue) {
+    ensureSignal(perf.signals, {
+      id: "font-display-missing",
+      category: "performance",
+      severity: "Warning",
+      title: "Custom fonts may cause invisible text during load (FOIT)",
+      description: "One or more @font-face declarations in inline CSS lack a font-display property. Without font-display: swap or optional, browsers hide text until the custom font loads — a Flash of Invisible Text (FOIT) that hurts both user experience and Core Web Vitals (CLS). Adding font-display: swap is a one-line fix.",
+      impact: "font-display: swap avoids FOIT and keeps text visible during load",
+      detail: "Inline @font-face declarations missing font-display attribute",
+      fixTime: "~10 min",
+      confidence: "verified",
+      scoreDeduction: 5,
+      sourceUrl: "https://web.dev/font-display/",
+      sourceLabel: "web.dev"
+    });
+    perf.score = Math.max(8, perf.score - 5);
+    ux.score = Math.max(8, ux.score - 3);
+  }
+  if (!probe.hasLangAttribute) {
+    ensureSignal(ux.signals, {
+      id: "missing-lang-attribute",
+      category: "ux",
+      severity: "Warning",
+      title: "HTML lang attribute missing",
+      description: `The <html> element has no lang attribute. This prevents screen readers from selecting the correct language profile, breaking accessibility for visually impaired users. It also affects search engines' language detection for multilingual results. Adding lang="en" (or the appropriate language code) to the <html> tag takes seconds.`,
+      impact: "Adding the lang attribute ensures screen reader accessibility and search engine localization",
+      detail: "<html> tag is missing a lang attribute",
+      fixTime: "~5 min",
+      confidence: "verified",
+      scoreDeduction: 5,
+      sourceUrl: "https://www.w3.org/International/questions/qa-html-language-declarations",
+      sourceLabel: "W3C"
+    });
+    ux.score = Math.max(8, ux.score - 5);
+    seo.score = Math.max(8, seo.score - 3);
+  }
+  if (probe.hasExposedFiles && (((_a23 = probe.exposedFiles) == null ? void 0 : _a23.length) ?? 0) > 0) {
+    const fileList = probe.exposedFiles.join(", ");
+    ensureSignal(seo.signals, {
+      id: "exposed-sensitive-files",
+      category: "seo",
+      severity: "Critical",
+      title: "Critical: sensitive files publicly accessible",
+      description: `The following files are publicly accessible on this server: ${fileList}. This is a critical security vulnerability. A publicly readable .env file exposes database credentials, API keys, and secrets. An exposed .git/config reveals repository structure. These must be blocked immediately via server configuration or .htaccess rules.`,
+      impact: "Blocking access to sensitive files prevents credentials theft and repository exposure",
+      detail: `Exposed: ${fileList}`,
+      fixTime: "~15 min",
+      confidence: "verified",
+      scoreDeduction: 20,
+      sourceUrl: "https://owasp.org/www-project-web-security-testing-guide/",
+      sourceLabel: "OWASP"
+    });
+    seo.score = Math.max(8, seo.score - 20);
+    design.score = Math.max(8, design.score - 10);
+    ux.score = Math.max(8, ux.score - 8);
+  }
+  if (probe.hasBrokenLinks && (probe.brokenLinkCount ?? 0) > 0) {
+    const count2 = probe.brokenLinkCount;
+    const paths2 = (probe.brokenLinks ?? []).map((l) => l.path).slice(0, 3).join(", ");
+    ensureSignal(seo.signals, {
+      id: "broken-internal-links",
+      category: "seo",
+      severity: "Critical",
+      title: `${count2} broken internal link${count2 !== 1 ? "s" : ""} detected`,
+      description: `${count2} internal link${count2 !== 1 ? "s" : ""} return a 404 or 410 error: ${paths2}${count2 > 3 ? ` and ${count2 - 3} more` : ""}. Broken links waste crawl budget, damage user experience, and are a direct negative ranking signal. Each broken link tells Google this site is poorly maintained.`,
+      impact: "Fixing broken links recovers crawl budget, restores search equity, and improves user experience",
+      detail: `${count2} internal link${count2 !== 1 ? "s" : ""} returned 404/410 errors`,
+      fixTime: count2 > 5 ? "~2 hours" : "~30 min",
+      confidence: "verified",
+      scoreDeduction: Math.min(20, count2 * 4),
+      sourceUrl: "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+      sourceLabel: "Google Search Central"
+    });
+    seo.score = Math.max(8, seo.score - Math.min(20, count2 * 4));
+    ux.score = Math.max(8, ux.score - Math.min(12, count2 * 2));
+  }
+  if (probe.hasRedirectChains) {
+    const count2 = probe.redirectedLinkCount ?? 3;
+    ensureSignal(perf.signals, {
+      id: "internal-redirect-chains",
+      category: "performance",
+      severity: "Warning",
+      title: `${count2} internal links use redirects`,
+      description: `${count2} internal links on this page redirect to another URL instead of linking directly to the final destination. Each redirect adds ~100–300ms of latency and splits link equity. Update internal links to point directly to the canonical final URL.`,
+      impact: "Direct links avoid redirect latency, speed up rendering, and consolidate link equity",
+      detail: `${count2} internal links redirect to another destination`,
+      fixTime: "~30 min",
+      confidence: "verified",
+      scoreDeduction: 5,
+      sourceUrl: "https://developers.google.com/search/docs/crawling-indexing/301-redirects",
+      sourceLabel: "Google Search Central"
+    });
+    perf.score = Math.max(8, perf.score - 5);
+    seo.score = Math.max(8, seo.score - 4);
   }
 }
 function deriveEvidenceLabel(id, confidence, source) {
@@ -40719,7 +40962,33 @@ function generateAuditReport(url, processingTimeMs, probe) {
       if (probe.imageFormats !== void 0) sf.imageFormats = probe.imageFormats;
       if (probe.wwwFallbackUsed !== void 0) sf.wwwFallbackUsed = probe.wwwFallbackUsed;
       if (probe.httpFallbackUsed !== void 0) sf.httpFallbackUsed = probe.httpFallbackUsed;
-      return { siteFacts: sf };
+      return {
+        siteFacts: {
+          ...sf,
+          // Engine v9 fields
+          ...probe.hasCdn !== void 0 ? { hasCdn: probe.hasCdn } : {},
+          ...probe.cdnProvider !== void 0 ? { cdnProvider: probe.cdnProvider } : {},
+          ...probe.hasMixedContent !== void 0 ? { hasMixedContent: probe.hasMixedContent } : {},
+          ...probe.mixedContentCount !== void 0 ? { mixedContentCount: probe.mixedContentCount } : {},
+          ...probe.thirdPartyScriptCount !== void 0 ? { thirdPartyScriptCount: probe.thirdPartyScriptCount } : {},
+          ...probe.imagesWithoutLazyLoad !== void 0 ? { imagesWithoutLazyLoad: probe.imagesWithoutLazyLoad } : {},
+          ...probe.hasModernImageFormats !== void 0 ? { hasModernImageFormats: probe.hasModernImageFormats } : {},
+          ...probe.modernImageRatio !== void 0 ? { modernImageRatio: probe.modernImageRatio } : {},
+          ...probe.hasInsecureCookies !== void 0 ? { hasInsecureCookies: probe.hasInsecureCookies } : {},
+          ...probe.serverVersionDisclosed !== void 0 ? { serverVersionDisclosed: probe.serverVersionDisclosed } : {},
+          ...probe.hasContactInfo !== void 0 ? { hasContactInfo: probe.hasContactInfo } : {},
+          ...probe.hasPrivacyPolicy !== void 0 ? { hasPrivacyPolicy: probe.hasPrivacyPolicy } : {},
+          ...probe.hasFontDisplayIssue !== void 0 ? { hasFontDisplayIssue: probe.hasFontDisplayIssue } : {},
+          ...probe.hasLangAttribute !== void 0 ? { hasLangAttribute: probe.hasLangAttribute } : {},
+          ...probe.hasExposedFiles !== void 0 ? { hasExposedFiles: probe.hasExposedFiles } : {},
+          ...probe.exposedFiles !== void 0 ? { exposedFiles: probe.exposedFiles } : {},
+          ...probe.hasBrokenLinks !== void 0 ? { hasBrokenLinks: probe.hasBrokenLinks } : {},
+          ...probe.brokenLinkCount !== void 0 ? { brokenLinkCount: probe.brokenLinkCount } : {},
+          ...probe.brokenLinks !== void 0 ? { brokenLinks: probe.brokenLinks } : {},
+          ...probe.hasRedirectChains !== void 0 ? { hasRedirectChains: probe.hasRedirectChains } : {},
+          ...probe.redirectedLinkCount !== void 0 ? { redirectedLinkCount: probe.redirectedLinkCount } : {}
+        }
+      };
     })() : {},
     // psiUnavailable flag (engine v8.2)
     // Set when the desktop Lighthouse run failed entirely. The audit still
@@ -42201,6 +42470,34 @@ async function probeUrl(url) {
       }
     }
     const topInternalPaths = [..._internalPathFreq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([path2, count2]) => ({ path: path2, count: count2 }));
+    const brokenLinks = [];
+    const redirectedLinks = [];
+    try {
+      const linkChecks = await Promise.allSettled(
+        topInternalPaths.slice(0, 10).map(
+          ({ path: path2 }) => fetch(`${origin}${path2}`, {
+            method: "HEAD",
+            signal: AbortSignal.timeout(4e3),
+            redirect: "manual",
+            headers: { "User-Agent": "ScanoraAI-LinkChecker/1.0" }
+          }).then((r) => ({ path: path2, status: r.status }))
+        )
+      );
+      for (const result of linkChecks) {
+        if (result.status === "fulfilled") {
+          const { path: path2, status } = result.value;
+          if (status === 404 || status === 410) {
+            brokenLinks.push({ path: path2, status, label: status === 410 ? "Gone" : "Not Found" });
+          } else if (status === 301 || status === 302 || status === 307 || status === 308) {
+            redirectedLinks.push({ path: path2, status });
+          }
+        }
+      }
+    } catch {
+    }
+    const hasBrokenLinks = brokenLinks.length > 0;
+    const brokenLinkCount = brokenLinks.length;
+    const hasRedirectChains = redirectedLinks.length > 2;
     const hasXFrameOptions = res.headers.has("x-frame-options");
     const hasContentSecurityPolicy = res.headers.has("content-security-policy");
     const hasStrictTransportSecurity = res.headers.has("strict-transport-security");
@@ -42324,6 +42621,119 @@ async function probeUrl(url) {
       else if (src2.includes(".svg") || src2.startsWith("data:image/svg")) imageFormats.svg++;
       else imageFormats.other++;
     }
+    const mixedContentUrls = [];
+    if (hasHttps) {
+      const srcMatches = [...html2.matchAll(/\s(src|href|action)=["'](http:\/\/[^"']+)["']/gi)];
+      for (const m of srcMatches) {
+        const u = m[1] ?? "";
+        if (u && !u.startsWith("mailto:") && !u.startsWith("tel:")) {
+          mixedContentUrls.push(u);
+        }
+      }
+    }
+    const hasMixedContent = mixedContentUrls.length > 0;
+    const mixedContentCount = mixedContentUrls.length;
+    const thirdPartyScriptDomains = /* @__PURE__ */ new Set();
+    const scriptSrcMatches = [...html2.matchAll(/<script[^>]+\bsrc=["']([^"']+)["']/gi)];
+    for (const m of scriptSrcMatches) {
+      try {
+        const scriptUrl = new URL(m[1] ?? "", targetUrl);
+        const pageHost = new URL(targetUrl).hostname.replace(/^www\./, "");
+        const scriptHost = scriptUrl.hostname.replace(/^www\./, "");
+        if (scriptHost && scriptHost !== pageHost) {
+          const parts = scriptHost.split(".");
+          const rootDomain = parts.slice(-2).join(".");
+          thirdPartyScriptDomains.add(rootDomain);
+        }
+      } catch {
+      }
+    }
+    const thirdPartyScriptCount = thirdPartyScriptDomains.size;
+    const cdnHeaders = [
+      "cf-ray",
+      // Cloudflare
+      "x-cache",
+      // Generic CDN / CloudFront
+      "x-served-by",
+      // Fastly
+      "x-cdn",
+      // Generic
+      "x-amz-cf-id",
+      // AWS CloudFront
+      "x-azure-ref",
+      // Azure CDN
+      "x-varnish",
+      // Varnish
+      "x-cache-hits",
+      // Varnish/Fastly
+      "x-fastly-request-id",
+      // Fastly
+      "x-sucuri-id"
+      // Sucuri
+    ];
+    const hasCdn = cdnHeaders.some((h) => res.headers.has(h));
+    const cdnProvider = (() => {
+      if (res.headers.has("cf-ray")) return "Cloudflare";
+      if (res.headers.has("x-amz-cf-id")) return "AWS CloudFront";
+      if (res.headers.has("x-azure-ref")) return "Azure CDN";
+      if (res.headers.has("x-fastly-request-id")) return "Fastly";
+      if (res.headers.has("x-sucuri-id")) return "Sucuri";
+      if (res.headers.has("x-served-by")) return "Fastly";
+      if (res.headers.has("x-varnish")) return "Varnish";
+      if (res.headers.has("x-cache")) return "CDN";
+      return null;
+    })();
+    const imagesWithoutLazyLoad = imgMatches.filter(
+      (tag2) => !/\bloading=["']lazy["']/i.test(tag2) && !/\bdata-src=/i.test(tag2)
+      // JS lazy loaders use data-src
+    ).length;
+    const hasLazyLoadedImages = imageCount > 0 && imagesWithoutLazyLoad < imageCount;
+    const modernImageCount = (imageFormats.webp ?? 0) + (imageFormats.avif ?? 0);
+    const hasModernImageFormats = modernImageCount > 0;
+    const modernImageRatio = imageCount > 0 ? modernImageCount / imageCount : 0;
+    const setCookieHeader = res.headers.get("set-cookie") ?? "";
+    const hasCookies = setCookieHeader.length > 0;
+    const cookieMissingSecure = hasCookies && !/\bSecure\b/i.test(setCookieHeader);
+    const cookieMissingHttpOnly = hasCookies && !/\bHttpOnly\b/i.test(setCookieHeader);
+    const cookieMissingSameSite = hasCookies && !/\bSameSite\b/i.test(setCookieHeader);
+    const hasInsecureCookies = hasCookies && (cookieMissingSecure || cookieMissingHttpOnly || cookieMissingSameSite);
+    const serverVersionDisclosed = (() => {
+      const sig = (serverSignature ?? "").toLowerCase();
+      const powered = (poweredBy ?? "").toLowerCase();
+      return /[0-9]+\.[0-9]+/.test(sig) || /[0-9]+\.[0-9]+/.test(powered) || /apache|nginx|iis|lighttpd|php|asp\.net/i.test(powered);
+    })();
+    const hasContactInfo = /mailto:|tel:|phone|contact|address/i.test(html2);
+    const hasPrivacyPolicy = /privacy[-_]?policy|privacy|datenschutz|gdpr/i.test(html2);
+    const fontFaceBlocks = [...html2.matchAll(/@font-face\s*\{([^}]+)\}/gi)].map((m) => m[1] ?? "");
+    const hasFontDisplayIssue = fontFaceBlocks.length > 0 && fontFaceBlocks.some((block) => !/font-display\s*:/i.test(block));
+    const hasPrintStylesheet = /<link[^>]+media=["']print["']/i.test(html2);
+    const hasLangAttribute = !!htmlLang && htmlLang.length >= 2;
+    const sensitivePathsToCheck = [
+      { path: "/.env", label: ".env environment file" },
+      { path: "/.git/config", label: ".git/config repository file" },
+      { path: "/wp-config.php.bak", label: "wp-config.php backup" },
+      { path: "/phpinfo.php", label: "phpinfo.php diagnostic file" }
+    ];
+    const exposedFiles = [];
+    try {
+      const origin2 = new URL(targetUrl).origin;
+      const sensitiveChecks = await Promise.allSettled(
+        sensitivePathsToCheck.map(
+          ({ path: path2, label }) => fetch(`${origin2}${path2}`, {
+            method: "HEAD",
+            signal: AbortSignal.timeout(4e3),
+            headers: { "User-Agent": "ScanoraAI-SecurityAudit/1.0" }
+          }).then((r) => ({ status: r.status, label }))
+        )
+      );
+      for (const result of sensitiveChecks) {
+        if (result.status === "fulfilled" && result.value.status === 200) {
+          exposedFiles.push(result.value.label);
+        }
+      }
+    } catch {
+    }
+    const hasExposedFiles = exposedFiles.length > 0;
     return {
       reachable: res.ok,
       // reachable = server responded successfully, regardless of content
@@ -42392,7 +42802,35 @@ async function probeUrl(url) {
       externalStylesheetCount,
       externalScriptCount,
       imageFormats,
-      responseHeaders
+      responseHeaders,
+      // Engine v9 fields
+      hasMixedContent,
+      mixedContentCount,
+      thirdPartyScriptCount,
+      hasCdn,
+      cdnProvider: cdnProvider ?? null,
+      imagesWithoutLazyLoad,
+      hasLazyLoadedImages,
+      modernImageRatio,
+      hasModernImageFormats,
+      hasInsecureCookies,
+      cookieMissingSecure,
+      cookieMissingHttpOnly,
+      cookieMissingSameSite,
+      serverVersionDisclosed,
+      hasContactInfo,
+      hasPrivacyPolicy,
+      hasFontDisplayIssue,
+      hasPrintStylesheet,
+      hasLangAttribute,
+      // Part 4 fields
+      hasExposedFiles,
+      exposedFiles,
+      hasBrokenLinks,
+      brokenLinkCount,
+      brokenLinks,
+      hasRedirectChains,
+      redirectedLinkCount: redirectedLinks.length
     };
   } catch (err) {
     const responseTimeMs = Date.now() - start;
@@ -42578,6 +43016,29 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
       ...probe.externalStylesheetCount !== void 0 ? { externalStylesheetCount: probe.externalStylesheetCount } : {},
       ...probe.externalScriptCount !== void 0 ? { externalScriptCount: probe.externalScriptCount } : {},
       ...probe.imageFormats !== void 0 ? { imageFormats: probe.imageFormats } : {},
+      // Engine v9 fields
+      ...probe.hasMixedContent !== void 0 ? { hasMixedContent: probe.hasMixedContent } : {},
+      ...probe.mixedContentCount !== void 0 ? { mixedContentCount: probe.mixedContentCount } : {},
+      ...probe.thirdPartyScriptCount !== void 0 ? { thirdPartyScriptCount: probe.thirdPartyScriptCount } : {},
+      ...probe.hasCdn !== void 0 ? { hasCdn: probe.hasCdn } : {},
+      ...probe.cdnProvider !== void 0 ? { cdnProvider: probe.cdnProvider } : {},
+      ...probe.imagesWithoutLazyLoad !== void 0 ? { imagesWithoutLazyLoad: probe.imagesWithoutLazyLoad } : {},
+      ...probe.hasLazyLoadedImages !== void 0 ? { hasLazyLoadedImages: probe.hasLazyLoadedImages } : {},
+      ...probe.modernImageRatio !== void 0 ? { modernImageRatio: probe.modernImageRatio } : {},
+      ...probe.hasModernImageFormats !== void 0 ? { hasModernImageFormats: probe.hasModernImageFormats } : {},
+      ...probe.hasInsecureCookies !== void 0 ? { hasInsecureCookies: probe.hasInsecureCookies } : {},
+      ...probe.cookieMissingSecure !== void 0 ? { cookieMissingSecure: probe.cookieMissingSecure } : {},
+      ...probe.cookieMissingHttpOnly !== void 0 ? { cookieMissingHttpOnly: probe.cookieMissingHttpOnly } : {},
+      ...probe.cookieMissingSameSite !== void 0 ? { cookieMissingSameSite: probe.cookieMissingSameSite } : {},
+      ...probe.serverVersionDisclosed !== void 0 ? { serverVersionDisclosed: probe.serverVersionDisclosed } : {},
+      ...probe.hasContactInfo !== void 0 ? { hasContactInfo: probe.hasContactInfo } : {},
+      ...probe.hasPrivacyPolicy !== void 0 ? { hasPrivacyPolicy: probe.hasPrivacyPolicy } : {},
+      ...probe.hasFontDisplayIssue !== void 0 ? { hasFontDisplayIssue: probe.hasFontDisplayIssue } : {},
+      ...probe.hasPrintStylesheet !== void 0 ? { hasPrintStylesheet: probe.hasPrintStylesheet } : {},
+      ...probe.hasLangAttribute !== void 0 ? { hasLangAttribute: probe.hasLangAttribute } : {},
+      // Engine v9 sensitive files fields
+      ...probe.hasExposedFiles !== void 0 ? { hasExposedFiles: probe.hasExposedFiles } : {},
+      ...probe.exposedFiles !== void 0 ? { exposedFiles: probe.exposedFiles } : {},
       ...lh ? {
         lighthouse: {
           performanceScore: lh.performanceScore,
@@ -43301,7 +43762,7 @@ async function runSiteAudit(job) {
   if (typeof watchdog.unref === "function") watchdog.unref();
   try {
     job.status = "running";
-    const { runSinglePageAuditWithProbe } = await import("./bin/runner-zazK5eeO.js");
+    const { runSinglePageAuditWithProbe } = await import("./bin/runner-fFZqwTrS.js");
     job.pageLog[0].status = "running";
     let homepageReport;
     let homepageTopInternalPaths;
@@ -43433,18 +43894,18 @@ async function handler$T(req, res) {
     res.status(400).json({ success: false, error: "Invalid URL", code: "INVALID_URL" });
     return;
   }
-  let siteAuditUserId = null;
-  let siteAuditIsPaid = false;
+  let _siteAuditUserId = null;
+  let _siteAuditIsPaid = false;
   try {
     const { getCurrentUser: getCurrentUser2 } = await Promise.resolve().then(() => userSession);
     const s = await getCurrentUser2(req);
     if (s == null ? void 0 : s.userId) {
-      siteAuditUserId = s.userId;
+      _siteAuditUserId = s.userId;
       const { db: db2 } = await Promise.resolve().then(() => client);
       const { orders: orders2 } = await Promise.resolve().then(() => schema$1);
       const { eq: eq2 } = await import("./bin/index-CH5_K1KU.js");
       const r = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, s.userId)).limit(1);
-      siteAuditIsPaid = r.length > 0;
+      _siteAuditIsPaid = r.length > 0;
     }
   } catch {
   }
@@ -85855,7 +86316,7 @@ async function handler$P(req, res) {
   await authHandler(req, res);
 }
 async function handler$O(req, res) {
-  var _a23, _b16;
+  var _a23, _b16, _c2;
   const action = req.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
   if (!NO_LIMIT_ACTIONS.has(action)) {
@@ -85889,7 +86350,7 @@ async function handler$O(req, res) {
       await db.insert(verification).values({
         id: randomBytes$2(16).toString("hex"),
         identifier: `reset-password:${token}`,
-        value: users[0].id,
+        value: ((_c2 = users[0]) == null ? void 0 : _c2.id) ?? "",
         expiresAt
       });
       const baseUrl2 = await getSecret("BETTER_AUTH_URL") ?? "https://scanoraai.com";
@@ -126123,7 +126584,8 @@ async function handler$J(req, res) {
       to: ADMIN_EMAIL$1,
       replyTo: email2.trim(),
       subject: `[ScanoraAI Contact] ${reasonLabel} — ${resolvedName}`,
-      text: adminTextBody
+      text: adminTextBody,
+      html: `<p>${adminTextBody.replace(/\n/g, "<br>")}</p>`
     });
   } catch (err) {
     console.error("[contact] admin email send failed:", err);
@@ -126196,7 +126658,8 @@ async function handler$G(req, res) {
       source: "footer",
       active: true
     });
-    const [{ count: count2 }] = await db.select({ count: db.$count(newsletterSubscribers) }).from(newsletterSubscribers);
+    const [subscriberCountRow] = await db.select({ count: db.$count(newsletterSubscribers) }).from(newsletterSubscribers);
+    const count2 = (subscriberCountRow == null ? void 0 : subscriberCountRow.count) ?? 0;
     sendEmail({
       to: normalised,
       from: "noreply@scanoraai.com",
@@ -126326,7 +126789,8 @@ async function handler$E(req, res) {
       to: ADMIN_EMAIL,
       replyTo: email2.trim(),
       subject: `[ScanoraAI Rebuild] ${safeName} — ${safeWebsite}`,
-      text: adminTextBody
+      text: adminTextBody,
+      html: `<p>${adminTextBody.replace(/\n/g, "<br>")}</p>`
     });
   } catch (err) {
     console.error("[rebuild-request] admin email send failed:", err);
@@ -140323,7 +140787,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-ByMGAFle.js").then((n) => n.ai).then(
+  import("./bin/entry-server-zI1odowG.js").then((n) => n.ak).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

@@ -13,7 +13,7 @@ export default function WhatWeCannotCheck() {
   const items = [
     { label: 'Server-side caching configuration', note: 'Requires server access' },
     { label: 'Database query performance', note: 'Requires backend access' },
-    { label: 'CDN cache hit rates', note: 'Requires CDN account access' },
+    { label: 'CDN cache hit rates and traffic volume', note: 'Requires CDN account access (we detect CDN presence, not usage stats)' },
     { label: 'Your actual keyword rankings', note: 'Connect Google Search Console to unlock this' },
     { label: 'Backlink profile quality', note: 'Requires third-party SEO tool' },
     { label: 'Historical ranking trajectory', note: 'Requires Search Console or Analytics' },
