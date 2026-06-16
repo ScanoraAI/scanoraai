@@ -1811,10 +1811,9 @@ export default function HomePage() {
                   23 verified sources — cross-checked every scan
                 </p>
                 
-                {/* Grid: badges on left, TrustStatsBar on right */}
-                <div className="grid grid-cols-[1fr_1.1fr] gap-6 items-start">
-                  {/* LEFT COLUMN: Badges */}
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-col gap-4 w-full">
+                  {/* BADGES ROW: full width, wraps naturally */}
+                  <div className="flex items-center gap-2 flex-wrap w-full">
                   {[
                     { label: 'Google Lighthouse', color: '#4285F4', border: 'rgba(66,133,244,0.22)', bg: 'rgba(66,133,244,0.06)',
                       icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 8h8L12 2z" fill="#F4B400"/><path d="M8 8H4l4 6h8l4-6H8z" fill="#4285F4"/><path d="M8 14l-2 8h12l-2-8H8z" fill="#0F9D58"/></svg> },
@@ -1874,8 +1873,10 @@ export default function HomePage() {
                   ))}
                   </div>
 
-                  {/* RIGHT COLUMN: Trust Stats Bar */}
-                  <TrustStatsBar />
+                  {/* STATS ROW: full width */}
+                  <div className="w-full">
+                    <TrustStatsBar />
+                  </div>
                 </div>
               </motion.div>
 
