@@ -2176,7 +2176,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             <div className="w-px h-4 flex-shrink-0" style={{ background: 'rgba(255,255,255,0.08)' }} />
 
             {/* Domain */}
-            <div className="flex items-center gap-1.5 min-w-0 flex-shrink truncate max-w-[180px]">
+            <div className="hidden sm:flex items-center gap-1.5 min-w-0 flex-shrink truncate max-w-[140px]">
               {result.reachable !== false ?
                 <Wifi size={11} className="flex-shrink-0" style={{ color: '#10b981' }} /> :
                 <WifiOff size={11} className="flex-shrink-0" style={{ color: '#ef4444' }} />
@@ -2204,7 +2204,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </div>
 
             {/* Inline tab switcher */}
-            <div className="hidden md:flex items-center gap-0.5 ml-2 p-0.5 rounded-lg border flex-shrink-0"
+            <div className="hidden lg:flex items-center gap-0.5 ml-2 p-0.5 rounded-lg border flex-shrink-0"
               style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(99,102,241,0.04)' }}>
               {tabs.map((tab) =>
                 <button
@@ -2233,10 +2233,10 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0 overflow-x-auto scrollbar-none max-w-[calc(100vw-320px)]">
+            <div className="flex items-center gap-1.5 flex-shrink-0">
               <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
                 aria-label="Re-audit this site"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
+                className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
                 style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8' }}>
                 <RefreshCw size={11} /> Re-run
               </button>
@@ -2246,7 +2246,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   disabled={rawJsonLoading}
                   aria-label="View raw Lighthouse JSON"
                   title="Open the verbatim Google PageSpeed Insights API response in a new tab"
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
                   style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
 
                   <BookOpen size={11} />
