@@ -756,7 +756,7 @@ export default function HomePage() {
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
-          className="relative flex flex-col items-center justify-start overflow-hidden px-6 pt-12 pb-0"
+          className="relative flex flex-col items-center justify-start overflow-x-hidden px-6 pt-12 pb-0"
           style={{ background: 'linear-gradient(180deg, #000002 0%, #010108 30%, #020512 65%, #050816 100%)' }}>
           
         {/* Deep space base — subtle radial vignette */}
@@ -1314,7 +1314,7 @@ export default function HomePage() {
           </motion.div>
 
           {/* ── Main two-column grid ── */}
-          <div className="grid grid-cols-[1fr_1.05fr] gap-16 items-start pb-12">
+          <div className="grid grid-cols-[1fr_0.88fr] gap-8 items-start pb-12">
 
             {/* ══════════════════════════════════════════════════════════════
                    LEFT COLUMN — headline, subheadline, giant input, trust bar
