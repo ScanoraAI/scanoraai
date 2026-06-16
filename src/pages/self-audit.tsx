@@ -10,7 +10,7 @@
  * verify each score independently, and distinguish verified findings
  * from AI-generated explanations.
  *
- * Last engine run: 2026-05-29  Engine v8.3.0
+ * Last engine run: 2026-05-29  Engine v10.0
  */
 
 import { useState } from 'react';
@@ -64,7 +64,7 @@ interface Finding {
 const AUDIT_META = {
   url: 'https://test.scanoraai.com/',
   scannedAt: '2026-05-29T06:46:00.000Z',
-  engineVersion: '8.3.0',
+  engineVersion: '10.0',
   fingerprint: '94fd0cf52772d25f',
   pagesScanned: 1,
   checksRun: 63,

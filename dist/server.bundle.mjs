@@ -43076,7 +43076,7 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
     };
     const report = generateAuditReport(normalizedUrl, processingTimeMs, extendedProbe);
     try {
-      const { runProviders } = await import("./bin/orchestrator-DvoeJK0X.js");
+      const { runProviders } = await import("./bin/orchestrator-DqEFqh-S.js");
       await runProviders(normalizedUrl, extendedProbe, report);
     } catch {
     }
@@ -43762,7 +43762,7 @@ async function runSiteAudit(job) {
   if (typeof watchdog.unref === "function") watchdog.unref();
   try {
     job.status = "running";
-    const { runSinglePageAuditWithProbe } = await import("./bin/runner-fFZqwTrS.js");
+    const { runSinglePageAuditWithProbe } = await import("./bin/runner-nqnZ_7_a.js");
     job.pageLog[0].status = "running";
     let homepageReport;
     let homepageTopInternalPaths;
@@ -140257,18 +140257,18 @@ function handler$1(req, res) {
 const METHODOLOGY = {
   $schema: "https://scanoraai.com/.well-known/audit-methodology.json",
   engine: {
-    version: "v8.3",
-    releaseDate: "2026-05",
-    description: "ScanoraAI audit engine — 18 evidence sources, 5-run PSI median, AI-ranked fix list."
+    version: "v10.0",
+    releaseDate: "2026-06",
+    description: "ScanoraAI audit engine — 23 evidence sources, 5-run PSI median, AI-ranked fix list."
   },
   signalInventory: {
-    total: 18,
+    total: 23,
     breakdown: {
       externalProviders: 10,
       inHouseParsers: 5,
-      inProcessProbes: 3
+      inProcessProbes: 8
     },
-    note: "18 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, DNS health, TLS cert health) + 3 in-process probes (HTTP probe, tech detector, WP stack health)."
+    note: "23 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection)."
   },
   dataSources: [
     { id: "psi", name: "Google PageSpeed Insights / Lighthouse", tier: "external", keyRequired: true, runs: 5, strategy: "median" },
@@ -140282,13 +140282,18 @@ const METHODOLOGY = {
     { id: "axe-core", name: "axe-core (jsdom)", tier: "external", keyRequired: false, note: "CSS not computed — colour-contrast not detected. Lighthouse accessibility audit is the complement." },
     { id: "wayback", name: "Wayback Machine / Internet Archive", tier: "external", keyRequired: false },
     { id: "content-seo", name: "Content-SEO parser (in-house)", tier: "in-house", keyRequired: false },
-    { id: "schema-validator", name: "Schema.org validator (in-house)", tier: "in-house", keyRequired: false, supportedTypes: 18 },
+    { id: "schema-validator", name: "Schema.org validator (in-house)", tier: "in-house", keyRequired: false },
     { id: "robots-sitemap", name: "Robots/sitemap deep audit (in-house)", tier: "in-house", keyRequired: false },
-    { id: "dns-health", name: "DNS health (in-house)", tier: "in-house", keyRequired: false },
-    { id: "tls-cert", name: "TLS cert health (in-house)", tier: "in-house", keyRequired: false },
-    { id: "http-probe", name: "HTTP probe (in-process)", tier: "probe", keyRequired: false },
-    { id: "tech-detector", name: "Tech detector (in-process)", tier: "probe", keyRequired: false },
-    { id: "wp-stack-health", name: "WordPress stack health (in-process)", tier: "probe", keyRequired: false, note: "Only fires when WordPress is detected." }
+    { id: "image-audit", name: "Image format/lazy-load audit (in-house)", tier: "in-house", keyRequired: false },
+    { id: "link-graph", name: "Internal-link graph audit (in-house)", tier: "in-house", keyRequired: false },
+    { id: "js-shell", name: "JS-shell detection (in-process)", tier: "probe", keyRequired: false },
+    { id: "rendered-meta", name: "Rendered-meta extraction (in-process)", tier: "probe", keyRequired: false },
+    { id: "tls-chain", name: "TLS certificate-chain (in-process)", tier: "probe", keyRequired: false },
+    { id: "cdn-detect", name: "CDN detection (in-process)", tier: "probe", keyRequired: false },
+    { id: "cookie-sec", name: "Cookie security audit (in-process)", tier: "probe", keyRequired: false },
+    { id: "broken-link", name: "Broken link sampling (in-process)", tier: "probe", keyRequired: false },
+    { id: "exposed-files", name: "Exposed file detection (in-process)", tier: "probe", keyRequired: false },
+    { id: "mixed-content", name: "Mixed content detection (in-process)", tier: "probe", keyRequired: false }
   ],
   scoring: {
     categories: [
@@ -140787,7 +140792,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-C76I2YCl.js").then((n) => n.ai).then(
+  import("./bin/entry-server-DAjPsfpG.js").then((n) => n.ah).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

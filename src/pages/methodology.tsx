@@ -570,7 +570,7 @@ export default function MethodologyPage() {
           </div>
 
           <p className="text-sm leading-relaxed mb-3 mt-6" style={{ color: '#94a3b8' }}>
-            Engine v8.3 adds three more in-process probes that produce findings the
+            Engine v10.0 adds eight in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that produce findings the
             sources above cannot. Each is its own evidence source: it has distinct
             inputs, distinct outputs, and surfaces failures the other 15 sources miss
             (10 third-party + 5 in-house parsers, listed above).

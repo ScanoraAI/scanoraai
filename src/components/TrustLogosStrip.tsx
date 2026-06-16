@@ -42,8 +42,7 @@ import {
   Lock, ShieldCheck, EyeOff, Database,
   Accessibility, ShieldAlert, Wifi, Code2, Leaf,
   Layers, Globe, Clock, FileJson, Map, Image as ImageIcon, Network,
-  Terminal, FileSearch, KeyRound,
-  Server, Cookie, Link2, FileWarning, Shield,
+  Terminal, FileCode, KeyRound, Cookie, Link2Off, FileWarning, ShieldX,
 } from 'lucide-react';
 
 interface LogoItem {
@@ -169,7 +168,7 @@ const LOGOS: LogoItem[] = [
     name: 'Rendered Meta',
     detail: 'Post-JS meta / title verify',
     group: 'source',
-    svg: <FileSearch size={20} strokeWidth={1.8} />,
+    svg: <FileCode size={20} strokeWidth={1.8} />,
   },
   {
     name: 'TLS Cert Chain',
@@ -179,33 +178,33 @@ const LOGOS: LogoItem[] = [
   },
   {
     name: 'CDN Detection',
-    detail: 'CDN provider check',
+    detail: 'Provider · cache headers',
     group: 'source',
-    svg: <Server size={20} strokeWidth={1.8} />,
+    svg: <Network size={20} strokeWidth={1.8} />,
   },
   {
     name: 'Cookie Security',
-    detail: 'Secure / HttpOnly / SameSite',
+    detail: 'Secure · HttpOnly · SameSite',
     group: 'source',
     svg: <Cookie size={20} strokeWidth={1.8} />,
   },
   {
     name: 'Broken Link Check',
-    detail: 'Sitemap path HEAD check',
+    detail: 'Top 10 internal links sampled',
     group: 'source',
-    svg: <Link2 size={20} strokeWidth={1.8} />,
+    svg: <Link2Off size={20} strokeWidth={1.8} />,
   },
   {
     name: 'Exposed File Probe',
-    detail: 'Accidental public files',
+    detail: '.env · .git/config · phpinfo',
     group: 'source',
     svg: <FileWarning size={20} strokeWidth={1.8} />,
   },
   {
-    name: 'Mixed Content Scan',
-    detail: 'HTTP resources check',
+    name: 'Mixed Content',
+    detail: 'HTTP resources on HTTPS pages',
     group: 'source',
-    svg: <Shield size={20} strokeWidth={1.8} />,
+    svg: <ShieldX size={20} strokeWidth={1.8} />,
   },
 
   // ── Compliance: privacy / security commitments ─────────────────────────

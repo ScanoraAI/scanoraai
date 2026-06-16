@@ -11,9 +11,9 @@ export interface BlogPost {
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'what-is-core-web-vitals',
-    title: 'What Are Core Web Vitals? The Complete 2025 Guide',
+    title: 'What Are Core Web Vitals? The Complete 2026 Guide',
     description: 'Core Web Vitals are Google\'s official page-experience signals used directly in search ranking. Learn what LCP, INP, and CLS mean and how to improve each one.',
-    date: '2025-05-12',
+    date: '2026-05-12',
     readingTime: 8,
     tags: ['Core Web Vitals', 'SEO', 'Page Speed'],
     content: `
@@ -60,7 +60,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'improve-lcp-score',
     title: 'How to Fix a Poor LCP Score: 9 Proven Techniques',
     description: 'Largest Contentful Paint is the Core Web Vital most sites fail first. Here are nine specific, actionable techniques to get your LCP under 2.5 seconds.',
-    date: '2025-05-20',
+    date: '2026-05-20',
     readingTime: 7,
     tags: ['LCP', 'Core Web Vitals', 'Performance'],
     content: `
@@ -109,9 +109,9 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'seo-audit-checklist',
-    title: 'The Complete SEO Audit Checklist for 2025 (32 Points)',
+    title: 'The Complete SEO Audit Checklist for 2026 (32 Points)',
     description: 'A step-by-step technical SEO audit checklist covering crawlability, Core Web Vitals, on-page signals, structured data, and mobile usability — with tools for each check.',
-    date: '2025-06-01',
+    date: '2026-06-01',
     readingTime: 11,
     tags: ['SEO Audit', 'Technical SEO', 'Checklist'],
     content: `
@@ -182,7 +182,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'page-speed-affects-conversion',
     title: 'How Page Speed Affects Conversion Rate: The Data',
      description: "Slower pages don't just rank lower — they convert less. Here's the research linking load time to bounce rate, revenue, and conversion rate, with benchmarks by industry.",
-    date: '2025-06-05',
+    date: '2026-06-05',
     readingTime: 6,
     tags: ['Page Speed', 'Conversion Rate', 'Business Impact'],
     content: `

@@ -3514,7 +3514,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border"
                       style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.25)', color: '#10b981' }}>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                      Live Lighthouse + 18 evidence sources
+                      Live Lighthouse + 23 evidence sources
                     </span> :
 
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"

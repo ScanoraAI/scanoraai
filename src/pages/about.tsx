@@ -469,7 +469,7 @@ export default function AboutPage() {
                 style={{ borderTop: '1px solid rgba(99,102,241,0.15)' }}>
                 {[
                   { val: '2025', label: 'Founded' },
-                  { val: 'v8.1', label: 'Engine version' },
+                  { val: 'v10.0', label: 'Engine version' },
                   { val: '100%', label: 'Indie-built' },
                 ].map(s => (
                   <div key={s.label} className="text-center">
