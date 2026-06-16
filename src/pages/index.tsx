@@ -1800,7 +1800,7 @@ export default function HomePage() {
                 </a>
               </motion.div>
 
-              {/* ── Compact "Powered by" strip — below See a Live Demo ── */}
+              {/* ── Compact "Powered by" strip + TrustStatsBar — side by side ── */}
               <motion.div
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -1810,7 +1810,11 @@ export default function HomePage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
                   23 verified sources — cross-checked every scan
                 </p>
-                <div className="flex items-center gap-2 flex-wrap">
+                
+                {/* Grid: badges on left, TrustStatsBar on right */}
+                <div className="grid grid-cols-[1fr_1.1fr] gap-6 items-start">
+                  {/* LEFT COLUMN: Badges */}
+                  <div className="flex items-center gap-2 flex-wrap">
                   {[
                     { label: 'Google Lighthouse', color: '#4285F4', border: 'rgba(66,133,244,0.22)', bg: 'rgba(66,133,244,0.06)',
                       icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 8h8L12 2z" fill="#F4B400"/><path d="M8 8H4l4 6h8l4-6H8z" fill="#4285F4"/><path d="M8 14l-2 8h12l-2-8H8z" fill="#0F9D58"/></svg> },
@@ -1868,9 +1872,12 @@ export default function HomePage() {
                       {src.label}
                     </div>
                   ))}
+                  </div>
+
+                  {/* RIGHT COLUMN: Trust Stats Bar */}
+                  <TrustStatsBar />
                 </div>
               </motion.div>
-              <TrustStatsBar />
 
             </div>
 
