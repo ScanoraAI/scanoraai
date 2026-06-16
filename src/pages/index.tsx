@@ -20,10 +20,10 @@ import {
 } from '@/components/home/HeroComponents';
 
 // ── Lazy-loaded sections (below fold — never block initial paint) ─────────────
-const TrustSeals         = lazy(() => import('@/components/TrustSeals'));
+// const TrustSeals         = lazy(() => import('@/components/TrustSeals'));
 const TrustLogosStrip    = lazy(() => import('@/components/TrustLogosStrip'));
-const SocialProofStrip   = lazy(() => import('@/components/SocialProofStrip'));
-const SocialProofBar     = lazy(() => import('@/components/SocialProofBar'));
+// const SocialProofStrip   = lazy(() => import('@/components/SocialProofStrip'));
+// const SocialProofBar     = lazy(() => import('@/components/SocialProofBar'));
 const AiFeaturesSection  = lazy(() => import('@/components/AiFeaturesSection'));
 const DemoSection        = lazy(() => import('@/components/DemoSection'));
 const HeroVariantB       = lazy(() => import('@/components/HeroVariantB'));
@@ -35,10 +35,10 @@ const PricingTeaserSection = lazy(() => import('@/components/PricingTeaserSectio
 // UrgencyBanner is intentionally NOT imported here — kept available as a component
 // for future activation, but not used on the current homepage variant.
 const ComparisonTable    = lazy(() => import('@/components/ComparisonTable'));
-const EvidenceVocabularySection = lazy(() => import('@/components/EvidenceVocabularySection'));
-const ViralitySection    = lazy(() => import('@/components/ViralitySection'));
+// const EvidenceVocabularySection = lazy(() => import('@/components/EvidenceVocabularySection'));
+// const ViralitySection    = lazy(() => import('@/components/ViralitySection'));
 const ExitIntentModal    = lazy(() => import('@/components/ExitIntentModal'));
-const WhyScanoraSection   = lazy(() => import('@/components/WhyScanoraSection'));
+// const WhyScanoraSection   = lazy(() => import('@/components/WhyScanoraSection'));
 
 // Sections lifted out of this file to reduce parse budget (was ~3,134 lines).
 // Each is fully self-contained — the only state they need (a scroll handler)
@@ -46,13 +46,13 @@ const WhyScanoraSection   = lazy(() => import('@/components/WhyScanoraSection'))
 const HowItWorksSection          = lazy(() => import('@/components/home/HowItWorksSection'));
 const SampleReportTeaser         = lazy(() => import('@/components/home/SampleReportTeaser'));
 const PricingSnapshotSection     = lazy(() => import('@/components/home/PricingSnapshotSection'));
-const TrustStripSection          = lazy(() => import('@/components/home/TrustStripSection'));
-const EngineTransparencySection  = lazy(() => import('@/components/home/EngineTransparencySection'));
+// const TrustStripSection          = lazy(() => import('@/components/home/TrustStripSection'));
+// const EngineTransparencySection  = lazy(() => import('@/components/home/EngineTransparencySection'));
 const RecentAuditsWidget         = lazy(() => import('@/components/home/RecentAuditsWidget'));
 const InstantFixesSection        = lazy(() => import('@/components/home/InstantFixesSection'));
 const BeforeAfterSection         = lazy(() => import('@/components/home/BeforeAfterSection'));
-const TrustProfessionalsSection = lazy(() => import('@/components/home/TrustProfessionalsSection'));
-const BuiltInOpenSection         = lazy(() => import('@/components/home/BuiltInOpenSection'));
+// const TrustProfessionalsSection = lazy(() => import('@/components/home/TrustProfessionalsSection'));
+// const BuiltInOpenSection         = lazy(() => import('@/components/home/BuiltInOpenSection'));
 const LiveProofSection           = lazy(() => import('@/components/home/LiveProofSection'));
 const LiveEngineStatusWidget     = lazy(() => import('@/components/home/LiveEngineStatusWidget'));
 
@@ -590,7 +590,7 @@ export default function HomePage() {
 
         {/* Open Graph */}
         <meta property="og:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta property="og:description" content="Free AI website audit. Lighthouse + 18 verified sources (axe-core, SSL Labs, Mozilla Observatory, CrUX field data, TLS cert health, DNS health, image audit, internal-link graph, Wayback domain age, more) + AI-ranked fix plan. Simple sites in ~30s, complex sites up to 5 min. No signup, no credit card." />
+        <meta property="og:description" content="Free AI website audit. Lighthouse + 23 verified sources (axe-core, SSL Labs, Mozilla Observatory, CrUX field data, TLS cert health, DNS health, image audit, internal-link graph, Wayback domain age, more) + AI-ranked fix plan. Simple sites in ~30s, complex sites up to 5 min. No signup, no credit card." />
         <meta property="og:url" content="https://scanoraai.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="https://scanoraai.com/og-image.png" />
@@ -602,7 +602,7 @@ export default function HomePage() {
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta name="twitter:description" content="Lighthouse + 18 verified sources + AI fix plan. Simple sites ~30s, complex sites up to 5 min. Free, no signup." />
+        <meta name="twitter:description" content="Lighthouse + 23 verified sources + AI fix plan. Simple sites ~30s, complex sites up to 5 min. Free, no signup." />
         <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI audit dashboard" />
 
@@ -667,7 +667,12 @@ export default function HomePage() {
             "AI-explained per-issue fixes (Gemini 2.5 Flash + GPT-4o Mini fallback)",
             "Core Web Vitals (5-run median for stability)",
             "Copy-paste code fixes",
-            "Shareable report link"
+            "Shareable report link",
+            "CDN detection and provider identification",
+            "Cookie security flags audit (Secure, HttpOnly, SameSite)",
+            "Broken internal link sampling (top 10 pages)",
+            "Exposed sensitive file detection (.env, .git/config)",
+            "Mixed content detection on HTTPS pages"
           ]
         })}</script>
 
@@ -1294,7 +1299,7 @@ export default function HomePage() {
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
               style={{ border: '1px solid rgba(0,229,255,0.22)', background: 'rgba(0,229,255,0.05)', color: '#67e8f9' }}>
-              <Zap size={9} fill="currentColor" /> Lighthouse + 18 verified sources · 5-run median
+              <Zap size={9} fill="currentColor" /> Lighthouse + 23 verified sources · 5-run median
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
@@ -1802,7 +1807,7 @@ export default function HomePage() {
                 className="mb-8"
               >
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
-                  18 verified sources — cross-checked every scan
+                  23 verified sources — cross-checked every scan
                 </p>
                 <div className="flex items-center gap-2 flex-wrap">
                   {[

@@ -14,10 +14,8 @@ import { motion, useInView, AnimatePresence } from 'motion/react';
 import { Clock, TrendingUp, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 
-// ─── Testimonials data ────────────────────────────────────────────────────────
-// Re-exported from a pure data module so this file only contains React
-// components — required for Vite Fast Refresh to work correctly.
-export { TESTIMONIALS } from './testimonialsData';
+import { TESTIMONIALS } from './testimonialsData';
+export { TESTIMONIALS };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 const AVATAR_COLORS: Record<string, { from: string; to: string }> = {
@@ -117,7 +115,7 @@ export function TestimonialCard({ t }: { t: typeof TESTIMONIALS[number] }) {
         <div className="absolute top-16 right-4 text-6xl leading-none select-none pointer-events-none" style={{ color: t.accent, opacity: 0.06, fontFamily: 'Georgia, serif', lineHeight: 1 }}>&ldquo;</div>
 
         <p className="text-sm leading-relaxed flex-1" style={{ color: 'rgba(203,213,225,0.82)' }}>
-          {t.quote.split(t.highlight).map((part, idx, arr) =>
+          {t.quote.split(t.highlight).map((part: string, idx: number, arr: string[]) =>
             idx < arr.length - 1 ? (
               <span key={idx}>{part}<span className="font-bold" style={{ color: t.accent, textShadow: `0 0 5px ${t.accent}28` }}>{t.highlight}</span></span>
             ) : (
@@ -498,7 +496,7 @@ const SCAN_PHASES_DEMO = [
   { label: 'Scoring carbon footprint…',              color: '#22c55e', pct: 89 },
   { label: 'Running Lighthouse (run 5/5)…',          color: '#34A853', pct: 93 },
   { label: 'Generating AI-ranked fix list…',         color: '#f59e0b', pct: 97 },
-  { label: 'Audit complete — 18 sources checked ✓',  color: '#10b981', pct: 100 },
+  { label: 'Audit complete — 23 sources checked ✓',  color: '#10b981', pct: 100 },
 ];
 
 export function ScanProgressDemo() {
@@ -583,7 +581,7 @@ export function ScanProgressDemo() {
               />
             </div>
 
-            {/* Source chips — all 18 verified sources */}
+            {/* Source chips — all 23 verified sources */}
             <div className="mt-2 mb-2.5 flex items-center gap-1 flex-wrap">
               {[
                 ['PSI ×5', '#34A853', 0],
@@ -604,6 +602,11 @@ export function ScanProgressDemo() {
                 ['JS Shell', '#f97316', 15],
                 ['Link Graph', '#a763f1', 16],
                 ['Image Audit', '#22c55e', 17],
+                ['CDN Detect', '#00e5ff', 18],
+                ['Cookie Sec', '#f59e0b', 19],
+                ['Link Check', '#ef4444', 20],
+                ['Exposed Files', '#a763f1', 21],
+                ['Mixed Content', '#ec4899', 22],
               ].map(([src, color, threshold]) => {
                 const active = phaseIdx > (threshold as number);
                 return (
@@ -624,7 +627,7 @@ export function ScanProgressDemo() {
                   </motion.span>
                 );
               })}
-              <span className="text-[8px] font-bold ml-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>= 18 sources</span>
+              <span className="text-[8px] font-bold ml-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>= 23 sources</span>
             </div>
           </div>
 

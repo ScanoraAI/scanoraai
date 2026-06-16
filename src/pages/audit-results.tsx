@@ -2164,7 +2164,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
         {/* ── Sticky header bar ── */}
         <div className="border-b px-4 py-2.5 sticky top-[76px] md:top-[84px] z-20"
-          style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(13,15,26,0.97)', backdropFilter: 'blur(12px)', overflowX: 'hidden' }}>
+          style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(13,15,26,0.97)', backdropFilter: 'blur(12px)' }}>
           <div className="container mx-auto max-w-7xl flex items-center gap-3">
             {/* Back */}
             <button onClick={() => navigate('/')}
