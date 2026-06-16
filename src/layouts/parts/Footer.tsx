@@ -136,7 +136,7 @@ export default function Footer() {
                 }}>right now.</span>
               </p>
               <p className="text-sm mb-3" style={{ color: '#94a3b8' }}>
-                Free AI audit in seconds — Lighthouse + 18 verified sources, AI-ranked fix list, no account, no card.
+                Free AI audit in seconds — Lighthouse + 23 verified sources, AI-ranked fix list, no account, no card.
               </p>
               <p className="text-xs flex items-center gap-1.5" style={{ color: '#6ee7b7' }}>
                 <CheckCircle2 size={12} style={{ color: '#10b981', filter: 'drop-shadow(0 0 8px rgba(16,185,129,0.9))' }} />

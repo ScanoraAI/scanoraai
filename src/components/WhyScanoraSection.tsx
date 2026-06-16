@@ -48,8 +48,8 @@ const FEATURES = [
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     ),
-    title: '18 Evidence Sources — Labelled by Confidence',
-    body: 'Every audit cross-checks 18 verified data sources — 10 independent third-party APIs (Google Lighthouse, axe-core for WCAG 2.1 AA, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 3 in-process network/runtime probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). Not approximations. Not cached results. Not simulations. Real data, independently verifiable.',
+    title: '23 Evidence Sources — Labelled by Confidence',
+    body: 'Every audit cross-checks 23 verified data sources — 10 independent third-party APIs (Google Lighthouse, axe-core for WCAG 2.1 AA, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Not approximations. Not cached results. Not simulations. Real data, independently verifiable.',
     accent: '#00e5ff',
     bg: 'rgba(0,229,255,0.05)',
     border: 'rgba(0,229,255,0.15)',
@@ -63,7 +63,7 @@ const FEATURES = [
       </svg>
     ),
     title: 'Full Results in 30 Seconds to 5 Minutes',
-    body: 'No waiting. No queues. No install. Full 18-source audit (Lighthouse + axe-core + SSL Labs + Mozilla Observatory + Safe Browsing + W3C + Carbon + Wappalyzer tech detection + DNS health (SPF/DMARC/CAA) + TLS cert health + Wayback domain age + content-SEO + schema.org + robots/sitemap deep audit + image weight/format audit + internal-link graph + WordPress stack health + CrUX field data) plus AI-explained fixes — before your coffee gets cold, on any site, any platform, any stack.',
+    body: 'No waiting. No queues. No install. Full 23-source audit (Lighthouse + axe-core + SSL Labs + Mozilla Observatory + Safe Browsing + W3C + Carbon + Wappalyzer tech detection + DNS health (SPF/DMARC/CAA) + TLS cert health + Wayback domain age + content-SEO + schema.org + robots/sitemap deep audit + image weight/format audit + internal-link graph + WordPress stack health + CrUX field data + CDN detection + cookie security + broken link sampling + exposed files + mixed content) plus AI-explained fixes — before your coffee gets cold, on any site, any platform, any stack.',
     accent: '#6366F1',
     bg: 'rgba(99,102,241,0.06)',
     border: 'rgba(99,102,241,0.18)',
@@ -144,13 +144,13 @@ const STATS: StatDef[] = [
   { raw: 499,  prefix: '$',  suffix: '',    label: 'Starting price for managed rebuild',           color: '#6366F1' },
   // Hard product fact: contractual guarantee on managed rebuilds only.
   { raw: 30,   prefix: '+',  suffix: 'pt',  label: 'Score lift guaranteed (managed rebuild only)', color: '#10b981' },
-  // Hard product fact: 18 audit signals total — 10 third-party APIs
+  // Hard product fact: 23 audit signals total — 10 third-party APIs
   // (PSI, axe-core, SSL Labs, Mozilla Observatory v2, W3C, Safe Browsing,
   // Website Carbon, Wappalyzer tech detect, DNS health, Wayback Machine)
-  // + 5 in-house parsers + 3 in-process probes. Displayed as "Audit signals"
+  // + 5 in-house parsers + 8 in-process probes. Displayed as "Audit signals"
   // so it matches the canonical SOURCE_COUNT_HEADLINE framing and doesn't
-  // contradict the methodology page breakdown (15 sources + 3 probes = 18).
-  { raw: 18,   prefix: '',   suffix: '',    label: 'Audit signals',                                color: '#00e5ff' },
+  // contradict the methodology page breakdown (15 sources + 8 probes = 23).
+  { raw: 23,   prefix: '',   suffix: '',    label: 'Audit signals',                                color: '#00e5ff' },
   // Honest typical range from our processingTimeMs telemetry. Floor is
   // ~60s (5 PSI runs + cached SSL Labs); ceiling for medium sites is
   // ~180s. Hard ceiling is 12-min watchdog; 5 min hero copy is honest.
@@ -368,7 +368,7 @@ export default function WhyScanoraSection() {
           {/* Bottom differentiator line */}
           <motion.div variants={fadeUp} className="mt-14 text-center">
             <p className="text-xs" style={{ color: 'rgba(148,163,184,0.55)' }}>
-              Powered by 18 evidence sources · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · GDPR compliant · No PII collected
+              Powered by 23 evidence sources · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · GDPR compliant · No PII collected
             </p>
           </motion.div>
 

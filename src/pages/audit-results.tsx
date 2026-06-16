@@ -2477,7 +2477,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               <div className="flex items-center gap-1.5">
                 <Info size={10} style={{ color: '#f59e0b' }} />
                 <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Lighthouse + 18 verified sources (PSI · axe-core · Mozilla Observatory · SSL Labs · Safe Browsing · W3C · Carbon · Wappalyzer · DNS health · Wayback · content-SEO · schema · robots/sitemap · image audit · link graph)
+                  Lighthouse + 23 verified sources (PSI · axe-core · Mozilla Observatory · SSL Labs · Safe Browsing · W3C · Carbon · Wappalyzer · DNS health · Wayback · content-SEO · schema · robots/sitemap · image audit · link graph · CDN detection · cookie security · broken links · exposed files · mixed content)
                 </span>
               </div>
               {result.auditFingerprint && (

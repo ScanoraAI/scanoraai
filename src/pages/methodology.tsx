@@ -59,15 +59,15 @@ export default function MethodologyPage() {
         <title>Audit methodology — ScanoraAI</title>
         <meta
           name="description"
-          content="Exactly how ScanoraAI audits a website: 18 verified signals (10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
+          content="Exactly how ScanoraAI audits a website: 23 verified signals (10 third-party APIs + 5 in-house parsers + 8 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
         />
         <link rel="canonical" href="https://scanoraai.com/methodology" />
         <meta property="og:title" content="Audit methodology — ScanoraAI" />
-        <meta property="og:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
+        <meta property="og:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
         <meta property="og:url" content="https://scanoraai.com/methodology" />
         <meta property="og:type" content="website" />
         <meta name="twitter:title" content="Audit methodology — ScanoraAI" />
-        <meta name="twitter:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
+        <meta name="twitter:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
@@ -75,16 +75,16 @@ export default function MethodologyPage() {
         <div className="mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold mb-4"
             style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8' }}>
-            <Shield size={11} /> Audit methodology v8.3
+            <Shield size={11} /> Audit methodology v10.0
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
             How we audit a website
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
             This page documents what the ScanoraAI engine actually does, signal-by-signal.
-            Every audit draws <strong style={{ color: '#e2e8f0' }}>18 verified signals</strong> —
-            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 3 in-process probes</strong>.
-            That math (10 + 5 + 3 = 18) is the canonical &ldquo;18 verified sources&rdquo; count
+            Every audit draws <strong style={{ color: '#e2e8f0' }}>23 verified signals</strong> —
+            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 8 in-process probes</strong>.
+            That math (10 + 5 + 8 = 23) is the canonical &ldquo;23 verified sources&rdquo; count
             referenced everywhere on this site, and the breakdown below lets you count it yourself.
             AI translates every finding into plain-language explanations, but never produces a score.
             Every claim here corresponds to code you can read or output you can verify yourself.
@@ -92,8 +92,8 @@ export default function MethodologyPage() {
           </p>
 
           {/*
-            V-5 verification box — enumerates all 18 signals so a reader can
-            count them. Written 18 = 10 + 5 + 3 (NOT 18 verified sources, the
+            V-5 verification box — enumerates all 23 signals so a reader can
+            count them. Written 23 = 10 + 5 + 8 (NOT 23 verified sources, the
             old phrasing that conflated in-process probes with parseable data
             sources). The numbered list is the math the headline claims; if
             we ever change the engine surface area, this list and the count
@@ -105,7 +105,7 @@ export default function MethodologyPage() {
             className="mt-6 p-5 rounded-xl border max-w-2xl"
             style={{ borderColor: 'rgba(99,102,241,0.25)', background: 'rgba(99,102,241,0.05)' }}>
             <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: '#a5b4fc' }}>
-              The 18 signals — count them yourself
+              The 23 signals — count them yourself
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm" style={{ color: '#cbd5e1' }}>
               <div>
@@ -137,22 +137,27 @@ export default function MethodologyPage() {
                   <li>Internal-link graph + orphan detector</li>
                 </ol>
                 <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 mt-3" style={{ color: '#94a3b8' }}>
-                  3 in-process probes
+                  8 in-process probes
                 </p>
                 <ol start={16} className="list-decimal list-inside space-y-0.5 marker:text-slate-500">
                   <li>JS-shell detection</li>
                   <li>Rendered-meta extraction</li>
                   <li>TLS certificate-chain inspection</li>
+                  <li>CDN detection</li>
+                  <li>Cookie security audit</li>
+                  <li>Broken link sampling</li>
+                  <li>Exposed file detection</li>
+                  <li>Mixed content detection</li>
                 </ol>
               </div>
             </div>
             <p className="text-[12px] mt-4 leading-relaxed" style={{ color: '#94a3b8' }}>
               Items 1–10 are <strong style={{ color: '#cbd5e1' }}>third-party APIs</strong> —
               independent public services. Items 11–15 are <strong style={{ color: '#cbd5e1' }}>in-house parsers</strong> —
-              checks we run on the page bytes we already fetched. Items 16–18 are
+              checks we run on the page bytes we already fetched. Items 16–23 are
               <strong style={{ color: '#cbd5e1' }}> in-process probes</strong> — checks we
-              compute by inspecting the live page during the scan. All 18 together = the
-              canonical "18 verified sources" count used throughout the site.
+              compute by inspecting the live page during the scan. All 23 together = the
+              canonical "23 verified sources" count used throughout the site.
             </p>
           </div>
           <p className="text-sm mt-3 leading-relaxed max-w-2xl" style={{ color: '#94a3b8' }}>
@@ -406,7 +411,7 @@ export default function MethodologyPage() {
           <p className="text-xs mt-4 leading-relaxed" style={{ color: '#475569' }}>
             Penalties are additive within a category and capped at the category floor (8 points minimum).
             The exact penalty applied to any signal depends on severity multipliers — see the Scoring section below.
-            This table reflects engine v8.3. Rule IDs are stable across versions; penalties may be tuned.
+            This table reflects engine v10.0. Rule IDs are stable across versions; penalties may be tuned.
           </p>
         </Section>
 
@@ -429,7 +434,7 @@ export default function MethodologyPage() {
         </Section>
 
         {/* Third-party sources — v7 */}
-        <Section id="third-party" icon={Shield} title="Third-party verified sources (engine v8.3)">
+        <Section id="third-party" icon={Shield} title="Third-party verified sources (engine v10.0)">
           <p className="text-sm leading-relaxed mb-4">
             Engine 7.0 adds seven independent third-party sources that run in parallel alongside the Lighthouse probe.
             Each source is free, has no API key requirement (except Safe Browsing which reuses your existing PSI key),

@@ -148,7 +148,7 @@ export default function PricingSnapshotSection({
             <ul className="flex flex-col gap-3">
               {[
                 { text: 'Full Lighthouse audit (5-run median)', highlight: true },
-                { text: '18 verified sources cross-checked', highlight: true },
+                { text: '23 verified sources cross-checked', highlight: true },
                 { text: 'axe-core WCAG 2.1 AA accessibility', highlight: false },
                 { text: 'SSL Labs · Mozilla Observatory · Safe Browsing', highlight: false },
                 { text: 'AI-explained fixes per issue', highlight: false },

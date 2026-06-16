@@ -256,6 +256,41 @@ const PROBES = [
     border: 'rgba(129,140,248,0.28)',
     bg: 'rgba(129,140,248,0.07)',
   },
+  {
+    name: 'CDN Detection',
+    desc: 'Identifies CDN presence and provider via response headers.',
+    color: '#00e5ff',
+    border: 'rgba(0,229,255,0.28)',
+    bg: 'rgba(0,229,255,0.07)',
+  },
+  {
+    name: 'Cookie Security Audit',
+    desc: 'Checks response cookies for Secure, HttpOnly, and SameSite flags.',
+    color: '#fbbf24',
+    border: 'rgba(251,191,36,0.28)',
+    bg: 'rgba(251,191,36,0.07)',
+  },
+  {
+    name: 'Broken Link Sampling',
+    desc: 'HEAD-checks top internal sitemap paths to detect broken links.',
+    color: '#ef4444',
+    border: 'rgba(239,68,68,0.28)',
+    bg: 'rgba(239,68,68,0.07)',
+  },
+  {
+    name: 'Exposed File Probe',
+    desc: 'Checks for public sensitive configuration and repository files.',
+    color: '#a763f1',
+    border: 'rgba(167,99,241,0.28)',
+    bg: 'rgba(167,99,241,0.07)',
+  },
+  {
+    name: 'Mixed Content Scan',
+    desc: 'Identifies HTTP resource requests on secure HTTPS pages.',
+    color: '#ec4899',
+    border: 'rgba(236,72,153,0.28)',
+    bg: 'rgba(236,72,153,0.07)',
+  },
 ];
 
 export default function EngineTransparencySection() {
@@ -369,7 +404,7 @@ export default function EngineTransparencySection() {
               className="text-sm leading-relaxed mx-auto mb-5"
               style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}
             >
-              18 verified sources — 10 third-party APIs + 5 in-house parsers + 3 in-process probes.
+              23 verified sources — 10 third-party APIs + 5 in-house parsers + 8 in-process probes.
               Every result is independently verifiable. No black boxes.
             </p>
             {/* Transparency note */}
@@ -459,7 +494,7 @@ export default function EngineTransparencySection() {
               className="text-[10px] font-black uppercase tracking-widest mb-3 text-center"
               style={{ color: 'rgba(148,163,184,0.4)' }}
             >
-              + 3 In-Process Probes (no external API required)
+              + 8 In-Process Probes (no external API required)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {PROBES.map((p) => (

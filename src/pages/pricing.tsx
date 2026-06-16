@@ -285,7 +285,7 @@ export default function PricingPage() {
             {
               "@type": "Offer",
               "name": "Free AI website audit",
-              "description": "Full audit of one URL using 18 verified sources (10 third-party + 5 in-house). No card, no signup.",
+              "description": "Full audit of one URL using 23 verified sources (10 third-party + 5 in-house + 8 in-process). No card, no signup.",
               "price": "0",
               "priceCurrency": "INR",
               "availability": "https://schema.org/InStock",

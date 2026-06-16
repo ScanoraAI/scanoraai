@@ -873,7 +873,7 @@ export function AuditCompleteScreen({ url }: AuditCompleteScreenProps) {
           style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.22)' }}>
           <Zap size={10} style={{ color: '#10b981' }} />
           <span className="text-[10px] font-semibold" style={{ color: '#6ee7b7' }}>
-            Lighthouse + 18 verified sources · cross-checked in real time
+            Lighthouse + 23 verified sources · cross-checked in real time
           </span>
         </div>
       </div>

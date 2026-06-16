@@ -77,7 +77,7 @@ export default function HowItWorksSection() {
               margin: '0 auto',
             }}
           >
-            No sign-up. No fluff. Lighthouse + 18 verified sources, AI-explained
+            No sign-up. No fluff. Lighthouse + 23 verified sources, AI-explained
             fixes, copy-paste code. Timing depends on site complexity.
           </p>
         </motion.div>

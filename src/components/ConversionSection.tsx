@@ -56,9 +56,9 @@ interface ConversionSectionProps {
 // Replace with real customer quotes (linked profiles, public case study URLs)
 // once we have them.
 const PROOF = [
-  { initials: '18', name: '18 verified sources', role: 'PSI · axe-core · SSL Labs · CrUX · Wappalyzer · 13 more',  score: null, lift: 'Cross-checked', quote: 'Every score is computed from named, public providers — not a private black-box index. Read the methodology page for the full list and the math.', accent: '#6366F1' },
+  { initials: '23', name: '23 verified sources', role: 'PSI · axe-core · SSL Labs · CrUX · Wappalyzer · 18 more',  score: null, lift: 'Cross-checked', quote: 'Every score is computed from named, public providers — not a private black-box index. Read the methodology page for the full list and the math.', accent: '#6366F1' },
   { initials: 'AI', name: 'AI-explained fixes', role: 'Gemini 2.5 Flash · GPT-4o Mini fallback',   score: null, lift: 'Per-signal', quote: 'Every recommendation gets a plain-language explanation grounded in your real audit data. Code snippets come from a vetted fix library, not the model.', accent: '#a763f1' },
-  { initials: 'v8', name: 'Engine v8.3 · open changelog', role: 'JS-shell detection · 5-run PSI median · rendered-meta extraction',  score: null, lift: 'Versioned', quote: 'Every release, every signal, every scoring change is dated in a public changelog. We tell you when the engine changes — and why.', accent: '#10b981' },
+  { initials: 'v10', name: 'Engine v10.0 · open changelog', role: 'JS-shell detection · 5-run PSI median · rendered-meta extraction',  score: null, lift: 'Versioned', quote: 'Every release, every signal, every scoring change is dated in a public changelog. We tell you when the engine changes — and why.', accent: '#10b981' },
   { initials: '↻', name: 'Live transparency endpoint', role: 'Engine health · source uptime · audit counts',         score: null, lift: 'Real-time', quote: 'A public JSON feed shows engine version, source health, and recent audit volume. When a provider fails, the audit says so — we never invent a number.', accent: '#f59e0b' },
 ];
 
@@ -372,7 +372,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
           {/* ── Urgency text line ── */}
           <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-10">
             {[
-              { icon: <Users size={12} />,  text: '18 verified data sources', color: '#c084fc', bold: true, glow: 'rgba(192,132,252,0.4)' },
+              { icon: <Users size={12} />,  text: '23 verified data sources', color: '#c084fc', bold: true, glow: 'rgba(192,132,252,0.4)' },
               { icon: <Gift size={12} />,   text: 'One-time pricing — no subscription', color: '#fbbf24', bold: true, glow: 'rgba(251,191,36,0.4)' },
               { icon: <Shield size={12} />, text: 'Results guaranteed or free redo', color: '#10b981', bold: true, glow: 'rgba(16,185,129,0.4)' },
               { icon: <Lock size={11} />,   text: 'No credit card ever', color: 'rgba(148,163,184,0.5)', bold: false, glow: 'none' },

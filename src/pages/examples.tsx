@@ -472,12 +472,12 @@ export default function ExamplesPage() {
     <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
       <Helmet>
         <title>Audit Examples — ScanoraAI | Before & After Website Improvements</title>
-        <meta name="description" content="See real before-and-after audit examples: SEO scores from 38→97, LCP from 8.2s→1.1s, and 14 critical issues fixed. Lighthouse + 18 verified sources + AI." />
+        <meta name="description" content="See real before-and-after audit examples: SEO scores from 38→97, LCP from 8.2s→1.1s, and 14 critical issues fixed. Lighthouse + 23 verified sources + AI." />
         {/* Robots: emitted by RootLayout (host-aware). See index.tsx for rationale. */}
         <link rel="canonical" href="https://scanoraai.com/examples" />
 
         <meta property="og:title" content="Audit Examples — ScanoraAI | Before & After Website Improvements" />
-        <meta property="og:description" content="Real before-and-after examples: SEO 38→97, LCP 8.2s→1.1s, 14 critical issues fixed. Lighthouse + 18 verified sources + AI." />
+        <meta property="og:description" content="Real before-and-after examples: SEO 38→97, LCP 8.2s→1.1s, 14 critical issues fixed. Lighthouse + 23 verified sources + AI." />
         <meta property="og:url" content="https://scanoraai.com/examples" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="https://scanoraai.com/og-image.png" />
@@ -488,7 +488,7 @@ export default function ExamplesPage() {
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Audit Examples — ScanoraAI | Before & After" />
-        <meta name="twitter:description" content="SEO 38→97, LCP 8.2s→1.1s, 14 issues fixed. Lighthouse + 18 verified sources." />
+        <meta name="twitter:description" content="SEO 38→97, LCP 8.2s→1.1s, 14 issues fixed. Lighthouse + 23 verified sources." />
         <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI audit examples — before and after results" />
 

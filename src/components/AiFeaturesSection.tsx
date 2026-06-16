@@ -4,13 +4,16 @@
  * Includes a "How the AI works" 3-step process explainer and a grid of
  * verified data sources used in every scan.
  *
- * Updated for engine v8.3 — every scan cross-checks 18 verified data
+ * Updated for engine v10.0 — every scan cross-checks 23 verified data
  * sources in parallel: 10 third-party APIs (Lighthouse, axe-core, Mozilla
  * Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon,
  * Wappalyzer tech detection, DNS health, Wayback domain age) plus 5
  * in-house parsers (content-SEO, schema.org JSON-LD validator,
  * robots/sitemap deep audit, image weight/format audit, internal-link
- * graph + orphan detector).
+ * graph + orphan detector) plus 8 in-process probes (JS-shell detection,
+ * rendered-meta extraction, TLS certificate-chain inspection, CDN detection,
+ * cookie security audit, broken link sampling, exposed file detection,
+ * mixed content detection).
  */
 import { motion, type Variants } from 'motion/react';
 import {
@@ -29,7 +32,7 @@ const fadeUp: Variants = {
   }),
 };
 
-/* ── 18 verified data sources cross-checked in every audit ────────────── */
+/* ── 23 verified data sources cross-checked in every audit ────────────── */
 const VERIFIED_SOURCES = [
   { Icon: Gauge,         color: '#00e5ff', label: 'Google Lighthouse',     detail: 'Performance · SEO · A11y · Best Practices — diagnostic engine; Core Web Vitals from CrUX are the actual ranking signal' },
   { Icon: Accessibility, color: '#ec4899', label: 'axe-core',              detail: 'WCAG 2.1 AA accessibility audit — industry-standard a11y engine. Runs on the static (server-rendered) DOM, so JavaScript-rendered ARIA states and dynamic widgets need a manual pass with browser axe DevTools.' },
@@ -70,9 +73,9 @@ const FEATURES = [
     bg: 'rgba(99,102,241,0.07)',
     border: 'rgba(99,102,241,0.22)',
     title: 'Automated Troubleshooting',
-    desc: 'Scanora cross-checks every layer of your site against 18 verified data sources — HTML, CSS, JS, server headers, certificates, accessibility, malware screens, schema, and crawl/index signals — then ranks every issue by its real-world impact on rankings and conversions.',
+    desc: 'Scanora cross-checks every layer of your site against 23 verified data sources — HTML, CSS, JS, server headers, certificates, accessibility, malware screens, schema, and crawl/index signals — then ranks every issue by its real-world impact on rankings and conversions.',
     bullets: [
-      '18 verified data sources, run in parallel',
+      '23 verified data sources, run in parallel',
       'Detects 60+ issue categories per scan',
       'AI-explained fixes with copy-paste code',
     ],
@@ -98,7 +101,7 @@ const FEATURES = [
     bg: 'rgba(241,238,99,0.05)',
     border: 'rgba(241,238,99,0.22)',
     title: 'AI-Explained Fixes',
-    desc: 'Every issue surfaced from the 18 evidence sources is run through Gemini 2.5 Flash (with GPT-4o Mini as fallback) for a plain-language explanation, an impact estimate, and a copy-paste code fix tailored to your stack — clearly labelled "AI-explained" so you always know what was measured and what is reasoning.',
+    desc: 'Every issue surfaced from the 23 evidence sources is run through Gemini 2.5 Flash (with GPT-4o Mini as fallback) for a plain-language explanation, an impact estimate, and a copy-paste code fix tailored to your stack — clearly labelled "AI-explained" so you always know what was measured and what is reasoning.',
     bullets: [
       'Gemini 2.5 Flash (GPT-4o Mini fallback) per issue',
       'Plain-language "why this matters" for every fix',
@@ -166,7 +169,7 @@ export default function AiFeaturesSection() {
             </span>
           </h2>
           <p className="text-base leading-relaxed mx-auto" style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}>
-            Scanora cross-checks your site against 18 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus three in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, and TLS certificate-chain inspection (3 in-process). Every finding is then run through AI for a plain-language fix.
+            Scanora cross-checks your site against 23 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus eight in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection (8 in-process). Every finding is then run through AI for a plain-language fix.
           </p>
         </motion.div>
 
@@ -194,14 +197,14 @@ export default function AiFeaturesSection() {
                 Icon: Search,
                 color: '#6366F1',
                 title: 'Scan',
-                desc: 'We fan out 18 parallel checks: Lighthouse (5-run PSI median + CrUX), axe-core for WCAG 2.1 AA, Mozilla Observatory for security headers, SSL Labs for TLS, Safe Browsing for malware, W3C for HTML, Website Carbon for sustainability, Wappalyzer tech-stack fingerprinting, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph, JS-shell detection, rendered-meta extraction, and TLS cert chain.',
+                desc: 'We fan out 23 parallel checks: Lighthouse (5-run PSI median + CrUX), axe-core for WCAG 2.1 AA, Mozilla Observatory for security headers, SSL Labs for TLS, Safe Browsing for malware, W3C for HTML, Website Carbon for sustainability, Wappalyzer tech-stack fingerprinting, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph, JS-shell detection, rendered-meta extraction, TLS cert chain, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection.',
               },
               {
                 step: '02',
                 Icon: BrainCircuit,
                 color: '#00e5ff',
                 title: 'Analyse',
-                desc: 'Our engine merges the raw results from all 18 evidence sources, cross-references 60+ issue patterns, dedupes, and ranks every problem by its real-world impact on SEO, speed, security, and conversions.',
+                desc: 'Our engine merges the raw results from all 23 evidence sources, cross-references 60+ issue patterns, dedupes, and ranks every problem by its real-world impact on SEO, speed, security, and conversions.',
               },
               {
                 step: '03',
@@ -247,7 +250,7 @@ export default function AiFeaturesSection() {
         >
           <p className="text-center text-xs font-bold uppercase tracking-widest mb-2"
             style={{ color: 'rgba(129,140,248,0.7)' }}>
-            18 verified data sources — cross-checked every scan
+            23 verified data sources — cross-checked every scan
           </p>
           <p className="text-center text-[11px] mb-6" style={{ color: 'rgba(100,116,139,0.65)', maxWidth: '52ch', margin: '0 auto 1.5rem' }}>
             Every audit row links back to the source provider so you can verify the result independently — see the &ldquo;Verified by&rdquo; panel on every report.

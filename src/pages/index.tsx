@@ -1126,7 +1126,7 @@ export default function HomePage() {
                 {[
                 { icon: <CheckCircle2 size={11} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
                 { icon: <Shield size={11} />, text: 'No Card', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                { icon: <Zap size={11} fill="currentColor" />, text: '18 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
+                { icon: <Zap size={11} fill="currentColor" />, text: '23 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
                 { icon: <TrendingUp size={11} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
                 { icon: <Clock size={11} />, text: '~45s avg audit', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)' }].
                 map((item) =>
@@ -1671,7 +1671,7 @@ export default function HomePage() {
                   {[
                     { icon: <CheckCircle2 size={13} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
                     { icon: <Shield size={13} />, text: 'No Card Required', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                    { icon: <Zap size={13} fill="currentColor" />, text: '18 Verified Sources', color: '#67e8f9', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
+                    { icon: <Zap size={13} fill="currentColor" />, text: '23 Verified Sources', color: '#67e8f9', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
                     { icon: <TrendingUp size={13} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
                     { icon: <Clock size={13} />, text: 'Fast results', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.25)' }].
                     map((item) =>

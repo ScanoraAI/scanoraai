@@ -441,7 +441,7 @@ export default function HeroVariantB({
             {[
               { icon: <Shield size={13} />,         text: 'Results guaranteed',      color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)' },
               { icon: <CheckCircle2 size={13} />,   text: 'Audit 100% free',         color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.2)'  },
-              { icon: <Zap size={13} fill="currentColor" />, text: '18 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
+              { icon: <Zap size={13} fill="currentColor" />, text: '23 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
               { icon: <TrendingUp size={13} />,     text: 'Avg. +31 pts lift',       color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
               { icon: <Clock size={13} />,          text: 'Results in 30s–5 min',    color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)'  },
             ].map((item) => (

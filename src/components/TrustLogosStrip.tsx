@@ -2,12 +2,12 @@
  * TrustLogosStrip — recognizable third-party data sources & compliance
  *
  * Builds credibility by naming the real, verifiable services that power the
- * v8.3 audit engine. We run every audit against 10 external providers plus
- * 8 in-house parsers (18 evidence sources total) — each external one is
+ * v10.0 audit engine. We run every audit against 10 external providers plus
+ * 13 in-house/in-process checks (23 evidence sources total) — each external one is
  * independently verifiable on its own site (every row in the audit results
  * panel includes a "Verify" deep-link).
  *
- * Sources group (the "Powered by" half — 10 third-party + 8 in-house = 18):
+ * Sources group (the "Powered by" half — 10 third-party + 5 in-house + 8 in-process = 23):
  *   Third-party (10):
  *     1.  Google PageSpeed Insights  — Lighthouse runner + CrUX field data
  *     2.  Lighthouse                  — Performance, SEO, A11y, Best Practices
@@ -43,6 +43,7 @@ import {
   Accessibility, ShieldAlert, Wifi, Code2, Leaf,
   Layers, Globe, Clock, FileJson, Map, Image as ImageIcon, Network,
   Terminal, FileSearch, KeyRound,
+  Server, Cookie, Link2, FileWarning, Shield,
 } from 'lucide-react';
 
 interface LogoItem {
@@ -53,7 +54,7 @@ interface LogoItem {
 }
 
 const LOGOS: LogoItem[] = [
-  // ── Powered-by: 18 verified data sources ───────────────────────────────
+  // ── Powered-by: 23 verified data sources ───────────────────────────────
   {
     name: 'Google PageSpeed',
     detail: 'Lighthouse runner + CrUX',
@@ -176,6 +177,36 @@ const LOGOS: LogoItem[] = [
     group: 'source',
     svg: <KeyRound size={20} strokeWidth={1.8} />,
   },
+  {
+    name: 'CDN Detection',
+    detail: 'CDN provider check',
+    group: 'source',
+    svg: <Server size={20} strokeWidth={1.8} />,
+  },
+  {
+    name: 'Cookie Security',
+    detail: 'Secure / HttpOnly / SameSite',
+    group: 'source',
+    svg: <Cookie size={20} strokeWidth={1.8} />,
+  },
+  {
+    name: 'Broken Link Check',
+    detail: 'Sitemap path HEAD check',
+    group: 'source',
+    svg: <Link2 size={20} strokeWidth={1.8} />,
+  },
+  {
+    name: 'Exposed File Probe',
+    detail: 'Accidental public files',
+    group: 'source',
+    svg: <FileWarning size={20} strokeWidth={1.8} />,
+  },
+  {
+    name: 'Mixed Content Scan',
+    detail: 'HTTP resources check',
+    group: 'source',
+    svg: <Shield size={20} strokeWidth={1.8} />,
+  },
 
   // ── Compliance: privacy / security commitments ─────────────────────────
   {
@@ -265,7 +296,7 @@ export default function TrustLogosStrip() {
           className="text-center text-[10px] font-bold uppercase mb-6"
           style={{ color: 'rgba(148,163,184,0.45)', letterSpacing: '0.18em' }}
         >
-          Powered by · 18 verified data sources
+          Powered by · 23 verified data sources
         </motion.p>
         <LogoRow items={SOURCE_LOGOS} />
 

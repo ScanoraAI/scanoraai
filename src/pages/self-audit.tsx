@@ -878,7 +878,7 @@ export default function SelfAuditPage() {
               Run this audit on your own URL — free
             </h2>
             <p className="text-sm mb-5" style={{ color: 'rgba(148,163,184,0.7)' }}>
-              Same 18 sources. Same verified findings. Same AI-explained fixes. No account, no card.
+              Same 23 sources. Same verified findings. Same AI-explained fixes. No account, no card.
             </p>
             <Link to="/"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-black text-white"
