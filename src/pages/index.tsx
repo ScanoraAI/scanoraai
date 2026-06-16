@@ -18,6 +18,7 @@ import {
   AuditPreviewPanel,
   ScanProgressDemo,
 } from '@/components/home/HeroComponents';
+import { TrustStatsBar } from '@/components/home/TrustStatsBar';
 
 // ── Lazy-loaded sections (below fold — never block initial paint) ─────────────
 // const TrustSeals         = lazy(() => import('@/components/TrustSeals'));
@@ -1869,6 +1870,7 @@ export default function HomePage() {
                   ))}
                 </div>
               </motion.div>
+              <TrustStatsBar />
 
             </div>
 
