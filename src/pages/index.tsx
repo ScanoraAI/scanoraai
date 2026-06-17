@@ -757,7 +757,7 @@ export default function HomePage() {
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
-          className="relative flex flex-col items-center justify-start overflow-x-hidden px-6 pt-12 pb-0"
+          className="relative flex flex-col items-center justify-start overflow-x-clip px-6 pt-12 pb-0"
           style={{ background: 'linear-gradient(180deg, #000002 0%, #010108 30%, #020512 65%, #050816 100%)' }}>
           
         {/* Deep space base — subtle radial vignette */}
@@ -1949,7 +1949,7 @@ export default function HomePage() {
         </div>
 
         {/* ── Full-width sources + TrustStatsBar — below hero grid ── */}
-        <div className="w-full pb-12 px-6">
+        <div className="w-full pb-12 px-6 max-w-[1380px] mx-auto">
           {/* ── Compact "Powered by" strip + TrustStatsBar — side by side ── */}
           <motion.div
             initial={false}
