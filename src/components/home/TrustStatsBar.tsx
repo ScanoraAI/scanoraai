@@ -8,7 +8,7 @@ export function TrustStatsBar() {
       initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.75, ease: 'easeOut' as const }}
-      className="grid grid-cols-[1fr_1.2fr] gap-6 items-stretch w-full"
+      className="grid grid-cols-[0.6fr_1fr] gap-6 items-stretch w-full"
     >
       {/* ── LEFT: Why 23? Trust Card ── */}
       <div
