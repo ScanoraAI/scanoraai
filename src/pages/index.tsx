@@ -1315,7 +1315,7 @@ export default function HomePage() {
           </motion.div>
 
           {/* ── Main two-column grid ── */}
-          <div className="grid grid-cols-[1fr_0.88fr] gap-8 items-start pb-12">
+          <div className="grid grid-cols-[1fr_0.88fr] gap-8 items-start pb-4">
 
             {/* ══════════════════════════════════════════════════════════════
                    LEFT COLUMN — headline, subheadline, giant input, trust bar
@@ -1800,85 +1800,7 @@ export default function HomePage() {
                 </a>
               </motion.div>
 
-              {/* ── Compact "Powered by" strip + TrustStatsBar — side by side ── */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.65, ease: 'easeOut' as const }}
-                className="mb-8"
-              >
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
-                  23 verified sources — cross-checked every scan
-                </p>
-                
-                <div className="flex flex-col gap-4 w-full">
-                  {/* BADGES ROW: full width, wraps naturally */}
-                  <div className="flex items-center gap-2 flex-wrap w-full">
-                  {[
-                    { label: 'Google Lighthouse', color: '#4285F4', border: 'rgba(66,133,244,0.22)', bg: 'rgba(66,133,244,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 8h8L12 2z" fill="#F4B400"/><path d="M8 8H4l4 6h8l4-6H8z" fill="#4285F4"/><path d="M8 14l-2 8h12l-2-8H8z" fill="#0F9D58"/></svg> },
-                    { label: 'PageSpeed + CrUX', color: '#34A853', border: 'rgba(52,168,83,0.22)', bg: 'rgba(52,168,83,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#4285F4" strokeWidth="1.5" fill="none"/><path d="M12 6v6l4 2" stroke="#34A853" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="2" fill="#EA4335"/></svg> },
-                    { label: 'axe-core (WCAG 2.1 AA, static DOM)', color: '#ec4899', border: 'rgba(236,72,153,0.22)', bg: 'rgba(236,72,153,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2" fill="#ec4899"/><path d="M5 10h14M12 10v6m-3 4l3-4 3 4" stroke="#ec4899" strokeWidth="2" strokeLinecap="round" fill="none"/></svg> },
-                    { label: 'Mozilla Observatory', color: '#f59e0b', border: 'rgba(245,158,11,0.22)', bg: 'rgba(245,158,11,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 4.5 3.4 8.7 8 10 4.6-1.3 8-5.5 8-10V6l-8-4z" stroke="#f59e0b" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                    { label: 'SSL Labs', color: '#10b981', border: 'rgba(16,185,129,0.22)', bg: 'rgba(16,185,129,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke="#10b981" strokeWidth="1.6" fill="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#10b981" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Safe Browsing', color: '#6366F1', border: 'rgba(99,102,241,0.22)', bg: 'rgba(99,102,241,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#6366F1" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'W3C Validator', color: '#005A9C', border: 'rgba(0,90,156,0.22)', bg: 'rgba(0,90,156,0.06)',
-                      icon: <svg width="20" height="14" viewBox="0 0 56 32" fill="none"><text x="0" y="24" fontFamily="Georgia,serif" fontWeight="700" fontSize="26" fill="#005A9C">W3C</text></svg> },
-                    { label: 'Website Carbon', color: '#22c55e', border: 'rgba(34,197,94,0.22)', bg: 'rgba(34,197,94,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3c-4 4-7 7-7 11a7 7 0 0 0 14 0c0-4-3-7-7-11z" stroke="#22c55e" strokeWidth="1.6" fill="none"/><path d="M12 9v8" stroke="#22c55e" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                    { label: 'Wappalyzer (tech stack)', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'DNS Health (DoH)', color: '#60a5fa', border: 'rgba(96,165,250,0.22)', bg: 'rgba(96,165,250,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><circle cx="7" cy="7.5" r="0.8" fill="#60a5fa"/><circle cx="7" cy="16.5" r="0.8" fill="#60a5fa"/></svg> },
-                    { label: 'Wayback Machine', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><path d="M12 6v6l4 2" stroke="#fb923c" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                    { label: 'Schema.org Validator', color: '#c084fc', border: 'rgba(192,132,252,0.22)', bg: 'rgba(192,132,252,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4-8 4-8-4z" stroke="#c084fc" strokeWidth="1.6" fill="none"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4" stroke="#c084fc" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Robots + Sitemap', color: '#34d399', border: 'rgba(52,211,153,0.22)', bg: 'rgba(52,211,153,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6l9-3 9 3v3l-9 3-9-3V6z" stroke="#34d399" strokeWidth="1.6" fill="none"/><path d="M3 12l9 3 9-3M3 18l9 3 9-3" stroke="#34d399" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Image Audit', color: '#f472b6', border: 'rgba(244,114,182,0.22)', bg: 'rgba(244,114,182,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#f472b6" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1.6" fill="#f472b6"/><path d="M3 17l5-5 4 4 3-3 6 6" stroke="#f472b6" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Link Graph', color: '#a3e635', border: 'rgba(163,230,53,0.22)', bg: 'rgba(163,230,53,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="18" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="12" cy="18" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><path d="M8 7l3 9M16 7l-3 9M8 6h8" stroke="#a3e635" strokeWidth="1.4"/></svg> },
-                    { label: 'Content-SEO', color: '#67e8f9', border: 'rgba(103,232,249,0.22)', bg: 'rgba(103,232,249,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="#67e8f9" strokeWidth="1.6" fill="none"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#67e8f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                    { label: 'JS-Shell Detection', color: '#94a3b8', border: 'rgba(148,163,184,0.22)', bg: 'rgba(148,163,184,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                    { label: 'Rendered Meta', color: '#a78bfa', border: 'rgba(167,139,250,0.22)', bg: 'rgba(167,139,250,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#a78bfa" strokeWidth="1.6" fill="none"/><path d="M14 2v6h6M9 13h6M9 17h4" stroke="#a78bfa" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                    { label: 'TLS Cert Chain', color: '#2dd4bf', border: 'rgba(45,212,191,0.22)', bg: 'rgba(45,212,191,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 3-3 3-3-3 3-3zM12 8v4M8 14l-2 2 2 2M16 14l2 2-2 2M12 12l-4 2M12 12l4 2" stroke="#2dd4bf" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                    { label: 'CDN Detection', color: '#38bdf8', border: 'rgba(56,189,248,0.22)', bg: 'rgba(56,189,248,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 15a4 4 0 0 1 4-4h.5A5.5 5.5 0 0 1 19 10a4 4 0 0 1 2 7H5a4 4 0 0 1-2-2z" stroke="#38bdf8" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Cookie Security', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1" fill="#fb923c"/><circle cx="14" cy="14" r="1" fill="#fb923c"/><circle cx="10" cy="15" r="1" fill="#fb923c"/></svg> },
-                    { label: 'Broken Link Check', color: '#f87171', border: 'rgba(248,113,113,0.22)', bg: 'rgba(248,113,113,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="4" y1="4" x2="20" y2="20" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                    { label: 'Exposed File Probe', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
-                    { label: 'Mixed Content', color: '#e879f9', border: 'rgba(232,121,249,0.22)', bg: 'rgba(232,121,249,0.06)',
-                      icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#e879f9" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                  ].map((src) => (
-                    <div key={src.label}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold"
-                      style={{ background: src.bg, border: `1px solid ${src.border}`, color: src.color }}>
-                      {src.icon}
-                      {src.label}
-                    </div>
-                  ))}
-                  </div>
 
-                  {/* STATS ROW: full width */}
-                  <div className="w-full">
-                    <TrustStatsBar />
-                  </div>
-                </div>
-              </motion.div>
 
             </div>
 
@@ -1886,7 +1808,7 @@ export default function HomePage() {
                    RIGHT COLUMN — enlarged Before/After morph + floating badges
                 ══════════════════════════════════════════════════════════════ */}
             <motion.div
-                initial={{ opacity: 0, x: 56 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                 className="relative flex flex-col gap-3"
@@ -1902,7 +1824,7 @@ export default function HomePage() {
 
               {/* ── Metric badges row — ABOVE the browser frame ── */}
               <motion.div
-                  initial={{ opacity: 0, y: -16 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.8, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                   className="grid grid-cols-3 gap-2 pointer-events-none">
@@ -1979,7 +1901,7 @@ export default function HomePage() {
 
               {/* ── Metric badges row — BELOW the browser frame ── */}
               <motion.div
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                   className="grid grid-cols-2 gap-2 pointer-events-none">
@@ -2021,6 +1943,89 @@ export default function HomePage() {
             </motion.div>
 
           </div>{/* end grid */}
+
+          {/* ── Full-width sources + TrustStatsBar — below hero grid ── */}
+          <div className="w-full pb-12">
+            {/* ── Compact "Powered by" strip + TrustStatsBar — side by side ── */}
+            <motion.div
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.65, ease: 'easeOut' as const }}
+              className="mb-8"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
+                23 verified sources — cross-checked every scan
+              </p>
+              
+              <div className="flex flex-col gap-4 w-full">
+                {/* BADGES ROW: full width, wraps naturally */}
+                <div className="flex items-center gap-2 flex-wrap w-full">
+                {[
+                  { label: 'Google Lighthouse', color: '#4285F4', border: 'rgba(66,133,244,0.22)', bg: 'rgba(66,133,244,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 8h8L12 2z" fill="#F4B400"/><path d="M8 8H4l4 6h8l4-6H8z" fill="#4285F4"/><path d="M8 14l-2 8h12l-2-8H8z" fill="#0F9D58"/></svg> },
+                  { label: 'PageSpeed + CrUX', color: '#34A853', border: 'rgba(52,168,83,0.22)', bg: 'rgba(52,168,83,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#4285F4" strokeWidth="1.5" fill="none"/><path d="M12 6v6l4 2" stroke="#34A853" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="2" fill="#EA4335"/></svg> },
+                  { label: 'axe-core (WCAG 2.1 AA, static DOM)', color: '#ec4899', border: 'rgba(236,72,153,0.22)', bg: 'rgba(236,72,153,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2" fill="#ec4899"/><path d="M5 10h14M12 10v6m-3 4l3-4 3 4" stroke="#ec4899" strokeWidth="2" strokeLinecap="round" fill="none"/></svg> },
+                  { label: 'Mozilla Observatory', color: '#f59e0b', border: 'rgba(245,158,11,0.22)', bg: 'rgba(245,158,11,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 4.5 3.4 8.7 8 10 4.6-1.3 8-5.5 8-10V6l-8-4z" stroke="#f59e0b" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
+                  { label: 'SSL Labs', color: '#10b981', border: 'rgba(16,185,129,0.22)', bg: 'rgba(16,185,129,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke="#10b981" strokeWidth="1.6" fill="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#10b981" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Safe Browsing', color: '#6366F1', border: 'rgba(99,102,241,0.22)', bg: 'rgba(99,102,241,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#6366F1" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'W3C Validator', color: '#005A9C', border: 'rgba(0,90,156,0.22)', bg: 'rgba(0,90,156,0.06)',
+                    icon: <svg width="20" height="14" viewBox="0 0 56 32" fill="none"><text x="0" y="24" fontFamily="Georgia,serif" fontWeight="700" fontSize="26" fill="#005A9C">W3C</text></svg> },
+                  { label: 'Website Carbon', color: '#22c55e', border: 'rgba(34,197,94,0.22)', bg: 'rgba(34,197,94,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3c-4 4-7 7-7 11a7 7 0 0 0 14 0c0-4-3-7-7-11z" stroke="#22c55e" strokeWidth="1.6" fill="none"/><path d="M12 9v8" stroke="#22c55e" strokeWidth="1.6" strokeLinecap="round"/></svg> },
+                  { label: 'Wappalyzer (tech stack)', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'DNS Health (DoH)', color: '#60a5fa', border: 'rgba(96,165,250,0.22)', bg: 'rgba(96,165,250,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><circle cx="7" cy="7.5" r="0.8" fill="#60a5fa"/><circle cx="7" cy="16.5" r="0.8" fill="#60a5fa"/></svg> },
+                  { label: 'Wayback Machine', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><path d="M12 6v6l4 2" stroke="#fb923c" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
+                  { label: 'Schema.org Validator', color: '#c084fc', border: 'rgba(192,132,252,0.22)', bg: 'rgba(192,132,252,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4-8 4-8-4z" stroke="#c084fc" strokeWidth="1.6" fill="none"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4" stroke="#c084fc" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Robots + Sitemap', color: '#34d399', border: 'rgba(52,211,153,0.22)', bg: 'rgba(52,211,153,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6l9-3 9 3v3l-9 3-9-3V6z" stroke="#34d399" strokeWidth="1.6" fill="none"/><path d="M3 12l9 3 9-3M3 18l9 3 9-3" stroke="#34d399" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Image Audit', color: '#f472b6', border: 'rgba(244,114,182,0.22)', bg: 'rgba(244,114,182,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#f472b6" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1.6" fill="#f472b6"/><path d="M3 17l5-5 4 4 3-3 6 6" stroke="#f472b6" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Link Graph', color: '#a3e635', border: 'rgba(163,230,53,0.22)', bg: 'rgba(163,230,53,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="18" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="12" cy="18" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><path d="M8 7l3 9M16 7l-3 9M8 6h8" stroke="#a3e635" strokeWidth="1.4"/></svg> },
+                  { label: 'Content-SEO', color: '#67e8f9', border: 'rgba(103,232,249,0.22)', bg: 'rgba(103,232,249,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="#67e8f9" strokeWidth="1.6" fill="none"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#67e8f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
+                  { label: 'JS-Shell Detection', color: '#94a3b8', border: 'rgba(148,163,184,0.22)', bg: 'rgba(148,163,184,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
+                  { label: 'Rendered Meta', color: '#a78bfa', border: 'rgba(167,139,250,0.22)', bg: 'rgba(167,139,250,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#a78bfa" strokeWidth="1.6" fill="none"/><path d="M14 2v6h6M9 13h6M9 17h4" stroke="#a78bfa" strokeWidth="1.6" strokeLinecap="round"/></svg> },
+                  { label: 'TLS Cert Chain', color: '#2dd4bf', border: 'rgba(45,212,191,0.22)', bg: 'rgba(45,212,191,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 3-3 3-3-3 3-3zM12 8v4M8 14l-2 2 2 2M16 14l2 2-2 2M12 12l-4 2M12 12l4 2" stroke="#2dd4bf" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
+                  { label: 'CDN Detection', color: '#38bdf8', border: 'rgba(56,189,248,0.22)', bg: 'rgba(56,189,248,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 15a4 4 0 0 1 4-4h.5A5.5 5.5 0 0 1 19 10a4 4 0 0 1 2 7H5a4 4 0 0 1-2-2z" stroke="#38bdf8" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Cookie Security', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1" fill="#fb923c"/><circle cx="14" cy="14" r="1" fill="#fb923c"/><circle cx="10" cy="15" r="1" fill="#fb923c"/></svg> },
+                  { label: 'Broken Link Check', color: '#f87171', border: 'rgba(248,113,113,0.22)', bg: 'rgba(248,113,113,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="4" y1="4" x2="20" y2="20" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round"/></svg> },
+                  { label: 'Exposed File Probe', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
+                  { label: 'Mixed Content', color: '#e879f9', border: 'rgba(232,121,249,0.22)', bg: 'rgba(232,121,249,0.06)',
+                    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#e879f9" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
+                ].map((src) => (
+                  <div key={src.label}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold"
+                    style={{ background: src.bg, border: `1px solid ${src.border}`, color: src.color }}>
+                    {src.icon}
+                    {src.label}
+                  </div>
+                ))}
+                </div>
+
+                {/* STATS ROW: full width */}
+                <div className="w-full">
+                  <TrustStatsBar />
+                </div>
+              </div>
+            </motion.div>
+          </div>
 
           {/* ── Scroll nudge removed ── */}
 
