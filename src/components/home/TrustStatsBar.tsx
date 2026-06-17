@@ -40,9 +40,9 @@ export function TrustStatsBar() {
       </div>
 
       {/* ── RIGHT: Speed + Scope Stats ── */}
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 w-full min-w-0">
         {/* Top row: 23 Sources + 30s */}
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 w-full">
           <div
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
             style={{
@@ -74,7 +74,7 @@ export function TrustStatsBar() {
         </div>
 
         {/* Bottom row: Dual differentiators */}
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 w-full">
           <div
             className="p-3 rounded-lg border flex items-center gap-2"
             style={{
