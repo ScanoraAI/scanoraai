@@ -1637,22 +1637,34 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
         scannedAt: job.scannedAt,
         isPaid: sess?.isPaid === true,
       }).then(async (saved) => {
-        // Auto-email the report to logged-in users after successful save
         if (!saved || !sess?.userId || !sess.userEmail) return;
         try {
-          const { sendEmail } = await import('../../../server/email.js');
-          const { buildAuditEmailHtml } = await import('../../../server/audit-result-email.js');
+          const [
+            { sendEmail },
+            { buildAuditEmailHtml },
+            { isOptedOut, getOrCreateToken },
+          ] = await Promise.all([
+            import('../../../server/email.js'),
+            import('../../../server/audit-result-email.js'),
+            import('../../../server/audit-email-prefs.js'),
+          ]);
+          if (await isOptedOut(sess.userId)) return;
+          const token = await getOrCreateToken(sess.userId);
           const shareUrl = `https://scanoraai.com/report/${auditId}`;
-          const html = buildAuditEmailHtml(report as import('../../../lib/ai-engine.js').AuditReport, shareUrl);
+          const unsubscribeUrl = `https://scanoraai.com/api/unsubscribe?token=${token}`;
+          const html = buildAuditEmailHtml(
+            report as import('../../../lib/ai-engine.js').AuditReport,
+            shareUrl,
+            unsubscribeUrl,
+          );
           await sendEmail({
             to: sess.userEmail,
             subject: `Your ScanoraAI report for ${report.domain} — Score: ${report.scores.overall}/100`,
             html,
-            text: `Your ScanoraAI audit for ${report.domain} is ready.\n\nScore: ${report.scores.overall}/100\n\nView full report: ${shareUrl}`,
+            text: `Your audit for ${report.domain} is ready.\n\nScore: ${report.scores.overall}/100 (Grade ${(report as import('../../../lib/ai-engine.js').AuditReport).grades.overall})\n\nView full report: ${shareUrl}\n\nUnsubscribe: ${unsubscribeUrl}`,
           });
           console.log(JSON.stringify({ event: 'audit.email.sent', userId: sess.userId, domain: report.domain }));
         } catch (emailErr) {
-          // Non-fatal — user already has their report in-browser
           console.warn('[audit.email.error]', emailErr instanceof Error ? emailErr.message : emailErr);
         }
       }).catch((err) => {

@@ -34,7 +34,7 @@ import require$$7$1 from "node:buffer";
 import require$$1$4 from "node:net";
 import require$$5$1 from "stream";
 import { fileURLToPath } from "node:url";
-import crypto$1, { randomBytes as randomBytes$1, scrypt } from "node:crypto";
+import crypto$1, { randomBytes as randomBytes$1, scrypt, createHmac } from "node:crypto";
 import require$$0$a from "events";
 import require$$0$9 from "process";
 import require$$0$c from "net";
@@ -39269,9 +39269,9 @@ function generateAuditId() {
   }
   return id;
 }
-let _tableEnsured$1 = false;
+let _tableEnsured$2 = false;
 async function ensureAuditResultsTable() {
-  if (_tableEnsured$1) return;
+  if (_tableEnsured$2) return;
   try {
     await db.execute(sql$1.raw(`
       CREATE TABLE IF NOT EXISTS \`audit_results\` (
@@ -39297,7 +39297,7 @@ async function ensureAuditResultsTable() {
       } catch {
       }
     }
-    _tableEnsured$1 = true;
+    _tableEnsured$2 = true;
   } catch (err) {
     console.warn("[audit-store] ensureAuditResultsTable failed:", err instanceof Error ? err.message : err);
   }
@@ -39378,7 +39378,7 @@ async function cleanupExpiredAudits() {
     return 0;
   }
 }
-async function handler$X(req, res) {
+async function handler$Y(req, res) {
   try {
     const payload = req.body;
     const safe = {
@@ -43224,19 +43224,35 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
       }).then(async (saved) => {
         if (!saved || !(sess == null ? void 0 : sess.userId) || !sess.userEmail) return;
         try {
-          const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
-          const { buildAuditEmailHtml } = await import("./bin/audit-result-email-CjL2ehpp.js");
+          const [
+            { sendEmail: sendEmail2 },
+            { buildAuditEmailHtml },
+            { isOptedOut: isOptedOut2, getOrCreateToken: getOrCreateToken2 }
+          ] = await Promise.all([
+            Promise.resolve().then(() => email$1),
+            import("./bin/audit-result-email-CEADpOmZ.js"),
+            Promise.resolve().then(() => auditEmailPrefs)
+          ]);
+          if (await isOptedOut2(sess.userId)) return;
+          const token = await getOrCreateToken2(sess.userId);
           const shareUrl = `https://scanoraai.com/report/${auditId}`;
-          const html2 = buildAuditEmailHtml(report, shareUrl);
+          const unsubscribeUrl = `https://scanoraai.com/api/unsubscribe?token=${token}`;
+          const html2 = buildAuditEmailHtml(
+            report,
+            shareUrl,
+            unsubscribeUrl
+          );
           await sendEmail2({
             to: sess.userEmail,
             subject: `Your ScanoraAI report for ${report.domain} — Score: ${report.scores.overall}/100`,
             html: html2,
-            text: `Your ScanoraAI audit for ${report.domain} is ready.
+            text: `Your audit for ${report.domain} is ready.
 
-Score: ${report.scores.overall}/100
+Score: ${report.scores.overall}/100 (Grade ${report.grades.overall})
 
-View full report: ${shareUrl}`
+View full report: ${shareUrl}
+
+Unsubscribe: ${unsubscribeUrl}`
           });
           console.log(JSON.stringify({ event: "audit.email.sent", userId: sess.userId, domain: report.domain }));
         } catch (emailErr) {
@@ -43261,7 +43277,7 @@ View full report: ${shareUrl}`
 const _inFlight = globalThis.__scanoraInFlight ?? /* @__PURE__ */ new Map();
 globalThis.__scanoraInFlight = _inFlight;
 const DEDUP_WINDOW_MS = 2e3;
-async function handler$W(req, res) {
+async function handler$X(req, res) {
   const accept = String(req.headers.accept ?? "");
   const isFormFallback = !accept.includes("application/json") && accept.includes("text/html") && String(req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
   const respondError = (status, message2) => {
@@ -43350,7 +43366,7 @@ async function handler$W(req, res) {
     respondError(500, "Audit failed unexpectedly. Please try again.");
   }
 }
-function handler$V(req, res) {
+function handler$W(req, res) {
   const { id } = req.params;
   if (!id) {
     void res.status(400).json({ error: "Job ID required." });
@@ -43376,7 +43392,7 @@ function handler$V(req, res) {
     serverLocation: job.serverLocation
   });
 }
-function handler$U(req, res) {
+function handler$V(req, res) {
   const { id } = req.params;
   if (!id) {
     void res.status(400).json({ error: "Job ID required." });
@@ -43760,9 +43776,9 @@ function generateSiteAuditId() {
   }
   return id;
 }
-let _tableEnsured = false;
+let _tableEnsured$1 = false;
 async function ensureSiteAuditsTable() {
-  if (_tableEnsured) return;
+  if (_tableEnsured$1) return;
   try {
     await db.execute(sql$1.raw(`
       CREATE TABLE IF NOT EXISTS \`site_audits\` (
@@ -43789,7 +43805,7 @@ async function ensureSiteAuditsTable() {
       } catch {
       }
     }
-    _tableEnsured = true;
+    _tableEnsured$1 = true;
   } catch (err) {
     console.warn("[site-audit-store] ensureSiteAuditsTable failed:", err instanceof Error ? err.message : err);
   }
@@ -43958,7 +43974,7 @@ async function runSiteAudit(job) {
     console.error("[site-audit.job.error]", { jobId: job.id, error: job.error });
   }
 }
-async function handler$T(req, res) {
+async function handler$U(req, res) {
   var _a23, _b16, _c2;
   const ip = ((_b16 = (_a23 = req.headers["x-forwarded-for"]) == null ? void 0 : _a23.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip, 2, 10 * 60 * 1e3, "site-audit-post");
@@ -44038,7 +44054,7 @@ function getJobStatus(req, res) {
     completedAt: job.completedAt
   });
 }
-async function handler$S(req, res) {
+async function handler$T(req, res) {
   var _a23, _b16;
   const ip = ((_b16 = (_a23 = req.headers["x-forwarded-for"]) == null ? void 0 : _a23.split(",")[0]) == null ? void 0 : _b16.trim()) || req.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip, 60, 6e4, "report-get");
@@ -44227,7 +44243,7 @@ function buildSummary(resolvedCount, introducedCount, severityChangeCount, overa
   return parts.join(" · ");
 }
 const ID_RE = /^[A-Za-z0-9]{16}$/;
-async function handler$R(req, res) {
+async function handler$S(req, res) {
   var _a23, _b16;
   const ip = ((_b16 = (_a23 = req.headers["x-forwarded-for"]) == null ? void 0 : _a23.split(",")[0]) == null ? void 0 : _b16.trim()) || req.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip, 60, 6e4, "audit-diff");
@@ -44404,7 +44420,7 @@ function normaliseUrl(input) {
     return null;
   }
 }
-async function handler$Q(req, res) {
+async function handler$R(req, res) {
   var _a23, _b16;
   const ip = ((_b16 = (_a23 = req.headers["x-forwarded-for"]) == null ? void 0 : _a23.split(",")[0]) == null ? void 0 : _b16.trim()) || req.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip, 1, 10 * 6e4, "competitor-benchmark");
@@ -86399,10 +86415,10 @@ async function authHandler(req, res) {
     res.status(500).json({ error: "Authentication request failed" });
   }
 }
-async function handler$P(req, res) {
+async function handler$Q(req, res) {
   await authHandler(req, res);
 }
-async function handler$O(req, res) {
+async function handler$P(req, res) {
   var _a23, _b16, _c2;
   const action = req.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
@@ -86467,11 +86483,11 @@ ${resetUrl}`
   }
   await authHandler(req, res);
 }
-async function handler$N(req, res) {
+async function handler$O(req, res) {
   await authHandler(req, res);
 }
 const RATE_LIMITED_ACTIONS = /* @__PURE__ */ new Set(["reset-password", "verify-email", "forget-password"]);
-async function handler$M(req, res) {
+async function handler$N(req, res) {
   var _a23, _b16;
   const action = req.params.action ?? "unknown";
   if (RATE_LIMITED_ACTIONS.has(action)) {
@@ -119562,7 +119578,7 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   zodSchema
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
-async function handler$L(req, res) {
+async function handler$M(req, res) {
   var _a23;
   const messages = (_a23 = req.body) == null ? void 0 : _a23.messages;
   if (!Array.isArray(messages)) {
@@ -126375,7 +126391,7 @@ function extractMessages(input) {
     content: typeof m.content === "string" ? m.content : String(m.content ?? "")
   })).filter((m) => ALLOWED_ROLES.has(m.role) && m.content.trim().length > 0);
 }
-async function handler$K(req, res) {
+async function handler$L(req, res) {
   var _a23, _b16;
   const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -126638,7 +126654,7 @@ function buildUserConfirmation(args) {
 function escapeHtml$3(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$J(req, res) {
+async function handler$K(req, res) {
   const { name: name22, email: email2, website, message: message2, reason, type: type2 } = req.body;
   const isWaitlist = type2 === "waitlist";
   if (!(email2 == null ? void 0 : email2.trim())) {
@@ -126699,7 +126715,7 @@ async function handler$J(req, res) {
 }
 const startedAt = (/* @__PURE__ */ new Date()).toISOString();
 const startedMs = Date.now();
-function handler$I(_req, res) {
+function handler$J(_req, res) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
   res.json({
     status: "ok",
@@ -126711,7 +126727,7 @@ function handler$I(_req, res) {
     env: process.env.NODE_ENV ?? "unknown"
   });
 }
-function handler$H(_req, res) {
+function handler$I(_req, res) {
   let hasKey = false;
   try {
     const raw = getSecret("PAGESPEED_API_KEY");
@@ -126725,7 +126741,7 @@ function handler$H(_req, res) {
     message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
   });
 }
-async function handler$G(req, res) {
+async function handler$H(req, res) {
   const { email: email2 } = req.body;
   if (!email2 || typeof email2 !== "string") {
     return res.status(400).json({ error: "A valid email address is required." });
@@ -126814,7 +126830,7 @@ View list: https://scanoraai.com/admin/subscribers`
 const STORE_DIR = "/private/scanora";
 const STORE_FILE = path$1.join(STORE_DIR, "notify-queue.jsonl");
 const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$F(req, res) {
+async function handler$G(req, res) {
   var _a23, _b16;
   try {
     const body = req.body ?? {};
@@ -126844,7 +126860,7 @@ const SITE_URL$1 = "https://scanoraai.com";
 function escapeHtml$2(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$E(req, res) {
+async function handler$F(req, res) {
   const { name: name22, email: email2, company, website, message: message2, plan, auditScore } = req.body;
   if (!(name22 == null ? void 0 : name22.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
     return res.status(400).json({ error: "Missing required fields: name, email, website." });
@@ -127017,7 +127033,7 @@ function auditToSignal(id, audit) {
   const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
   return { id, title, severity, category, description };
 }
-async function handler$D(req, res) {
+async function handler$E(req, res) {
   var _a23, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -137985,7 +138001,7 @@ function verifyWebhookSignature(rawBody2, signature) {
   if (a.length !== b.length) return false;
   return crypto$1.timingSafeEqual(a, b);
 }
-async function handler$C(req, res) {
+async function handler$D(req, res) {
   try {
     const body = req.body ?? {};
     const amount = Number(body.amount);
@@ -138172,7 +138188,7 @@ const userSession = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineP
   getCurrentUser,
   requireUser
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$B(req, res) {
+async function handler$C(req, res) {
   var _a23, _b16, _c2, _d2;
   const body = req.body ?? {};
   const orderId = String(body.razorpay_order_id ?? "");
@@ -138340,7 +138356,7 @@ function getDefaultData() {
     }
   };
 }
-function handler$A(_req, res) {
+function handler$B(_req, res) {
   var _a23, _b16, _c2, _d2, _e2;
   res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   try {
@@ -138380,7 +138396,7 @@ async function runSelfAudit() {
   const overall = Math.round(perf * 0.35 + seo * 0.3 + a11y * 0.2 + bp * 0.15);
   return { overall, performance: perf, seo, ux: a11y, design: bp };
 }
-async function handler$z(req, res) {
+async function handler$A(req, res) {
   var _a23, _b16;
   const secret = getSecret("TRANSPARENCY_REFRESH_SECRET");
   if (!secret) {
@@ -138420,7 +138436,7 @@ async function handler$z(req, res) {
   }
 }
 const PLACEHOLDER_RE = /^placeholder/i;
-async function handler$y(req, res) {
+async function handler$z(req, res) {
   var _a23, _b16;
   const webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
   const sigHeader = req.headers["x-razorpay-signature"];
@@ -138622,7 +138638,7 @@ function decryptField(value) {
     return "[decryption error]";
   }
 }
-async function handler$x(req, res) {
+async function handler$y(req, res) {
   try {
     const body = req.body;
     const razorpayOrderId = typeof body.orderId === "string" ? body.orderId : "";
@@ -138715,7 +138731,7 @@ const STATUS_PROGRESS = {
   delivered: 100,
   refunded: 0
 };
-async function handler$w(req, res) {
+async function handler$x(req, res) {
   const user2 = await requireUser(req, res);
   if (!user2) return;
   try {
@@ -138771,7 +138787,7 @@ async function handler$w(req, res) {
     res.status(500).json({ error: "Failed to load your orders." });
   }
 }
-async function handler$v(req, res) {
+async function handler$w(req, res) {
   var _a23;
   const u = await requireUser(req, res);
   if (!u) return;
@@ -138813,7 +138829,7 @@ async function handler$v(req, res) {
     res.status(500).json({ error: "Failed to load your profile." });
   }
 }
-async function handler$u(req, res) {
+async function handler$v(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   try {
@@ -138838,7 +138854,7 @@ async function handler$u(req, res) {
     res.status(500).json({ error: "Failed to update your profile." });
   }
 }
-async function handler$t(req, res) {
+async function handler$u(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   const body = req.body ?? {};
@@ -138882,7 +138898,7 @@ async function handler$t(req, res) {
     res.status(500).json({ error: "Failed to delete account." });
   }
 }
-async function handler$s(req, res) {
+async function handler$t(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
@@ -138962,7 +138978,7 @@ async function handler$s(req, res) {
     res.status(500).json({ error: "Failed to load your audit history." });
   }
 }
-async function handler$r(req, res) {
+async function handler$s(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   try {
@@ -138990,7 +139006,7 @@ function isValidUrl(url) {
     return false;
   }
 }
-async function handler$q(req, res) {
+async function handler$r(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   const { url, frequency } = req.body;
@@ -139033,7 +139049,7 @@ async function handler$q(req, res) {
     res.status(500).json({ error: "Failed to create schedule." });
   }
 }
-async function handler$p(req, res) {
+async function handler$q(req, res) {
   const u = await requireUser(req, res);
   if (!u) return;
   const id = Number(req.params.id);
@@ -139070,7 +139086,7 @@ function summariseUA(ua) {
   const device = lower.includes("mobile") || lower.includes("iphone") || lower.includes("android") ? "mobile" : lower.includes("ipad") || lower.includes("tablet") ? "tablet" : "desktop";
   return { browser: browser2, os: os2, device };
 }
-async function handler$o(req, res) {
+async function handler$p(req, res) {
   var _a23;
   const u = await requireUser(req, res);
   if (!u) return;
@@ -139110,7 +139126,7 @@ async function handler$o(req, res) {
     res.status(500).json({ error: "Failed to load sessions." });
   }
 }
-async function handler$n(req, res) {
+async function handler$o(req, res) {
   var _a23, _b16;
   const u = await requireUser(req, res);
   if (!u) return;
@@ -139168,7 +139184,7 @@ async function requireAdmin(req, res) {
     return null;
   }
 }
-async function handler$m(req, res) {
+async function handler$n(req, res) {
   const adminCheck = await requireAdmin(req, res);
   if (!adminCheck) return;
   const allOrders = await db.select().from(orders$1).orderBy(orders$1.createdAt);
@@ -139189,7 +139205,7 @@ async function handler$m(req, res) {
   });
   res.json({ orders: result });
 }
-async function handler$l(req, res) {
+async function handler$m(req, res) {
   var _a23, _b16;
   const adminCheck = await requireAdmin(req, res);
   if (!adminCheck) return;
@@ -139255,7 +139271,7 @@ const ALLOWED_FIELDS = /* @__PURE__ */ new Set([
   "staging_urls",
   "*"
 ]);
-async function handler$k(req, res) {
+async function handler$l(req, res) {
   var _a23, _b16;
   const adminCheck = await requireAdmin(req, res);
   if (!adminCheck) return;
@@ -139291,7 +139307,7 @@ async function handler$k(req, res) {
   });
   res.json({ success: true });
 }
-async function handler$j(req, res) {
+async function handler$k(req, res) {
   const adminCheck = await requireAdmin(req, res);
   if (!adminCheck) return;
   const orderId = parseInt(String(req.params["orderId"] ?? ""), 10);
@@ -139400,7 +139416,7 @@ https://scanoraai.com`,
   }
   res.json({ success: true, orderId, status });
 }
-async function handler$i(req, res) {
+async function handler$j(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const orderId = parseInt(String(req.params["orderId"] ?? ""), 10);
@@ -139416,7 +139432,7 @@ async function handler$i(req, res) {
   await db.update(orders$1).set({ adminNotes: notes.trim() || null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(orders$1.id, orderId));
   res.json({ success: true });
 }
-async function handler$h(req, res) {
+async function handler$i(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const orderId = parseInt(String(req.params["orderId"] ?? ""), 10);
@@ -139432,7 +139448,7 @@ async function handler$h(req, res) {
   await db.update(orders$1).set({ priority, updatedAt: /* @__PURE__ */ new Date() }).where(eq(orders$1.id, orderId));
   res.json({ success: true, priority });
 }
-async function handler$g(req, res) {
+async function handler$h(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const { orderIds, status } = req.body;
@@ -139487,7 +139503,7 @@ Your site rebuild for ${order.siteUrl} is complete!
   }
   res.json({ success: true, updated: orderIds.length });
 }
-async function handler$f(req, res) {
+async function handler$g(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const users = await db.select({
@@ -139501,7 +139517,7 @@ async function handler$f(req, res) {
   }).from(user).orderBy(desc(user.createdAt));
   res.json({ users });
 }
-async function handler$e(req, res) {
+async function handler$f(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const { name: name22, email: email2, password, role } = req.body;
@@ -139535,7 +139551,7 @@ async function handler$e(req, res) {
   const [created] = await db.select({ id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin, isStaff: user.isStaff, createdAt: user.createdAt }).from(user).where(eq(user.id, newUser.id));
   res.status(201).json({ success: true, user: created });
 }
-async function handler$d(req, res) {
+async function handler$e(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const { userId } = req.params;
@@ -139551,7 +139567,7 @@ async function handler$d(req, res) {
   await db.update(user).set({ isAdmin: role === "admin", isStaff: role === "staff", updatedAt: /* @__PURE__ */ new Date() }).where(eq(user.id, userId));
   res.json({ success: true, userId, role });
 }
-async function handler$c(req, res) {
+async function handler$d(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   try {
@@ -139680,7 +139696,7 @@ async function readSubscribers() {
     return [];
   }
 }
-async function handler$b(req, res) {
+async function handler$c(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   try {
@@ -139694,7 +139710,7 @@ async function handler$b(req, res) {
     return res.status(500).json({ error: "Failed to load subscribers." });
   }
 }
-async function handler$a(req, res) {
+async function handler$b(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   try {
@@ -139779,7 +139795,7 @@ function affected(result) {
   }
   return 0;
 }
-async function handler$9(req, res) {
+async function handler$a(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const body = req.body;
@@ -139817,7 +139833,7 @@ async function handler$9(req, res) {
     res.status(500).json({ error: "Cleanup failed." });
   }
 }
-async function handler$8(req, res) {
+async function handler$9(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const { userId } = req.params;
@@ -139828,7 +139844,7 @@ async function handler$8(req, res) {
   await db.delete(user).where(eq(user.id, userId));
   res.json({ success: true });
 }
-async function handler$7(req, res) {
+async function handler$8(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   const orderIdParam = req.query["orderId"];
@@ -139848,7 +139864,7 @@ async function handler$7(req, res) {
   const logs = orderIdParam ? await db.select(select).from(credentialAuditLog).leftJoin(orders$1, eq(credentialAuditLog.orderId, orders$1.id)).where(eq(credentialAuditLog.orderId, parseInt(String(orderIdParam), 10))).orderBy(desc(credentialAuditLog.viewedAt)).limit(limit) : await db.select(select).from(credentialAuditLog).leftJoin(orders$1, eq(credentialAuditLog.orderId, orders$1.id)).orderBy(desc(credentialAuditLog.viewedAt)).limit(limit);
   res.json({ logs });
 }
-async function handler$6(req, res) {
+async function handler$7(req, res) {
   const user2 = await requireUser(req, res);
   if (!user2) return;
   const { currentPassword, newPassword } = req.body;
@@ -139976,7 +139992,7 @@ const welcomeEmail = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.define
   __proto__: null,
   sendWelcomeEmail
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$5(req, res) {
+async function handler$6(req, res) {
   var _a23, _b16;
   const ip = ((_b16 = (_a23 = req.headers["x-forwarded-for"]) == null ? void 0 : _a23.split(",")[0]) == null ? void 0 : _b16.trim()) || req.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip, 5, 6e4, "welcome-email");
@@ -140114,7 +140130,7 @@ function buildEmailHtml(report, shareUrl) {
 </body>
 </html>`;
 }
-async function handler$4(req, res) {
+async function handler$5(req, res) {
   try {
     const body = req.body ?? {};
     const auditId = typeof body.auditId === "string" ? body.auditId.trim() : "";
@@ -140159,7 +140175,7 @@ View the full report: ${shareUrl}`
 let cachedTotal = null;
 let cacheExpiry = 0;
 const CACHE_TTL_MS = 6e4;
-async function handler$3(_req, res) {
+async function handler$4(_req, res) {
   try {
     const now2 = Date.now();
     if (cachedTotal !== null && now2 < cacheExpiry) {
@@ -140219,7 +140235,7 @@ function buildBadge(leftText, rightText, rightColor) {
   </g>
 </svg>`;
 }
-async function handler$2(req, res) {
+async function handler$3(req, res) {
   const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
   let parsedUrl;
   try {
@@ -140277,7 +140293,7 @@ function scoreColor(score) {
   if (score >= 50) return "#f97316";
   return "#ef4444";
 }
-function handler$1(req, res) {
+function handler$2(req, res) {
   const rawTitle = String(req.query.title ?? "AI-Powered Website Audit");
   const rawDescription = String(req.query.description ?? "Lighthouse + 18 verified sources. AI-ranked fix list. Free, instant, no signup.");
   const rawScore = req.query.score !== void 0 ? Number(req.query.score) : null;
@@ -140460,8 +140476,120 @@ const METHODOLOGY = {
   },
   generatedAt: (/* @__PURE__ */ new Date()).toISOString()
 };
-function handler(_req, res) {
+function handler$1(_req, res) {
   res.set("Content-Type", "application/json; charset=utf-8").set("Cache-Control", "public, max-age=86400").set("Access-Control-Allow-Origin", "*").json({ ...METHODOLOGY, generatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+}
+let _tableEnsured = false;
+async function ensureTable() {
+  if (_tableEnsured) return;
+  try {
+    await db.execute(sql$1.raw(`
+      CREATE TABLE IF NOT EXISTS \`audit_email_prefs\` (
+        \`user_id\`            varchar(36)  NOT NULL,
+        \`opted_out\`          tinyint(1)   NOT NULL DEFAULT 0,
+        \`unsubscribe_token\`  varchar(64)  NOT NULL,
+        \`updated_at\`         timestamp    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (\`user_id\`)
+      )
+    `));
+    _tableEnsured = true;
+  } catch {
+    _tableEnsured = true;
+  }
+}
+const TOKEN_SECRET = "scanoraai-unsub-v1";
+function generateUnsubscribeToken(userId) {
+  const rand = randomBytes$1(16).toString("hex");
+  const sig = createHmac("sha256", TOKEN_SECRET).update(`${userId}:${rand}`).digest("hex").slice(0, 16);
+  return `${rand}${sig}`;
+}
+async function getOrCreateToken(userId) {
+  var _a23;
+  await ensureTable();
+  const rows = await db.execute(
+    sql$1.raw(`SELECT unsubscribe_token, opted_out FROM audit_email_prefs WHERE user_id = '${userId.replace(/'/g, "")}' LIMIT 1`)
+  );
+  const row = (_a23 = rows[0]) == null ? void 0 : _a23[0];
+  if (row == null ? void 0 : row.unsubscribe_token) return row.unsubscribe_token;
+  const token = generateUnsubscribeToken(userId);
+  await db.execute(
+    sql$1.raw(`INSERT IGNORE INTO audit_email_prefs (user_id, opted_out, unsubscribe_token) VALUES ('${userId.replace(/'/g, "")}', 0, '${token}')`)
+  );
+  return token;
+}
+async function isOptedOut(userId) {
+  var _a23;
+  await ensureTable();
+  const rows = await db.execute(
+    sql$1.raw(`SELECT opted_out FROM audit_email_prefs WHERE user_id = '${userId.replace(/'/g, "")}' LIMIT 1`)
+  );
+  const row = (_a23 = rows[0]) == null ? void 0 : _a23[0];
+  return (row == null ? void 0 : row.opted_out) === 1;
+}
+async function optOutByToken(token) {
+  var _a23;
+  await ensureTable();
+  if (!token || token.length > 64) return { ok: false };
+  const safeToken = token.replace(/[^a-f0-9]/g, "");
+  const rows = await db.execute(
+    sql$1.raw(`SELECT user_id, opted_out FROM audit_email_prefs WHERE unsubscribe_token = '${safeToken}' LIMIT 1`)
+  );
+  const row = (_a23 = rows[0]) == null ? void 0 : _a23[0];
+  if (!row) return { ok: false };
+  if (row.opted_out === 1) return { ok: true, alreadyOptedOut: true };
+  await db.execute(
+    sql$1.raw(`UPDATE audit_email_prefs SET opted_out = 1 WHERE user_id = '${row.user_id.replace(/'/g, "")}'`)
+  );
+  return { ok: true };
+}
+const auditEmailPrefs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  generateUnsubscribeToken,
+  getOrCreateToken,
+  isOptedOut,
+  optOutByToken
+}, Symbol.toStringTag, { value: "Module" }));
+async function handler(req, res) {
+  const token = typeof req.query.token === "string" ? req.query.token.trim() : "";
+  const html2 = (title, message2, color) => `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${title} — ScanoraAI</title>
+</head>
+<body style="margin:0;padding:0;background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div style="max-width:480px;padding:40px 24px;text-align:center;">
+    <h1 style="background:linear-gradient(135deg,#6366f1,#a763f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;font-weight:900;margin:0 0 16px;">ScanoraAI</h1>
+    <div style="background:#1e293b;border-radius:16px;padding:32px;border:1px solid ${color}44;">
+      <p style="font-size:28px;margin:0 0 12px;">✓</p>
+      <h2 style="color:${color};font-size:18px;font-weight:700;margin:0 0 12px;">${title}</h2>
+      <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0 0 24px;">${message2}</p>
+      <a href="https://scanoraai.com" style="display:inline-block;background:#6366f1;color:#fff;font-weight:600;font-size:13px;padding:10px 24px;border-radius:8px;text-decoration:none;">
+        Back to ScanoraAI
+      </a>
+    </div>
+  </div>
+</body>
+</html>`;
+  if (!token) {
+    res.status(400).send(html2("Invalid Link", "This unsubscribe link is invalid or has expired.", "#ef4444"));
+    return;
+  }
+  try {
+    const result = await optOutByToken(token);
+    if (!result.ok) {
+      res.status(400).send(html2("Invalid Link", "This unsubscribe link is invalid or has already been used.", "#ef4444"));
+      return;
+    }
+    if (result.alreadyOptedOut) {
+      res.send(html2("Already Unsubscribed", "You've already been removed from audit emails. You won't receive any more.", "#10b981"));
+      return;
+    }
+    res.send(html2("Unsubscribed", "You've been removed from audit report emails. You won't receive any more automatic audit emails from ScanoraAI.", "#10b981"));
+  } catch {
+    res.status(500).send(html2("Something went wrong", "Please try again or contact support@scanoraai.com.", "#ef4444"));
+  }
 }
 const seoRoutes = [
   { path: "/", changefreq: "weekly", priority: 1, lastmod: "2026-05-27" },
@@ -140665,26 +140793,26 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, SEVEN_DAYS_MS).unref();
   }, 3e4).unref();
 }
-app.post("/api/analytics", handler$X);
-app.get("/api/audit/:id", handler$V);
-app.post("/api/audit", handler$W);
-app.get("/api/audit/:id/raw", handler$U);
-app.post("/api/site-audit", handler$T);
+app.post("/api/analytics", handler$Y);
+app.get("/api/audit/:id", handler$W);
+app.post("/api/audit", handler$X);
+app.get("/api/audit/:id/raw", handler$V);
+app.post("/api/site-audit", handler$U);
 app.get("/api/site-audit/:jobId", getJobStatus);
-app.get("/api/report/:id", handler$S);
-app.post("/api/report/email", handler$4);
-app.get("/api/stats/audits", handler$3);
-app.get("/api/badge", handler$2);
-app.get("/api/og", handler$1);
-app.get("/api/audit-diff", handler$R);
-app.post("/api/competitor-benchmark", handler$Q);
-app.get("/api/auth/:action", handler$P);
-app.post("/api/auth/:action", handler$O);
-app.get("/api/auth/:action/:detail", handler$N);
-app.post("/api/auth/:action/:detail", handler$M);
-app.post("/api/chat", handler$L);
-app.post("/api/chat/audit", handler$K);
-app.post("/api/contact", handler$J);
+app.get("/api/report/:id", handler$T);
+app.post("/api/report/email", handler$5);
+app.get("/api/stats/audits", handler$4);
+app.get("/api/badge", handler$3);
+app.get("/api/og", handler$2);
+app.get("/api/audit-diff", handler$S);
+app.post("/api/competitor-benchmark", handler$R);
+app.get("/api/auth/:action", handler$Q);
+app.post("/api/auth/:action", handler$P);
+app.get("/api/auth/:action/:detail", handler$O);
+app.post("/api/auth/:action/:detail", handler$N);
+app.post("/api/chat", handler$M);
+app.post("/api/chat/audit", handler$L);
+app.post("/api/contact", handler$K);
 app.get("/dl/deploy.tar.gz", (_req, res) => {
   const candidates = [
     "/app/scanoraai-deploy.tar.gz",
@@ -140699,46 +140827,47 @@ app.get("/dl/deploy.tar.gz", (_req, res) => {
   res.setHeader("Content-Type", "application/gzip");
   res.sendFile(tarPath);
 });
-app.get("/api/health", handler$I);
-app.get("/api/lighthouse-status", handler$H);
-app.post("/api/newsletter/subscribe", handler$G);
-app.post("/api/notify-when-done", handler$F);
-app.post("/api/rebuild-request", handler$E);
-app.post("/api/scan", handler$D);
-app.post("/api/razorpay/create-order", handler$C);
-app.post("/api/razorpay/verify-payment", handler$B);
-app.get("/api/transparency", handler$A);
-app.post("/api/transparency/refresh", handler$z);
-app.post("/api/webhooks/razorpay", express.raw({ type: "application/json" }), handler$y);
-app.post("/api/credentials", handler$x);
-app.get("/api/my/orders", handler$w);
-app.get("/api/my/profile", handler$v);
-app.patch("/api/my/profile", handler$u);
-app.delete("/api/my/profile", handler$t);
-app.get("/api/my/audits", handler$s);
-app.get("/api/schedules", handler$r);
-app.post("/api/schedules", handler$q);
-app.delete("/api/schedules/:id", handler$p);
-app.get("/api/my/sessions", handler$o);
-app.delete("/api/my/sessions/:sessionId", handler$n);
-app.get("/api/admin/orders", handler$m);
-app.get("/api/admin/orders/:orderId/credentials", handler$l);
-app.post("/api/admin/orders/:orderId/credentials/audit", handler$k);
-app.patch("/api/admin/orders/:orderId/status", handler$j);
-app.patch("/api/admin/orders/:orderId/notes", handler$i);
-app.patch("/api/admin/orders/:orderId/priority", handler$h);
-app.post("/api/admin/orders/bulk-status", handler$g);
-app.get("/api/admin/users", handler$f);
-app.post("/api/admin/users", handler$e);
-app.patch("/api/admin/users/:userId/role", handler$d);
-app.get("/api/admin/subscribers", handler$b);
-app.get("/api/admin/dashboard", handler$c);
-app.get("/api/admin/database", handler$a);
-app.post("/api/admin/database/cleanup", handler$9);
-app.delete("/api/admin/users/:userId", handler$8);
-app.get("/api/admin/audit-log", handler$7);
-app.post("/api/my/password", handler$6);
-app.post("/api/welcome-email", handler$5);
+app.get("/api/health", handler$J);
+app.get("/api/lighthouse-status", handler$I);
+app.post("/api/newsletter/subscribe", handler$H);
+app.post("/api/notify-when-done", handler$G);
+app.post("/api/rebuild-request", handler$F);
+app.post("/api/scan", handler$E);
+app.post("/api/razorpay/create-order", handler$D);
+app.post("/api/razorpay/verify-payment", handler$C);
+app.get("/api/transparency", handler$B);
+app.post("/api/transparency/refresh", handler$A);
+app.post("/api/webhooks/razorpay", express.raw({ type: "application/json" }), handler$z);
+app.post("/api/credentials", handler$y);
+app.get("/api/my/orders", handler$x);
+app.get("/api/my/profile", handler$w);
+app.patch("/api/my/profile", handler$v);
+app.delete("/api/my/profile", handler$u);
+app.get("/api/my/audits", handler$t);
+app.get("/api/schedules", handler$s);
+app.post("/api/schedules", handler$r);
+app.delete("/api/schedules/:id", handler$q);
+app.get("/api/my/sessions", handler$p);
+app.delete("/api/my/sessions/:sessionId", handler$o);
+app.get("/api/admin/orders", handler$n);
+app.get("/api/admin/orders/:orderId/credentials", handler$m);
+app.post("/api/admin/orders/:orderId/credentials/audit", handler$l);
+app.patch("/api/admin/orders/:orderId/status", handler$k);
+app.patch("/api/admin/orders/:orderId/notes", handler$j);
+app.patch("/api/admin/orders/:orderId/priority", handler$i);
+app.post("/api/admin/orders/bulk-status", handler$h);
+app.get("/api/admin/users", handler$g);
+app.post("/api/admin/users", handler$f);
+app.patch("/api/admin/users/:userId/role", handler$e);
+app.get("/api/admin/subscribers", handler$c);
+app.get("/api/admin/dashboard", handler$d);
+app.get("/api/admin/database", handler$b);
+app.post("/api/admin/database/cleanup", handler$a);
+app.delete("/api/admin/users/:userId", handler$9);
+app.get("/api/admin/audit-log", handler$8);
+app.post("/api/my/password", handler$7);
+app.post("/api/welcome-email", handler$6);
+app.get("/api/unsubscribe", handler);
 app.use("/api", (err, req, res, _next) => {
   console.error("ssr.api.error", {
     url: req.url,
@@ -140806,7 +140935,7 @@ ${urls}
 app.get("/sample-report", (_req, res) => {
   res.redirect(301, "/self-audit");
 });
-app.get("/.well-known/audit-methodology.json", handler);
+app.get("/.well-known/audit-methodology.json", handler$1);
 const SOCIAL_BOT_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|WhatsApp/i;
 app.get("/report/:id", async (req, res, next) => {
   var _a23, _b16;

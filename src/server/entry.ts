@@ -71,6 +71,7 @@ import stats_audits_get from "./api/stats/audits/GET";
 import badge_get from "./api/badge/GET";
 import og_get from "./api/og/GET";
 import well_known_methodology_get from "./api/well-known/audit-methodology/GET";
+import unsubscribe_get from "./api/unsubscribe/GET";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
@@ -457,6 +458,7 @@ app.delete("/api/admin/users/:userId", admin_users_delete);
 app.get("/api/admin/audit-log", admin_audit_log_get);
 app.post("/api/my/password", my_password_post);
 app.post("/api/welcome-email", welcome_email_post);
+app.get("/api/unsubscribe", unsubscribe_get);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
