@@ -275,7 +275,7 @@ export default function Header() {
   const pageLinks = [
     { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
     { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
-    { to: '/examples',       label: 'Demo',           Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
+    { to: '/examples',       label: 'Examples',       Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
     { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
     { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
     { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
