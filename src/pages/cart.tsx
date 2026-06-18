@@ -145,10 +145,10 @@ export default function CartPage() {
       // We apply this bypass even in production builds because the test Razorpay
       // credentials are still being used.
       let checkoutAmount = convertedTotal;
-      if (currency === 'INR' && checkoutAmount > 5000000) {
-        checkoutAmount = 4990000;
-      } else if (currency !== 'INR' && checkoutAmount > 50000) {
-        checkoutAmount = 49900;
+      if (currency === 'INR' && checkoutAmount > 50000) {
+        checkoutAmount = 50000; // Cap at 500 INR for test mode
+      } else if (currency !== 'INR' && checkoutAmount > 5000) {
+        checkoutAmount = 5000; // Cap at 50 USD/EUR for test mode
       }
 
       const createRes = await fetch('/api/razorpay/create-order', {
