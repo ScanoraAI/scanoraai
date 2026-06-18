@@ -1,0 +1,66 @@
+--- BOOT SEQUENCE INITIATED (GIT FOLDER) ---
+Working directory locked to: /home/zfr6rwssd45a/repositories/scanoraai
+Success: Bundle running!
+
+HIDDEN SERVER ERROR: (node:1720199) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+HIDDEN SERVER ERROR: 2026-06-06T10:00:20.039Z ERROR [Better Auth]: Error {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "admin@scanoraai.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
+HIDDEN SERVER ERROR: # SERVER_ERROR:  {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "admin@scanoraai.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
+HIDDEN SERVER ERROR: 2026-06-06T10:00:30.523Z ERROR [Better Auth]: Error {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "admin@scanoraai.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
+HIDDEN SERVER ERROR: # SERVER_ERROR:  {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "admin@scanoraai.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
+HIDDEN SERVER ERROR: 2026-06-06T10:01:42.959Z ERROR [Better Auth]: Error {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "imaandanish@outlook.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
+HIDDEN SERVER ERROR: # SERVER_ERROR:  {
+  "query": "select `id`, `name`, `email`, `email_verified`, `image`, `is_admin`, `is_staff`, `created_at`, `updated_at` from `user` where `user`.`email` = ?",
+  "params": [
+    "imaandanish@outlook.com"
+  ],
+  "cause": {
+    "code": "HANDSHAKE_NO_SSL_SUPPORT",
+    "fatal": true
+  }
+}
