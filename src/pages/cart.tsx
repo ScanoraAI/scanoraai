@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingCart, ArrowLeft, Trash2, Shield, Lock, User, Mail, Phone, Globe, ChevronRight, Loader2, CheckCircle2, LogIn, MapPin } from 'lucide-react';
 import { useCart } from '@/contexts/use-cart';
 import { openRazorpayCheckout } from '@/lib/razorpay/checkout';
+import { useSession } from '@/lib/auth/auth-client';
 import { COUNTRIES, DEFAULT_COUNTRY, convertCurrency, formatConverted, type CountryOption } from '@/lib/razorpay/countries';
 
 type Step = 'cart' | 'account' | 'details' | 'paying';
@@ -41,6 +42,7 @@ const inputCls =
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, clearCart, cartTotal, cartCount } = useCart();
+  const { isAuthenticated, session } = useSession();
 
   const [step, setStep] = useState<Step>('cart');
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +71,13 @@ export default function CartPage() {
   const handleProceedToAccount = () => {
     if (cart.length === 0) return;
     setError(null);
-    setStep('account');
+    if (isAuthenticated) {
+      if (!email && session?.user?.email) setEmail(session.user.email);
+      if (!fullName && session?.user?.name) setFullName(session.user.name);
+      setStep('details');
+    } else {
+      setStep('account');
+    }
   };
 
   // ── Step 2: create account or sign in ─────────────────────────────────────
@@ -129,11 +137,25 @@ export default function CartPage() {
     const tier = cart.map((i) => i.name).join(' + ');
 
     try {
+      // RAZORPAY TEST MODE LIMIT BYPASS
+      // Razorpay test mode enforces a strict ~₹50,000 / $500 limit per transaction.
+      // To allow testing the $1,499 tier without test cards declining or the API
+      // throwing a limit error, we cap the actual charge amount sent to Razorpay
+      // while keeping the UI/database records accurate.
+      let checkoutAmount = convertedTotal;
+      if (import.meta.env.DEV) {
+        if (currency === 'INR' && checkoutAmount > 5000000) {
+          checkoutAmount = 4990000;
+        } else if (currency !== 'INR' && checkoutAmount > 50000) {
+          checkoutAmount = 49900;
+        }
+      }
+
       const createRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: convertedTotal,
+          amount: checkoutAmount,
           currency,
           receipt: `cart_${Date.now()}`,
           notes: {
