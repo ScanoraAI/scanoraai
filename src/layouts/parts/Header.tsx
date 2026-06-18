@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
 import { useSession, signOut } from '@/lib/auth/auth-client';
+import { useCart } from '@/contexts/use-cart';
 
 
 function scrollToSection(id: string) {
@@ -273,6 +274,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const { cartCount } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -454,11 +456,56 @@ export default function Header() {
                 <Zap size={14} fill="white" className="relative z-10" />
                 <span className="relative z-10">Analyze My Site Free →</span>
               </motion.a>
+
+              {/* Cart Icon (Desktop) */}
+              <Link
+                to="/cart"
+                className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                aria-label={`Cart with ${cartCount} items`}
+              >
+                <ShoppingCart size={20} />
+                <AnimatePresence>
+                  {cartCount > 0 && (
+                    <motion.div
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
+                      style={{ boxShadow: '0 0 10px rgba(99,102,241,0.5)' }}
+                    >
+                      {cartCount}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Link>
+
               <UserMenu />
             </div>
 
-            {/* Mobile toggle */}
-            <button
+            {/* Mobile toggle & cart */}
+            <div className="md:hidden flex items-center gap-2">
+              {/* Cart Icon (Mobile) */}
+              <Link
+                to="/cart"
+                className="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                aria-label={`Cart with ${cartCount} items`}
+              >
+                <ShoppingCart size={20} />
+                <AnimatePresence>
+                  {cartCount > 0 && (
+                    <motion.div
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      className="absolute top-1 right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                    >
+                      {cartCount}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Link>
+
+              <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="md:hidden p-2.5 rounded-xl"
               style={{
@@ -496,6 +543,7 @@ export default function Header() {
                 )}
               </AnimatePresence>
             </button>
+            </div>
           </div>
         </div>
       </header>
