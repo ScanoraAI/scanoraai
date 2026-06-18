@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { Helmet } from 'react-helmet-async';
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useDashboardStore, type SavedAudit } from '@/lib/dashboard-store';
 import type { AuditSignal } from '@/lib/ai-engine';
+import { useSession } from '@/lib/auth/auth-client';
 
 // ── Animation variants ────────────────────────────────────────────────────────
 const fadeUp: Variants = {
@@ -706,7 +707,8 @@ type SortKey = 'date' | 'score' | 'domain';
 type SortDir = 'asc' | 'desc';
 
 export default function DashboardPage() {
-  const { audits, removeAudit, togglePin, clearAll } = useDashboardStore();
+  const { audits: localAudits, removeAudit, togglePin, clearAll } = useDashboardStore();
+  const { isAuthenticated, isPending } = useSession();
   const navigate = useNavigate();
 
   const [query, setQuery] = useState('');
@@ -714,6 +716,35 @@ export default function DashboardPage() {
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [activeTab, setActiveTab] = useState<'history' | 'trend' | 'compare'>('history');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [dbAudits, setDbAudits] = useState<SavedAudit[]>([]);
+  const [dbLoading, setDbLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    setDbLoading(true);
+    fetch('/api/my/audits?limit=100')
+      .then(r => r.json())
+      .then((data: { audits?: Array<{ id: string; url: string; overallScore: number | null; scannedAt: string; reportUrl: string; kind: string }> }) => {
+        if (!data.audits) return;
+        const mapped: SavedAudit[] = data.audits.map(a => ({
+          id: a.id,
+          savedAt: a.scannedAt,
+          pinned: false,
+          report: {
+            url: a.url,
+            domain: (() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return a.url; } })(),
+            scores: { overall: a.overallScore ?? 0, seo: 0, performance: 0, ux: 0, design: 0 },
+            reportUrl: a.reportUrl,
+          } as SavedAudit['report'],
+        }));
+        setDbAudits(mapped);
+        setDbLoading(false);
+      })
+      .catch(() => setDbLoading(false));
+  }, [isAuthenticated]);
+
+  // For logged-in users prefer DB audits; guests use localStorage
+  const audits = isAuthenticated ? dbAudits : localAudits;
 
   // Sorted + filtered list
   const displayed = useMemo(() => {
@@ -753,6 +784,12 @@ export default function DashboardPage() {
     else { setSortKey(key); setSortDir('desc'); }
   }
 
+  if (isPending || dbLoading) return (
+    <main className="min-h-screen flex items-center justify-center" style={{ background: '#0d0f1a' }}>
+      <div className="text-sm" style={{ color: '#94a3b8' }}>Loading your audits…</div>
+    </main>
+  );
+
   return (
     <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
       <Helmet>
@@ -765,11 +802,12 @@ export default function DashboardPage() {
       {/* ── Session notice banner ── */}
       <div className="border-b px-4 py-2.5 flex items-center justify-center gap-2"
         style={{ background: 'rgba(99,102,241,0.07)', borderColor: 'rgba(99,102,241,0.18)' }}>
-        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
+        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: isAuthenticated ? '#10b981' : '#f59e0b' }} />
         <p className="text-xs font-medium text-center" style={{ color: '#94a3b8' }}>
-          Audit history is stored in your browser session. Run an audit from the{' '}
-          <a href="/" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>homepage</a>
-          {' '}to populate your dashboard.
+          {isAuthenticated
+            ? <>Showing your audit history synced across all devices. <a href="/" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>Run a new audit →</a></>
+            : <>Audit history is stored in your browser session. <a href="/auth/sign-in" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>Sign in</a> to sync across devices.</>
+          }
         </p>
       </div>
 
