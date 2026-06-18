@@ -2716,6 +2716,34 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                           }}>
                           <span className="text-xs font-semibold">Grade {result.grades.overall}</span>
                         </div>
+                        {/* Score framing — what this score means in business terms */}
+                        {(() => {
+                          const s = result.scores.overall;
+                          let msg: string;
+                          let color: string;
+                          if (s >= 90) {
+                            msg = 'Strong foundation — marginal gains compound fast at this level.';
+                            color = '#10b981';
+                          } else if (s >= 80) {
+                            msg = 'Good — but the gap to 90+ is where rankings and conversions separate.';
+                            color = '#22c55e';
+                          } else if (s >= 70) {
+                            msg = 'Competitors scoring 80+ are likely outranking you on shared keywords.';
+                            color = '#f59e0b';
+                          } else if (s >= 60) {
+                            msg = 'Significant issues detected. Sites at this level lose ~30% of potential organic traffic.';
+                            color = '#f97316';
+                          } else {
+                            msg = 'Critical issues are actively suppressing your rankings and conversions.';
+                            color = '#ef4444';
+                          }
+                          return (
+                            <p className="text-[11px] mt-2 max-w-[160px] text-center leading-relaxed"
+                              style={{ color }}>
+                              {msg}
+                            </p>
+                          );
+                        })()}
                         {/* Industry benchmark bar */}
                         {(() => {
                           const industryAvg = 61;
