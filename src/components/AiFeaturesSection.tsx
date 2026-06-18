@@ -115,13 +115,13 @@ const FEATURES = [
     bg: 'rgba(34,197,94,0.06)',
     border: 'rgba(34,197,94,0.2)',
     title: 'Proactive Monitoring',
-    desc: 'Coming soon — continuous monitoring that alerts you the moment your score drops, a new issue appears, or a competitor outpaces you on a shared keyword.',
+    desc: 'Schedule weekly re-audits and get an email the moment your score moves — up or down — so you catch regressions before they cost you traffic.',
     bullets: [
-      'Score-drop alerts via email (coming soon)',
+      'Score-drop alerts via email',
       'Weekly digest of new issues found',
       'Trend tracking across multiple audits',
     ],
-    comingSoon: true,
+    comingSoon: false,
   },
 ];
 
