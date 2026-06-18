@@ -142,13 +142,13 @@ export default function CartPage() {
       // To allow testing the $1,499 tier without test cards declining or the API
       // throwing a limit error, we cap the actual charge amount sent to Razorpay
       // while keeping the UI/database records accurate.
+      // We apply this bypass even in production builds because the test Razorpay
+      // credentials are still being used.
       let checkoutAmount = convertedTotal;
-      if (import.meta.env.DEV) {
-        if (currency === 'INR' && checkoutAmount > 5000000) {
-          checkoutAmount = 4990000;
-        } else if (currency !== 'INR' && checkoutAmount > 50000) {
-          checkoutAmount = 49900;
-        }
+      if (currency === 'INR' && checkoutAmount > 5000000) {
+        checkoutAmount = 4990000;
+      } else if (currency !== 'INR' && checkoutAmount > 50000) {
+        checkoutAmount = 49900;
       }
 
       const createRes = await fetch('/api/razorpay/create-order', {
