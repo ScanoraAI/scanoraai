@@ -1,0 +1,1 @@
+import{r as t}from"./query-DbCfTBNi.js";import{C as r}from"./index-C8RM9mFc.js";const o={cart:[],addToCart:()=>({success:!1,error:"CartProvider not mounted"}),removeFromCart:()=>{},updateQuantity:()=>{},clearCart:()=>{},cartTotal:0,cartCount:0};function c(){return t.useContext(r)??o}export{c as u};
