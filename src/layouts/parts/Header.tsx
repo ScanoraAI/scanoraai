@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
@@ -145,6 +145,15 @@ function UserMenu() {
                 Profile
               </Link>
               <Link
+                to="/dashboard"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
+                role="menuitem"
+              >
+                <LayoutDashboard className="w-4 h-4 text-indigo-400" />
+                Dashboard
+              </Link>
+              <Link
                 to="/my-orders"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
@@ -217,6 +226,14 @@ function MobileAccountSection({ onNavigate }: { onNavigate: () => void }) {
       >
         <User className="w-4 h-4 text-indigo-400" />
         <span className="text-sm font-medium">Profile</span>
+      </Link>
+      <Link
+        to="/dashboard"
+        onClick={onNavigate}
+        className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-200 hover:bg-white/[0.04] transition-colors"
+      >
+        <LayoutDashboard className="w-4 h-4 text-indigo-400" />
+        <span className="text-sm font-medium">Dashboard</span>
       </Link>
       <Link
         to="/my-orders"

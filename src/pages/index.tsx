@@ -1272,9 +1272,7 @@ export default function HomePage() {
             setSiteAuditMode={setSiteAuditMode}
             onPrimaryClick={() => {trackAB('hero_c_primary_cta');handleRunAudit();}} />
           </Suspense> : ( <>
-
-
-          /* Variant A — Fix Your Website in Seconds with AI */
+          {/* Variant A — Fix Your Website in Seconds with AI */}
           <div className="relative z-10 w-full max-w-[1380px] mx-auto">
 
           {/* ── Top status bar ── */}
