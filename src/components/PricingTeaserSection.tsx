@@ -46,7 +46,7 @@ const PLANS = [
     accentBorder: 'rgba(99,102,241,0.38)',
     glowColor: 'rgba(99,102,241,0.18)',
     Icon: Zap,
-    tagline: '23 verified sources + AI-explained fixes',
+    tagline: 'Cross-checked scoring — not a black-box number',
     pitch: 'Get a full audit of any URL in 60 sec to a few minutes — cross-checked against 23 verified data sources: 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Every issue ranked by revenue impact with AI-explained copy-paste code fixes. No account. No card. Always free.',
     features: [
       { icon: BarChart3, text: 'Lighthouse + 23 evidence sources — measured, with confidence labels', highlight: false },
@@ -476,7 +476,6 @@ export default function PricingTeaserSection({ onAuditClick }: PricingTeaserSect
               { icon: Shield,      text: '100% free audit — no card ever',     color: '#6366F1' },
               { icon: Code2,       text: 'Fix yourself with AI code snippets', color: '#6366F1' },
               { icon: Clock,       text: 'Results in 30s to a few minutes',             color: '#94a3b8' },
-              { icon: Users,       text: '23 verified data sources',      color: '#94a3b8' },
               { icon: CheckCircle, text: 'One-time pricing — no subscription',                     color: '#94a3b8' },
             ].map(({ icon: Icon, text, color }) => (
               <span key={text} className="flex items-center gap-1.5 text-xs font-medium"

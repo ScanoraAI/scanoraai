@@ -372,7 +372,6 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
           {/* ── Urgency text line ── */}
           <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-10">
             {[
-              { icon: <Users size={12} />,  text: '23 verified data sources', color: '#c084fc', bold: true, glow: 'rgba(192,132,252,0.4)' },
               { icon: <Gift size={12} />,   text: 'One-time pricing — no subscription', color: '#fbbf24', bold: true, glow: 'rgba(251,191,36,0.4)' },
               { icon: <Shield size={12} />, text: 'Results guaranteed or free redo', color: '#10b981', bold: true, glow: 'rgba(16,185,129,0.4)' },
               { icon: <Lock size={11} />,   text: 'No credit card ever', color: 'rgba(148,163,184,0.5)', bold: false, glow: 'none' },
