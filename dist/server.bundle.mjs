@@ -138002,6 +138002,7 @@ function verifyWebhookSignature(rawBody2, signature) {
   return crypto$1.timingSafeEqual(a, b);
 }
 async function handler$D(req, res) {
+  var _a23;
   try {
     const body = req.body ?? {};
     const amount = Number(body.amount);
@@ -138037,8 +138038,19 @@ async function handler$D(req, res) {
       keyId: getPublicKeyId()
     });
   } catch (err) {
-    const message2 = err instanceof Error ? err.message : "Unknown error";
-    console.error(JSON.stringify({ event: "razorpay.create-order.error", error: message2 }));
+    let message2 = "Unknown error";
+    if (err instanceof Error) {
+      message2 = err.message;
+    } else if ((_a23 = err == null ? void 0 : err.error) == null ? void 0 : _a23.description) {
+      message2 = err.error.description;
+    } else if (err == null ? void 0 : err.description) {
+      message2 = err.description;
+    } else if (typeof err === "object") {
+      message2 = JSON.stringify(err);
+    } else if (typeof err === "string") {
+      message2 = err;
+    }
+    console.error(JSON.stringify({ event: "razorpay.create-order.error", error: message2, err }));
     res.status(500).json({ success: false, error: message2 });
   }
 }

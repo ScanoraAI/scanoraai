@@ -68,9 +68,20 @@ export default async function handler(req: Request, res: Response): Promise<void
       currency: order.currency,
       keyId: getPublicKeyId(),
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    console.error(JSON.stringify({ event: 'razorpay.create-order.error', error: message }));
+  } catch (err: any) {
+    let message = 'Unknown error';
+    if (err instanceof Error) {
+      message = err.message;
+    } else if (err?.error?.description) {
+      message = err.error.description;
+    } else if (err?.description) {
+      message = err.description;
+    } else if (typeof err === 'object') {
+      message = JSON.stringify(err);
+    } else if (typeof err === 'string') {
+      message = err;
+    }
+    console.error(JSON.stringify({ event: 'razorpay.create-order.error', error: message, err }));
     res.status(500).json({ success: false, error: message });
   }
 }
