@@ -61,10 +61,15 @@ export function getAuth() {
       }
     },
 
-    ...(process.env.AIRO_PREVIEW === 'true' && {
+    ...(process.env.AIRO_PREVIEW === 'true' ? {
       advanced: {
         defaultCookieAttributes: { sameSite: 'none', secure: true, partitioned: true },
+        crossSubDomainCookies: { enabled: true }
       },
+    } : {
+      advanced: {
+        crossSubDomainCookies: { enabled: true }
+      }
     }),
 
     // --- HERE IS THE FIX ---

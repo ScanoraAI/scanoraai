@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
+import { Helmet } from 'react-helmet-async';
 import { ShoppingCart, ArrowLeft, Trash2, Shield, Lock, User, Mail, Phone, Globe, ChevronRight, Loader2, CheckCircle2, LogIn, MapPin } from 'lucide-react';
 import { useCart } from '@/contexts/use-cart';
 import { openRazorpayCheckout } from '@/lib/razorpay/checkout';
@@ -233,6 +234,9 @@ export default function CartPage() {
       className="min-h-screen py-12 px-4"
       style={{ background: 'linear-gradient(135deg, #0d0f1a 0%, #0f1020 60%, #0d0f1a 100%)' }}
     >
+      <Helmet>
+        <meta name="robots" content="noindex" />
+      </Helmet>
       <div className="max-w-2xl mx-auto">
 
         {/* Back link */}

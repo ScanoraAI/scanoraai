@@ -68,6 +68,8 @@ export interface SiteAuditJob {
   error?: string;
   startedAt: string;
   completedAt?: string;
+  userId?: string | null;
+  isPaid?: boolean;
 }
 
 // ─── In-memory job store ──────────────────────────────────────────────────────
@@ -238,6 +240,8 @@ async function runSiteAudit(job: SiteAuditJob): Promise<void> {
     void saveSiteAudit({
       id: siteAuditId,
       rootUrl: job.rootUrl,
+      userId: job.userId,
+      isPaid: job.isPaid,
       pageAuditIds: pageReports.map((p) => p.report.auditId ?? null),
       aggregate,
       pagesAudited: successfulReports.length,
@@ -305,6 +309,8 @@ export default async function handler(req: Request, res: Response): Promise<void
   const job: SiteAuditJob = {
     id: jobId,
     rootUrl: normalized,
+    userId: _siteAuditUserId,
+    isPaid: _siteAuditIsPaid,
     status: 'pending',
     pagesComplete: 0,
     pagesTotal: 1, // will be updated after discovery

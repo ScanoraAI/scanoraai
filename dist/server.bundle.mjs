@@ -43948,6 +43948,8 @@ async function runSiteAudit(job) {
     void saveSiteAudit({
       id: siteAuditId,
       rootUrl: job.rootUrl,
+      userId: job.userId,
+      isPaid: job.isPaid,
       pageAuditIds: pageReports.map((p) => p.report.auditId ?? null),
       aggregate,
       pagesAudited: successfulReports.length,
@@ -44016,6 +44018,8 @@ async function handler$U(req, res) {
   const job = {
     id: jobId,
     rootUrl: normalized,
+    userId: _siteAuditUserId,
+    isPaid: _siteAuditIsPaid,
     status: "pending",
     pagesComplete: 0,
     pagesTotal: 1,
@@ -86231,9 +86235,14 @@ function getAuth() {
         return [];
       }
     },
-    ...process.env.AIRO_PREVIEW === "true" && {
+    ...process.env.AIRO_PREVIEW === "true" ? {
       advanced: {
-        defaultCookieAttributes: { sameSite: "none", secure: true, partitioned: true }
+        defaultCookieAttributes: { sameSite: "none", secure: true, partitioned: true },
+        crossSubDomainCookies: { enabled: true }
+      }
+    } : {
+      advanced: {
+        crossSubDomainCookies: { enabled: true }
       }
     },
     // --- HERE IS THE FIX ---
@@ -140604,8 +140613,8 @@ async function handler(req, res) {
   }
 }
 const seoRoutes = [
-  { path: "/", changefreq: "weekly", priority: 1, lastmod: "2026-05-27" },
-  { path: "/pricing", changefreq: "monthly", priority: 0.8, lastmod: "2026-05-22" },
+  { path: "/", changefreq: "weekly", priority: 1, lastmod: "2026-06-18" },
+  { path: "/pricing", changefreq: "monthly", priority: 0.8, lastmod: "2026-06-18" },
   { path: "/examples", changefreq: "monthly", priority: 0.8, lastmod: "2026-05-22" },
   { path: "/transparency", changefreq: "weekly", priority: 0.8, lastmod: "2026-05-22" },
   { path: "/reliability", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-26" },
@@ -141040,7 +141049,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-v6mWFtCv.js").then((n) => n.ah).then(
+  import("./bin/entry-server-CcsG5Mfg.js").then((n) => n.ah).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

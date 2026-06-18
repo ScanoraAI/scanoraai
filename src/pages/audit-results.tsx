@@ -1504,23 +1504,34 @@ interface AuditResultsPageProps {
 function NoscriptPoller({
   jobId,
   onResult,
+  onError,
 }: {
   jobId: string;
   onResult: (r: AuditReport, scannedAt: string | null, serverLocation: string | null) => void;
+  onError: (error: string) => void;
 }): null {
   useEffect(() => {
     let cancelled = false;
     const tick = async (): Promise<void> => {
       try {
         const r = await fetch(`/api/audit/${jobId}`);
-        if (!r.ok) return;
+        if (r.status === 404) {
+          if (!cancelled) onError('Your scan was interrupted or expired. Please start a new scan.');
+          return;
+        }
+        if (!r.ok && r.status !== 422) return;
         const j = await r.json() as {
           status?: string;
           result?: AuditReport;
+          error?: string;
           scannedAt?: string;
           serverLocation?: string;
         };
         if (cancelled) return;
+        if (j.status === 'error') {
+          onError(j.error ?? 'The audit could not be completed. Please try again.');
+          return;
+        }
         if ((j.status === 'done' || j.status === 'complete') && j.result) {
           onResult(j.result, j.scannedAt ?? null, j.serverLocation ?? null);
         }
@@ -1552,6 +1563,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     scannedAt: string | null;
     serverLocation: string | null;
   } | null>(null);
+  const [polledError, setPolledError] = useState<string | null>(null);
 
   const result: AuditReport | null = persistentReport
     ?? polledResult?.result
@@ -1631,10 +1643,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   const [printLoading, setPrintLoading] = useState(false);
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const [scheduleActive, setScheduleActive] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
 
   async function handleSchedule() {
     if (scheduleLoading || !result?.url) return;
     setScheduleLoading(true);
+    setScheduleError(null);
     try {
       const res = await fetch('/api/schedules', {
         method: 'POST',
@@ -1647,10 +1661,10 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
       } else {
         const d = await res.json() as { error?: string };
-        alert(d.error ?? 'Could not create schedule.');
+        setScheduleError(d.error ?? 'Could not create schedule.');
       }
     } catch {
-      alert('Network error. Please try again.');
+      setScheduleError('Network error. Please try again.');
     } finally {
       setScheduleLoading(false);
     }
@@ -1910,29 +1924,57 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             <meta httpEquiv="refresh" content="8" />
           </Helmet>
           <div className="text-center max-w-md">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
-              style={{
-                background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(167,99,241,0.1))',
-                border: '1px solid rgba(99,102,241,0.25)',
-                boxShadow: '0 0 40px rgba(99,102,241,0.2)',
-              }}>
-              <RefreshCw size={26} style={{ color: '#818cf8' }} className="animate-spin" />
-            </div>
-            <h2 className="text-xl font-bold mb-3" style={{ color: '#f1f5f9' }}>
-              Audit in progress…
-            </h2>
-            <p className="text-sm mb-2 leading-relaxed" style={{ color: 'rgba(148,163,184,0.85)' }}>
-              {noscriptUrl
-                ? <>Auditing <strong style={{ color: '#e2e8f0' }}>{noscriptUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</strong>. Most sites finish in 30 seconds; complex pages can take a few minutes.</>
-                : <>Most sites finish in 30 seconds; complex pages can take a few minutes.</>}
-            </p>
-            <p className="text-xs mb-6" style={{ color: 'rgba(148,163,184,0.5)' }}>
-              This page refreshes automatically. Job ID: <code style={{ background: 'rgba(0,0,0,0.3)', padding: '1px 6px', borderRadius: 3 }}>{noscriptJobId}</code>
-            </p>
-            <NoscriptPoller
-              jobId={noscriptJobId}
-              onResult={(r, sa, sl) => setPolledResult({ result: r, scannedAt: sa, serverLocation: sl })}
-            />
+            {polledError ? (
+              <>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(239,68,68,0.15), rgba(185,28,28,0.1))',
+                    border: '1px solid rgba(239,68,68,0.25)',
+                    boxShadow: '0 0 40px rgba(239,68,68,0.2)',
+                  }}>
+                  <AlertTriangle size={26} style={{ color: '#f87171' }} />
+                </div>
+                <h2 className="text-xl font-bold mb-3" style={{ color: '#f1f5f9' }}>
+                  Audit failed
+                </h2>
+                <p className="text-sm mb-6 leading-relaxed" style={{ color: 'rgba(148,163,184,0.85)' }}>
+                  {polledError}
+                </p>
+                <button
+                  onClick={() => navigate('/')}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white focus:outline-none transition-transform active:scale-95"
+                  style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', boxShadow: '0 0 24px rgba(99,102,241,0.35)' }}>
+                  <ArrowLeft size={14} /> Back to Home
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(167,99,241,0.1))',
+                    border: '1px solid rgba(99,102,241,0.25)',
+                    boxShadow: '0 0 40px rgba(99,102,241,0.2)',
+                  }}>
+                  <RefreshCw size={26} style={{ color: '#818cf8' }} className="animate-spin" />
+                </div>
+                <h2 className="text-xl font-bold mb-3" style={{ color: '#f1f5f9' }}>
+                  Audit in progress…
+                </h2>
+                <p className="text-sm mb-2 leading-relaxed" style={{ color: 'rgba(148,163,184,0.85)' }}>
+                  {noscriptUrl
+                    ? <>Auditing <strong style={{ color: '#e2e8f0' }}>{noscriptUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</strong>. Most sites finish in 30 seconds; complex pages can take a few minutes.</>
+                    : <>Most sites finish in 30 seconds; complex pages can take a few minutes.</>}
+                </p>
+                <p className="text-xs mb-6" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                  This page refreshes automatically. Job ID: <code style={{ background: 'rgba(0,0,0,0.3)', padding: '1px 6px', borderRadius: 3 }}>{noscriptJobId}</code>
+                </p>
+                <NoscriptPoller
+                  jobId={noscriptJobId}
+                  onResult={(r, sa, sl) => setPolledResult({ result: r, scannedAt: sa, serverLocation: sl })}
+                  onError={setPolledError}
+                />
+              </>
+            )}
           </div>
         </motion.main>
       );
@@ -2299,15 +2341,23 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 <Download size={11} />
                 {printLoading ? 'Preparing…' : 'PDF'}
               </button>
-              <button
-                onClick={handleSchedule}
-                disabled={scheduleLoading || scheduleActive}
-                aria-label="Schedule weekly re-audit"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
-                <Clock size={11} />
-                {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
-              </button>
+              <div className="relative flex items-center">
+                <button
+                  onClick={handleSchedule}
+                  disabled={scheduleLoading || scheduleActive}
+                  aria-label="Schedule weekly re-audit"
+                  className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                  style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
+                  <Clock size={11} />
+                  {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
+                </button>
+                {scheduleError && (
+                  <div className="absolute top-full right-0 mt-2 px-2 py-1.5 rounded text-[10px] font-medium whitespace-nowrap z-50 pointer-events-none"
+                    style={{ background: '#7f1d1d', color: '#fecaca', border: '1px solid #b91c1c', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
+                    {scheduleError}
+                  </div>
+                )}
+              </div>
               <button onClick={() => setUpgradeOpen(true)}
                 aria-label="Get a managed AI rebuild"
                 className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white"

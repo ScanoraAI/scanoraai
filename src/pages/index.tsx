@@ -591,7 +591,7 @@ export default function HomePage() {
 
         {/* Open Graph */}
         <meta property="og:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta property="og:description" content="Free AI website audit. Lighthouse + 23 verified sources (axe-core, SSL Labs, Mozilla Observatory, CrUX field data, TLS cert health, DNS health, image audit, internal-link graph, Wayback domain age, more) + AI-ranked fix plan. Simple sites in ~30s, complex sites up to 5 min. No signup, no credit card." />
+        <meta property="og:description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~30 seconds, complex sites up to 5 minutes. No signup, no credit card." />
         <meta property="og:url" content="https://scanoraai.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="https://scanoraai.com/og-image.png" />
@@ -603,7 +603,7 @@ export default function HomePage() {
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta name="twitter:description" content="Lighthouse + 23 verified sources + AI fix plan. Simple sites ~30s, complex sites up to 5 min. Free, no signup." />
+        <meta name="twitter:description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Free, no signup." />
         <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI audit dashboard" />
 
