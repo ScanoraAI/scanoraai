@@ -724,7 +724,7 @@ export default function DashboardPage() {
     setDbLoading(true);
     fetch('/api/my/audits?limit=100')
       .then(r => r.json())
-      .then((data: { audits?: Array<{ id: string; url: string; overallScore: number | null; scannedAt: string; reportUrl: string; kind: string }> }) => {
+      .then((data: { audits?: Array<{ id: string; url: string; overallScore: number | null; scannedAt: string; reportUrl: string; kind: string; scores?: { seo: number; performance: number; ux: number; design: number }; reachable?: boolean }> }) => {
         if (!data.audits) return;
         const mapped: SavedAudit[] = data.audits.map(a => ({
           id: a.id,
@@ -733,8 +733,15 @@ export default function DashboardPage() {
           report: {
             url: a.url,
             domain: (() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return a.url; } })(),
-            scores: { overall: a.overallScore ?? 0, seo: 0, performance: 0, ux: 0, design: 0 },
-            reportUrl: a.reportUrl,
+            scores: {
+              overall:     a.overallScore ?? 0,
+              seo:         a.scores?.seo         ?? 0,
+              performance: a.scores?.performance ?? 0,
+              ux:          a.scores?.ux          ?? 0,
+              design:      a.scores?.design      ?? 0,
+            },
+            reachable:       a.reachable ?? true,
+            responseTimeMs:  0,
           } as SavedAudit['report'],
         }));
         setDbAudits(mapped);

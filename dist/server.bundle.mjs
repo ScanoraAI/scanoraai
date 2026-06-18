@@ -138873,7 +138873,8 @@ async function handler$s(req, res) {
         url: auditResults.url,
         overallScore: auditResults.overallScore,
         scannedAt: auditResults.scannedAt,
-        expiresAt: auditResults.expiresAt
+        expiresAt: auditResults.expiresAt,
+        reportJson: auditResults.reportJson
       }).from(auditResults).where(eq(auditResults.userId, u.userId)).orderBy(desc(auditResults.scannedAt)).limit(limit).offset(offset),
       db.select({
         id: siteAudits.id,
@@ -138885,15 +138886,34 @@ async function handler$s(req, res) {
       db.select({ n: sql$1`COUNT(*)` }).from(auditResults).where(eq(auditResults.userId, u.userId)),
       db.select({ n: sql$1`COUNT(*)` }).from(siteAudits).where(eq(siteAudits.userId, u.userId))
     ]);
-    const single = singleRows.map((r) => ({
-      kind: "single",
-      id: r.id,
-      url: r.url,
-      overallScore: r.overallScore,
-      scannedAt: r.scannedAt,
-      expiresAt: r.expiresAt,
-      reportUrl: `/report/${r.id}`
-    }));
+    const single = singleRows.map((r) => {
+      let scores = { seo: 0, performance: 0, ux: 0, design: 0 };
+      let reachable = true;
+      try {
+        const rj = JSON.parse(r.reportJson);
+        if (rj.scores) {
+          scores = {
+            seo: rj.scores.seo ?? 0,
+            performance: rj.scores.performance ?? 0,
+            ux: rj.scores.ux ?? 0,
+            design: rj.scores.design ?? 0
+          };
+        }
+        if (rj.reachable !== void 0) reachable = rj.reachable;
+      } catch {
+      }
+      return {
+        kind: "single",
+        id: r.id,
+        url: r.url,
+        overallScore: r.overallScore,
+        scannedAt: r.scannedAt,
+        expiresAt: r.expiresAt,
+        reportUrl: `/report/${r.id}`,
+        scores,
+        reachable
+      };
+    });
     const site = siteRows.map((r) => ({
       kind: "site",
       id: r.id,
@@ -140858,7 +140878,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-CPGrVHTn.js").then((n) => n.ah).then(
+  import("./bin/entry-server-B3LQkDF9.js").then((n) => n.ah).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
