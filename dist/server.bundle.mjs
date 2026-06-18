@@ -43221,6 +43221,27 @@ async function runAuditJob(job, normalizedUrl, psiApiKey) {
         overallScore: report.scores.overall,
         scannedAt: job.scannedAt,
         isPaid: (sess == null ? void 0 : sess.isPaid) === true
+      }).then(async (saved) => {
+        if (!saved || !(sess == null ? void 0 : sess.userId) || !sess.userEmail) return;
+        try {
+          const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
+          const { buildAuditEmailHtml } = await import("./bin/audit-result-email-CjL2ehpp.js");
+          const shareUrl = `https://scanoraai.com/report/${auditId}`;
+          const html2 = buildAuditEmailHtml(report, shareUrl);
+          await sendEmail2({
+            to: sess.userEmail,
+            subject: `Your ScanoraAI report for ${report.domain} — Score: ${report.scores.overall}/100`,
+            html: html2,
+            text: `Your ScanoraAI audit for ${report.domain} is ready.
+
+Score: ${report.scores.overall}/100
+
+View full report: ${shareUrl}`
+          });
+          console.log(JSON.stringify({ event: "audit.email.sent", userId: sess.userId, domain: report.domain }));
+        } catch (emailErr) {
+          console.warn("[audit.email.error]", emailErr instanceof Error ? emailErr.message : emailErr);
+        }
       }).catch((err) => {
         console.warn("[audit.persist.error]", err instanceof Error ? err.message : err);
       });
@@ -43290,7 +43311,7 @@ async function handler$W(req, res) {
             lookupErr instanceof Error ? lookupErr.message : String(lookupErr)
           );
         }
-        sessionContext = { userId: sessionUser.userId, isPaid };
+        sessionContext = { userId: sessionUser.userId, userEmail: sessionUser.email, isPaid };
       }
     } catch (sessErr) {
       console.warn(

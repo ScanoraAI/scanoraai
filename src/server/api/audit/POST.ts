@@ -1239,6 +1239,7 @@ interface AuditJob {
    */
   session?: {
     userId: string | null;
+    userEmail?: string | null;
     isPaid: boolean;
   };
 }
@@ -1626,8 +1627,6 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
       const auditId = generateAuditId();
       report.auditId = auditId;
       const sess = job.session;
-      // Don't await — let persistence happen in the background. The job is
-      // already complete from the user's perspective.
       void saveAudit({
         id: auditId,
         url: normalizedUrl,
@@ -1637,6 +1636,25 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
         overallScore: report.scores.overall,
         scannedAt: job.scannedAt,
         isPaid: sess?.isPaid === true,
+      }).then(async (saved) => {
+        // Auto-email the report to logged-in users after successful save
+        if (!saved || !sess?.userId || !sess.userEmail) return;
+        try {
+          const { sendEmail } = await import('../../../server/email.js');
+          const { buildAuditEmailHtml } = await import('../../../server/audit-result-email.js');
+          const shareUrl = `https://scanoraai.com/report/${auditId}`;
+          const html = buildAuditEmailHtml(report as import('../../../lib/ai-engine.js').AuditReport, shareUrl);
+          await sendEmail({
+            to: sess.userEmail,
+            subject: `Your ScanoraAI report for ${report.domain} — Score: ${report.scores.overall}/100`,
+            html,
+            text: `Your ScanoraAI audit for ${report.domain} is ready.\n\nScore: ${report.scores.overall}/100\n\nView full report: ${shareUrl}`,
+          });
+          console.log(JSON.stringify({ event: 'audit.email.sent', userId: sess.userId, domain: report.domain }));
+        } catch (emailErr) {
+          // Non-fatal — user already has their report in-browser
+          console.warn('[audit.email.error]', emailErr instanceof Error ? emailErr.message : emailErr);
+        }
       }).catch((err) => {
         console.warn('[audit.persist.error]', err instanceof Error ? err.message : err);
       });
@@ -1734,7 +1752,7 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     // would force every consumer of this module to set up vi.mock for
     // BetterAuth, db/client, and db/schema even when the test only needs
     // an exported helper.
-    let sessionContext: { userId: string | null; isPaid: boolean } = { userId: null, isPaid: false };
+    let sessionContext: { userId: string | null; userEmail?: string | null; isPaid: boolean } = { userId: null, isPaid: false };
     try {
       const [{ getCurrentUser }, { db }, { orders }, { eq }] = await Promise.all([
         import('../../user-session.js'),
@@ -1762,7 +1780,7 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
           console.warn('[audit.session.paid.lookup.error]',
             lookupErr instanceof Error ? lookupErr.message : String(lookupErr));
         }
-        sessionContext = { userId: sessionUser.userId, isPaid };
+        sessionContext = { userId: sessionUser.userId, userEmail: sessionUser.email, isPaid };
       }
     } catch (sessErr) {
       // Session lookup itself failed — proceed anonymously.
