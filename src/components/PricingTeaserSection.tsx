@@ -14,7 +14,7 @@
 import { motion, type Variants } from 'motion/react';
 import {
   Zap, CheckCircle, ArrowRight, Star, Shield,
-  Wrench, Users, Clock, TrendingUp, Sparkles,
+  Wrench, Clock, TrendingUp, Sparkles,
   BarChart3, FileText, Globe, RefreshCw, Code2,
   Lock, Rocket, Bell,
 } from 'lucide-react';

@@ -267,7 +267,7 @@ async function runDueScheduledAudits(): Promise<void> {
           if (!pollRes.ok) continue;
           const data = await pollRes.json() as { status: string; result?: { scores?: { overall?: number }; signals?: unknown[]; id?: string }; id?: string };
           if (data.status === 'done' && data.result) {
-            report = { overallScore: data.result.scores?.overall, signals: data.result.signals as Array<{ title: string; severity: string; category: string }> };
+            report = { overallScore: data.result.scores?.overall ?? undefined, signals: data.result.signals as Array<{ title: string; severity: string; category: string }> };
             auditId = (data.result.id as string) || (data.id as string) || jobId;
             break;
           }

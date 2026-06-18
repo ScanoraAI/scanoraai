@@ -1644,7 +1644,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
       if (res.ok || res.status === 409) {
         setScheduleActive(true);
       } else if (res.status === 401) {
-        window.location.href = '/auth/sign-in?redirect=' + encodeURIComponent(window.location.pathname);
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
       } else {
         const d = await res.json() as { error?: string };
         alert(d.error ?? 'Could not create schedule.');

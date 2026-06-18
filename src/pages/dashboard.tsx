@@ -851,7 +851,7 @@ export default function DashboardPage() {
         <p className="text-xs font-medium text-center" style={{ color: '#94a3b8' }}>
           {isAuthenticated
             ? <>Showing your audit history synced across all devices. <a href="/" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>Run a new audit →</a></>
-            : <>Audit history is stored in your browser session. <a href="/auth/sign-in" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>Sign in</a> to sync across devices.</>
+            : <>Audit history is stored in your browser session. <a href="/login" className="font-semibold hover:text-indigo-300 transition-colors" style={{ color: '#818cf8' }}>Sign in</a> to sync across devices.</>
           }
         </p>
       </div>
