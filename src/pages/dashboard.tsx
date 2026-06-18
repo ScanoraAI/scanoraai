@@ -706,6 +706,17 @@ function ComparePanel({ audits }: { audits: SavedAudit[] }) {
 type SortKey = 'date' | 'score' | 'domain';
 type SortDir = 'asc' | 'desc';
 
+interface ScheduleRow {
+  id: number;
+  url: string;
+  frequency: 'weekly' | 'monthly';
+  active: boolean;
+  lastRunAt: string | null;
+  nextRunAt: string;
+  lastScore: number | null;
+  lastAuditId: string | null;
+}
+
 export default function DashboardPage() {
   const { audits: localAudits, removeAudit, togglePin, clearAll } = useDashboardStore();
   const { isAuthenticated, isPending } = useSession();
@@ -714,10 +725,13 @@ export default function DashboardPage() {
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-  const [activeTab, setActiveTab] = useState<'history' | 'trend' | 'compare'>('history');
+  const [activeTab, setActiveTab] = useState<'history' | 'trend' | 'compare' | 'schedules'>('history');
   const [confirmClear, setConfirmClear] = useState(false);
   const [dbAudits, setDbAudits] = useState<SavedAudit[]>([]);
   const [dbLoading, setDbLoading] = useState(false);
+  const [schedules, setSchedules] = useState<ScheduleRow[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState(false);
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -749,6 +763,30 @@ export default function DashboardPage() {
       })
       .catch(() => setDbLoading(false));
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    setSchedulesLoading(true);
+    fetch('/api/schedules')
+      .then(r => r.json())
+      .then((data: { schedules?: ScheduleRow[] }) => {
+        setSchedules(data.schedules ?? []);
+        setSchedulesLoading(false);
+      })
+      .catch(() => setSchedulesLoading(false));
+  }, [isAuthenticated]);
+
+  async function handleCancelSchedule(id: number) {
+    if (cancellingId) return;
+    setCancellingId(id);
+    try {
+      const res = await fetch(`/api/schedules/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setSchedules(prev => prev.map(s => s.id === id ? { ...s, active: false } : s));
+      }
+    } catch { /* non-fatal */ }
+    setCancellingId(null);
+  }
 
   // For logged-in users prefer DB audits; guests use localStorage
   const audits = isAuthenticated ? dbAudits : localAudits;
@@ -905,7 +943,10 @@ export default function DashboardPage() {
         {/* ── Tabs ── */}
         <div className="flex items-center gap-1 mb-5 p-1 rounded-xl border w-fit"
           style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(99,102,241,0.04)' }}>
-          {(['history', 'trend', 'compare'] as const).map(tab => (
+          {(isAuthenticated
+            ? (['history', 'trend', 'compare', 'schedules'] as const)
+            : (['history', 'trend', 'compare'] as const)
+          ).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -915,7 +956,7 @@ export default function DashboardPage() {
                 color: activeTab === tab ? '#e2e8f0' : '#64748b',
               }}
             >
-              {tab === 'history' ? 'Audit History' : tab === 'trend' ? 'Score History' : 'Compare Sites'}
+              {tab === 'history' ? 'Audit History' : tab === 'trend' ? 'Score History' : tab === 'compare' ? 'Compare Sites' : 'Scheduled Audits'}
             </button>
           ))}
         </div>
@@ -1071,6 +1112,67 @@ export default function DashboardPage() {
         {activeTab === 'compare' && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
             <ComparePanel audits={audits} />
+          </motion.div>
+        )}
+
+        {activeTab === 'schedules' && (
+          <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-3">
+            {schedulesLoading ? (
+              <p className="text-sm" style={{ color: '#64748b' }}>Loading schedules…</p>
+            ) : schedules.length === 0 ? (
+              <div className="rounded-xl border p-8 text-center" style={{ borderColor: 'rgba(99,102,241,0.12)', background: 'rgba(255,255,255,0.02)' }}>
+                <Clock size={24} style={{ color: '#475569', display: 'block', margin: '0 auto 12px' }} />
+                <p className="text-sm font-medium mb-1" style={{ color: '#94a3b8' }}>No scheduled audits yet</p>
+                <p className="text-xs" style={{ color: '#64748b' }}>
+                  Open any audit report and click "Schedule" to get weekly score-change emails automatically.
+                </p>
+              </div>
+            ) : (
+              schedules.map(s => {
+                const domain = (() => { try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch { return s.url; } })();
+                return (
+                  <motion.div key={s.id} variants={fadeUp}
+                    className="rounded-xl border p-4 flex items-center justify-between gap-4"
+                    style={{
+                      borderColor: s.active ? 'rgba(99,102,241,0.15)' : 'rgba(148,163,184,0.1)',
+                      background: s.active ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.01)',
+                      opacity: s.active ? 1 : 0.5,
+                    }}>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate" style={{ color: '#e2e8f0' }}>{domain}</p>
+                      <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+                        <span className="flex items-center gap-1 text-xs" style={{ color: '#7c8fa3' }}>
+                          <RefreshCw size={9} /> {s.frequency === 'weekly' ? 'Weekly' : 'Monthly'}
+                        </span>
+                        {s.active && (
+                          <span className="flex items-center gap-1 text-xs" style={{ color: '#7c8fa3' }}>
+                            <Clock size={9} /> Next check {formatDate(s.nextRunAt)}
+                          </span>
+                        )}
+                        {s.lastScore !== null && s.lastScore !== undefined && (
+                          <span className="text-xs font-semibold" style={{ color: scoreColor(s.lastScore) }}>
+                            Last score: {s.lastScore}
+                          </span>
+                        )}
+                        {!s.active && (
+                          <span className="text-xs font-medium" style={{ color: '#64748b' }}>Cancelled</span>
+                        )}
+                      </div>
+                    </div>
+                    {s.active && (
+                      <button
+                        onClick={() => handleCancelSchedule(s.id)}
+                        disabled={cancellingId === s.id}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0 transition-all"
+                        style={{ color: '#ef4444', border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)' }}
+                      >
+                        <Trash2 size={11} /> {cancellingId === s.id ? 'Cancelling…' : 'Cancel'}
+                      </button>
+                    )}
+                  </motion.div>
+                );
+              })
+            )}
           </motion.div>
         )}
 
