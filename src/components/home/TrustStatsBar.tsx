@@ -41,8 +41,8 @@ export function TrustStatsBar() {
 
       {/* ── RIGHT: Speed + Scope Stats ── */}
       <div className="flex flex-col gap-2.5 w-full min-w-0">
-        {/* Top row: 23 Sources + 30s */}
-        <div className="grid grid-cols-2 gap-2.5 w-full">
+        {/* Top row: 23 Sources + 30s + 28 Checks */}
+        <div className="grid grid-cols-3 gap-2.5 w-full">
           <div
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
             style={{
@@ -71,10 +71,24 @@ export function TrustStatsBar() {
               Typical Scan
             </p>
           </div>
+          <div
+            className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
+            style={{
+              background: 'rgba(99,102,241,0.05)',
+              borderColor: 'rgba(99,102,241,0.25)',
+            }}
+          >
+            <p className="text-[16px] font-bold" style={{ color: '#6366f1' }}>
+              28
+            </p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(99,102,241,0.7)' }}>
+              Checks
+            </p>
+          </div>
         </div>
 
-        {/* Bottom row: Dual differentiators */}
-        <div className="grid grid-cols-2 gap-2.5 w-full">
+        {/* Bottom row: Dual differentiators + Real CrUX */}
+        <div className="grid grid-cols-3 gap-2.5 w-full">
           <div
             className="p-3 rounded-lg border flex items-center gap-2"
             style={{
@@ -106,6 +120,23 @@ export function TrustStatsBar() {
               </p>
               <p className="text-[9px]" style={{ color: 'rgba(236,72,153,0.6)' }}>
                 By impact
+              </p>
+            </div>
+          </div>
+          <div
+            className="p-3 rounded-lg border flex items-center gap-2"
+            style={{
+              background: 'rgba(251,191,36,0.05)',
+              borderColor: 'rgba(251,191,36,0.25)',
+            }}
+          >
+            <Zap size={12} style={{ color: '#fbbf24', flexShrink: 0 }} />
+            <div>
+              <p className="text-[10px] font-bold" style={{ color: '#fbbf24' }}>
+                Real CrUX
+              </p>
+              <p className="text-[9px]" style={{ color: 'rgba(251,191,36,0.6)' }}>
+                Field data
               </p>
             </div>
           </div>
