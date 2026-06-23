@@ -1897,6 +1897,45 @@ export default function HomePage() {
               {/* ── Before/After morph — ENLARGED ── */}
               <AuditPreviewPanel />
 
+              {/* ── Feature / Add-on highlights ── */}
+              <motion.div
+                  initial={false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.85, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                  className="flex items-center justify-center gap-2 mt-4 flex-wrap z-10">
+                {[
+                  { icon: <Zap size={12} />, label: 'Headless CMS Integration' },
+                  { icon: <Shield size={12} />, label: 'Enterprise Security' },
+                  { icon: <Globe size={12} />, label: 'Global Edge CDN' },
+                  { icon: <TrendingUp size={12} />, label: 'Advanced Analytics' },
+                ].map((feature) => (
+                  <a
+                    key={feature.label}
+                    href="https://dev.scanoraai.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all"
+                    style={{
+                      background: 'rgba(99,102,241,0.05)',
+                      border: '1px solid rgba(99,102,241,0.15)',
+                      color: '#a5b4fc',
+                      textDecoration: 'none'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(99,102,241,0.1)';
+                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.3)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(99,102,241,0.05)';
+                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.15)';
+                    }}
+                  >
+                    {feature.icon}
+                    {feature.label}
+                  </a>
+                ))}
+              </motion.div>
+
               {/* ── Metric badges row — BELOW the browser frame ── */}
               <motion.div
                   initial={false}
