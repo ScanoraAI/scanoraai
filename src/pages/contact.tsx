@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import {
   Mail, MessageSquare, Zap, CheckCircle2,
   ArrowRight, Building2, HelpCircle, Rocket,
-  ChevronDown, HeartHandshake, CalendarDays,
+  ChevronDown, HeartHandshake, CalendarDays, Phone,
 } from 'lucide-react';
 
 const reasons = [
@@ -22,6 +22,13 @@ const channels = [
     value: 'admin@scanoraai.com',
     note: 'We respond within 24 hours',
     href: 'mailto:admin@scanoraai.com',
+  },
+  {
+    icon: Phone,
+    label: 'Phone / WhatsApp',
+    value: '+91 94198 50262',
+    note: 'WhatsApp preferred',
+    href: 'tel:+919419850262',
   },
 ];
 

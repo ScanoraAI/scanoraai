@@ -2161,6 +2161,238 @@ export default function HomePage() {
         <CaseStudySection />
       </Suspense>
 
+      {/* ── BUILD & MANAGE CTA ────────────────────────────────────────────── */}
+      <section
+        id="dev-services"
+        aria-label="ScanoraAI website build and management services"
+        style={{ background: 'linear-gradient(180deg, #03040e 0%, #050818 100%)', padding: '80px 0' }}
+      >
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+          {/* Section eyebrow */}
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
+            <span
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                padding: '6px 16px', borderRadius: 999,
+                background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.3)',
+                color: '#a5b4fc', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
+                textTransform: 'uppercase', marginBottom: 20,
+              }}
+            >
+              <Zap size={11} fill="currentColor" />
+              Beyond the Audit
+            </span>
+            <h2
+              style={{
+                fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', fontWeight: 900,
+                letterSpacing: '-0.04em', lineHeight: 1.1, color: '#f1f5f9',
+                margin: '0 0 12px',
+              }}
+            >
+              Ready to take action?{' '}
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 55%, #a763f1 100%)',
+                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+                }}
+              >
+                We build it for you.
+              </span>
+            </h2>
+            <p style={{ color: '#64748b', fontSize: '1rem', maxWidth: 500, margin: '0 auto' }}>
+              From a blank canvas to a fully managed online presence — no developer, no agency overhead.
+            </p>
+          </div>
+
+          {/* Two cards */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))',
+              gap: 24,
+            }}
+          >
+            {/* Card A — Build from Scratch */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.55, ease: 'easeOut' }}
+              whileHover={{ y: -6, transition: { duration: 0.22 } }}
+              style={{
+                borderRadius: 20,
+                border: '1px solid rgba(99,102,241,0.3)',
+                background: 'linear-gradient(145deg, rgba(6,8,22,0.97) 0%, rgba(12,8,30,0.97) 100%)',
+                boxShadow: '0 0 80px rgba(99,102,241,0.1), 0 24px 64px rgba(0,0,0,0.5)',
+                padding: '36px 32px',
+                position: 'relative',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Top accent line */}
+              <div style={{
+                position: 'absolute', top: 0, left: 0, right: 0, height: 2, borderRadius: '20px 20px 0 0',
+                background: 'linear-gradient(90deg, #6366F1, #a763f1)',
+              }} />
+              {/* Ambient glow */}
+              <div style={{
+                position: 'absolute', top: -40, left: -40, width: 200, height: 200,
+                background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)',
+                filter: 'blur(30px)', pointerEvents: 'none',
+              }} />
+
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                {/* Icon */}
+                <div style={{
+                  width: 52, height: 52, borderRadius: 14, marginBottom: 20,
+                  background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,99,241,0.15))',
+                  border: '1px solid rgba(99,102,241,0.4)',
+                  boxShadow: '0 0 24px rgba(99,102,241,0.25)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Rocket size={22} style={{ color: '#a5b4fc' }} />
+                </div>
+
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.03em', margin: '0 0 10px' }}>
+                  Build My Website from Scratch
+                </h3>
+                <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.65, margin: '0 0 24px' }}>
+                  Get a professionally designed, fast-loading website built for your brand — AI-powered rebuild with SEO baked in from day one. No technical knowledge needed.
+                </p>
+
+                {/* Feature pills */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
+                  {['Custom design', 'SEO-ready', 'Mobile-first', 'Fast delivery'].map(f => (
+                    <span key={f} style={{
+                      fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
+                      background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
+                      color: '#818cf8',
+                    }}>{f}</span>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <a
+                  href="https://dev.scanoraai.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="cta-build-from-scratch"
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 8,
+                    padding: '12px 24px', borderRadius: 12,
+                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
+                    color: '#fff', fontSize: '0.875rem', fontWeight: 700,
+                    textDecoration: 'none',
+                    boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.18)',
+                    transition: 'box-shadow 0.2s ease, transform 0.15s ease',
+                  }}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 48px rgba(99,102,241,0.65), inset 0 1px 0 rgba(255,255,255,0.2)';
+                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.18)';
+                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(0)';
+                  }}
+                >
+                  Start My Website
+                  <ArrowRight size={15} />
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Card B — Manage Everything */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+              whileHover={{ y: -6, transition: { duration: 0.22 } }}
+              style={{
+                borderRadius: 20,
+                border: '1px solid rgba(0,229,255,0.22)',
+                background: 'linear-gradient(145deg, rgba(4,6,18,0.97) 0%, rgba(2,8,22,0.97) 100%)',
+                boxShadow: '0 0 80px rgba(0,229,255,0.06), 0 24px 64px rgba(0,0,0,0.5)',
+                padding: '36px 32px',
+                position: 'relative',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Top accent line */}
+              <div style={{
+                position: 'absolute', top: 0, left: 0, right: 0, height: 2, borderRadius: '20px 20px 0 0',
+                background: 'linear-gradient(90deg, #00e5ff, #6366F1)',
+              }} />
+              {/* Ambient glow */}
+              <div style={{
+                position: 'absolute', top: -40, right: -40, width: 200, height: 200,
+                background: 'radial-gradient(circle, rgba(0,229,255,0.1) 0%, transparent 70%)',
+                filter: 'blur(30px)', pointerEvents: 'none',
+              }} />
+
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                {/* Icon */}
+                <div style={{
+                  width: 52, height: 52, borderRadius: 14, marginBottom: 20,
+                  background: 'linear-gradient(135deg, rgba(0,229,255,0.15), rgba(99,102,241,0.12))',
+                  border: '1px solid rgba(0,229,255,0.3)',
+                  boxShadow: '0 0 24px rgba(0,229,255,0.2)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Globe size={22} style={{ color: '#67e8f9' }} />
+                </div>
+
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.03em', margin: '0 0 10px' }}>
+                  Manage Everything in One Place
+                </h3>
+                <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.65, margin: '0 0 24px' }}>
+                  Unified control of domains, DNS, SSL certificates, hosting, email, and security — all from a single, beautifully simple dashboard.
+                </p>
+
+                {/* Feature pills */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
+                  {['Domains & DNS', 'SSL & security', 'Email hosting', 'One dashboard'].map(f => (
+                    <span key={f} style={{
+                      fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
+                      background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.2)',
+                      color: '#67e8f9',
+                    }}>{f}</span>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <a
+                  href="https://dev.scanoraai.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="cta-manage-everything"
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 8,
+                    padding: '12px 24px', borderRadius: 12,
+                    background: 'linear-gradient(135deg, #00b4d8, #6366F1)',
+                    color: '#fff', fontSize: '0.875rem', fontWeight: 700,
+                    textDecoration: 'none',
+                    boxShadow: '0 0 24px rgba(0,180,216,0.4), inset 0 1px 0 rgba(255,255,255,0.18)',
+                    transition: 'box-shadow 0.2s ease, transform 0.15s ease',
+                  }}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 48px rgba(0,180,216,0.6), inset 0 1px 0 rgba(255,255,255,0.2)';
+                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 24px rgba(0,180,216,0.4), inset 0 1px 0 rgba(255,255,255,0.18)';
+                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(0)';
+                  }}
+                >
+                  Explore All-in-One
+                  <ArrowRight size={15} />
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* ── COMPARISON TABLE ──────────────────────────────────────────────── */}
       <Suspense fallback={null}>
         <ComparisonTable onAuditClick={() => scrollTo('hero-input')} />
