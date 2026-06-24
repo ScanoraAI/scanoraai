@@ -1569,8 +1569,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // React Router's ScrollRestoration doesn't always handle fresh client-side
   // navigations instantly before paint, causing the sticky header to overlap
   // content if the user was scrolled down on the previous page.
+  // Using behavior: 'instant' overrides any global scroll-behavior: smooth.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [location.pathname]);
 
   // Persistent report takes precedence over location.state. This lets a saved
@@ -2381,7 +2382,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         </div>
 
         {/* ── Engine metadata bar ── */}
-        <div className="border-b px-4 py-2"
+        <div className="border-b px-4 py-2.5"
           style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1">
             {[
@@ -2487,7 +2488,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         )}
 
         {/* ── Scan timestamp + transparency banner ── */}
-        <div className="border-b px-4 py-2"
+        <div className="border-b px-4 py-2.5"
           style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(6,8,18,0.95)' }}>
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4">
             {/* Left: timestamp + location */}
