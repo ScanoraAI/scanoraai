@@ -1,5 +1,5 @@
 import "@/styles/print-report.css";
-import { useEffect, useRef, useState, type ElementType } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useInView } from 'motion/react';
