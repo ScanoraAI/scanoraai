@@ -44,7 +44,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <Website>
-      <Helmet>
+      <Helmet prioritizeSeoTags>
         <title>{defaultTitle}</title>
         <meta name="description" content={defaultDescription} />
         <meta name="author" content="ScanoraAI" />

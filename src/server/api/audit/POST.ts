@@ -7,6 +7,7 @@ import { isValidWebUrl } from '../../../lib/url-validation.js';
 import { evaluatePreScanGate } from '../../../lib/pre-scan-gate.js';
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
+import { checkRateLimit } from '../../lib/rate-limiter.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1726,6 +1727,18 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     }
     void res.status(status).json({ error: message });
   };
+
+  // Rate limit: 10 audits per IP per 10 minutes (each audit = up to 5 PSI runs
+  // + multiple external probe calls). Limit is higher than site-audit's 2/10min
+  // since a single-page audit is far cheaper than a multi-page crawl.
+  const ip = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
+    ?? req.socket?.remoteAddress
+    ?? 'unknown';
+  const rl = checkRateLimit(ip, 10, 10 * 60 * 1000, 'audit-post');
+  if (!rl.allowed) {
+    respondError(429, `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds before running another audit.`);
+    return;
+  }
 
   try {
     const { url, psiApiKey } = req.body as { url?: string; psiApiKey?: string };

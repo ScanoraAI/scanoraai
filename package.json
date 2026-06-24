@@ -128,5 +128,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^28.0.3"
   }
 }

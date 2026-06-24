@@ -39,11 +39,10 @@ const ResetPasswordPage   = lazy(() => import('./pages/auth/ResetPasswordPage'))
 const ProductsPage        = lazy(() => import('./pages/Products'));
 const GuaranteePage       = lazy(() => import('./pages/guarantee'));
 const SelfAuditPage       = lazy(() => import('./pages/self-audit'));
-// - DEV (preview container / local vite): dev-tools PageNotFound — development iframe vs standalone preview
-// - PROD (publish build): pages/_404 — plain 404 for visitors
-const NotFoundPage = import.meta.env.DEV
-  ? lazy(() => import('../dev-tools/src/PageNotFound'))
-  : lazy(() => import('./pages/_404'));
+// dev-tools/PageNotFound was never committed to this repo (confirmed via
+// `git log --all -- dev-tools` returning empty) — always use the real
+// production 404 page so a fresh clone builds correctly in every mode.
+const NotFoundPage = lazy(() => import('./pages/_404'));
 
 // Minimal fallback — no layout shift, no spinner flash
 function PageFallback() {

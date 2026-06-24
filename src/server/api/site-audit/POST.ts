@@ -68,7 +68,9 @@ export interface SiteAuditJob {
   error?: string;
   startedAt: string;
   completedAt?: string;
+  /** Attributed user — null for anonymous audits */
   userId?: string | null;
+  /** Whether the user had a paid order at the time of the audit */
   isPaid?: boolean;
 }
 
@@ -240,12 +242,12 @@ async function runSiteAudit(job: SiteAuditJob): Promise<void> {
     void saveSiteAudit({
       id: siteAuditId,
       rootUrl: job.rootUrl,
-      userId: job.userId,
-      isPaid: job.isPaid,
       pageAuditIds: pageReports.map((p) => p.report.auditId ?? null),
       aggregate,
       pagesAudited: successfulReports.length,
       crawlResult,
+      userId: job.userId ?? null,
+      isPaid: job.isPaid ?? false,
     }).catch((err) => {
       console.warn('[site-audit.persist.error]', err instanceof Error ? err.message : err);
     });
@@ -302,20 +304,39 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
-  let _siteAuditUserId=null;let _siteAuditIsPaid=false;try{const {getCurrentUser}=await import("../../user-session.js");const s=await getCurrentUser(req);if(s?.userId){_siteAuditUserId=s.userId;const {db}=await import("../../db/client.js");const {orders}=await import("../../db/schema.js");const {eq}=await import("drizzle-orm");const r=await db.select({id:orders.id}).from(orders).where(eq(orders.userId,s.userId)).limit(1);_siteAuditIsPaid=r.length>0;}}catch{}
-  _siteAuditUserId; _siteAuditIsPaid;
+  // Resolve the session user so the audit can be attributed in the DB.
+  // Mirrors the same pattern used in the single-page audit POST endpoint.
+  let siteAuditUserId: string | null = null;
+  let siteAuditIsPaid = false;
+  try {
+    const { getCurrentUser } = await import('../../user-session.js');
+    const sess = await getCurrentUser(req);
+    if (sess?.userId) {
+      siteAuditUserId = sess.userId;
+      const { db }     = await import('../../db/client.js');
+      const { orders } = await import('../../db/schema.js');
+      const { eq }     = await import('drizzle-orm');
+      const rows = await db.select({ id: orders.id })
+        .from(orders)
+        .where(eq(orders.userId, sess.userId))
+        .limit(1);
+      siteAuditIsPaid = rows.length > 0;
+    }
+  } catch {
+    // Non-fatal — fall back to anonymous/unpaid if session lookup fails.
+  }
 
   const jobId = generateJobId();
   const job: SiteAuditJob = {
     id: jobId,
     rootUrl: normalized,
-    userId: _siteAuditUserId,
-    isPaid: _siteAuditIsPaid,
     status: 'pending',
     pagesComplete: 0,
     pagesTotal: 1, // will be updated after discovery
     pageLog: [{ url: normalized, status: 'pending' }],
     startedAt: new Date().toISOString(),
+    userId: siteAuditUserId,
+    isPaid: siteAuditIsPaid,
   };
   _jobs.set(jobId, job);
 

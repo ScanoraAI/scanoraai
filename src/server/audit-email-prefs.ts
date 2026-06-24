@@ -45,14 +45,14 @@ export function generateUnsubscribeToken(userId: string): string {
 export async function getOrCreateToken(userId: string): Promise<string> {
   await ensureTable();
   const rows = await db.execute(
-    sql.raw(`SELECT unsubscribe_token, opted_out FROM audit_email_prefs WHERE user_id = '${userId.replace(/'/g, '')}' LIMIT 1`)
+    sql`SELECT unsubscribe_token, opted_out FROM audit_email_prefs WHERE user_id = ${userId} LIMIT 1`
   ) as unknown as Array<Array<{ unsubscribe_token: string; opted_out: number }>>;
   const row = (rows[0] as unknown as Array<{ unsubscribe_token: string; opted_out: number }>)?.[0];
   if (row?.unsubscribe_token) return row.unsubscribe_token;
 
   const token = generateUnsubscribeToken(userId);
   await db.execute(
-    sql.raw(`INSERT IGNORE INTO audit_email_prefs (user_id, opted_out, unsubscribe_token) VALUES ('${userId.replace(/'/g, '')}', 0, '${token}')`)
+    sql`INSERT IGNORE INTO audit_email_prefs (user_id, opted_out, unsubscribe_token) VALUES (${userId}, 0, ${token})`
   );
   return token;
 }
@@ -60,7 +60,7 @@ export async function getOrCreateToken(userId: string): Promise<string> {
 export async function isOptedOut(userId: string): Promise<boolean> {
   await ensureTable();
   const rows = await db.execute(
-    sql.raw(`SELECT opted_out FROM audit_email_prefs WHERE user_id = '${userId.replace(/'/g, '')}' LIMIT 1`)
+    sql`SELECT opted_out FROM audit_email_prefs WHERE user_id = ${userId} LIMIT 1`
   ) as unknown as Array<Array<{ opted_out: number }>>;
   const row = (rows[0] as unknown as Array<{ opted_out: number }>)?.[0];
   return row?.opted_out === 1;
@@ -71,13 +71,13 @@ export async function optOutByToken(token: string): Promise<{ ok: boolean; alrea
   if (!token || token.length > 64) return { ok: false };
   const safeToken = token.replace(/[^a-f0-9]/g, '');
   const rows = await db.execute(
-    sql.raw(`SELECT user_id, opted_out FROM audit_email_prefs WHERE unsubscribe_token = '${safeToken}' LIMIT 1`)
+    sql`SELECT user_id, opted_out FROM audit_email_prefs WHERE unsubscribe_token = ${safeToken} LIMIT 1`
   ) as unknown as Array<Array<{ user_id: string; opted_out: number }>>;
   const row = (rows[0] as unknown as Array<{ user_id: string; opted_out: number }>)?.[0];
   if (!row) return { ok: false };
   if (row.opted_out === 1) return { ok: true, alreadyOptedOut: true };
   await db.execute(
-    sql.raw(`UPDATE audit_email_prefs SET opted_out = 1 WHERE user_id = '${row.user_id.replace(/'/g, '')}'`)
+    sql`UPDATE audit_email_prefs SET opted_out = 1 WHERE user_id = ${row.user_id}`
   );
   return { ok: true };
 }

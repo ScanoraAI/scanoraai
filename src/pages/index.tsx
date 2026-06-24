@@ -579,7 +579,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Helmet>
+      <Helmet prioritizeSeoTags>
         <title>ScanoraAI — Fix Your Website in Seconds with AI</title>
         <meta name="description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~30 seconds, complex sites up to 5 minutes. SEO, performance, accessibility, UX. No signup, no credit card." />
         {/* Robots directive intentionally omitted — RootLayout emits a
@@ -765,45 +765,7 @@ export default function HomePage() {
           style={{ background: 'radial-gradient(ellipse 120% 80% at 50% 0%, rgba(6,8,28,0) 0%, rgba(0,0,4,0.75) 100%)' }} />
 
         {/* Neon cyan/magenta grid overlay — two layers for depth */}
-        <div className="absolute inset-0 pointer-events-none cyber-grid-pulse" aria-hidden="true"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(0,229,255,0.065) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(0,229,255,0.065) 1px, transparent 1px)
-            `,
-            backgroundSize: '80px 80px'
-          }} />
-          
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(192,132,252,0.035) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(192,132,252,0.035) 1px, transparent 1px)
-            `,
-            backgroundSize: '20px 20px'
-          }} />
-          
-
-        {/* Floating particles — mobile only gets static dots, no animation */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          {[
-            { left: '8%', top: '15%', size: 2, color: '#00e5ff', delay: '0s', dur: '6s' },
-            { left: '32%', top: '28%', size: 2.5, color: '#6366F1', delay: '0.4s', dur: '7s' },
-            { left: '68%', top: '65%', size: 2, color: '#a763f1', delay: '0.8s', dur: '6.5s' },
-            { left: '80%', top: '35%', size: 1.5, color: '#00e5ff', delay: '1.6s', dur: '7.5s' },
-          ].map((p, i) =>
-            <div key={i} style={{
-              position: 'absolute',
-              left: p.left, top: p.top,
-              width: p.size, height: p.size,
-              borderRadius: '50%',
-              background: p.color,
-              boxShadow: `0 0 ${p.size * 4}px ${p.color}`,
-              animation: isMobile ? 'none' : `particleFloat ${p.dur} ${p.delay} ease-in-out infinite alternate`,
-              opacity: 0.6
-            }} />
-          )}
-        </div>
+        {/* Grid removed */}
 
         {/* Dot grid — denser, brighter */}
         <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
@@ -970,7 +932,7 @@ export default function HomePage() {
                       don't need a duplicate onKeyDown handler that would
                       double-fire the audit (Enter → handler + form submit).
 
-                      a11y note (post-launch tracking): className="contents"
+                      a11y note (post-launch tracking): className="flex flex-col md:flex-row w-full gap-3"
                       removes this <form> from the CSS box tree but is
                       supposed to leave it in the accessibility tree.
                       VoiceOver on iOS 15 and below has a documented bug
@@ -986,7 +948,7 @@ export default function HomePage() {
                     action="/api/audit"
                     method="POST"
                     onSubmit={(e) => { e.preventDefault(); handleRunAudit(); }}
-                    className="contents"
+                    className="flex flex-col md:flex-row w-full gap-3"
                   >
                   <div className="relative flex-1">
                     <Globe size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -1029,7 +991,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setSiteAuditMode((v) => !v)}
-                    className="flex items-center gap-2 text-[11px] transition-colors select-none"
+                    className="flex items-center gap-2 text-xs transition-colors select-none"
                     style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
                     <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
                     style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
@@ -1059,12 +1021,12 @@ export default function HomePage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-semibold mb-0.5" style={{ color: '#c7d2fe' }}>Google PageSpeed is busy</p>
-                          <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
+                          <p className="text-xs leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
                             Your site is reachable — Google's servers are just under load. Real Lighthouse scores require their API.
                           </p>
                           <button
                         onClick={() => {setAuditError(null);handleRunAudit();}}
-                        className="mt-1.5 text-[11px] font-semibold flex items-center gap-1"
+                        className="mt-1.5 text-xs font-semibold flex items-center gap-1"
                         style={{ color: '#818cf8' }}>
                         
                             <ArrowRight size={10} /> Retry with Lighthouse now
@@ -1077,7 +1039,7 @@ export default function HomePage() {
                         <div className="flex-1 min-w-0">
                           <p className="text-xs" style={{ color: '#f87171' }}>{auditError}</p>
                           {isRetryableError &&
-                      <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-[10px] mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>Clear and try again</button>
+                      <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>Clear and try again</button>
                       }
                         </div>
                       </div>
@@ -1088,7 +1050,7 @@ export default function HomePage() {
 
               {/* Example URL chips */}
               <div className="mt-3 flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
+                <span className="text-xs font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
                 {[
                   { label: 'google.com', url: 'https://google.com' },
                   { label: 'nytimes.com', url: 'https://nytimes.com' },
@@ -1099,7 +1061,7 @@ export default function HomePage() {
                     key={example}
                     type="button"
                     onClick={() => { setUrl(example); setAuditError(null); }}
-                    className="text-[10px] font-mono px-2.5 py-1 rounded-lg transition-all"
+                    className="text-xs font-mono px-2.5 py-1 rounded-lg transition-all"
                     style={{
                       background: 'rgba(99,102,241,0.07)',
                       border: '1px solid rgba(99,102,241,0.2)',
@@ -1131,7 +1093,7 @@ export default function HomePage() {
                 { icon: <TrendingUp size={11} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
                 { icon: <Clock size={11} />, text: '~45s avg audit', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)' }].
                 map((item) =>
-                <span key={item.text} className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                <span key={item.text} className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
                 style={{ color: item.color, background: item.bg, border: `1px solid ${item.border}` }}>
                     {item.icon}
                     {item.text}
@@ -1204,7 +1166,7 @@ export default function HomePage() {
                   See a real report
                 </a>
               </div>
-              <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.6)' }}>No account needed · Results in 30s to a few minutes · No card ever</span>
+              <span className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>No account needed · Results in 30 seconds to 5 minutes · No card ever</span>
             </div>
 
             {/* Scroll nudge */}
@@ -1222,9 +1184,9 @@ export default function HomePage() {
                   { step: '3', label: 'Get Fix List', color: '#a763f1' },
                 ].map((s, i) => (
                   <div key={s.step} className="flex items-center">
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
                       style={{ background: `${s.color}12`, border: `1px solid ${s.color}28`, color: s.color }}>
-                      <span className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black"
+                      <span className="w-4 h-4 rounded-full flex items-center justify-center text-xs font-black"
                         style={{ background: s.color, color: '#000' }}>{s.step}</span>
                       {s.label}
                     </div>
@@ -1287,7 +1249,7 @@ export default function HomePage() {
               className="flex items-center justify-center gap-3 mb-12 flex-wrap">
               
             {/* Live pulse */}
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-black tracking-widest uppercase"
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase"
               style={{ background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.3)', color: '#00e5ff', boxShadow: '0 0 24px rgba(0,229,255,0.12)' }}>
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#00e5ff' }} />
@@ -1296,17 +1258,17 @@ export default function HomePage() {
               AI Engine Online
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
               style={{ border: '1px solid rgba(0,229,255,0.22)', background: 'rgba(0,229,255,0.05)', color: '#67e8f9' }}>
               <Zap size={9} fill="currentColor" /> Lighthouse + 23 verified sources · 5-run median
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
               style={{ border: '1px solid rgba(16,185,129,0.28)', background: 'rgba(16,185,129,0.06)', color: '#6ee7b7' }}>
               <Shield size={9} /> 100% Free · No Card · No Signup · Fast Results
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold"
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
               style={{ border: '1px solid rgba(245,158,11,0.28)', background: 'rgba(245,158,11,0.06)', color: '#fbbf24' }}>
               <TrendingUp size={9} /> Open Methodology · Audit Our Engine Yourself
             </span>
@@ -1327,7 +1289,7 @@ export default function HomePage() {
                   transition={{ duration: 0.5, delay: 0.04, ease: 'easeOut' as const }}
                   className="flex items-center gap-2.5 mb-6">
                   
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-wide"
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide"
                   style={{
                     background: 'rgba(99,102,241,0.1)',
                     border: '1px solid rgba(99,102,241,0.3)',
@@ -1339,7 +1301,7 @@ export default function HomePage() {
                   </span>
                   AI-Powered Audit · SEO · Perf · A11y · Security · TLS · Carbon
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>
                   <Shield size={10} style={{ color: '#10b981' }} />
                   Free · No signup
                 </span>
@@ -1459,7 +1421,7 @@ export default function HomePage() {
                       action="/api/audit"
                       method="POST"
                       onSubmit={(e) => { e.preventDefault(); handleRunAudit(); }}
-                      className="relative flex items-center gap-4 px-6 py-6 rounded-[24px]"
+                      className="relative flex flex-col md:flex-row items-stretch md:items-center gap-4 px-4 py-4 md:px-6 md:py-6 rounded-[24px]"
                       style={{
                         background: 'linear-gradient(135deg, rgba(8,10,28,0.99) 0%, rgba(2,3,12,0.99) 100%)',
                         boxShadow: inputFocused ?
@@ -1571,11 +1533,11 @@ export default function HomePage() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-semibold mb-0.5" style={{ color: '#c7d2fe' }}>Google PageSpeed is busy</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
+                            <p className="text-xs leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
                               Your site is reachable — Google's servers are just under load. Real Lighthouse scores require their API.
                             </p>
                             <button onClick={() => {setAuditError(null);handleRunAudit();}}
-                          className="mt-1.5 text-[11px] font-semibold flex items-center gap-1" style={{ color: '#818cf8' }}>
+                          className="mt-1.5 text-xs font-semibold flex items-center gap-1" style={{ color: '#818cf8' }}>
                               <ArrowRight size={10} /> Retry with Lighthouse now
                             </button>
                           </div>
@@ -1586,7 +1548,7 @@ export default function HomePage() {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs" style={{ color: '#f87171' }}>{auditError}</p>
                             {isRetryableError &&
-                          <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-[10px] mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>
+                          <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>
                                 Clear and try again
                               </button>
                           }
@@ -1606,7 +1568,7 @@ export default function HomePage() {
                     aria-label={siteAuditMode
                       ? 'Switch to single-page audit'
                       : 'Switch to site audit, up to 10 pages'}
-                    className="flex items-center gap-2 text-[11px] transition-colors select-none"
+                    className="flex items-center gap-2 text-xs transition-colors select-none"
                     style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
                     <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
                       style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
@@ -1626,7 +1588,7 @@ export default function HomePage() {
 
                 {/* ── Example URL chips ── */}
                 <div className="mt-3 flex items-center gap-2 flex-wrap pl-1">
-                  <span className="text-[10px] font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
+                  <span className="text-xs font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
                   {[
                     { label: 'google.com', url: 'https://google.com' },
                     { label: 'nytimes.com', url: 'https://nytimes.com' },
@@ -1637,7 +1599,7 @@ export default function HomePage() {
                       key={example}
                       type="button"
                       onClick={() => { setUrl(example); setAuditError(null); }}
-                      className="text-[10px] font-mono px-2.5 py-1 rounded-lg"
+                      className="text-xs font-mono px-2.5 py-1 rounded-lg"
                       style={{
                         background: 'rgba(99,102,241,0.07)',
                         border: '1px solid rgba(99,102,241,0.2)',
@@ -1677,7 +1639,7 @@ export default function HomePage() {
                     <motion.span
                       key={item.text}
                       whileHover={{ scale: 1.04, y: -1 }}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold cursor-default"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-default"
                       style={{
                         color: item.color,
                         background: item.bg,
@@ -1737,7 +1699,7 @@ export default function HomePage() {
                   See a Live Demo
                   <ArrowRight size={13} />
                 </motion.button>
-                <span className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
+                <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
                   <Shield size={11} style={{ color: '#10b981' }} />
                   No account · No card · Managed rebuild available
                 </span>
@@ -1837,7 +1799,7 @@ export default function HomePage() {
                       <TrendingUp size={13} style={{ color: '#10b981' }} />
                     </div>
                     <div>
-                      <div className="text-[8px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>SEO Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
+                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>SEO Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
                       <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>31 → <span style={{ color: '#10b981' }}>98</span></div>
                     </div>
                   </div>
@@ -1853,7 +1815,7 @@ export default function HomePage() {
                       <Zap size={13} style={{ color: '#00e5ff' }} />
                     </div>
                     <div>
-                      <div className="text-[8px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(0,229,255,0.6)' }}>Load Time <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
+                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(0,229,255,0.6)' }}>Load Time <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
                       <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>6.2s → <span style={{ color: '#00e5ff' }}>0.9s</span></div>
                     </div>
                   </div>
@@ -1869,7 +1831,7 @@ export default function HomePage() {
                       <Shield size={13} style={{ color: '#fbbf24' }} />
                     </div>
                     <div>
-                      <div className="text-[8px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(251,191,36,0.6)' }}>Accessibility <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
+                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(251,191,36,0.6)' }}>Accessibility <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
                       <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>42 → <span style={{ color: '#fbbf24' }}>100</span></div>
                     </div>
                   </div>
@@ -1878,7 +1840,7 @@ export default function HomePage() {
 
               {/* ── Panel label ── */}
               <div className="flex items-center justify-between px-1">
-                <span className="flex items-center gap-2 text-[11px] font-black tracking-widest uppercase"
+                <span className="flex items-center gap-2 text-xs font-black tracking-widest uppercase"
                   style={{ color: 'rgba(0,229,255,0.6)', letterSpacing: '0.14em' }}>
                   <motion.span
                       className="w-2 h-2 rounded-full"
@@ -1888,7 +1850,7 @@ export default function HomePage() {
                     
                   Simulated example — paste your URL for real scores
                 </span>
-                <span className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1 rounded-full"
+                <span className="flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded-full"
                   style={{ color: 'rgba(251,191,36,0.7)', background: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.2)' }}>
                   ⚠ Not your site
                 </span>
@@ -1914,7 +1876,7 @@ export default function HomePage() {
                     href="https://dev.scanoraai.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                     style={{
                       background: 'rgba(99,102,241,0.05)',
                       border: '1px solid rgba(99,102,241,0.15)',
@@ -1953,7 +1915,7 @@ export default function HomePage() {
                       <Rocket size={13} style={{ color: '#a763f1' }} />
                     </div>
                     <div>
-                      <div className="text-[8px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(167,99,241,0.6)' }}>Perf Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
+                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(167,99,241,0.6)' }}>Perf Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
                       <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>24 → <span style={{ color: '#c084fc' }}>97</span></div>
                     </div>
                   </div>
@@ -1969,7 +1931,7 @@ export default function HomePage() {
                       <CheckCircle size={13} style={{ color: '#34d399' }} />
                     </div>
                     <div>
-                      <div className="text-[8px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(52,211,153,0.6)' }}>Your Site</div>
+                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(52,211,153,0.6)' }}>Your Site</div>
                       <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>Real <span style={{ color: '#34d399' }}>Lighthouse</span> data</div>
                     </div>
                   </div>
@@ -1994,7 +1956,7 @@ export default function HomePage() {
             transition={{ duration: 0.5, delay: 0.65, ease: 'easeOut' as const }}
             className="mb-8"
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
               23 verified sources — cross-checked every scan
             </p>
             
@@ -2052,7 +2014,7 @@ export default function HomePage() {
                   icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#e879f9" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
               ].map((src) => (
                 <div key={src.label}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                   style={{ background: src.bg, border: `1px solid ${src.border}`, color: src.color }}>
                   {src.icon}
                   {src.label}
@@ -2504,7 +2466,7 @@ export default function HomePage() {
                 <span className="text-sm font-black" style={{ color: '#f1f5f9' }}>
                   Real Lighthouse data. AI-ranked fixes.
                 </span>
-                <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                <span className="text-xs" style={{ color: 'rgba(148,163,184,0.5)' }}>
                   Free · real Lighthouse data · AI fix plan · 30s to a few min · no card · no signup
                 </span>
               </div>
