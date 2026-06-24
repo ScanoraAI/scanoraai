@@ -2416,7 +2416,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               borderColor: 'rgba(245,158,11,0.25)',
               background: 'linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.04) 100%)',
             }}>
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3 overflow-hidden">
               <div className="flex-shrink-0 mt-0.5"
                 style={{
                   width: 18, height: 18, borderRadius: 999,
@@ -2427,17 +2427,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold" style={{ color: '#fbbf24' }}>
-                  Performance scores estimated — re-run for full Lighthouse data
+                  Performance scores estimated — re-run for full data
                 </p>
-                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1' }}>
-                  This audit used structural analysis (SEO tags, security headers, response time, robots.txt, sitemap). Core Web Vitals (LCP, CLS, TBT) require Google&apos;s PageSpeed servers which were briefly unavailable. <strong style={{ color: '#fbbf24' }}>Re-run the audit in a
-                    minute or two</strong> to get full Lighthouse scores, or{' '}
+                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1', wordBreak: 'break-word' }}>
+                  Core Web Vitals require Google&apos;s PageSpeed servers which were briefly unavailable. <strong style={{ color: '#fbbf24' }}>Re-run the audit</strong> to get full Lighthouse scores, or{' '}
                   <a
                     href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(result.url)}`}
                     target="_blank" rel="noopener noreferrer"
                     className="underline font-medium"
                     style={{ color: '#fbbf24' }}>
-                    check directly on PageSpeed Insights
+                    check PageSpeed Insights
                   </a>.
                 </p>
               </div>
@@ -2458,7 +2457,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               borderColor: 'rgba(99,102,241,0.2)',
               background: 'linear-gradient(90deg, rgba(99,102,241,0.07) 0%, rgba(99,102,241,0.02) 100%)',
             }}>
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3 overflow-hidden">
               <div className="flex-shrink-0 mt-0.5"
                 style={{
                   width: 18, height: 18, borderRadius: 999,
@@ -2469,10 +2468,10 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold" style={{ color: '#a5b4fc' }}>
-                  Lab data only — no real-user (CrUX) data available for this site
+                  Lab data only — no real-user (CrUX) data available
                 </p>
-                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#94a3b8' }}>
-                  Google's Chrome User Experience Report (CrUX) requires a minimum traffic threshold (~1,000 monthly Chrome visits) to publish field data. This site doesn't yet meet that threshold, so Core Web Vitals scores here reflect a <strong style={{ color: '#e2e8f0' }}>controlled Lighthouse lab simulation</strong>, not real user experience. Lab scores can be significantly more optimistic than what actual visitors experience on varied devices and networks.
+                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#94a3b8', wordBreak: 'break-word' }}>
+                  CrUX requires ~1,000 monthly Chrome visits. Scores here reflect a <strong style={{ color: '#e2e8f0' }}>controlled lab simulation</strong>, not real-user experience.
                 </p>
               </div>
             </div>
@@ -2480,12 +2479,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         )}
 
         {/* ── Scan timestamp + transparency banner ── */}
-        <div className="border-b px-4 py-2.5"
+        <div className="border-b px-4 py-2"
           style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(6,8,18,0.95)' }}>
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-2 gap-x-4">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4 overflow-hidden">
             {/* Left: timestamp + location */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Clock size={10} style={{ color: '#6366F1' }} />
                 <span className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>
                   Scanned on{' '}
@@ -2502,32 +2501,32 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 </span>
               </div>
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <CheckCircle2 size={10} style={{ color: '#10b981' }} />
-                <span className="text-[11px]" style={{ color: '#94a3b8' }}>Fresh scan — no cache used</span>
+                <span className="text-[11px]" style={{ color: '#94a3b8' }}>Fresh scan</span>
               </div>
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Globe size={10} style={{ color: '#818cf8' }} />
                 <span className="text-[11px]" style={{ color: '#94a3b8' }}>
-                  Scanned from <span style={{ color: '#e2e8f0' }}>{serverLocation}</span>
+                  From <span style={{ color: '#e2e8f0' }}>{serverLocation}</span>
                 </span>
               </div>
             </div>
-            {/* Right: disclaimer + fingerprint + raw JSON link */}
-            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap">
-              <div className="flex items-center gap-1.5">
+            {/* Right: fingerprint + links */}
+            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap min-w-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Info size={10} style={{ color: '#f59e0b' }} />
                 <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Lighthouse + 23 verified sources (PSI · axe-core · Mozilla Observatory · SSL Labs · Safe Browsing · W3C · Carbon · Wappalyzer · DNS health · Wayback · content-SEO · schema · robots/sitemap · image audit · link graph · CDN detection · cookie security · broken links · exposed files · mixed content)
+                  Lighthouse + 23 sources
                 </span>
               </div>
               {result.auditFingerprint && (
                 <>
                   <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-                  <div className="flex items-center gap-1.5" title="Tamper-evident SHA-256 fingerprint of this audit. Reproducible from URL + scores + timestamp.">
-                    <Lock size={10} style={{ color: '#10b981' }} />
-                    <span className="text-[10px] font-mono" style={{ color: '#6ee7b7' }}>
+                  <div className="flex items-center gap-1.5 min-w-0" title="Tamper-evident SHA-256 fingerprint of this audit.">
+                    <Lock size={10} className="flex-shrink-0" style={{ color: '#10b981' }} />
+                    <span className="text-[10px] font-mono truncate max-w-[120px]" style={{ color: '#6ee7b7' }}>
                       {result.auditFingerprint}
                     </span>
                   </div>
@@ -2540,35 +2539,31 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     href={`/api/audit/${encodeURIComponent(jobId)}/raw`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-[11px] hover:underline"
+                    className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0"
                     style={{ color: '#818cf8' }}
                   >
                     <Code2 size={10} />
-                    View raw Lighthouse JSON
+                    Raw JSON
                   </a>
                 </>
               )}
-              {/* Persistent share link.
-                  result.auditId is set by the engine after the audit is saved
-                  to the audit_results table (see server/api/audit/POST.ts).
-                  When present, this link survives the 10-min in-memory TTL
-                  and works for 90 days for free scans / indefinitely for paid. */}
+              {/* Persistent share link */}
               {result.auditId && (
                 <>
                   <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
                   <a
                     href={`/report/${encodeURIComponent(result.auditId)}`}
-                    className="flex items-center gap-1 text-[11px] hover:underline"
+                    className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0"
                     style={{ color: '#10b981' }}
                     title="Permanent shareable link to this audit. Saved for 90 days."
                   >
                     <Globe size={10} />
-                    Share link: /report/{result.auditId.slice(0, 8)}…
+                    Share link
                   </a>
                 </>
               )}
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <a href="/methodology" className="flex items-center gap-1 text-[11px] hover:underline" style={{ color: '#94a3b8' }}>
+              <a href="/methodology" className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0" style={{ color: '#94a3b8' }}>
                 <BookOpen size={10} />
                 Methodology
               </a>
