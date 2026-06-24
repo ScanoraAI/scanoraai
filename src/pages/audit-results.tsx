@@ -1564,6 +1564,15 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   const location = useLocation();
   const navigate = useNavigate();
   const isMobile = useMobile();
+
+  // Ensure we start at the top of the page on navigation.
+  // React Router's ScrollRestoration doesn't always handle fresh client-side
+  // navigations instantly before paint, causing the sticky header to overlap
+  // content if the user was scrolled down on the previous page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   // Persistent report takes precedence over location.state. This lets a saved
   // audit (loaded from /api/report/:id) render with all the same UI as a fresh
   // audit, without duplicating the report-rendering code.
