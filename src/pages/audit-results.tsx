@@ -2383,7 +2383,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         {/* ── Engine metadata bar ── */}
         <div className="border-b px-4 py-2"
           style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1">
             {[
               { icon: Activity, text: `Engine v${result.metadata.engineVersion}` },
               { icon: FileSearch, text: `${result.metadata.signalsAnalyzed} checks` },
@@ -2424,7 +2424,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               borderColor: 'rgba(245,158,11,0.25)',
               background: 'linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.04) 100%)',
             }}>
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3 overflow-hidden">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5"
                 style={{
                   width: 18, height: 18, borderRadius: 999,
@@ -2465,7 +2465,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               borderColor: 'rgba(99,102,241,0.2)',
               background: 'linear-gradient(90deg, rgba(99,102,241,0.07) 0%, rgba(99,102,241,0.02) 100%)',
             }}>
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3 overflow-hidden">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5"
                 style={{
                   width: 18, height: 18, borderRadius: 999,
@@ -2489,7 +2489,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         {/* ── Scan timestamp + transparency banner ── */}
         <div className="border-b px-4 py-2"
           style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(6,8,18,0.95)' }}>
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4 overflow-hidden">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4">
             {/* Left: timestamp + location */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-shrink-0">
