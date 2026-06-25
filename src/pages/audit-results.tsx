@@ -1555,10 +1555,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     ?? polledResult?.result
     ?? location.state?.result
     ?? null;
-  const scannedAt: string | null = persistentReport
-    ? (persistentReport.scannedAt ?? null)
-    : (polledResult?.scannedAt ?? location.state?.scannedAt ?? null);
-  const serverLocation: string = polledResult?.serverLocation
+  const scannedAt: string | null = result?.scannedAt
+    ?? polledResult?.scannedAt
+    ?? location.state?.scannedAt
+    ?? null;
+  const serverLocation: string = result?.scanLocation
+    ?? polledResult?.serverLocation
     ?? location.state?.serverLocation
     ?? 'Unknown location';
   // jobId only exists for fresh audits (in-memory). For persistent reports we
@@ -2196,7 +2198,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap min-w-0">
               <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
               aria-label="Re-audit this site"
               className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"

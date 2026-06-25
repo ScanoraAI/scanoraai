@@ -14,6 +14,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, X, Minus, Zap, ArrowRight } from 'lucide-react';
+import { siteClaims } from '@/lib/site-claims';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type CellValue = 'yes' | 'no' | 'partial' | string;
@@ -147,7 +148,7 @@ const ROWS: Row[] = [
   {
     feature: 'Score improvement guarantee',
     category: 'Guarantee',
-    scanora: '+30 pts or free redo',
+    scanora: `+${siteClaims.guarantee.scoreImprovementPoints} pts or ${siteClaims.guarantee.refundCondition}`,
     generic: 'no',
     semrush: 'no',
     screaming: 'no',
@@ -162,6 +163,7 @@ function Cell({ value, col }: { value: CellValue; col: 'scanora' | 'generic' | '
   if (value === 'yes') {
     return (
       <div className="flex items-center justify-center">
+        <span className="sr-only">Included</span>
         <div className="w-7 h-7 rounded-xl flex items-center justify-center"
           style={{
             background: col === 'scanora' ? 'rgba(99,102,241,0.15)' : 'rgba(16,185,129,0.1)',
@@ -176,6 +178,7 @@ function Cell({ value, col }: { value: CellValue; col: 'scanora' | 'generic' | '
   if (value === 'no') {
     return (
       <div className="flex items-center justify-center">
+        <span className="sr-only">Not available</span>
         <div className="w-7 h-7 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(248,113,113,0.08)', border: '1.5px solid rgba(248,113,113,0.2)' }}>
           <X size={13} style={{ color: '#f87171' }} />
@@ -186,6 +189,7 @@ function Cell({ value, col }: { value: CellValue; col: 'scanora' | 'generic' | '
   if (value === 'partial') {
     return (
       <div className="flex items-center justify-center">
+        <span className="sr-only">Partial</span>
         <div className="w-7 h-7 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(245,158,11,0.08)', border: '1.5px solid rgba(245,158,11,0.2)' }}>
           <Minus size={13} style={{ color: '#f59e0b' }} />
@@ -219,7 +223,11 @@ export default function ComparisonTable({ onAuditClick }: ComparisonTableProps) 
     <section
       id="comparison"
       className="section-offscreen py-24 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #060818 0%, #04060f 100%)' }}
+      style={{ 
+        background: 'linear-gradient(180deg, #060818 0%, #04060f 100%)',
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 1200px'
+      }}
     >
       {/* Background atmosphere */}
       <div className="absolute inset-0 pointer-events-none">

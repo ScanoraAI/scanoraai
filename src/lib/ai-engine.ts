@@ -100,6 +100,8 @@ export interface AuditReport {
     performance: 'A' | 'B' | 'C' | 'D' | 'F';
   };
   signals: AuditSignal[];
+  /** The geographical location where this scan was executed. */
+  scanLocation?: string | null;
   /** Whether real Lighthouse data was used for this report */
   lighthouseAvailable?: boolean;
   /**

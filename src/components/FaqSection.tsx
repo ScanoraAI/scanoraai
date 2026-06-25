@@ -86,7 +86,7 @@ export default function FaqSection({ faqRef, fadeUp, stagger }: FaqSectionProps)
   }
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="py-14 px-4 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #010208 0%, #020410 50%, #03040c 100%)' }}>
+    <section id="faq" aria-labelledby="faq-heading" className="py-14 px-4 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #010208 0%, #020410 50%, #03040c 100%)', contentVisibility: 'auto', containIntrinsicSize: 'auto 1500px' }}>
 
       {/* Neon top divider — full spectrum */}
       <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
@@ -175,7 +175,7 @@ export default function FaqSection({ faqRef, fadeUp, stagger }: FaqSectionProps)
                     className="w-full flex items-center gap-3 px-5 text-left relative"
                     style={{ paddingTop: '1.25rem', paddingBottom: '1.25rem' }}
                     aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${i}`}
+                    aria-controls={isOpen ? `faq-answer-${i}` : undefined}
                   >
                     {/* Number badge */}
                     <span

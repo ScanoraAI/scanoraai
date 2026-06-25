@@ -13,6 +13,7 @@ import { useDashboardStore } from '@/lib/dashboard-store';
 import { useMobile } from '@/lib/use-mobile';
 import { trackPageView, trackAuditStart, trackCTAClick } from '@/lib/analytics';
 import { useABTest } from '@/lib/use-ab-test';
+import { siteClaims } from '@/lib/site-claims';
 // ─── Sub-components extracted to reduce parse budget ─────────────────────────
 import {
   AuditPreviewPanel,
@@ -580,7 +581,7 @@ export default function HomePage() {
     <>
       <Helmet>
         <title>ScanoraAI — Fix Your Website in Seconds with AI</title>
-        <meta name="description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~30 seconds, complex sites up to 5 minutes. SEO, performance, accessibility, UX. No signup, no credit card." />
+        <meta name="description" content={`Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~${siteClaims.speed.auditDeliveryTime}, complex sites up to 5 minutes. SEO, performance, accessibility, UX. No signup, no credit card.`} />
         {/* Robots directive intentionally omitted — RootLayout emits a
             host-aware robots tag (index,follow on prod, noindex on staging).
             Hardcoding `index,follow` here would override the layout's
@@ -613,7 +614,7 @@ export default function HomePage() {
           "@context": "https://schema.org",
           "@type": "HowTo",
           "name": "How to audit your website with ScanoraAI",
-          "description": "Get a free AI-powered website audit using Google PageSpeed Insights and CrUX field data. Core Web Vitals and page experience can influence search performance — Lighthouse scores themselves are diagnostic, not direct ranking signals. Simple sites complete in ~30 seconds; complex or large sites may take up to 5 minutes.",
+          "description": `Get a free AI-powered website audit using Google PageSpeed Insights and CrUX field data. Core Web Vitals and page experience can influence search performance — Lighthouse scores themselves are diagnostic, not direct ranking signals. Simple sites complete in ~${siteClaims.speed.auditDeliveryTime}; complex or large sites may take up to 5 minutes.`,
           "totalTime": "PT5M",
           "estimatedCost": { "@type": "MonetaryAmount", "currency": "USD", "value": "0" },
           "step": [
@@ -628,7 +629,7 @@ export default function HomePage() {
               "@type": "HowToStep",
               "position": 2,
               "name": "Engine runs the scan",
-              "text": "Scanora fires 5 independent PageSpeed Insights audits per device and takes the median, runs a live HTTP probe for security headers and DOM signals, and pulls CrUX field data when available — measuring SEO, performance, Core Web Vitals, accessibility, and UX. Simple sites complete in ~30 seconds; large or complex sites may take up to 5 minutes."
+              "text": `Scanora fires 5 independent PageSpeed Insights audits per device and takes the median, runs a live HTTP probe for security headers and DOM signals, and pulls CrUX field data when available — measuring SEO, performance, Core Web Vitals, accessibility, and UX. Simple sites complete in ~${siteClaims.speed.auditDeliveryTime}; large or complex sites may take up to 5 minutes.`
             },
             {
               "@type": "HowToStep",
@@ -645,7 +646,7 @@ export default function HomePage() {
           "@type": "WebApplication",
           "name": "ScanoraAI",
           "url": "https://scanoraai.com/",
-          "description": "Free AI-powered website audit. Analyze SEO, performance, Core Web Vitals, and UX. Simple sites in ~30 seconds, complex sites up to 5 minutes. Get a prioritized fix list. Managed rebuild service available.",
+          "description": `Free AI-powered website audit. Analyze SEO, performance, Core Web Vitals, and UX. Simple sites in ~${siteClaims.speed.auditDeliveryTime}, complex sites up to 5 minutes. Get a prioritized fix list. Managed rebuild service available.`,
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "Web",
           "browserRequirements": "Requires JavaScript",
@@ -697,7 +698,7 @@ export default function HomePage() {
             {
               "@type": "Question",
               "name": "How long does the audit take?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Most audits complete in 30 seconds to 5 minutes. Simple, lightweight sites are typically done in under a minute. Large, complex sites — like enterprise homepages or JavaScript-heavy SPAs — can take up to 5 minutes because we run 5 independent PageSpeed Insights audits per device, take the median, and pull CrUX field data from real Chrome users when Google has it. You'll see live progress the whole time." }
+              "acceptedAnswer": { "@type": "Answer", "text": `Most audits complete in ${siteClaims.speed.auditDeliveryTime} to 5 minutes. Simple, lightweight sites are typically done in under a minute. Large, complex sites — like enterprise homepages or JavaScript-heavy SPAs — can take up to 5 minutes because we run 5 independent PageSpeed Insights audits per device, take the median, and pull CrUX field data from real Chrome users when Google has it. You'll see live progress the whole time.` }
             },
             {
               "@type": "Question",
@@ -923,7 +924,7 @@ export default function HomePage() {
             style={{ color: 'rgba(148,163,184,0.88)' }}>
               Paste any URL. Get a{' '}
               <span style={{ color: '#e2e8f0', fontWeight: 700 }}>real Google Lighthouse audit + AI-ranked fix list</span>
-              {' '}in ~30 seconds for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
+              {' '}in ~{siteClaims.speed.auditDeliveryTime} for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
             </p>
 
             {/* Inline social proof — honest, specific, falsifiable */}
@@ -1382,7 +1383,7 @@ export default function HomePage() {
                   style={{ fontSize: '1.12rem', color: 'rgba(148,163,184,0.82)', maxWidth: 500, lineHeight: 1.7 }}>
                   Paste any URL. Get a{' '}
                   <strong style={{ color: '#e2e8f0', fontWeight: 600 }}>real Google Lighthouse audit + AI-ranked fix list</strong>
-                  {' '}in ~30 seconds for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
+                  {' '}in ~{siteClaims.speed.auditDeliveryTime} for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
                 </p>
               </motion.div>
 

@@ -95,6 +95,14 @@ export async function render(url: string, host: string | null = null): Promise<R
     </StrictMode>
   );
 
+  // In React 19, renderToString on a fragment hoists <title> and <meta> tags to the 
+  // beginning of the resulting HTML string. We must strip them from the app HTML 
+  // because @dr.pogodin/react-helmet already captures them perfectly for <!--app-head-->.
+  const cleanedHtml = html.replace(
+    /^(?:<title[^>]*>.*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>.*?<\/script>|<style[^>]*>.*?<\/style>)+/i,
+    ''
+  );
+
   const h = helmetContext.helmet;
   const head = h
     ? [
@@ -107,5 +115,5 @@ export async function render(url: string, host: string | null = null): Promise<R
         .join('\n')
     : '';
 
-  return { html, head, status: context.statusCode ?? 200 };
+  return { html: cleanedHtml, head, status: context.statusCode ?? 200 };
 }

@@ -49,7 +49,7 @@ export async function runSinglePageAudit(url: string): Promise<AuditReport> {
  * callers (e.g. the multi-page site-audit runner) can use the homepage's
  * internal-link map and sitemap.xml for page discovery.
  */
-export async function runSinglePageAuditWithProbe(url: string): Promise<{
+export async function runSinglePageAuditWithProbe(url: string, sessionContext?: { userId?: string | null; isPaid?: boolean }): Promise<{
   report: AuditReport;
   topInternalPaths: Array<{ path: string; count: number }> | undefined;
   sitemapXml: string | null;
@@ -257,12 +257,12 @@ export async function runSinglePageAuditWithProbe(url: string): Promise<{
     void saveAudit({
       id: auditId,
       url,
-      userId: null,
+      userId: sessionContext?.userId ?? null,
       report,
       rawPsiResponse: lh?.rawPsiResponse ?? null,
       overallScore: report.scores.overall,
       scannedAt: report.scannedAt ?? new Date().toISOString(),
-      isPaid: false,
+      isPaid: sessionContext?.isPaid === true,
     }).catch(() => { /* non-fatal */ });
   } catch { /* non-fatal */ }
 

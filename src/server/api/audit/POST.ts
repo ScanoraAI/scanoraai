@@ -1390,6 +1390,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     // an earlier deployment region that hadn't been valid for a long
     // time.
     job.serverLocation = await getServerLocation();
+    report.scanLocation = job.serverLocation;
     job.rawLighthouseJson = lh?.rawPsiResponse ?? null;
 
     // ─── Persist audit for shareable /report/:id links ─────────────────────

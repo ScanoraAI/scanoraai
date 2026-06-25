@@ -6,6 +6,7 @@
  */
 import { motion } from 'motion/react';
 import { CheckCircle2, Shield, Zap, ArrowRight, Star } from 'lucide-react';
+import { siteClaims } from '@/lib/site-claims';
 
 interface PricingSnapshotSectionProps {
   onAuditClick: () => void;
@@ -273,7 +274,7 @@ export default function PricingSnapshotSection({
                 { text: 'SEO, speed & accessibility fixed — all CMS/tech stacks', highlight: true },
                 { text: 'Delivered in days, not weeks', highlight: false },
                 { text: 'Dedicated project manager', highlight: false },
-                { text: '+30pt Lighthouse score lift guaranteed (Managed Rebuild Plans Only)', highlight: false },
+                { text: `+${siteClaims.guarantee.scoreImprovementPoints}pt Lighthouse score lift guaranteed (Managed Rebuild Plans Only)`, highlight: false },
               ].map((f) => (
                 <li
                   key={f.text}

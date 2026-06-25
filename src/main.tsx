@@ -4,6 +4,7 @@ import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { SSRHostProvider } from './lib/ssr-host-context';
+import '@fontsource-variable/inter';
 import './styles/globals.css';
 
 if (import.meta.env.MODE === 'development') {

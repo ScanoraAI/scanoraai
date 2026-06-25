@@ -27,7 +27,7 @@ export default function BeforeAfterSection() {
 
   return (
     <section id="before-after" className="section-offscreen py-14 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #020308 0%, #060a18 100%)', scrollMarginTop: '96px' }}>
+      style={{ background: 'linear-gradient(180deg, #020308 0%, #060a18 100%)', scrollMarginTop: '96px', contentVisibility: 'auto', containIntrinsicSize: 'auto 1000px' }}>
       <div className="neon-divider absolute top-0 left-0 right-0 pointer-events-none" />
       <div className="absolute inset-0 pointer-events-none">
         <div style={{ position: 'absolute', top: '20%', left: '15%', width: 500, height: 400, background: 'radial-gradient(ellipse, rgba(0,229,255,0.07) 0%, transparent 70%)', filter: 'blur(60px)', borderRadius: '50%' }} />

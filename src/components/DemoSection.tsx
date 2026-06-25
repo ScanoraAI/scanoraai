@@ -352,7 +352,7 @@ export default function DemoSection() {
       id="demo"
       aria-labelledby="demo-heading"
       className="relative py-14 overflow-hidden"
-      style={{ background: 'rgba(2,3,12,0.99)' }}
+      style={{ background: 'rgba(2,3,12,0.99)', contentVisibility: 'auto', containIntrinsicSize: 'auto 1000px' }}
     >
       {/* Background grid */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
@@ -407,7 +407,7 @@ export default function DemoSection() {
               key={t.id}
               role="tab"
               aria-selected={activeTab === i}
-              aria-controls={`demo-panel-${t.id}`}
+              aria-controls={activeTab === i ? `demo-panel-${t.id}` : undefined}
               onClick={() => handleTabClick(i)}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200"
               style={{

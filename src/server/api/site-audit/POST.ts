@@ -68,6 +68,8 @@ export interface SiteAuditJob {
   error?: string;
   startedAt: string;
   completedAt?: string;
+  userId?: string | null;
+  isPaid?: boolean;
 }
 
 // ─── In-memory job store ──────────────────────────────────────────────────────
@@ -141,7 +143,7 @@ async function runSiteAudit(job: SiteAuditJob): Promise<void> {
     // so the aggregator can detect orphans / dead-ends across the crawl.
     const perPageLinks: Array<{ url: string; outboundPaths: Array<{ path: string; count: number }> }> = [];
     try {
-      const homepage = await runSinglePageAuditWithProbe(job.rootUrl);
+      const homepage = await runSinglePageAuditWithProbe(job.rootUrl, { userId: job.userId, isPaid: job.isPaid });
       homepageReport = homepage.report;
       homepageTopInternalPaths = homepage.topInternalPaths;
       homepageSitemapXml = homepage.sitemapXml;
@@ -191,7 +193,7 @@ async function runSiteAudit(job: SiteAuditJob): Promise<void> {
       await sleep(POLITENESS_DELAY_MS);
 
       try {
-        const pageResult = await runSinglePageAuditWithProbe(url);
+        const pageResult = await runSinglePageAuditWithProbe(url, { userId: job.userId, isPaid: job.isPaid });
         const pageReport = pageResult.report;
         logEntry.status = 'done';
         logEntry.score = pageReport.scores.overall;
@@ -298,6 +300,21 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
+  let siteAuditUserId: string | null = null;
+  let siteAuditIsPaid = false;
+  try {
+    const { getCurrentUser } = await import('../../user-session.js');
+    const sessionUser = await getCurrentUser(req);
+    if (sessionUser?.userId) {
+      siteAuditUserId = sessionUser.userId;
+      const { db } = await import('../../db/client.js');
+      const { orders } = await import('../../db/schema.js');
+      const { eq } = await import('drizzle-orm');
+      const orderRows = await db!.select({ id: orders.id }).from(orders).where(eq(orders.userId, sessionUser.userId)).limit(1);
+      siteAuditIsPaid = orderRows.length > 0;
+    }
+  } catch { /* proceed anonymously */ }
+
   const jobId = generateJobId();
   const job: SiteAuditJob = {
     id: jobId,
@@ -307,6 +324,8 @@ export default async function handler(req: Request, res: Response): Promise<void
     pagesTotal: 1, // will be updated after discovery
     pageLog: [{ url: normalized, status: 'pending' }],
     startedAt: new Date().toISOString(),
+    userId: siteAuditUserId,
+    isPaid: siteAuditIsPaid,
   };
   _jobs.set(jobId, job);
 

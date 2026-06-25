@@ -315,12 +315,12 @@ export default function Footer() {
                 >{label}</Link>
               ))}
               <div className="pt-4 mt-1 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-                <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#334155' }}>Legal</p>
-                <Link to="/privacy" className="block text-xs py-1.5 w-fit" style={{ color: '#475569', transition: 'color 0.15s ease' }} {...linkHover}>Privacy Policy</Link>
-                <Link to="/terms" className="block text-xs py-1.5 w-fit" style={{ color: '#475569', transition: 'color 0.15s ease' }} {...linkHover}>Terms of Service</Link>
-                <Link to="/guarantee" className="block text-xs py-1.5 w-fit" style={{ color: '#475569', transition: 'color 0.15s ease' }} {...linkHover}>Guarantee</Link>
-                <Link to="/transparency" className="block text-xs py-1.5 w-fit" style={{ color: '#475569', transition: 'color 0.15s ease' }} {...linkHover}>Transparency</Link>
-                <Link to="/reliability" className="block text-xs py-1.5 w-fit" style={{ color: '#475569', transition: 'color 0.15s ease' }} {...linkHover}>Reliability</Link>
+                <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#94a3b8' }}>Legal</p>
+                <Link to="/privacy" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Privacy Policy</Link>
+                <Link to="/terms" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Terms of Service</Link>
+                <Link to="/guarantee" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Guarantee</Link>
+                <Link to="/transparency" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Transparency</Link>
+                <Link to="/reliability" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Reliability</Link>
               </div>
             </nav>
           </div>
@@ -329,7 +329,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-3"
           style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
-          <p className="text-xs" style={{ color: '#334155' }}>
+          <p className="text-xs" style={{ color: '#64748b' }}>
             © {currentYear} Scanora AI. All rights reserved.
           </p>
           <div className="flex items-center gap-4 flex-wrap justify-center">
@@ -338,12 +338,12 @@ export default function Footer() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.8)' }} />
               </span>
-              <p className="text-xs" style={{ color: '#475569' }}>AI engine · online · fast audits</p>
+              <p className="text-xs" style={{ color: '#94a3b8' }}>AI engine · online · fast audits</p>
             </div>
-            <span style={{ color: '#1e293b', fontSize: 10 }}>·</span>
-            <p className="text-xs" style={{ color: '#475569' }}>Smarter Audits. Faster Fixes.</p>
-            <span style={{ color: '#1e293b', fontSize: 10 }}>·</span>
-            <p className="text-xs" style={{ color: '#475569' }}>Powered by Scanora AI</p>
+            <span style={{ color: '#475569', fontSize: 10 }}>·</span>
+            <p className="text-xs" style={{ color: '#94a3b8' }}>Smarter Audits. Faster Fixes.</p>
+            <span style={{ color: '#475569', fontSize: 10 }}>·</span>
+            <p className="text-xs" style={{ color: '#94a3b8' }}>Powered by Scanora AI</p>
           </div>
         </div>
       </div>

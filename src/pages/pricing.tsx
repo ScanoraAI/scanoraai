@@ -228,7 +228,7 @@ export default function PricingPage() {
       }
       return;
     }
-    window.location.href = '/contact?reason=growth-partner';
+    window.open('https://calendly.com/admin-scanoraai/30min', '_blank');
   }
 
   return (

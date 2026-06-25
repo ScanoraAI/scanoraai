@@ -164,9 +164,31 @@ function PersistentReportLoader({ id }: { id: string }) {
   // the loaded report through a one-shot sessionStorage seed and a flag in
   // location state so the page reads from the seed instead of polling.
   // This keeps the heavy report-rendering logic in one place.
-  // The server returns a fully-shaped AuditReport in `report`; we cast at
-  // the boundary because ReportPayload uses an open shape for forward-compat.
-  return <AuditResultsPage persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />;
+  const domain = state.data.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const score = (state.data.report as any)?.scores?.performance as number | undefined;
+
+  const ogUrl = new URL('https://scanoraai.com/api/og');
+  ogUrl.searchParams.set('title', `Website Audit for ${domain}`);
+  ogUrl.searchParams.set('description', 'Full website audit report. Performance, SEO, and Accessibility scores.');
+  ogUrl.searchParams.set('url', domain);
+  if (score !== undefined) {
+    ogUrl.searchParams.set('score', String(score));
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>Audit Report for {domain} — ScanoraAI</title>
+        <meta property="og:title" content={`Website Audit for ${domain}`} />
+        <meta property="og:description" content="Full website audit report. Performance, SEO, and Accessibility scores." />
+        <meta property="og:image" content={ogUrl.toString()} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Helmet>
+      <AuditResultsPage persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
+    </>
+  );
 }
 
 // ─── Legacy share token (best-effort redirect) ───────────────────────────────
