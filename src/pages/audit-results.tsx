@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ElementType } from 'react';
+import "@/styles/print-report.css";
+import { useEffect, useLayoutEffect, useRef, useState, type ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useInView } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, AlertTriangle,
   Zap, Globe, Clock, Smartphone, TrendingUp,
@@ -10,8 +11,9 @@ import {
   FileSearch, Timer, Info, Wifi, WifiOff,
   ChevronDown, ChevronUp, Lightbulb, Target, Gauge, ListChecks,
   LayoutDashboard, Bug, BookOpen, CheckCircle, Download, Share2, MessageSquare,
-  Lock, Code2, Copy, Check, Shield, Mail } from
-'lucide-react';
+  Lock, Code2, Copy, Check, Shield, Mail
+} from
+  'lucide-react';
 import { lazy, Suspense } from 'react';
 import type { AuditReport, AuditSignal } from '@/lib/ai-engine';
 import { StackHealthSection } from '@/components/audit/StackHealthSection';
@@ -21,22 +23,22 @@ import { EvidenceLabel } from '@/components/EvidenceLabel';
 // ─── Lazy-loaded heavy sub-components ────────────────────────────────────────
 // These are code-split so they don't inflate the initial JS parse budget.
 // Each gets a minimal inline skeleton fallback — no layout shift.
-const UpgradeModal       = lazy(() => import('@/components/UpgradeModal'));
-const PrintableReport    = lazy(() => import('@/components/PrintableReport'));
-const ShareModal         = lazy(() => import('@/components/ShareModal'));
-const AuditChatSidebar   = lazy(() => import('@/components/chat/AuditChatSidebar'));
+const UpgradeModal = lazy(() => import('@/components/UpgradeModal'));
+const PrintableReport = lazy(() => import('@/components/PrintableReport'));
+const ShareModal = lazy(() => import('@/components/ShareModal'));
+const AuditChatSidebar = lazy(() => import('@/components/chat/AuditChatSidebar'));
 const ScoreStabilityPanel = lazy(() => import('@/components/report/ScoreStabilityPanel'));
-const FieldLabToggle     = lazy(() => import('@/components/report/FieldLabToggle'));
-const LcpElementCard     = lazy(() => import('@/components/report/LcpElementCard'));
+const FieldLabToggle = lazy(() => import('@/components/report/FieldLabToggle'));
+const LcpElementCard = lazy(() => import('@/components/report/LcpElementCard'));
 const ThirdPartyBreakdown = lazy(() => import('@/components/report/ThirdPartyBreakdown'));
-const SiteFactsCard      = lazy(() => import('@/components/report/SiteFactsCard'));
-const WhatWeCannotCheck  = lazy(() => import('@/components/report/WhatWeCannotCheck'));
+const SiteFactsCard = lazy(() => import('@/components/report/SiteFactsCard'));
+const WhatWeCannotCheck = lazy(() => import('@/components/report/WhatWeCannotCheck'));
 const HistoryDeltaBanner = lazy(() => import('@/components/report/HistoryDeltaBanner'));
-const ScoreSparkline     = lazy(() => import('@/components/report/ScoreSparkline'));
-const PageWeightDonut    = lazy(() => import('@/components/report/PageWeightDonut'));
-const LayoutIssuesPanel  = lazy(() => import('@/components/report/LayoutIssuesPanel'));
+const ScoreSparkline = lazy(() => import('@/components/report/ScoreSparkline'));
+const PageWeightDonut = lazy(() => import('@/components/report/PageWeightDonut'));
+const LayoutIssuesPanel = lazy(() => import('@/components/report/LayoutIssuesPanel'));
 const ThirdPartySourcesPanel = lazy(() => import('@/components/ThirdPartySourcesPanel'));
-const WhatChangedBanner  = lazy(() => import('@/components/report/WhatChangedBanner'));
+const WhatChangedBanner = lazy(() => import('@/components/report/WhatChangedBanner'));
 const CompetitorBenchmarkPanel = lazy(() => import('@/components/report/CompetitorBenchmarkPanel'));
 const CwvHistoryChart = lazy(() => import('@/components/report/CwvHistoryChart'));
 const ScoreBadgePanel = lazy(() => import('@/components/report/ScoreBadgePanel'));
@@ -82,8 +84,8 @@ function useCountUp(target: number, inView: boolean, delay = 0, duration = 1.4) 
         const progress = Math.min(elapsed / (duration * 1000), 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         setCount(Math.round(eased * target));
-        if (progress < 1) rafRef.current = requestAnimationFrame(tick);else
-        setCount(target);
+        if (progress < 1) rafRef.current = requestAnimationFrame(tick); else
+          setCount(target);
       }
       rafRef.current = requestAnimationFrame(tick);
     }, delay + 400);
@@ -106,8 +108,8 @@ function useCountUp(target: number, inView: boolean, delay = 0, duration = 1.4) 
         const progress = Math.min(elapsed / (duration * 1000), 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         setCount(Math.round(eased * target));
-        if (progress < 1) rafRef.current = requestAnimationFrame(tick);else
-        setCount(target);
+        if (progress < 1) rafRef.current = requestAnimationFrame(tick); else
+          setCount(target);
       }
       rafRef.current = requestAnimationFrame(tick);
     }, delay);
@@ -120,7 +122,7 @@ function useCountUp(target: number, inView: boolean, delay = 0, duration = 1.4) 
 // ─── Score Gauge ──────────────────────────────────────────────────────────────
 function ScoreGauge({ label, score, color, inView, delay = 0, size = 'sm'
 
-}: {label: string;score: number;color: string;inView: boolean;delay?: number;size?: 'sm' | 'lg';}) {
+}: { label: string; score: number; color: string; inView: boolean; delay?: number; size?: 'sm' | 'lg'; }) {
   const [started, setStarted] = useState(false);
   useEffect(() => {
     // Always start after mount — don't rely solely on IntersectionObserver
@@ -150,7 +152,7 @@ function ScoreGauge({ label, score, color, inView, delay = 0, size = 'sm'
             strokeDashoffset={circumference - progress}
             strokeLinecap="round"
             style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1)', filter: `drop-shadow(0 0 8px ${color}80)` }} />
-          
+
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className={`font-bold ${isLg ? 'text-4xl' : 'text-xl'}`} style={{ fontFamily: 'monospace', color }}>{count}</span>
@@ -189,7 +191,7 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
 
   return (
     <div className="rounded-2xl border p-4 sm:p-5"
-    style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(13,15,26,0.6)' }}>
+      style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(13,15,26,0.6)' }}>
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
           <h3 className="text-sm font-bold" style={{ color: '#e2e8f0' }}>
@@ -222,7 +224,7 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
 
           return (
             <div key={key} className="rounded-lg border overflow-hidden"
-            style={{ borderColor: 'rgba(99,102,241,0.12)', background: 'rgba(99,102,241,0.02)' }}>
+              style={{ borderColor: 'rgba(99,102,241,0.12)', background: 'rgba(99,102,241,0.02)' }}>
               <button
                 type="button"
                 onClick={() => setOpenKey(isOpen ? null : key)}
@@ -263,10 +265,10 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
                     transition={{ duration: 0.18, ease: 'easeOut' }}
                     style={{ overflow: 'hidden' }}>
                     <div className="px-3 pb-3 pt-1 space-y-1.5 border-t"
-                    style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
+                      style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
                       {isUnverified && (
                         <div className="text-[11px] px-2.5 py-2 rounded-md"
-                        style={{ background: 'rgba(245,158,11,0.06)', color: '#fbbf24' }}>
+                          style={{ background: 'rgba(245,158,11,0.06)', color: '#fbbf24' }}>
                           No measurements available for this category — showing
                           neutral default. The score isn&apos;t derived from
                           deductions below.
@@ -281,12 +283,12 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
                       {drivers.map((sig) => (
                         <div key={sig.id} className="flex items-start gap-2 text-[11px] py-1.5">
                           <div className="flex-shrink-0 font-mono font-bold tabular-nums"
-                          style={{
-                            color: sig.severity === 'Critical' ? '#ef4444'
-                              : sig.severity === 'Medium' ? '#f59e0b'
-                              : '#818cf8',
-                            minWidth: 36,
-                          }}>
+                            style={{
+                              color: sig.severity === 'Critical' ? '#ef4444'
+                                : sig.severity === 'Medium' ? '#f59e0b'
+                                  : '#818cf8',
+                              minWidth: 36,
+                            }}>
                             −{sig.scoreDeduction}
                           </div>
                           <div className="flex-1 min-w-0">
@@ -295,7 +297,7 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
                             </p>
                             {sig.confidenceLabel === 'UNVERIFIED' && (
                               <span className="inline-block mt-0.5 text-[9px] px-1.5 py-0.5 rounded"
-                              style={{ background: 'rgba(245,158,11,0.1)', color: '#fbbf24' }}>
+                                style={{ background: 'rgba(245,158,11,0.1)', color: '#fbbf24' }}>
                                 UNVERIFIED
                               </span>
                             )}
@@ -304,9 +306,9 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
                       ))}
                       {!isUnverified && adjustment !== 0 && (
                         <div className="flex items-start gap-2 text-[11px] py-1.5 border-t pt-2"
-                        style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
+                          style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
                           <div className="flex-shrink-0 font-mono tabular-nums"
-                          style={{ color: '#64748b', minWidth: 36 }}>
+                            style={{ color: '#64748b', minWidth: 36 }}>
                             {adjustment > 0 ? '−' : '+'}{Math.abs(adjustment)}
                           </div>
                           <div className="flex-1 min-w-0">
@@ -332,7 +334,7 @@ function ScoreDriversPanel({ report }: { report: AuditReport }) {
 // ─── Severity helpers ─────────────────────────────────────────────────────────
 type Severity = 'Critical' | 'High' | 'Warning' | 'Medium' | 'Low' | 'Pass';
 
-function SeverityBadge({ level }: {level: Severity;}) {
+function SeverityBadge({ level }: { level: Severity; }) {
   // Defensive: production data has occasionally produced severity strings
   // outside the typed union (legacy rows, partial migrations). Fall back to
   // 'Low' styling rather than crashing the entire results page when that
@@ -351,7 +353,7 @@ function SeverityBadge({ level }: {level: Severity;}) {
   const displayLabel = level && level in STYLES_BY_LEVEL ? level : 'Low';
   return (
     <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap"
-    style={{ background: styles.bg, color: styles.color, borderColor: styles.border }}>
+      style={{ background: styles.bg, color: styles.color, borderColor: styles.border }}>
       <Icon size={10} />
       {displayLabel}
     </span>);
@@ -455,9 +457,9 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
         onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.02)'; }}
         onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = expanded ? 'rgba(255,255,255,0.015)' : 'transparent'; }}
       >
-        
+
         <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-        style={{ background: iconBg }}>
+          style={{ background: iconBg }}>
           <Icon size={14} style={{ color: iconColor }} />
         </div>
         <div className="flex-1 min-w-0">
@@ -469,41 +471,41 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
               <EvidenceLabel label={signal.evidenceLabel} />
             )}
             <span className="text-xs px-1.5 py-0.5 rounded font-medium"
-            style={{ background: 'rgba(255,255,255,0.05)', color: '#6b7280' }}>
+              style={{ background: 'rgba(255,255,255,0.05)', color: '#6b7280' }}>
               {categoryLabels[signal.category]}
             </span>
           </div>
           {/* Detail chip */}
           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md"
-          style={{ background: detailBg, border: `1px solid ${detailBorder}` }}>
+            style={{ background: detailBg, border: `1px solid ${detailBorder}` }}>
             <span className="text-xs font-mono" style={{ color: iconColor }}>{signal.detail}</span>
           </div>
           {/* Confidence badge */}
           {signal.confidence === 'verified' &&
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
-          title={signal.confidenceReason ?? 'Measured directly by Lighthouse / live HTTP probe'}
-          style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
+              title={signal.confidenceReason ?? 'Measured directly by Lighthouse / live HTTP probe'}
+              style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
               🟢 VERIFIED
             </span>
           }
           {signal.confidence === 'estimated' &&
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
-          title={signal.confidenceReason ?? 'Derived from structural analysis'}
-          style={{ background: 'rgba(99,102,241,0.08)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.18)' }}>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
+              title={signal.confidenceReason ?? 'Derived from structural analysis'}
+              style={{ background: 'rgba(99,102,241,0.08)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.18)' }}>
               🟡 ESTIMATED
             </span>
           }
           {signal.confidence === 'partial' &&
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
-          title={signal.confidenceReason ?? 'Requires human confirmation'}
-          style={{ background: 'rgba(234,179,8,0.08)', color: '#eab308', border: '1px solid rgba(234,179,8,0.18)' }}>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold"
+              title={signal.confidenceReason ?? 'Requires human confirmation'}
+              style={{ background: 'rgba(234,179,8,0.08)', color: '#eab308', border: '1px solid rgba(234,179,8,0.18)' }}>
               🔴 FLAGGED
             </span>
           }
           {signal.priorityScore != null &&
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
-          title="Priority score: (Impact×3 + (10-Effort)×2) / 5"
-          style={{ background: 'rgba(255,255,255,0.04)', color: '#475569', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
+              title="Priority score: (Impact×3 + (10-Effort)×2) / 5"
+              style={{ background: 'rgba(255,255,255,0.04)', color: '#475569', border: '1px solid rgba(255,255,255,0.07)' }}>
               P:{signal.priorityScore.toFixed(1)}
             </span>
           }
@@ -516,13 +518,13 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
       {/* Expanded body */}
       <AnimatePresence>
         {expanded &&
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="overflow-hidden">
-          
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="overflow-hidden">
+
             <div className="px-4 pb-4 pt-0 border-t" style={{ borderColor }}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
 
@@ -543,10 +545,10 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{whyItMatters}</p>
                   {seoImpact &&
-                <div className="mt-2 flex items-center gap-1.5">
+                    <div className="mt-2 flex items-center gap-1.5">
                       <span className="text-xs font-mono font-bold" style={{ color: seoImpact.color }}>{seoImpact.label}</span>
                     </div>
-                }
+                  }
                 </div>
 
                 {/* Fix suggestion */}
@@ -569,9 +571,9 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
 
               {/* Before/After code blocks */}
               {(signal.codeBefore || signal.codeAfter) &&
-            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
                   {signal.codeBefore &&
-              <div className="rounded-lg overflow-hidden" style={{ border: '1px solid rgba(239,68,68,0.2)' }}>
+                    <div className="rounded-lg overflow-hidden" style={{ border: '1px solid rgba(239,68,68,0.2)' }}>
                       <div className="px-3 py-1.5 text-[10px] font-semibold" style={{ background: 'rgba(239,68,68,0.08)', color: '#ef4444' }}>
                         ✗ Before
                       </div>
@@ -579,15 +581,15 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
                         {signal.codeBefore}
                       </pre>
                     </div>
-              }
+                  }
                   {signal.codeAfter &&
-              <div className="rounded-lg overflow-hidden relative" style={{ border: '1px solid rgba(34,197,94,0.2)' }}>
+                    <div className="rounded-lg overflow-hidden relative" style={{ border: '1px solid rgba(34,197,94,0.2)' }}>
                       <div className="px-3 py-1.5 text-[10px] font-semibold flex items-center justify-between" style={{ background: 'rgba(34,197,94,0.08)', color: '#22c55e' }}>
                         <span>✓ After</span>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigator.clipboard.writeText(signal.codeAfter ?? '').catch(() => {});
+                            navigator.clipboard.writeText(signal.codeAfter ?? '').catch(() => { });
                             setFixCopied(true);
                             setTimeout(() => setFixCopied(false), 1800);
                           }}
@@ -607,20 +609,20 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
                         {signal.codeAfter}
                       </pre>
                     </div>
-              }
+                  }
                 </div>
-            }
+              }
 
               {/* Source citation */}
               {signal.sourceUrl &&
-            <div className="mt-2 flex items-center gap-1.5">
+                <div className="mt-2 flex items-center gap-1.5">
                   <BookOpen size={10} style={{ color: '#475569' }} />
                   <a href={signal.sourceUrl} target="_blank" rel="noopener noreferrer"
-              className="text-[10px] hover:underline" style={{ color: '#475569' }}>
+                    className="text-[10px] hover:underline" style={{ color: '#475569' }}>
                     Source: {signal.sourceLabel ?? signal.sourceUrl}
                   </a>
                 </div>
-            }
+              }
 
               {/*
                 Verified-fix block — rendered when fix-library.ts has a
@@ -650,7 +652,7 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          navigator.clipboard.writeText(vf.code ?? '').catch(() => {});
+                          navigator.clipboard.writeText(vf.code ?? '').catch(() => { });
                           setFixCopied(true);
                           setTimeout(() => setFixCopied(false), 1800);
                         }}
@@ -689,45 +691,45 @@ function IssueCard({ signal, index, isMobile, fixed, onToggleFixed }: {
 
               {/* AI-suggested code snippet (for signals without a verified fix library entry) */}
               {!((signal as AuditSignal & { verifiedFix?: unknown }).verifiedFix) &&
-               (signal as AuditSignal & { aiExplanationStructured?: { codeSnippet?: string; codeLanguage?: string } }).aiExplanationStructured?.codeSnippet && (() => {
-                const snippet = (signal as AuditSignal & { aiExplanationStructured?: { codeSnippet?: string; codeLanguage?: string } }).aiExplanationStructured!;
-                return (
-                  <div className="mt-3 rounded-lg overflow-hidden" style={{ border: '1px solid rgba(99,102,241,0.2)' }}>
-                    <div className="px-3 py-1.5 flex items-center justify-between" style={{ background: 'rgba(99,102,241,0.08)' }}>
-                      <div className="flex items-center gap-1.5">
-                        <Code2 size={10} style={{ color: '#818cf8' }} />
-                        <span className="text-[10px] font-semibold" style={{ color: '#818cf8' }}>
-                          AI-suggested snippet
-                        </span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.2)' }}>
-                          unverified
-                        </span>
+                (signal as AuditSignal & { aiExplanationStructured?: { codeSnippet?: string; codeLanguage?: string } }).aiExplanationStructured?.codeSnippet && (() => {
+                  const snippet = (signal as AuditSignal & { aiExplanationStructured?: { codeSnippet?: string; codeLanguage?: string } }).aiExplanationStructured!;
+                  return (
+                    <div className="mt-3 rounded-lg overflow-hidden" style={{ border: '1px solid rgba(99,102,241,0.2)' }}>
+                      <div className="px-3 py-1.5 flex items-center justify-between" style={{ background: 'rgba(99,102,241,0.08)' }}>
+                        <div className="flex items-center gap-1.5">
+                          <Code2 size={10} style={{ color: '#818cf8' }} />
+                          <span className="text-[10px] font-semibold" style={{ color: '#818cf8' }}>
+                            AI-suggested snippet
+                          </span>
+                          <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.2)' }}>
+                            unverified
+                          </span>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigator.clipboard.writeText(snippet.codeSnippet ?? '').catch(() => { });
+                            setFixCopied(true);
+                            setTimeout(() => setFixCopied(false), 1800);
+                          }}
+                          className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors"
+                          style={{
+                            background: fixCopied ? 'rgba(99,102,241,0.18)' : 'rgba(255,255,255,0.06)',
+                            color: fixCopied ? '#818cf8' : '#94a3b8',
+                            border: '1px solid rgba(255,255,255,0.08)',
+                          }}
+                          aria-label="Copy AI snippet"
+                        >
+                          {fixCopied ? <Check size={9} /> : <Copy size={9} />}
+                          {fixCopied ? 'Copied' : 'Copy'}
+                        </button>
                       </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigator.clipboard.writeText(snippet.codeSnippet ?? '').catch(() => {});
-                          setFixCopied(true);
-                          setTimeout(() => setFixCopied(false), 1800);
-                        }}
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors"
-                        style={{
-                          background: fixCopied ? 'rgba(99,102,241,0.18)' : 'rgba(255,255,255,0.06)',
-                          color: fixCopied ? '#818cf8' : '#94a3b8',
-                          border: '1px solid rgba(255,255,255,0.08)',
-                        }}
-                        aria-label="Copy AI snippet"
-                      >
-                        {fixCopied ? <Check size={9} /> : <Copy size={9} />}
-                        {fixCopied ? 'Copied' : 'Copy'}
-                      </button>
+                      <pre className="px-3 py-2 text-[10px] overflow-x-auto" style={{ background: 'rgba(0,0,0,0.3)', color: '#94a3b8' }}>
+                        {snippet.codeSnippet}
+                      </pre>
                     </div>
-                    <pre className="px-3 py-2 text-[10px] overflow-x-auto" style={{ background: 'rgba(0,0,0,0.3)', color: '#94a3b8' }}>
-                      {snippet.codeSnippet}
-                    </pre>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
             </div>
           </motion.div>
         }
@@ -799,7 +801,7 @@ function deriveFix(id: string, title: string): string {
 }
 
 // ─── SEO/Performance impact label ────────────────────────────────────────────
-function deriveSeoImpact(category: string, severity: string): {label: string;color: string;} | null {
+function deriveSeoImpact(category: string, severity: string): { label: string; color: string; } | null {
   if (category === 'seo' && severity === 'Critical') return { label: '↑ High SEO impact', color: '#ef4444' };
   if (category === 'seo' && severity === 'Medium') return { label: '↑ Medium SEO impact', color: '#f59e0b' };
   if (category === 'performance' && severity === 'Critical') return { label: '↑ High performance impact', color: '#ef4444' };
@@ -811,27 +813,27 @@ function deriveSeoImpact(category: string, severity: string): {label: string;col
 // ─── Site Preview Mockup ──────────────────────────────────────────────────────
 function SitePreviewMockup({ url, score, reachable, pageTitle
 
-}: {url: string;score: number;reachable: boolean;pageTitle: string | null;}) {
+}: { url: string; score: number; reachable: boolean; pageTitle: string | null; }) {
   const displayUrl = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const color = scoreColor(score);
 
   return (
     <div className="rounded-2xl border overflow-hidden"
-    style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(255,255,255,0.015)' }}>
+      style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(255,255,255,0.015)' }}>
       {/* Browser chrome */}
       <div className="flex items-center gap-2 px-4 py-2.5 border-b"
-      style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.03)' }}>
+        style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.03)' }}>
         <div className="flex gap-1.5">
           {['#ef4444', '#f59e0b', '#10b981'].map((c) =>
-          <div key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c, opacity: 0.6 }} />
+            <div key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c, opacity: 0.6 }} />
           )}
         </div>
         <div className="flex-1 mx-2 px-3 py-1 rounded-md flex items-center gap-2"
-        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+          style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
           {reachable ?
-          <Wifi size={10} style={{ color: '#10b981', flexShrink: 0 }} /> :
+            <Wifi size={10} style={{ color: '#10b981', flexShrink: 0 }} /> :
 
-          <WifiOff size={10} style={{ color: '#ef4444', flexShrink: 0 }} />
+            <WifiOff size={10} style={{ color: '#ef4444', flexShrink: 0 }} />
           }
           <span className="text-xs font-mono text-muted-foreground truncate">{displayUrl}</span>
         </div>
@@ -847,7 +849,7 @@ function SitePreviewMockup({ url, score, reachable, pageTitle
       <div className="relative p-5" style={{ background: 'linear-gradient(180deg, rgba(13,15,26,0.8) 0%, rgba(8,10,20,0.9) 100%)' }}>
         {/* Score overlay badge */}
         <div className="absolute top-4 right-4 flex flex-col items-center px-3 py-2 rounded-xl border"
-        style={{ background: 'rgba(13,15,26,0.95)', borderColor: `${color}40`, backdropFilter: 'blur(8px)' }}>
+          style={{ background: 'rgba(13,15,26,0.95)', borderColor: `${color}40`, backdropFilter: 'blur(8px)' }}>
           <span className="text-2xl font-bold font-mono" style={{ color }}>{score}</span>
           <span className="text-xs text-muted-foreground">/100</span>
           <span className="text-xs font-semibold mt-0.5" style={{ color }}>{scoreLabel(score)}</span>
@@ -866,11 +868,11 @@ function SitePreviewMockup({ url, score, reachable, pageTitle
 
           {/* Hero */}
           <div className="rounded-xl p-5 mb-3"
-          style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(167,99,241,0.06))', border: '1px solid rgba(99,102,241,0.15)' }}>
+            style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(167,99,241,0.06))', border: '1px solid rgba(99,102,241,0.15)' }}>
             {pageTitle ?
-            <p className="text-xs font-semibold text-foreground mb-2 truncate">{pageTitle}</p> :
+              <p className="text-xs font-semibold text-foreground mb-2 truncate">{pageTitle}</p> :
 
-            <div className="w-3/4 h-3 rounded-full mb-2" style={{ background: 'rgba(255,255,255,0.25)' }} />
+              <div className="w-3/4 h-3 rounded-full mb-2" style={{ background: 'rgba(255,255,255,0.25)' }} />
             }
             <div className="w-full h-2 rounded-full mb-1.5" style={{ background: 'rgba(255,255,255,0.1)' }} />
             <div className="w-2/3 h-2 rounded-full mb-3" style={{ background: 'rgba(255,255,255,0.07)' }} />
@@ -883,7 +885,7 @@ function SitePreviewMockup({ url, score, reachable, pageTitle
           {/* Content grid */}
           <div className="grid grid-cols-3 gap-2">
             {[0, 1, 2].map((i) =>
-            <div key={i} className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div key={i} className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
                 <div className="w-6 h-6 rounded-md mb-2" style={{ background: 'rgba(99,102,241,0.25)' }} />
                 <div className="w-full h-1.5 rounded-full mb-1" style={{ background: 'rgba(255,255,255,0.12)' }} />
                 <div className="w-3/4 h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
@@ -897,7 +899,7 @@ function SitePreviewMockup({ url, score, reachable, pageTitle
 }
 
 // ─── Web Vitals Table ─────────────────────────────────────────────────────────
-function VitalsTable({ metrics, lighthouseAvailable }: {metrics: AuditReport['metrics']; lighthouseAvailable?: boolean;}) {
+function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['metrics']; lighthouseAvailable?: boolean; }) {
   // Honesty rule: if Lighthouse is unavailable, the LCP/FCP/TBT/CLS numbers
   // are heuristic placeholders, not measurements. Showing them as if they
   // were measured ("LCP: 4.2s") is the kind of thing that makes audit tools
@@ -906,88 +908,88 @@ function VitalsTable({ metrics, lighthouseAvailable }: {metrics: AuditReport['me
   // for the Core Web Vitals.
   const showVitals = lighthouseAvailable !== false;
   const vitals = showVitals ? [
-  {
-    name: 'Largest Contentful Paint',
-    abbr: 'LCP',
-    value: `${metrics.lcpSeconds}s`,
-    raw: parseFloat(metrics.lcpSeconds),
-    good: 2.5,
-    poor: 4.0,
-    unit: 's',
-    desc: 'Time until the largest visible content element is rendered. Measures perceived load speed.'
-  },
-  {
-    name: 'First Contentful Paint',
-    abbr: 'FCP',
-    value: `${metrics.fcpSeconds}s`,
-    raw: parseFloat(metrics.fcpSeconds),
-    good: 1.8,
-    poor: 3.0,
-    unit: 's',
-    desc: 'Time until the first text or image is painted. Affects how quickly users see content.'
-  },
-  {
-    name: 'Total Blocking Time',
-    abbr: 'TBT',
-    value: `${metrics.tbtMs}ms`,
-    raw: metrics.tbtMs,
-    good: 200,
-    poor: 600,
-    unit: 'ms',
-    desc: 'Total time the main thread was blocked, preventing user interaction. Affects responsiveness.'
-  },
-  {
-    name: 'Cumulative Layout Shift',
-    abbr: 'CLS',
-    value: metrics.clsScore,
-    raw: parseFloat(metrics.clsScore),
-    good: 0.1,
-    poor: 0.25,
-    unit: '',
-    desc: 'Measures unexpected layout shifts during page load. High values cause frustrating visual instability.'
-  },
-  {
-    name: 'Mobile Score',
-    abbr: 'Mobile',
-    value: `${metrics.mobileScore}/100`,
-    raw: metrics.mobileScore,
-    good: 80,
-    poor: 50,
-    unit: '',
-    desc: 'Overall mobile usability score. Affects rankings in mobile search results.',
-    higherIsBetter: true
-  },
-  {
-    name: 'Accessibility Score',
-    abbr: 'A11y',
-    value: `${metrics.accessibilityScore}/100`,
-    raw: metrics.accessibilityScore,
-    good: 80,
-    poor: 50,
-    unit: '',
-    desc: 'How accessible your site is to users with disabilities. Required for legal compliance in many regions.',
-    higherIsBetter: true
-  },
-  ...(metrics.pageSize != null ? [{
-    name: 'Page Size',
-    abbr: 'Size',
-    value: metrics.pageSize,
-    raw: parseFloat(metrics.pageSize),
-    good: 1.5,
-    poor: 3.0,
-    unit: 'MB',
-    desc: 'Total page weight. Larger pages take longer to load, especially on mobile connections.'
-  }] : []),
-  ...(metrics.requestCount != null ? [{
-    name: 'HTTP Requests',
-    abbr: 'Requests',
-    value: String(metrics.requestCount),
-    raw: metrics.requestCount,
-    good: 50,
-    poor: 100,
-    unit: '',
-    desc: 'Number of network requests made to load the page. More requests = more round trips = slower load.'
-  }] : [])] : [];
+    {
+      name: 'Largest Contentful Paint',
+      abbr: 'LCP',
+      value: `${metrics.lcpSeconds}s`,
+      raw: parseFloat(metrics.lcpSeconds),
+      good: 2.5,
+      poor: 4.0,
+      unit: 's',
+      desc: 'Time until the largest visible content element is rendered. Measures perceived load speed.'
+    },
+    {
+      name: 'First Contentful Paint',
+      abbr: 'FCP',
+      value: `${metrics.fcpSeconds}s`,
+      raw: parseFloat(metrics.fcpSeconds),
+      good: 1.8,
+      poor: 3.0,
+      unit: 's',
+      desc: 'Time until the first text or image is painted. Affects how quickly users see content.'
+    },
+    {
+      name: 'Total Blocking Time',
+      abbr: 'TBT',
+      value: `${metrics.tbtMs}ms`,
+      raw: metrics.tbtMs,
+      good: 200,
+      poor: 600,
+      unit: 'ms',
+      desc: 'Total time the main thread was blocked, preventing user interaction. Affects responsiveness.'
+    },
+    {
+      name: 'Cumulative Layout Shift',
+      abbr: 'CLS',
+      value: metrics.clsScore,
+      raw: parseFloat(metrics.clsScore),
+      good: 0.1,
+      poor: 0.25,
+      unit: '',
+      desc: 'Measures unexpected layout shifts during page load. High values cause frustrating visual instability.'
+    },
+    {
+      name: 'Mobile Score',
+      abbr: 'Mobile',
+      value: `${metrics.mobileScore}/100`,
+      raw: metrics.mobileScore,
+      good: 80,
+      poor: 50,
+      unit: '',
+      desc: 'Overall mobile usability score. Affects rankings in mobile search results.',
+      higherIsBetter: true
+    },
+    {
+      name: 'Accessibility Score',
+      abbr: 'A11y',
+      value: `${metrics.accessibilityScore}/100`,
+      raw: metrics.accessibilityScore,
+      good: 80,
+      poor: 50,
+      unit: '',
+      desc: 'How accessible your site is to users with disabilities. Required for legal compliance in many regions.',
+      higherIsBetter: true
+    },
+    ...(metrics.pageSize != null ? [{
+      name: 'Page Size',
+      abbr: 'Size',
+      value: metrics.pageSize,
+      raw: parseFloat(metrics.pageSize),
+      good: 1.5,
+      poor: 3.0,
+      unit: 'MB',
+      desc: 'Total page weight. Larger pages take longer to load, especially on mobile connections.'
+    }] : []),
+    ...(metrics.requestCount != null ? [{
+      name: 'HTTP Requests',
+      abbr: 'Requests',
+      value: String(metrics.requestCount),
+      raw: metrics.requestCount,
+      good: 50,
+      poor: 100,
+      unit: '',
+      desc: 'Number of network requests made to load the page. More requests = more round trips = slower load.'
+    }] : [])] : [];
 
 
   function getStatus(v: typeof vitals[0]) {
@@ -1010,9 +1012,9 @@ function VitalsTable({ metrics, lighthouseAvailable }: {metrics: AuditReport['me
 
   return (
     <div className="rounded-2xl border overflow-hidden"
-    style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(255,255,255,0.01)' }}>
+      style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(255,255,255,0.01)' }}>
       <div className="px-5 py-3 border-b flex items-center gap-2"
-      style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(99,102,241,0.04)' }}>
+        style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(99,102,241,0.04)' }}>
         <Gauge size={14} style={{ color: '#6366F1' }} />
         <span className="text-sm font-bold text-foreground">Web Vitals &amp; Performance Metrics</span>
         <span className="ml-auto text-xs text-muted-foreground">Core Web Vitals thresholds from Google</span>
@@ -1026,30 +1028,30 @@ function VitalsTable({ metrics, lighthouseAvailable }: {metrics: AuditReport['me
           <p>The structural signals below (SEO, accessibility, security headers, etc.) were evaluated directly and remain valid. Re-run the scan to retry Lighthouse, or run <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: '#818cf8' }}>PageSpeed Insights</a> directly for the verified numbers.</p>
         </div>
       ) : (
-      <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-        {vitals.map((v) => {
-          const status = getStatus(v);
-          const cfg = statusConfig[status];
-          return (
-            <div key={v.abbr} className="px-5 py-3.5 flex items-center gap-4 hover:bg-white/[0.015] transition-colors">
-              <div className="w-12 flex-shrink-0">
-                <span className="text-xs font-mono font-bold" style={{ color: '#818cf8' }}>{v.abbr}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-foreground mb-0.5">{v.name}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{v.desc}</p>
-              </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <span className="text-sm font-bold font-mono text-foreground">{v.value}</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full border"
-                style={{ background: cfg.bg, color: cfg.color, borderColor: cfg.border }}>
-                  {cfg.label}
-                </span>
-              </div>
-            </div>);
+        <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+          {vitals.map((v) => {
+            const status = getStatus(v);
+            const cfg = statusConfig[status];
+            return (
+              <div key={v.abbr} className="px-5 py-3.5 flex items-center gap-4 hover:bg-white/[0.015] transition-colors">
+                <div className="w-12 flex-shrink-0">
+                  <span className="text-xs font-mono font-bold" style={{ color: '#818cf8' }}>{v.abbr}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground mb-0.5">{v.name}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{v.desc}</p>
+                </div>
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <span className="text-sm font-bold font-mono text-foreground">{v.value}</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full border"
+                    style={{ background: cfg.bg, color: cfg.color, borderColor: cfg.border }}>
+                    {cfg.label}
+                  </span>
+                </div>
+              </div>);
 
-        })}
-      </div>
+          })}
+        </div>
       )}
     </div>);
 
@@ -1123,7 +1125,7 @@ function SecurityGradeCard({ grade }: { grade: NonNullable<AuditReport['security
 // ─── Category Score Card ──────────────────────────────────────────────────────
 function CategoryCard({ category, score, grade, driver, inView, delay
 
-}: {category: string;score: number;grade: string;driver: string;inView: boolean;delay: number;}) {
+}: { category: string; score: number; grade: string; driver: string; inView: boolean; delay: number; }) {
   const Icon = categoryIcons[category] ?? Info;
   const color = scoreColor(score);
   const gColor = gradeColor(grade);
@@ -1134,26 +1136,26 @@ function CategoryCard({ category, score, grade, driver, inView, delay
 
   return (
     <div className="rounded-xl border p-4 shine"
-    style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.12)' }}>
+      style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.12)' }}>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-          style={{ background: 'rgba(99,102,241,0.1)' }}>
+            style={{ background: 'rgba(99,102,241,0.1)' }}>
             <Icon size={13} style={{ color: '#818cf8' }} />
           </div>
           <span className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>{categoryLabels[category]}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full"
-          style={{
-            background: delta >= 0 ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
-            color: delta >= 0 ? '#10b981' : '#ef4444'
-          }}>
+            style={{
+              background: delta >= 0 ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
+              color: delta >= 0 ? '#10b981' : '#ef4444'
+            }}>
             {delta >= 0 ? '+' : ''}{delta} vs avg
           </span>
           <span className="text-lg font-bold font-mono" style={{ color }}>{score}</span>
           <span className="text-sm font-bold w-6 h-6 rounded flex items-center justify-center text-xs"
-          style={{ background: `${gColor}20`, color: gColor }}>{grade}</span>
+            style={{ background: `${gColor}20`, color: gColor }}>{grade}</span>
         </div>
       </div>
       {/* Score bar with industry avg marker */}
@@ -1164,10 +1166,10 @@ function CategoryCard({ category, score, grade, driver, inView, delay
           animate={{ width: `${score}%` }}
           transition={{ duration: 1.2, delay, ease: 'easeOut' as const }}
           style={{ background: `linear-gradient(90deg, ${color}80, ${color})` }} />
-        
+
         {/* Industry avg tick */}
         <div className="absolute top-1/2 -translate-y-1/2 w-0.5 h-3 rounded-full"
-        style={{ left: `${avg}%`, background: 'rgba(255,255,255,0.3)' }} />
+          style={{ left: `${avg}%`, background: 'rgba(255,255,255,0.3)' }} />
       </div>
       <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>{driver}</p>
     </div>);
@@ -1175,15 +1177,15 @@ function CategoryCard({ category, score, grade, driver, inView, delay
 }
 
 // ─── Quick Wins Panel ─────────────────────────────────────────────────────────
-function QuickWinsPanel({ signals, onViewAll }: {signals: AuditReport['signals'];onViewAll: () => void;}) {
+function QuickWinsPanel({ signals, onViewAll }: { signals: AuditReport['signals']; onViewAll: () => void; }) {
   // Quick wins = low-effort signals (≤ 1 hour) that are Critical or Medium
   const wins = signals.
-  filter((s) => s.severity !== 'Pass' && /~?(5|10|15|20|25|30|45)\s*min|~?1\s*hour/i.test(s.fixTime ?? '')).
-  sort((a, b) => {
-    const order: Record<import('@/lib/ai-engine').Severity, number> = { Critical: 0, High: 1, Warning: 2, Medium: 3, Low: 4, Pass: 5 };
-    return order[a.severity] - order[b.severity];
-  }).
-  slice(0, 3);
+    filter((s) => s.severity !== 'Pass' && /~?(5|10|15|20|25|30|45)\s*min|~?1\s*hour/i.test(s.fixTime ?? '')).
+    sort((a, b) => {
+      const order: Record<import('@/lib/ai-engine').Severity, number> = { Critical: 0, High: 1, Warning: 2, Medium: 3, Low: 4, Pass: 5 };
+      return order[a.severity] - order[b.severity];
+    }).
+    slice(0, 3);
 
   if (wins.length === 0) return null;
 
@@ -1194,11 +1196,11 @@ function QuickWinsPanel({ signals, onViewAll }: {signals: AuditReport['signals']
       transition={{ duration: 0.4, delay: 0.15 }}
       className="rounded-2xl border p-5"
       style={{ background: 'rgba(16,185,129,0.03)', borderColor: 'rgba(16,185,129,0.18)' }}>
-      
+
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-          style={{ background: 'rgba(16,185,129,0.12)' }}>
+            style={{ background: 'rgba(16,185,129,0.12)' }}>
             <Zap size={13} style={{ color: '#10b981' }} />
           </div>
           <div>
@@ -1207,7 +1209,7 @@ function QuickWinsPanel({ signals, onViewAll }: {signals: AuditReport['signals']
           </div>
         </div>
         <button onClick={onViewAll} aria-label="View all quick wins" className="text-xs font-semibold flex items-center gap-1"
-        style={{ color: '#818cf8' }}>
+          style={{ color: '#818cf8' }}>
           View all <ArrowRight size={11} />
         </button>
       </div>
@@ -1216,13 +1218,13 @@ function QuickWinsPanel({ signals, onViewAll }: {signals: AuditReport['signals']
           const isCritical = sig.severity === 'Critical';
           return (
             <div key={sig.id}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
-            style={{
-              background: isCritical ? 'rgba(239,68,68,0.05)' : 'rgba(245,158,11,0.04)',
-              border: `1px solid ${isCritical ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.12)'}`
-            }}>
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+              style={{
+                background: isCritical ? 'rgba(239,68,68,0.05)' : 'rgba(245,158,11,0.04)',
+                border: `1px solid ${isCritical ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.12)'}`
+              }}>
               <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-              style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>{i + 1}</span>
+                style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>{i + 1}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-xs font-semibold text-foreground truncate">{sig.title}</p>
@@ -1330,42 +1332,42 @@ function QuickWinsPanel({ signals, onViewAll }: {signals: AuditReport['signals']
 }
 
 // ─── AI Ranking Logic Explainer Panel ────────────────────────────────────────
-function RankingLogicPanel({ recommendationCount }: {recommendationCount: number;}) {
+function RankingLogicPanel({ recommendationCount }: { recommendationCount: number; }) {
   const [expanded, setExpanded] = useState(false);
 
   const FORMULA_STEPS = [
-  {
-    step: '1',
-    label: 'Severity weight',
-    desc: 'Critical issues score 3× higher than Medium, 6× higher than Low.',
-    color: '#ef4444',
-    icon: '🔴',
-    example: 'Missing HTTPS → Critical → weight 3.0'
-  },
-  {
-    step: '2',
-    label: 'Category impact multiplier',
-    desc: 'Performance & SEO issues carry a 1.4× multiplier vs. Design (1.0×) because they directly affect rankings and revenue.',
-    color: '#f59e0b',
-    icon: '📊',
-    example: 'LCP > 4s (Performance, Critical) → 3.0 × 1.4 = 4.2'
-  },
-  {
-    step: '3',
-    label: 'Effort divisor',
-    desc: 'Low-effort fixes are ranked higher than equivalent-impact High-effort fixes. Effort divides the score: Low ÷ 1, Medium ÷ 1.6, High ÷ 2.8.',
-    color: '#10b981',
-    icon: '⚡',
-    example: 'Score 4.2 ÷ 1 (Low effort) = 4.2 → ranked #1'
-  },
-  {
-    step: '4',
-    label: 'Lighthouse opportunity bonus',
-    desc: 'Fixes backed by real Lighthouse byte/ms savings data receive a 1.2× bonus — these are the most measurable wins.',
-    color: '#6366F1',
-    icon: '🔦',
-    example: 'Render-blocking JS (Lighthouse: 1.2s savings) → ×1.2 bonus'
-  }];
+    {
+      step: '1',
+      label: 'Severity weight',
+      desc: 'Critical issues score 3× higher than Medium, 6× higher than Low.',
+      color: '#ef4444',
+      icon: '🔴',
+      example: 'Missing HTTPS → Critical → weight 3.0'
+    },
+    {
+      step: '2',
+      label: 'Category impact multiplier',
+      desc: 'Performance & SEO issues carry a 1.4× multiplier vs. Design (1.0×) because they directly affect rankings and revenue.',
+      color: '#f59e0b',
+      icon: '📊',
+      example: 'LCP > 4s (Performance, Critical) → 3.0 × 1.4 = 4.2'
+    },
+    {
+      step: '3',
+      label: 'Effort divisor',
+      desc: 'Low-effort fixes are ranked higher than equivalent-impact High-effort fixes. Effort divides the score: Low ÷ 1, Medium ÷ 1.6, High ÷ 2.8.',
+      color: '#10b981',
+      icon: '⚡',
+      example: 'Score 4.2 ÷ 1 (Low effort) = 4.2 → ranked #1'
+    },
+    {
+      step: '4',
+      label: 'Lighthouse opportunity bonus',
+      desc: 'Fixes backed by real Lighthouse byte/ms savings data receive a 1.2× bonus — these are the most measurable wins.',
+      color: '#6366F1',
+      icon: '🔦',
+      example: 'Render-blocking JS (Lighthouse: 1.2s savings) → ×1.2 bonus'
+    }];
 
 
   return (
@@ -1375,17 +1377,17 @@ function RankingLogicPanel({ recommendationCount }: {recommendationCount: number
       transition={{ duration: 0.35 }}
       className="rounded-xl border mb-5 overflow-hidden"
       style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(6,8,18,0.8)' }}>
-      
+
       {/* Header — always visible */}
       <button
         onClick={() => setExpanded((e) => !e)}
         className="w-full flex items-center justify-between px-4 py-3 text-left transition-colors hover:bg-white/[0.02]"
         aria-expanded={expanded}
         aria-label={`${expanded ? 'Collapse' : 'Expand'} ranking explanation`}>
-        
+
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
+            style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
             <Lightbulb size={11} style={{ color: '#818cf8' }} />
           </div>
           <div>
@@ -1399,12 +1401,12 @@ function RankingLogicPanel({ recommendationCount }: {recommendationCount: number
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <span className="text-[10px] font-mono px-2 py-0.5 rounded"
-          style={{ background: 'rgba(99,102,241,0.1)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.15)' }}>
+            style={{ background: 'rgba(99,102,241,0.1)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.15)' }}>
             AI Engine v3
           </span>
           {expanded ?
-          <ChevronUp size={13} style={{ color: '#64748b' }} /> :
-          <ChevronDown size={13} style={{ color: '#64748b' }} />
+            <ChevronUp size={13} style={{ color: '#64748b' }} /> :
+            <ChevronDown size={13} style={{ color: '#64748b' }} />
           }
         </div>
       </button>
@@ -1412,17 +1414,17 @@ function RankingLogicPanel({ recommendationCount }: {recommendationCount: number
       {/* Expandable detail */}
       <AnimatePresence>
         {expanded &&
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="overflow-hidden">
-          
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            className="overflow-hidden">
+
             <div className="px-4 pb-4 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
               {/* Formula display */}
               <div className="mt-3 mb-4 px-4 py-3 rounded-xl text-center"
-            style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.12)' }}>
+                style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.12)' }}>
                 <p className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>
                   <span style={{ color: '#ef4444' }}>Severity</span>
                   <span style={{ color: '#64748b' }}> × </span>
@@ -1442,24 +1444,24 @@ function RankingLogicPanel({ recommendationCount }: {recommendationCount: number
               {/* Step-by-step breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {FORMULA_STEPS.map((s) =>
-              <div key={s.step} className="rounded-lg p-3"
-              style={{ background: 'rgba(255,255,255,0.02)', border: `1px solid ${s.color}18` }}>
+                  <div key={s.step} className="rounded-lg p-3"
+                    style={{ background: 'rgba(255,255,255,0.02)', border: `1px solid ${s.color}18` }}>
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="text-sm">{s.icon}</span>
                       <span className="text-[11px] font-bold" style={{ color: s.color }}>{s.label}</span>
                     </div>
                     <p className="text-[10px] leading-relaxed mb-1.5" style={{ color: '#94a3b8' }}>{s.desc}</p>
                     <p className="text-[9px] font-mono px-2 py-1 rounded"
-                style={{ background: `${s.color}08`, color: `${s.color}cc`, border: `1px solid ${s.color}15` }}>
+                      style={{ background: `${s.color}08`, color: `${s.color}cc`, border: `1px solid ${s.color}15` }}>
                       e.g. {s.example}
                     </p>
                   </div>
-              )}
+                )}
               </div>
 
               {/* Data source note */}
               <div className="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-lg"
-            style={{ background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.12)' }}>
+                style={{ background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.12)' }}>
                 <Info size={10} style={{ color: '#10b981', flexShrink: 0, marginTop: 1 }} />
                 <p className="text-[10px] leading-relaxed" style={{ color: '#6ee7b7' }}>
                   All severity and category data comes from real Google Lighthouse + PageSpeed Insights results for this specific URL.
@@ -1502,34 +1504,59 @@ interface AuditResultsPageProps {
 function NoscriptPoller({
   jobId,
   onResult,
+  onError,
 }: {
   jobId: string;
   onResult: (r: AuditReport, scannedAt: string | null, serverLocation: string | null) => void;
+  onError: (msg: string) => void;
 }): null {
   useEffect(() => {
     let cancelled = false;
+    const intervalRef: { current: number | null } = { current: null };
+    const stop = (): void => {
+      cancelled = true;
+      if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
+    };
     const tick = async (): Promise<void> => {
       try {
         const r = await fetch(`/api/audit/${jobId}`);
-        if (!r.ok) return;
+        if (cancelled) return;
+
+        // 404 — job expired or unknown
+        if (r.status === 404) {
+          onError('This audit has expired or could not be found. Please run a new audit.');
+          stop();
+          return;
+        }
+
         const j = await r.json() as {
           status?: string;
           result?: AuditReport;
           scannedAt?: string;
           serverLocation?: string;
+          error?: string;
         };
         if (cancelled) return;
+
+        if (j.status === 'error') {
+          onError(j.error ?? 'The audit failed. Please try again.');
+          stop();
+          return;
+        }
+
         if ((j.status === 'done' || j.status === 'complete') && j.result) {
           onResult(j.result, j.scannedAt ?? null, j.serverLocation ?? null);
+          stop();
         }
+        // status === 'pending' → keep polling
       } catch {
         // Network blip — next tick will retry.
       }
     };
-    const id = window.setInterval(() => { void tick(); }, 3000);
+    intervalRef.current = window.setInterval(() => { void tick(); }, 3000);
     void tick();
-    return () => { cancelled = true; window.clearInterval(id); };
-  }, [jobId, onResult]);
+    return () => { stop(); };
+  }, [jobId, onResult, onError]);
   return null;
 }
 
@@ -1537,6 +1564,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   const location = useLocation();
   const navigate = useNavigate();
   const isMobile = useMobile();
+
+  // Ensure we start at the top of the page on navigation.
+  // React Router's ScrollRestoration doesn't always handle fresh client-side
+  // navigations instantly before paint, causing the sticky header to overlap
+  // content if the user was scrolled down on the previous page.
+  // Using behavior: 'instant' overrides any global scroll-behavior: smooth.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   // Persistent report takes precedence over location.state. This lets a saved
   // audit (loaded from /api/report/:id) render with all the same UI as a fresh
   // audit, without duplicating the report-rendering code.
@@ -1550,6 +1587,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     scannedAt: string | null;
     serverLocation: string | null;
   } | null>(null);
+  // Set by NoscriptPoller if the audit job errors out or expires/404s while
+  // we're polling. Rendered in place of the "still working" loading copy.
+  const [polledError, setPolledError] = useState<string | null>(null);
 
   const result: AuditReport | null = persistentReport
     ?? polledResult?.result
@@ -1572,9 +1612,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   const jobId: string | null = persistentReport
     ? null
     : (location.state?.jobId
-       ?? (typeof window !== 'undefined'
-            ? new URLSearchParams(window.location.search).get('id')
-            : null));
+      ?? (typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('id')
+        : null));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [emailReportOpen, setEmailReportOpen] = useState(false);
@@ -1629,6 +1669,32 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     });
   };
   const [printLoading, setPrintLoading] = useState(false);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleActive, setScheduleActive] = useState(false);
+
+  async function handleSchedule() {
+    if (scheduleLoading || !result?.url) return;
+    setScheduleLoading(true);
+    try {
+      const res = await fetch('/api/schedules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: result.url, frequency: 'weekly' }),
+      });
+      if (res.ok || res.status === 409) {
+        setScheduleActive(true);
+      } else if (res.status === 401) {
+        window.location.href = '/auth/sign-in?redirect=' + encodeURIComponent(window.location.pathname);
+      } else {
+        const d = await res.json() as { error?: string };
+        alert(d.error ?? 'Could not create schedule.');
+      }
+    } catch {
+      alert('Network error. Please try again.');
+    } finally {
+      setScheduleLoading(false);
+    }
+  }
   const [rawJsonLoading, setRawJsonLoading] = useState(false);
   // Ref-guard prevents double-fire from rapid PDF clicks
   const printingRef = useRef(false);
@@ -1645,16 +1711,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     // Visually hidden at all times; print CSS overrides this during print
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = [
-    'position:fixed',
-    'left:-9999px',
-    'top:0',
-    'width:794px', // A4 at 96 dpi
-    'height:auto',
-    'overflow:visible',
-    'background:#ffffff',
-    'z-index:-1',
-    'pointer-events:none'].
-    join(';');
+      'position:fixed',
+      'left:-9999px',
+      'top:0',
+      'width:794px', // A4 at 96 dpi
+      'height:auto',
+      'overflow:visible',
+      'background:#ffffff',
+      'z-index:-1',
+      'pointer-events:none'].
+      join(';');
     document.body.appendChild(el);
     setPrintPortal(el);
 
@@ -1676,8 +1742,17 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     if (result?.scores?.overall !== undefined) {
       trackAuditComplete(result.domain ?? 'unknown', result.scores.overall);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Rewrite the browser URL to the permanent /report/:id path once the
+  // audit is saved, so copying the address bar gives a shareable link.
+  useEffect(() => {
+    if (!result?.auditId) return;
+    const current = window.location.pathname;
+    if (current.startsWith('/report/')) return; // already on permanent URL
+    window.history.replaceState({}, '', `/report/${result.auditId}`);
+  }, [result?.auditId]);
 
   async function handleEmailReport() {
     const email = emailReportAddr.trim().toLowerCase();
@@ -1720,16 +1795,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
     // Step 1: bring portal into normal flow so browser can measure & paginate it
     printPortal.style.cssText = [
-    'position:static',
-    'left:auto',
-    'top:auto',
-    'width:100%',
-    'height:auto',
-    'overflow:visible',
-    'background:#ffffff',
-    'z-index:auto',
-    'pointer-events:none'].
-    join(';');
+      'position:static',
+      'left:auto',
+      'top:auto',
+      'width:100%',
+      'height:auto',
+      'overflow:visible',
+      'background:#ffffff',
+      'z-index:auto',
+      'pointer-events:none'].
+      join(';');
 
     // Step 2: two rAFs ensure layout + paint have both completed before print
     requestAnimationFrame(() => {
@@ -1745,16 +1820,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             // Restore portal to hidden state
             if (document.body.contains(printPortal)) {
               printPortal.style.cssText = [
-              'position:fixed',
-              'left:-9999px',
-              'top:0',
-              'width:794px',
-              'height:auto',
-              'overflow:visible',
-              'background:#ffffff',
-              'z-index:-1',
-              'pointer-events:none'].
-              join(';');
+                'position:fixed',
+                'left:-9999px',
+                'top:0',
+                'width:794px',
+                'height:auto',
+                'overflow:visible',
+                'background:#ffffff',
+                'z-index:-1',
+                'pointer-events:none'].
+                join(';');
             }
             window.removeEventListener('afterprint', cleanup);
           };
@@ -1887,16 +1962,29 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               Audit in progress…
             </h2>
             <p className="text-sm mb-2 leading-relaxed" style={{ color: 'rgba(148,163,184,0.85)' }}>
-              {noscriptUrl
+              {polledError
+                ? <span style={{ color: '#f87171' }}>{polledError}</span>
+                : noscriptUrl
                 ? <>Auditing <strong style={{ color: '#e2e8f0' }}>{noscriptUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</strong>. Most sites finish in 30 seconds; complex pages can take a few minutes.</>
                 : <>Most sites finish in 30 seconds; complex pages can take a few minutes.</>}
             </p>
-            <p className="text-xs mb-6" style={{ color: 'rgba(148,163,184,0.5)' }}>
-              This page refreshes automatically. Job ID: <code style={{ background: 'rgba(0,0,0,0.3)', padding: '1px 6px', borderRadius: 3 }}>{noscriptJobId}</code>
-            </p>
+            {polledError ? (
+              <a
+                href="/"
+                className="inline-block text-sm font-semibold px-4 py-2 rounded-lg"
+                style={{ background: 'rgba(99,102,241,0.15)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.3)' }}
+              >
+                Run a new audit
+              </a>
+            ) : (
+              <p className="text-xs mb-6" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                This page refreshes automatically. Job ID: <code style={{ background: 'rgba(0,0,0,0.3)', padding: '1px 6px', borderRadius: 3 }}>{noscriptJobId}</code>
+              </p>
+            )}
             <NoscriptPoller
               jobId={noscriptJobId}
               onResult={(r, sa, sl) => setPolledResult({ result: r, scannedAt: sa, serverLocation: sl })}
+              onError={(msg) => setPolledError(msg)}
             />
           </div>
         </motion.main>
@@ -1961,11 +2049,11 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     return severityOk && categoryOk;
   });
 
-  const tabs: {id: TabId;label: string;icon: ElementType;count?: number;}[] = [
-  { id: 'overview', label: 'Score Breakdown', icon: LayoutDashboard },
-  { id: 'issues', label: 'Issues', icon: Bug, count: result.metrics.issueCount },
-  { id: 'recommendations', label: 'Fix Plan', icon: ListChecks, count: result.recommendations.length },
-  { id: 'metrics', label: 'Metrics', icon: Gauge }];
+  const tabs: { id: TabId; label: string; icon: ElementType; count?: number; }[] = [
+    { id: 'overview', label: 'Score Breakdown', icon: LayoutDashboard },
+    { id: 'issues', label: 'Issues', icon: Bug, count: result.metrics.issueCount },
+    { id: 'recommendations', label: 'Fix Plan', icon: ListChecks, count: result.recommendations.length },
+    { id: 'metrics', label: 'Metrics', icon: Gauge }];
 
 
   return (
@@ -2102,7 +2190,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        style={{ background: '#0d0f1a', minHeight: '100vh' }}
+        style={{ background: '#0d0f1a', minHeight: '100vh', overflowX: 'hidden' }}
         className="pb-24 sm:pb-0"
       >
 
@@ -2128,28 +2216,28 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         </AnimatePresence>
 
         {/* ── Sticky header bar ── */}
-        <div className="border-b px-4 py-2.5 sticky top-[76px] md:top-[84px] z-20"
-        style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(13,15,26,0.97)', backdropFilter: 'blur(12px)' }}>
-          <div className="container mx-auto max-w-7xl flex items-center gap-3">
+        <div className="border-b px-4 py-2.5 sticky top-[76px] md:top-[88px] z-20"
+          style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(13,15,26,0.97)', backdropFilter: 'blur(12px)' }}>
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3">
             {/* Back */}
             <button onClick={() => navigate('/')}
-            aria-label="Back to homepage"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors flex-shrink-0">
+              aria-label="Back to homepage"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors flex-shrink-0">
               <ArrowLeft size={13} /> Back
             </button>
 
             <div className="w-px h-4 flex-shrink-0" style={{ background: 'rgba(255,255,255,0.08)' }} />
 
             {/* Domain */}
-            <div className="flex items-center gap-1.5 min-w-0 flex-shrink truncate max-w-[180px]">
+            <div className="hidden sm:flex items-center gap-1.5 min-w-0 flex-shrink truncate max-w-[140px]">
               {result.reachable !== false ?
-              <Wifi size={11} className="flex-shrink-0" style={{ color: '#10b981' }} /> :
-              <WifiOff size={11} className="flex-shrink-0" style={{ color: '#ef4444' }} />
+                <Wifi size={11} className="flex-shrink-0" style={{ color: '#10b981' }} /> :
+                <WifiOff size={11} className="flex-shrink-0" style={{ color: '#ef4444' }} />
               }
               <span className="text-xs font-mono text-foreground truncate">{displayUrl}</span>
               <a href={result.url} target="_blank" rel="noopener noreferrer"
-              aria-label={`Open ${displayUrl} in new tab`}
-              className="text-muted-foreground hover:text-foreground flex-shrink-0 transition-colors">
+                aria-label={`Open ${displayUrl} in new tab`}
+                className="text-muted-foreground hover:text-foreground flex-shrink-0 transition-colors">
                 <ExternalLink size={10} />
               </a>
             </div>
@@ -2159,40 +2247,40 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
             {/* Score pill */}
             <div className="flex items-center gap-1 px-3 py-1.5 rounded-full flex-shrink-0"
-            style={{
-              border: `2px solid ${overallColor}`,
-              background: `${overallColor}20`,
-              boxShadow: `0 0 12px ${overallColor}50`,
-            }}>
+              style={{
+                border: `2px solid ${overallColor}`,
+                background: `${overallColor}20`,
+                boxShadow: `0 0 12px ${overallColor}50`,
+              }}>
               <span className="text-sm font-black font-mono leading-none" style={{ color: overallColor }}>{result.scores.overall}</span>
               <span className="text-xs font-bold" style={{ color: 'rgba(255,255,255,0.5)' }}>/100</span>
             </div>
 
             {/* Inline tab switcher */}
-            <div className="hidden md:flex items-center gap-0.5 ml-2 p-0.5 rounded-lg border flex-shrink-0"
-            style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(99,102,241,0.04)' }}>
+            <div className="hidden lg:flex items-center gap-0.5 ml-2 p-0.5 rounded-lg border flex-shrink-0"
+              style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(99,102,241,0.04)' }}>
               {tabs.map((tab) =>
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                aria-label={`${tab.label} tab${tab.count !== undefined ? ` (${tab.count})` : ''}`}
-                aria-pressed={activeTab === tab.id}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all"
-                style={{
-                  background: activeTab === tab.id ? 'rgba(99,102,241,0.2)' : 'transparent',
-                  color: activeTab === tab.id ? '#e2e8f0' : '#64748b'
-                }}>
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-label={`${tab.label} tab${tab.count !== undefined ? ` (${tab.count})` : ''}`}
+                  aria-pressed={activeTab === tab.id}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all"
+                  style={{
+                    background: activeTab === tab.id ? 'rgba(99,102,241,0.2)' : 'transparent',
+                    color: activeTab === tab.id ? '#e2e8f0' : '#64748b'
+                  }}>
                   <tab.icon size={10} />
                   {tab.label}
                   {tab.count !== undefined &&
-                <span className="text-[9px] px-1 rounded-full font-bold"
-                style={{
-                  background: activeTab === tab.id ? 'rgba(99,102,241,0.3)' : 'rgba(255,255,255,0.06)',
-                  color: activeTab === tab.id ? '#818cf8' : '#6b7280'
-                }}>
+                    <span className="text-[9px] px-1 rounded-full font-bold"
+                      style={{
+                        background: activeTab === tab.id ? 'rgba(99,102,241,0.3)' : 'rgba(255,255,255,0.06)',
+                        color: activeTab === tab.id ? '#818cf8' : '#6b7280'
+                      }}>
                       {tab.count}
                     </span>
-                }
+                  }
                 </button>
               )}
             </div>
@@ -2200,20 +2288,20 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             {/* Actions */}
             <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap min-w-0">
               <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-              aria-label="Re-audit this site"
-              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-              style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8' }}>
+                aria-label="Re-audit this site"
+                className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
+                style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8' }}>
                 <RefreshCw size={11} /> Re-run
               </button>
               {jobId &&
-              <button
-                onClick={() => void handleViewRawJson()}
-                disabled={rawJsonLoading}
-                aria-label="View raw Lighthouse JSON"
-                title="Open the verbatim Google PageSpeed Insights API response in a new tab"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-                
+                <button
+                  onClick={() => void handleViewRawJson()}
+                  disabled={rawJsonLoading}
+                  aria-label="View raw Lighthouse JSON"
+                  title="Open the verbatim Google PageSpeed Insights API response in a new tab"
+                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                  style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
+
                   <BookOpen size={11} />
                   {rawJsonLoading ? 'Loading…' : 'Raw JSON'}
                 </button>
@@ -2223,18 +2311,18 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 aria-label="Export report as JSON"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
                 style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-                
+
                 <Download size={11} /> Export
               </button>
               {jobId &&
-              <button
-                onClick={() => void handleViewRawJson()}
-                disabled={rawJsonLoading}
-                aria-label="Export raw Lighthouse JSON"
-                title="Download the verbatim Google PageSpeed Insights API response"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                style={{ borderColor: 'rgba(99,102,241,0.2)', color: '#6366F1', background: 'rgba(99,102,241,0.03)' }}>
-                
+                <button
+                  onClick={() => void handleViewRawJson()}
+                  disabled={rawJsonLoading}
+                  aria-label="Export raw Lighthouse JSON"
+                  title="Download the verbatim Google PageSpeed Insights API response"
+                  className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                  style={{ borderColor: 'rgba(99,102,241,0.2)', color: '#6366F1', background: 'rgba(99,102,241,0.03)' }}>
+
                   <Download size={11} />
                   {rawJsonLoading ? 'Loading…' : 'Raw PSI'}
                 </button>
@@ -2244,7 +2332,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 aria-label="Share this report"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
                 style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-                
+
                 <Share2 size={11} /> Share
               </button>
               <button
@@ -2260,14 +2348,23 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 aria-label="Download PDF report"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-emerald-500/10 active:scale-95 disabled:opacity-50"
                 style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
-                
+
                 <Download size={11} />
                 {printLoading ? 'Preparing…' : 'PDF'}
               </button>
+              <button
+                onClick={handleSchedule}
+                disabled={scheduleLoading || scheduleActive}
+                aria-label="Schedule weekly re-audit"
+                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
+                style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
+                <Clock size={11} />
+                {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
+              </button>
               <button onClick={() => setUpgradeOpen(true)}
-              aria-label="Get a managed AI rebuild"
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white"
-              style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+                aria-label="Get a managed AI rebuild"
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white"
+                style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
                 <Zap size={11} fill="white" /> Get Rebuilt
               </button>
               {/* Ask AI — primary CTA */}
@@ -2287,25 +2384,25 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         </div>
 
         {/* ── Engine metadata bar ── */}
-        <div className="border-b px-4 py-2"
-        style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
-          <div className="container mx-auto max-w-7xl flex flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden">
+        <div className="border-b px-4 py-2.5"
+          style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1">
             {[
-            { icon: Activity, text: `Engine v${result.metadata.engineVersion}` },
-            { icon: FileSearch, text: `${result.metadata.signalsAnalyzed} checks` },
-            { icon: Globe, text: `${result.metadata.pagesScanned} page audited` },
-            { icon: Timer, text: `${(result.metadata.processingTimeMs / 1000).toFixed(1)}s scan` },
-            ...(result.responseTimeMs > 0 ? [{
-              icon: Activity,
-              text: `${result.responseTimeMs}ms server`,
-              color: result.responseTimeMs < 800 ? '#10b981' : result.responseTimeMs < 2000 ? '#f59e0b' : '#ef4444'
-            }] : [])].
-            map((item, i) =>
-            <div key={i} className="flex items-center gap-1.5">
-                <item.icon size={10} style={{ color: item.color ?? '#6366F1' }} />
-                <span className="text-xs font-mono" style={{ color: '#6b7280' }}>{item.text}</span>
-              </div>
-            )}
+              { icon: Activity, text: `Engine v${result.metadata.engineVersion}` },
+              { icon: FileSearch, text: `${result.metadata.signalsAnalyzed} checks` },
+              { icon: Globe, text: `${result.metadata.pagesScanned} page audited` },
+              { icon: Timer, text: `${(result.metadata.processingTimeMs / 1000).toFixed(1)}s scan` },
+              ...(result.responseTimeMs > 0 ? [{
+                icon: Activity,
+                text: `${result.responseTimeMs}ms server`,
+                color: result.responseTimeMs < 800 ? '#10b981' : result.responseTimeMs < 2000 ? '#f59e0b' : '#ef4444'
+              }] : [])].
+              map((item, i) =>
+                <div key={i} className="flex items-center gap-1.5">
+                  <item.icon size={10} style={{ color: item.color ?? '#6366F1' }} />
+                  <span className="text-xs font-mono" style={{ color: '#6b7280' }}>{item.text}</span>
+                </div>
+              )}
             <div className="ml-auto flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10b981' }} />
               <span className="text-xs font-mono" style={{ color: '#10b981' }}>
@@ -2326,32 +2423,31 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             elsewhere; this banner is the top-level "heads up". */}
         {result.lighthouseAvailable === false && (
           <div className="border-b px-4 py-3"
-          style={{
-            borderColor: 'rgba(245,158,11,0.25)',
-            background: 'linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.04) 100%)',
-          }}>
-            <div className="container mx-auto max-w-7xl flex items-start gap-3">
+            style={{
+              borderColor: 'rgba(245,158,11,0.25)',
+              background: 'linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.04) 100%)',
+            }}>
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5"
-              style={{
-                width: 18, height: 18, borderRadius: 999,
-                background: 'rgba(245,158,11,0.18)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
-              }}>
+                style={{
+                  width: 18, height: 18, borderRadius: 999,
+                  background: 'rgba(245,158,11,0.18)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}>
                 <AlertTriangle size={11} style={{ color: '#f59e0b' }} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold" style={{ color: '#fbbf24' }}>
-          Performance scores estimated — re-run for full Lighthouse data
-        </p>
-        <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1' }}>
-          This audit used structural analysis (SEO tags, security headers, response time, robots.txt, sitemap). Core Web Vitals (LCP, CLS, TBT) require Google&apos;s PageSpeed servers which were briefly unavailable. <strong style={{ color: '#fbbf24' }}>Re-run the audit in a
-          minute or two</strong> to get full Lighthouse scores, or{' '}
+                  Performance scores estimated — re-run for full data
+                </p>
+                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#cbd5e1', wordBreak: 'break-word' }}>
+                  Core Web Vitals require Google&apos;s PageSpeed servers which were briefly unavailable. <strong style={{ color: '#fbbf24' }}>Re-run the audit</strong> to get full Lighthouse scores, or{' '}
                   <a
                     href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(result.url)}`}
                     target="_blank" rel="noopener noreferrer"
                     className="underline font-medium"
                     style={{ color: '#fbbf24' }}>
-                    check directly on PageSpeed Insights
+                    check PageSpeed Insights
                   </a>.
                 </p>
               </div>
@@ -2368,25 +2464,25 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             performance. */}
         {result.lighthouseAvailable !== false && result.fieldData && !result.fieldData.available && (
           <div className="border-b px-4 py-3"
-          style={{
-            borderColor: 'rgba(99,102,241,0.2)',
-            background: 'linear-gradient(90deg, rgba(99,102,241,0.07) 0%, rgba(99,102,241,0.02) 100%)',
-          }}>
-            <div className="container mx-auto max-w-7xl flex items-start gap-3">
+            style={{
+              borderColor: 'rgba(99,102,241,0.2)',
+              background: 'linear-gradient(90deg, rgba(99,102,241,0.07) 0%, rgba(99,102,241,0.02) 100%)',
+            }}>
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5"
-              style={{
-                width: 18, height: 18, borderRadius: 999,
-                background: 'rgba(99,102,241,0.18)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
-              }}>
+                style={{
+                  width: 18, height: 18, borderRadius: 999,
+                  background: 'rgba(99,102,241,0.18)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}>
                 <Info size={11} style={{ color: '#818cf8' }} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold" style={{ color: '#a5b4fc' }}>
-                  Lab data only — no real-user (CrUX) data available for this site
+                  Lab data only — no real-user (CrUX) data available
                 </p>
-                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#94a3b8' }}>
-                  Google's Chrome User Experience Report (CrUX) requires a minimum traffic threshold (~1,000 monthly Chrome visits) to publish field data. This site doesn't yet meet that threshold, so Core Web Vitals scores here reflect a <strong style={{ color: '#e2e8f0' }}>controlled Lighthouse lab simulation</strong>, not real user experience. Lab scores can be significantly more optimistic than what actual visitors experience on varied devices and networks.
+                <p className="text-[11px] sm:text-xs mt-0.5 leading-relaxed" style={{ color: '#94a3b8', wordBreak: 'break-word' }}>
+                  CrUX requires ~1,000 monthly Chrome visits. Scores here reflect a <strong style={{ color: '#e2e8f0' }}>controlled lab simulation</strong>, not real-user experience.
                 </p>
               </div>
             </div>
@@ -2395,53 +2491,53 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
         {/* ── Scan timestamp + transparency banner ── */}
         <div className="border-b px-4 py-2.5"
-        style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(6,8,18,0.95)' }}>
-          <div className="container mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-y-2 gap-x-4">
+          style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(6,8,18,0.95)' }}>
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4">
             {/* Left: timestamp + location */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Clock size={10} style={{ color: '#6366F1' }} />
                 <span className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>
                   Scanned on{' '}
                   <span style={{ color: '#e2e8f0' }}>
                     {scannedAt ?
-                    new Date(scannedAt).toLocaleString('en-US', {
-                      dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'
-                    }) + ' UTC' :
-                    new Date(result.scannedAt).toLocaleString('en-US', {
-                      dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'
-                    }) + ' UTC'
+                      new Date(scannedAt).toLocaleString('en-US', {
+                        dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'
+                      }) + ' UTC' :
+                      new Date(result.scannedAt).toLocaleString('en-US', {
+                        dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'
+                      }) + ' UTC'
                     }
                   </span>
                 </span>
               </div>
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <CheckCircle2 size={10} style={{ color: '#10b981' }} />
-                <span className="text-[11px]" style={{ color: '#94a3b8' }}>Fresh scan — no cache used</span>
+                <span className="text-[11px]" style={{ color: '#94a3b8' }}>Fresh scan</span>
               </div>
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Globe size={10} style={{ color: '#818cf8' }} />
                 <span className="text-[11px]" style={{ color: '#94a3b8' }}>
-                  Scanned from <span style={{ color: '#e2e8f0' }}>{serverLocation}</span>
+                  From <span style={{ color: '#e2e8f0' }}>{serverLocation}</span>
                 </span>
               </div>
             </div>
-            {/* Right: disclaimer + fingerprint + raw JSON link */}
-            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap">
-              <div className="flex items-center gap-1.5">
+            {/* Right: fingerprint + links */}
+            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap min-w-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Info size={10} style={{ color: '#f59e0b' }} />
                 <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Lighthouse + 18 verified sources (PSI · axe-core · Mozilla Observatory · SSL Labs · Safe Browsing · W3C · Carbon · Wappalyzer · DNS health · Wayback · content-SEO · schema · robots/sitemap · image audit · link graph)
+                  Lighthouse + 23 sources
                 </span>
               </div>
               {result.auditFingerprint && (
                 <>
                   <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-                  <div className="flex items-center gap-1.5" title="Tamper-evident SHA-256 fingerprint of this audit. Reproducible from URL + scores + timestamp.">
-                    <Lock size={10} style={{ color: '#10b981' }} />
-                    <span className="text-[10px] font-mono" style={{ color: '#6ee7b7' }}>
+                  <div className="flex items-center gap-1.5 min-w-0" title="Tamper-evident SHA-256 fingerprint of this audit.">
+                    <Lock size={10} className="flex-shrink-0" style={{ color: '#10b981' }} />
+                    <span className="text-[10px] font-mono truncate max-w-[120px]" style={{ color: '#6ee7b7' }}>
                       {result.auditFingerprint}
                     </span>
                   </div>
@@ -2454,35 +2550,31 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     href={`/api/audit/${encodeURIComponent(jobId)}/raw`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-[11px] hover:underline"
+                    className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0"
                     style={{ color: '#818cf8' }}
                   >
                     <Code2 size={10} />
-                    View raw Lighthouse JSON
+                    Raw JSON
                   </a>
                 </>
               )}
-              {/* Persistent share link.
-                  result.auditId is set by the engine after the audit is saved
-                  to the audit_results table (see server/api/audit/POST.ts).
-                  When present, this link survives the 10-min in-memory TTL
-                  and works for 90 days for free scans / indefinitely for paid. */}
+              {/* Persistent share link */}
               {result.auditId && (
                 <>
                   <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
                   <a
                     href={`/report/${encodeURIComponent(result.auditId)}`}
-                    className="flex items-center gap-1 text-[11px] hover:underline"
+                    className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0"
                     style={{ color: '#10b981' }}
                     title="Permanent shareable link to this audit. Saved for 90 days."
                   >
                     <Globe size={10} />
-                    Share link: /report/{result.auditId.slice(0, 8)}…
+                    Share link
                   </a>
                 </>
               )}
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.3)' }}>·</span>
-              <a href="/methodology" className="flex items-center gap-1 text-[11px] hover:underline" style={{ color: '#94a3b8' }}>
+              <a href="/methodology" className="flex items-center gap-1 text-[11px] hover:underline flex-shrink-0" style={{ color: '#94a3b8' }}>
                 <BookOpen size={10} />
                 Methodology
               </a>
@@ -2490,7 +2582,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
           </div>
         </div>
 
-        <div className="container mx-auto max-w-7xl px-4 py-5">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
 
           {/* ── AI Insight banner ── */}
           <motion.div
@@ -2499,9 +2591,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             transition={{ duration: 0.4 }}
             className="rounded-xl border px-5 py-4 mb-6 flex items-start gap-3"
             style={{ background: 'rgba(13,15,26,0.8)', borderColor: 'rgba(255,255,255,0.08)' }}>
-            
+
             <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-            style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
+              style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
               <Zap size={13} style={{ color: '#818cf8' }} />
             </div>
             <div className="flex-1 min-w-0">
@@ -2510,7 +2602,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </div>
             {/* Score pill */}
             <div className="flex-shrink-0 flex flex-col items-center px-3 py-2 rounded-xl border"
-            style={{ borderColor: `${overallColor}30`, background: `${overallColor}08` }}>
+              style={{ borderColor: `${overallColor}30`, background: `${overallColor}08` }}>
               <span className="text-xl font-bold font-mono" style={{ color: overallColor }}>{result.scores.overall}</span>
               <span className="text-[10px]" style={{ color: '#64748b' }}>/100</span>
             </div>
@@ -2518,47 +2610,47 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
           {/* ── Top 3 Recommended Fixes — always visible above tabs ── */}
           {result.recommendations.length > 0 &&
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="rounded-xl border mb-5 overflow-hidden"
-            style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(99,102,241,0.03)' }}>
-            
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="rounded-xl border mb-5 overflow-hidden"
+              style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(99,102,241,0.03)' }}>
+
               <div className="flex items-center justify-between px-4 py-2.5 border-b"
-            style={{ borderColor: 'rgba(99,102,241,0.12)', background: 'rgba(99,102,241,0.05)' }}>
+                style={{ borderColor: 'rgba(99,102,241,0.12)', background: 'rgba(99,102,241,0.05)' }}>
                 <div className="flex items-center gap-2">
                   <Target size={13} style={{ color: '#818cf8' }} />
                   <span className="text-xs font-bold text-foreground">Top 3 Recommended Fixes</span>
                   <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold"
-                style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
+                    style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
                     Highest impact first
                   </span>
                 </div>
                 <button
-                onClick={() => setActiveTab('recommendations')}
-                className="text-xs font-semibold flex items-center gap-1 transition-colors hover:text-foreground"
-                style={{ color: '#6366F1' }}>
-                
+                  onClick={() => setActiveTab('recommendations')}
+                  className="text-xs font-semibold flex items-center gap-1 transition-colors hover:text-foreground"
+                  style={{ color: '#6366F1' }}>
+
                   View full plan <ArrowRight size={9} />
                 </button>
               </div>
               <div className="divide-y" style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
                 {result.recommendations.slice(0, 3).map((rec, i) =>
-              <div key={i} className="flex items-start gap-3 px-4 py-3">
+                  <div key={i} className="flex items-start gap-3 px-4 py-3">
                     <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px] font-bold"
-                style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
+                      style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-foreground leading-snug">{rec.title}</p>
                     </div>
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0"
-                style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
+                      style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
                       {(rec.estimatedImpact.split('·')[0] ?? rec.estimatedImpact).trim()}
                     </span>
                   </div>
-              )}
+                )}
               </div>
             </motion.div>
           }
@@ -2579,40 +2671,62 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     onClick={() => setActiveTab(tab.id)}
                     className="relative flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium transition-colors whitespace-nowrap flex-shrink-0"
                     style={{ color: isActive ? '#e2e8f0' : '#64748b' }}>
-                    
-                  <tab.icon size={12} />
-                  {tab.label}
-                  {tab.count !== undefined &&
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-full font-semibold"
-                    style={{
-                      background: isActive ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.05)',
-                      color: isActive ? '#818cf8' : '#6b7280'
-                    }}>
-                      {tab.count}
-                    </span>
+
+                    <tab.icon size={12} />
+                    {tab.label}
+                    {tab.count !== undefined &&
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-full font-semibold"
+                        style={{
+                          background: isActive ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.05)',
+                          color: isActive ? '#818cf8' : '#6b7280'
+                        }}>
+                        {tab.count}
+                      </span>
                     }
-                  {isActive &&
-                    <motion.span
-                      layoutId="tab-underline"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full"
-                      style={{ background: 'linear-gradient(90deg, #6366F1, #a763f1)' }}
-                      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }} />
+                    {isActive &&
+                      <motion.span
+                        layoutId="tab-underline"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full"
+                        style={{ background: 'linear-gradient(90deg, #6366F1, #a763f1)' }}
+                        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }} />
 
                     }
-                </button>);
+                  </button>);
 
               })}
             </div>
             {/* Fade hint for scrollable tabs on mobile */}
             <div className="md:hidden absolute right-0 top-0 bottom-0 w-8 pointer-events-none"
-            style={{ background: 'linear-gradient(to right, transparent, rgba(13,15,26,0.9))' }} />
+              style={{ background: 'linear-gradient(to right, transparent, rgba(13,15,26,0.9))' }} />
           </div>
 
           {/* ══════════════════════════════════════════════════════════════════════
                                             TAB: OVERVIEW
                                          ══════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'overview' &&
-          <motion.div key="overview" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <motion.div key="overview" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+              {/* ── Critical security banner: exposed files ── */}
+              {result.siteFacts?.hasExposedFiles && result.siteFacts.exposedFiles && result.siteFacts.exposedFiles.length > 0 && (
+                <div
+                  className="flex items-start gap-3 rounded-xl px-4 py-3 mb-4"
+                  style={{
+                    background: 'rgba(239,68,68,0.08)',
+                    border: '1px solid rgba(239,68,68,0.35)',
+                  }}
+                >
+                  <div className="shrink-0 mt-0.5">
+                    <AlertCircle size={16} style={{ color: '#ef4444' }} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold mb-0.5" style={{ color: '#ef4444' }}>
+                      Critical: Sensitive files are publicly accessible
+                    </p>
+                    <p className="text-xs leading-relaxed" style={{ color: 'rgba(239,68,68,0.8)' }}>
+                      {result.siteFacts.exposedFiles.join(', ')} — these must be blocked immediately via server config or .htaccess rules. An exposed .env file leaks database credentials and API keys.
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {/* Left: Score hero + site preview */}
@@ -2620,7 +2734,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* Overall score + category gauges */}
                   <div ref={scoresRef} className="rounded-xl border p-6"
-                style={{ background: 'rgba(13,15,26,0.7)', borderColor: 'rgba(255,255,255,0.07)' }}>
+                    style={{ background: 'rgba(13,15,26,0.7)', borderColor: 'rgba(255,255,255,0.07)' }}>
                     <div className="flex flex-col sm:flex-row items-center gap-6">
                       {/* Big gauge */}
                       <div className="flex-shrink-0 text-center">
@@ -2628,11 +2742,11 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                           <svg className="w-full h-full -rotate-90" viewBox="0 0 144 144">
                             <circle cx="72" cy="72" r="62" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="8" />
                             <circle cx="72" cy="72" r="62" fill="none"
-                          stroke={overallColor} strokeWidth="8"
-                          strokeDasharray={2 * Math.PI * 62}
-                          strokeDashoffset={2 * Math.PI * 62 - (scoresInView || animateScores ? result.scores.overall / 100 * 2 * Math.PI * 62 : 0)}
-                          strokeLinecap="round"
-                          style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1)' }} />
+                              stroke={overallColor} strokeWidth="8"
+                              strokeDasharray={2 * Math.PI * 62}
+                              strokeDashoffset={2 * Math.PI * 62 - (scoresInView || animateScores ? result.scores.overall / 100 * 2 * Math.PI * 62 : 0)}
+                              strokeLinecap="round"
+                              style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1)' }} />
                           </svg>
                           <div className="absolute inset-0 flex flex-col items-center justify-center">
                             <span className="text-4xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: overallColor }}>{overallCount}</span>
@@ -2643,20 +2757,48 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         <p className="text-[11px] mt-0.5" style={{ color: '#64748b' }}>Overall Score</p>
                         {/* Grade badge */}
                         <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border"
-                      style={{
-                        background: `${gradeColor(result.grades.overall)}0d`,
-                        borderColor: `${gradeColor(result.grades.overall)}25`,
-                        color: gradeColor(result.grades.overall)
-                      }}>
+                          style={{
+                            background: `${gradeColor(result.grades.overall)}0d`,
+                            borderColor: `${gradeColor(result.grades.overall)}25`,
+                            color: gradeColor(result.grades.overall)
+                          }}>
                           <span className="text-xs font-semibold">Grade {result.grades.overall}</span>
                         </div>
+                        {/* Score framing — what this score means in business terms */}
+                        {(() => {
+                          const s = result.scores.overall;
+                          let msg: string;
+                          let color: string;
+                          if (s >= 90) {
+                            msg = 'Strong foundation — marginal gains compound fast at this level.';
+                            color = '#10b981';
+                          } else if (s >= 80) {
+                            msg = 'Good — but the gap to 90+ is where rankings and conversions separate.';
+                            color = '#22c55e';
+                          } else if (s >= 70) {
+                            msg = 'Competitors scoring 80+ are likely outranking you on shared keywords.';
+                            color = '#f59e0b';
+                          } else if (s >= 60) {
+                            msg = 'Significant issues detected. Sites at this level lose ~30% of potential organic traffic.';
+                            color = '#f97316';
+                          } else {
+                            msg = 'Critical issues are actively suppressing your rankings and conversions.';
+                            color = '#ef4444';
+                          }
+                          return (
+                            <p className="text-[11px] mt-2 max-w-[160px] text-center leading-relaxed"
+                              style={{ color }}>
+                              {msg}
+                            </p>
+                          );
+                        })()}
                         {/* Industry benchmark bar */}
                         {(() => {
-                        const industryAvg = 61;
-                        const delta = result.scores.overall - industryAvg;
-                        const isAbove = delta >= 0;
-                        return (
-                          <div className="mt-3 w-full max-w-[140px]">
+                          const industryAvg = 61;
+                          const delta = result.scores.overall - industryAvg;
+                          const isAbove = delta >= 0;
+                          return (
+                            <div className="mt-3 w-full max-w-[140px]">
                               <div className="flex items-center justify-between mb-1">
                                 <span className="text-[10px] uppercase tracking-wider" style={{ color: '#64748b' }}>vs avg</span>
                                 <span className="text-[10px] font-semibold" style={{ color: isAbove ? '#10b981' : '#ef4444' }}>
@@ -2665,13 +2807,13 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                               </div>
                               <div className="relative h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
                                 <div className="absolute top-0 bottom-0 w-px z-10"
-                              style={{ left: `${industryAvg}%`, background: 'rgba(148,163,184,0.3)' }} />
+                                  style={{ left: `${industryAvg}%`, background: 'rgba(148,163,184,0.3)' }} />
                                 <div className="absolute top-0 left-0 bottom-0 rounded-full transition-all duration-1000"
-                              style={{ width: `${result.scores.overall}%`, background: overallColor, opacity: 0.7 }} />
+                                  style={{ width: `${result.scores.overall}%`, background: overallColor, opacity: 0.7 }} />
                               </div>
                             </div>);
 
-                      })()}
+                        })()}
                       </div>
 
                       {/* Category gauges */}
@@ -2686,17 +2828,17 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         {/* Issue count chips */}
                         <div className="grid grid-cols-3 gap-2">
                           {[
-                        { label: 'Critical', count: criticalSignals.length, color: '#ef4444', bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.2)' },
-                        { label: 'Medium', count: mediumSignals.length, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)' },
-                        { label: 'Low', count: lowSignals.length, color: '#818cf8', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.2)' }].
-                        map((c) =>
-                        <button key={c.label} onClick={() => {setActiveTab('issues');setIssueFilter(c.label as 'Critical' | 'Medium' | 'Low');}}
-                        className="rounded-xl p-3 border text-center transition-all hover:scale-[1.02]"
-                        style={{ background: c.bg, borderColor: c.border }}>
-                              <p className="text-xl font-bold font-mono" style={{ color: c.color }}>{c.count}</p>
-                              <p className="text-xs font-semibold" style={{ color: c.color }}>{c.label}</p>
-                            </button>
-                        )}
+                            { label: 'Critical', count: criticalSignals.length, color: '#ef4444', bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.2)' },
+                            { label: 'Medium', count: mediumSignals.length, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)' },
+                            { label: 'Low', count: lowSignals.length, color: '#818cf8', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.2)' }].
+                            map((c) =>
+                              <button key={c.label} onClick={() => { setActiveTab('issues'); setIssueFilter(c.label as 'Critical' | 'Medium' | 'Low'); }}
+                                className="rounded-xl p-3 border text-center transition-all hover:scale-[1.02]"
+                                style={{ background: c.bg, borderColor: c.border }}>
+                                <p className="text-xl font-bold font-mono" style={{ color: c.color }}>{c.count}</p>
+                                <p className="text-xs font-semibold" style={{ color: c.color }}>{c.label}</p>
+                              </button>
+                            )}
                         </div>
                       </div>
                     </div>
@@ -2713,6 +2855,112 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* ── WordPress Stack Health (renders only on WP sites) ── */}
                   <StackHealthSection report={result} />
+
+                  {/* ── Trust & compliance signals row ── */}
+                  {result.siteFacts && (
+                    result.siteFacts.hasContactInfo !== undefined ||
+                    result.siteFacts.hasPrivacyPolicy !== undefined ||
+                    result.siteFacts.hasLangAttribute !== undefined ||
+                    result.siteFacts.hasCdn !== undefined
+                  ) && (
+                    <div
+                      className="rounded-xl px-4 py-3 mt-4"
+                      style={{
+                        background: 'rgba(255,255,255,0.02)',
+                        border: '1px solid rgba(255,255,255,0.07)',
+                      }}
+                    >
+                      <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: '#64748b' }}>
+                        Trust &amp; Infrastructure
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {result.siteFacts.hasCdn !== undefined && (
+                          <div
+                            className="rounded-lg px-3 py-2 flex items-center gap-2"
+                            style={{
+                              background: result.siteFacts.hasCdn ? 'rgba(16,185,129,0.07)' : 'rgba(245,158,11,0.07)',
+                              border: `1px solid ${result.siteFacts.hasCdn ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}`,
+                            }}
+                          >
+                            <span style={{ color: result.siteFacts.hasCdn ? '#10b981' : '#f59e0b', fontSize: 13 }}>
+                              {result.siteFacts.hasCdn ? '✓' : '✗'}
+                            </span>
+                            <div>
+                              <p className="text-[11px] font-semibold" style={{ color: result.siteFacts.hasCdn ? '#10b981' : '#f59e0b' }}>
+                                CDN
+                              </p>
+                              <p className="text-[10px]" style={{ color: '#64748b' }}>
+                                {result.siteFacts.hasCdn ? (result.siteFacts.cdnProvider ?? 'Active') : 'None'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {result.siteFacts.hasContactInfo !== undefined && (
+                          <div
+                            className="rounded-lg px-3 py-2 flex items-center gap-2"
+                            style={{
+                              background: result.siteFacts.hasContactInfo ? 'rgba(16,185,129,0.07)' : 'rgba(245,158,11,0.07)',
+                              border: `1px solid ${result.siteFacts.hasContactInfo ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}`,
+                            }}
+                          >
+                            <span style={{ color: result.siteFacts.hasContactInfo ? '#10b981' : '#f59e0b', fontSize: 13 }}>
+                              {result.siteFacts.hasContactInfo ? '✓' : '✗'}
+                            </span>
+                            <div>
+                              <p className="text-[11px] font-semibold" style={{ color: result.siteFacts.hasContactInfo ? '#10b981' : '#f59e0b' }}>
+                                Contact Info
+                              </p>
+                              <p className="text-[10px]" style={{ color: '#64748b' }}>
+                                {result.siteFacts.hasContactInfo ? 'Found' : 'Missing'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {result.siteFacts.hasPrivacyPolicy !== undefined && (
+                          <div
+                            className="rounded-lg px-3 py-2 flex items-center gap-2"
+                            style={{
+                              background: result.siteFacts.hasPrivacyPolicy ? 'rgba(16,185,129,0.07)' : 'rgba(245,158,11,0.07)',
+                              border: `1px solid ${result.siteFacts.hasPrivacyPolicy ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}`,
+                            }}
+                          >
+                            <span style={{ color: result.siteFacts.hasPrivacyPolicy ? '#10b981' : '#f59e0b', fontSize: 13 }}>
+                              {result.siteFacts.hasPrivacyPolicy ? '✓' : '✗'}
+                            </span>
+                            <div>
+                              <p className="text-[11px] font-semibold" style={{ color: result.siteFacts.hasPrivacyPolicy ? '#10b981' : '#f59e0b' }}>
+                                Privacy Policy
+                              </p>
+                              <p className="text-[10px]" style={{ color: '#64748b' }}>
+                                {result.siteFacts.hasPrivacyPolicy ? 'Found' : 'Missing'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {result.siteFacts.hasLangAttribute !== undefined && (
+                          <div
+                            className="rounded-lg px-3 py-2 flex items-center gap-2"
+                            style={{
+                              background: result.siteFacts.hasLangAttribute ? 'rgba(16,185,129,0.07)' : 'rgba(245,158,11,0.07)',
+                              border: `1px solid ${result.siteFacts.hasLangAttribute ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}`,
+                            }}
+                          >
+                            <span style={{ color: result.siteFacts.hasLangAttribute ? '#10b981' : '#f59e0b', fontSize: 13 }}>
+                              {result.siteFacts.hasLangAttribute ? '✓' : '✗'}
+                            </span>
+                            <div>
+                              <p className="text-[11px] font-semibold" style={{ color: result.siteFacts.hasLangAttribute ? '#10b981' : '#f59e0b' }}>
+                                Lang Attribute
+                              </p>
+                              <p className="text-[10px]" style={{ color: '#64748b' }}>
+                                {result.siteFacts.hasLangAttribute ? 'Set' : 'Missing'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* ── History delta banner ── */}
                   {result.history && (
@@ -2839,35 +3087,35 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* ── Ask AI banner ── */}
                   <motion.button
-                  onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  className="w-full rounded-2xl p-4 text-left relative overflow-hidden group"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(167,99,241,0.08))',
-                    border: '1px solid rgba(99,102,241,0.3)',
-                    boxShadow: '0 0 40px rgba(99,102,241,0.08)'
-                  }}
-                  aria-label="Open AI chat assistant">
-                  
+                    onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    className="w-full rounded-2xl p-4 text-left relative overflow-hidden group"
+                    style={{
+                      background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(167,99,241,0.08))',
+                      border: '1px solid rgba(99,102,241,0.3)',
+                      boxShadow: '0 0 40px rgba(99,102,241,0.08)'
+                    }}
+                    aria-label="Open AI chat assistant">
+
                     {/* Glow orb */}
                     <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%)' }} />
+                      style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%)' }} />
 
                     <div className="flex items-center gap-3 relative z-10">
                       <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(99,102,241,0.25), rgba(167,99,241,0.2))',
-                      border: '1px solid rgba(99,102,241,0.4)',
-                      boxShadow: '0 0 20px rgba(99,102,241,0.3)'
-                    }}>
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(99,102,241,0.25), rgba(167,99,241,0.2))',
+                          border: '1px solid rgba(99,102,241,0.4)',
+                          boxShadow: '0 0 20px rgba(99,102,241,0.3)'
+                        }}>
                         <MessageSquare size={16} style={{ color: '#818cf8' }} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           <span className="text-sm font-bold text-white">Ask AI about this report</span>
                           <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
-                        style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                            style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
                             NEW
                           </span>
                         </div>
@@ -2876,7 +3124,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         </p>
                       </div>
                       <div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-transform group-hover:translate-x-0.5"
-                    style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.25)' }}>
+                        style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.25)' }}>
                         <ArrowRight size={12} style={{ color: '#818cf8' }} />
                       </div>
                     </div>
@@ -2884,15 +3132,15 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     {/* Sample questions */}
                     <div className="flex flex-wrap gap-1.5 mt-3 relative z-10">
                       {[
-                    `"How do I fix my LCP?"`,
-                    `"Give me the code for this"`,
-                    `"What's hurting my SEO?"`].
-                    map((q) =>
-                    <span key={q} className="text-[10px] px-2 py-1 rounded-full"
-                    style={{ background: 'rgba(99,102,241,0.08)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.15)' }}>
-                          {q}
-                        </span>
-                    )}
+                        `"How do I fix my LCP?"`,
+                        `"Give me the code for this"`,
+                        `"What's hurting my SEO?"`].
+                        map((q) =>
+                          <span key={q} className="text-[10px] px-2 py-1 rounded-full"
+                            style={{ background: 'rgba(99,102,241,0.08)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.15)' }}>
+                            {q}
+                          </span>
+                        )}
                     </div>
                   </motion.button>
 
@@ -2906,11 +3154,11 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* Site preview */}
                   <SitePreviewMockup
-                  url={result.url}
-                  score={result.scores.overall}
-                  reachable={result.reachable}
-                  pageTitle={result.pageTitle} />
-                
+                    url={result.url}
+                    score={result.scores.overall}
+                    reachable={result.reachable}
+                    pageTitle={result.pageTitle} />
+
                 </div>
 
                 {/* Right sidebar */}
@@ -2918,53 +3166,53 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* Quick actions */}
                   <div className="rounded-2xl border p-4 space-y-2"
-                style={{ background: 'rgba(99,102,241,0.04)', borderColor: 'rgba(99,102,241,0.15)' }}>
+                    style={{ background: 'rgba(99,102,241,0.04)', borderColor: 'rgba(99,102,241,0.15)' }}>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Quick Actions</p>
                     {[
-                  { label: 'View all issues', icon: Bug, tab: 'issues' as TabId, badge: result.metrics.issueCount, badgeColor: '#ef4444' },
-                  { label: 'See recommendations', icon: Lightbulb, tab: 'recommendations' as TabId, badge: result.recommendations.length, badgeColor: '#6366F1' },
-                  { label: 'Check metrics', icon: Gauge, tab: 'metrics' as TabId }].
-                  map((a) =>
-                  <button key={a.label} onClick={() => setActiveTab(a.tab)}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left transition-colors hover:bg-white/5"
-                  style={{ color: '#94a3b8' }}>
-                        <a.icon size={13} style={{ color: '#818cf8', flexShrink: 0 }} />
-                        <span className="flex-1">{a.label}</span>
-                        {a.badge !== undefined &&
-                    <span className="text-xs font-bold px-1.5 py-0.5 rounded-full"
-                    style={{ background: `${a.badgeColor}20`, color: a.badgeColor }}>
-                            {a.badge}
-                          </span>
-                    }
-                        <ArrowRight size={12} style={{ color: '#4b5563' }} />
-                      </button>
-                  )}
+                      { label: 'View all issues', icon: Bug, tab: 'issues' as TabId, badge: result.metrics.issueCount, badgeColor: '#ef4444' },
+                      { label: 'See recommendations', icon: Lightbulb, tab: 'recommendations' as TabId, badge: result.recommendations.length, badgeColor: '#6366F1' },
+                      { label: 'Check metrics', icon: Gauge, tab: 'metrics' as TabId }].
+                      map((a) =>
+                        <button key={a.label} onClick={() => setActiveTab(a.tab)}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left transition-colors hover:bg-white/5"
+                          style={{ color: '#94a3b8' }}>
+                          <a.icon size={13} style={{ color: '#818cf8', flexShrink: 0 }} />
+                          <span className="flex-1">{a.label}</span>
+                          {a.badge !== undefined &&
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-full"
+                              style={{ background: `${a.badgeColor}20`, color: a.badgeColor }}>
+                              {a.badge}
+                            </span>
+                          }
+                          <ArrowRight size={12} style={{ color: '#4b5563' }} />
+                        </button>
+                      )}
                   </div>
 
                   {/* Category summaries */}
                   <div ref={categoryRef} className="space-y-3">
                     {(['seo', 'performance', 'ux', 'design'] as const).map((cat, i) =>
-                  <CategoryCard
-                    key={cat}
-                    category={cat}
-                    score={result.scores[cat]}
-                    grade={result.grades[cat]}
-                    driver={result.scoreDrivers[cat]}
-                    inView={categoryInView}
-                    delay={i * 0.1} />
+                      <CategoryCard
+                        key={cat}
+                        category={cat}
+                        score={result.scores[cat]}
+                        grade={result.grades[cat]}
+                        driver={result.scoreDrivers[cat]}
+                        inView={categoryInView}
+                        delay={i * 0.1} />
 
-                  )}
+                    )}
                   </div>
 
                   {/* Rebuild CTA */}
                   <div className="rounded-2xl border p-5 relative overflow-hidden"
-                style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(167,99,241,0.06))', borderColor: 'rgba(99,102,241,0.25)' }}>
+                    style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(167,99,241,0.06))', borderColor: 'rgba(99,102,241,0.25)' }}>
                     <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full"
-                  style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.3), transparent)', filter: 'blur(16px)' }} />
+                      style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.3), transparent)', filter: 'blur(16px)' }} />
                     <div className="relative z-10">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                      style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+                          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
                           <Zap size={11} className="text-white" fill="white" />
                         </div>
                         <span className="text-xs font-semibold" style={{ color: '#818cf8' }}>ScanoraAI</span>
@@ -2976,12 +3224,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         Two ways to get it done — $499 to optimize your existing site, or $1,499 for a complete rebuild from scratch. Delivered in 5–15 days.
                       </p>
                       <motion.button
-                      onClick={() => setUpgradeOpen(true)}
-                      whileHover={{ scale: 1.02, boxShadow: '0 0 20px rgba(99,102,241,0.4)' }}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
-                      style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
-                      
+                        onClick={() => setUpgradeOpen(true)}
+                        whileHover={{ scale: 1.02, boxShadow: '0 0 20px rgba(99,102,241,0.4)' }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
+                        style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+
                         Get Your Site Rebuilt <ArrowRight size={13} />
                       </motion.button>
                     </div>
@@ -2989,19 +3237,19 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
                   {/* Scan details */}
                   <div className="rounded-xl border p-4 space-y-2"
-                style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(255,255,255,0.01)' }}>
+                    style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(255,255,255,0.01)' }}>
                     <p className="text-xs font-semibold text-foreground mb-2">Scan Details</p>
                     {[
-                  { label: 'Engine', value: `v${result.metadata.engineVersion}` },
-                  { label: 'Checks', value: String(result.metadata.signalsAnalyzed) },
-                  { label: 'Pages audited', value: String(result.metadata.pagesScanned) },
-                  { label: 'Scanned', value: new Date(result.scannedAt).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }) }].
-                  map(({ label, value }) =>
-                  <div key={label} className="flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">{label}</span>
-                        <span className="text-xs font-mono text-foreground">{value}</span>
-                      </div>
-                  )}
+                      { label: 'Engine', value: `v${result.metadata.engineVersion}` },
+                      { label: 'Checks', value: String(result.metadata.signalsAnalyzed) },
+                      { label: 'Pages audited', value: String(result.metadata.pagesScanned) },
+                      { label: 'Scanned', value: new Date(result.scannedAt).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }) }].
+                      map(({ label, value }) =>
+                        <div key={label} className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">{label}</span>
+                          <span className="text-xs font-mono text-foreground">{value}</span>
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>
@@ -3012,61 +3260,61 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                                             TAB: ISSUES
                                          ══════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'issues' &&
-          <motion.div key="issues" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <motion.div key="issues" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
               {/* Pass/fail summary row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
                 {[
-              { label: 'Critical', count: criticalSignals.length, color: '#ef4444', bg: 'rgba(239,68,68,0.07)', border: 'rgba(239,68,68,0.18)', Icon: AlertCircle },
-              { label: 'Medium', count: mediumSignals.length, color: '#f59e0b', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.18)', Icon: AlertTriangle },
-              { label: 'Low', count: lowSignals.length, color: '#818cf8', bg: 'rgba(99,102,241,0.07)', border: 'rgba(99,102,241,0.18)', Icon: Info },
-              { label: 'Passing', count: result.signals.filter((s) => s.severity === 'Pass').length, color: '#10b981', bg: 'rgba(16,185,129,0.07)', border: 'rgba(16,185,129,0.18)', Icon: CheckCircle2 }].
-              map((s) =>
-              <div key={s.label} className="rounded-xl border p-3 flex items-center gap-3"
-              style={{ background: s.bg, borderColor: s.border }}>
-                    <s.Icon size={16} style={{ color: s.color, flexShrink: 0 }} />
-                    <div>
-                      <p className="text-lg font-bold font-mono leading-none" style={{ color: s.color }}>{s.count}</p>
-                      <p className="text-xs font-semibold mt-0.5" style={{ color: s.color }}>{s.label}</p>
+                  { label: 'Critical', count: criticalSignals.length, color: '#ef4444', bg: 'rgba(239,68,68,0.07)', border: 'rgba(239,68,68,0.18)', Icon: AlertCircle },
+                  { label: 'Medium', count: mediumSignals.length, color: '#f59e0b', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.18)', Icon: AlertTriangle },
+                  { label: 'Low', count: lowSignals.length, color: '#818cf8', bg: 'rgba(99,102,241,0.07)', border: 'rgba(99,102,241,0.18)', Icon: Info },
+                  { label: 'Passing', count: result.signals.filter((s) => s.severity === 'Pass').length, color: '#10b981', bg: 'rgba(16,185,129,0.07)', border: 'rgba(16,185,129,0.18)', Icon: CheckCircle2 }].
+                  map((s) =>
+                    <div key={s.label} className="rounded-xl border p-3 flex items-center gap-3"
+                      style={{ background: s.bg, borderColor: s.border }}>
+                      <s.Icon size={16} style={{ color: s.color, flexShrink: 0 }} />
+                      <div>
+                        <p className="text-lg font-bold font-mono leading-none" style={{ color: s.color }}>{s.count}</p>
+                        <p className="text-xs font-semibold mt-0.5" style={{ color: s.color }}>{s.label}</p>
+                      </div>
                     </div>
-                  </div>
-              )}
+                  )}
               </div>
 
               {/* Filter bar */}
               <div className="flex items-center gap-2 mb-4 flex-wrap">
                 <span className="text-xs text-muted-foreground mr-1">Severity:</span>
                 {(['all', 'Critical', 'Medium', 'Low'] as const).map((f) =>
-              <button key={f} onClick={() => {setIssueFilter(f);setCategoryFilter('all');}}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all"
-              style={{
-                background: issueFilter === f ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.03)',
-                borderColor: issueFilter === f ? 'rgba(99,102,241,0.4)' : 'rgba(255,255,255,0.08)',
-                color: issueFilter === f ? '#818cf8' : '#6b7280'
-              }}>
+                  <button key={f} onClick={() => { setIssueFilter(f); setCategoryFilter('all'); }}
+                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all"
+                    style={{
+                      background: issueFilter === f ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.03)',
+                      borderColor: issueFilter === f ? 'rgba(99,102,241,0.4)' : 'rgba(255,255,255,0.08)',
+                      color: issueFilter === f ? '#818cf8' : '#6b7280'
+                    }}>
                     {f === 'all' ? `All (${result.metrics.issueCount})` : `${f} (${result.signals.filter((s) => s.severity === f).length})`}
                   </button>
-              )}
+                )}
                 {/* Category filter */}
                 <span className="text-xs text-muted-foreground ml-3 mr-1">Category:</span>
                 {(['all', 'seo', 'performance', 'ux', 'design'] as const).map((cat) => {
-                const catCount = cat === 'all' ?
-                result.signals.filter((s) => s.severity !== 'Pass').length :
-                result.signals.filter((s) => s.category === cat && s.severity !== 'Pass').length;
-                if (cat !== 'all' && catCount === 0) return null;
-                return (
-                  <button key={cat}
-                  onClick={() => setCategoryFilter(cat)}
-                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all"
-                  style={{
-                    background: categoryFilter === cat ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.03)',
-                    borderColor: categoryFilter === cat ? 'rgba(99,102,241,0.4)' : 'rgba(255,255,255,0.08)',
-                    color: categoryFilter === cat ? '#818cf8' : '#6b7280'
-                  }}>
+                  const catCount = cat === 'all' ?
+                    result.signals.filter((s) => s.severity !== 'Pass').length :
+                    result.signals.filter((s) => s.category === cat && s.severity !== 'Pass').length;
+                  if (cat !== 'all' && catCount === 0) return null;
+                  return (
+                    <button key={cat}
+                      onClick={() => setCategoryFilter(cat)}
+                      className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all"
+                      style={{
+                        background: categoryFilter === cat ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.03)',
+                        borderColor: categoryFilter === cat ? 'rgba(99,102,241,0.4)' : 'rgba(255,255,255,0.08)',
+                        color: categoryFilter === cat ? '#818cf8' : '#6b7280'
+                      }}>
                       {cat === 'all' ? 'All' : categoryLabels[cat]} ({catCount})
                     </button>);
 
-              })}
+                })}
                 <span className="ml-auto text-xs text-muted-foreground">
                   Click any issue to expand
                 </span>
@@ -3074,15 +3322,15 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
               {/* Confidence legend */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 px-3 py-2 rounded-lg border"
-            style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(99,102,241,0.03)' }}>
+                style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(99,102,241,0.03)' }}>
                 <span className="text-xs font-bold uppercase tracking-wider" style={{ color: '#64748b' }}>Data source:</span>
                 <span className="flex items-center gap-1.5 text-xs"
-              style={{ color: '#10b981' }}>
+                  style={{ color: '#10b981' }}>
                   <span className="font-bold">✓ Verified</span>
                   <span style={{ color: '#64748b' }}>= measured by Lighthouse / live probe</span>
                 </span>
                 <span className="flex items-center gap-1.5 text-xs"
-              style={{ color: '#818cf8' }}>
+                  style={{ color: '#818cf8' }}>
                   <span className="font-bold">~ Estimated</span>
                   <span style={{ color: '#64748b' }}>= derived from structural analysis</span>
                 </span>
@@ -3090,14 +3338,14 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
               {/* Issue groups */}
               {issueFilter === 'all' && categoryFilter === 'all' ?
-            <div className="space-y-6">
+                <div className="space-y-6">
                   {criticalSignals.length > 0 &&
-              <div>
+                    <div>
                       <div className="flex items-center gap-2 mb-3">
                         <AlertCircle size={14} style={{ color: '#ef4444' }} />
                         <h2 className="text-sm font-bold text-foreground">Critical Issues</h2>
                         <span className="text-xs px-2 py-0.5 rounded-full font-bold"
-                  style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>
+                          style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>
                           {criticalSignals.length}
                         </span>
                         <p className="text-xs text-muted-foreground ml-1">Highest priority — fix these first</p>
@@ -3106,14 +3354,14 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         {criticalSignals.map((s, i) => <IssueCard key={s.id} signal={s} index={i} isMobile={isMobile} fixed={fixedIds.has(s.id)} onToggleFixed={toggleFixed} />)}
                       </div>
                     </div>
-              }
+                  }
                   {mediumSignals.length > 0 &&
-              <div>
+                    <div>
                       <div className="flex items-center gap-2 mb-3">
                         <AlertTriangle size={14} style={{ color: '#f59e0b' }} />
                         <h2 className="text-sm font-bold text-foreground">Medium Issues</h2>
                         <span className="text-xs px-2 py-0.5 rounded-full font-bold"
-                  style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b' }}>
+                          style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b' }}>
                           {mediumSignals.length}
                         </span>
                       </div>
@@ -3121,14 +3369,14 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         {mediumSignals.map((s, i) => <IssueCard key={s.id} signal={s} index={i} isMobile={isMobile} fixed={fixedIds.has(s.id)} onToggleFixed={toggleFixed} />)}
                       </div>
                     </div>
-              }
+                  }
                   {lowSignals.length > 0 &&
-              <div>
+                    <div>
                       <div className="flex items-center gap-2 mb-3">
                         <Info size={14} style={{ color: '#818cf8' }} />
                         <h2 className="text-sm font-bold text-foreground">Low Priority</h2>
                         <span className="text-xs px-2 py-0.5 rounded-full font-bold"
-                  style={{ background: 'rgba(99,102,241,0.1)', color: '#818cf8' }}>
+                          style={{ background: 'rgba(99,102,241,0.1)', color: '#818cf8' }}>
                           {lowSignals.length}
                         </span>
                       </div>
@@ -3136,25 +3384,25 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         {lowSignals.map((s, i) => <IssueCard key={s.id} signal={s} index={i} isMobile={isMobile} fixed={fixedIds.has(s.id)} onToggleFixed={toggleFixed} />)}
                       </div>
                     </div>
-              }
+                  }
                 </div> :
 
-            <div className="space-y-2">
+                <div className="space-y-2">
                   {filteredSignals.length === 0 ?
-              <div className="text-center py-12">
+                    <div className="text-center py-12">
                       <CheckCircle size={32} className="mx-auto mb-3" style={{ color: '#10b981' }} />
                       <p className="text-sm font-semibold text-foreground mb-1">No issues found</p>
                       <p className="text-xs text-muted-foreground">
                         {categoryFilter !== 'all' ?
-                  `No ${issueFilter === 'all' ? '' : issueFilter + ' '}issues in the ${categoryLabels[categoryFilter]} category.` :
-                  `No ${issueFilter} issues found — great news.`}
+                          `No ${issueFilter === 'all' ? '' : issueFilter + ' '}issues in the ${categoryLabels[categoryFilter]} category.` :
+                          `No ${issueFilter} issues found — great news.`}
                       </p>
                     </div> :
 
-              filteredSignals.map((s, i) => <IssueCard key={s.id} signal={s} index={i} isMobile={isMobile} fixed={fixedIds.has(s.id)} onToggleFixed={toggleFixed} />)
-              }
+                    filteredSignals.map((s, i) => <IssueCard key={s.id} signal={s} index={i} isMobile={isMobile} fixed={fixedIds.has(s.id)} onToggleFixed={toggleFixed} />)
+                  }
                 </div>
-            }
+              }
             </motion.div>
           }
 
@@ -3162,7 +3410,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                                             TAB: RECOMMENDATIONS
                                          ══════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'recommendations' &&
-          <motion.div key="recs" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <motion.div key="recs" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
               {/* ── AI Ranking Logic Explainer ── */}
               <RankingLogicPanel recommendationCount={result.recommendations.length} />
@@ -3188,122 +3436,122 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     </span>
                   </div>
                   {result.recommendations.length === 0 ?
-                <div className="text-center py-16 rounded-2xl border"
-                style={{ borderColor: 'rgba(16,185,129,0.2)', background: 'rgba(16,185,129,0.03)' }}>
+                    <div className="text-center py-16 rounded-2xl border"
+                      style={{ borderColor: 'rgba(16,185,129,0.2)', background: 'rgba(16,185,129,0.03)' }}>
                       <CheckCircle size={32} className="mx-auto mb-3" style={{ color: '#10b981' }} />
                       <p className="text-sm font-bold text-foreground mb-1">No recommendations needed</p>
                       <p className="text-xs text-muted-foreground max-w-xs mx-auto">
                         This site is already well-optimized. No high-priority improvements were identified.
                       </p>
                     </div> :
-                result.recommendations.map((rec, i) =>
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35, delay: i * 0.06 }}
-                  className="rounded-xl border p-5"
-                  style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.12)' }}>
-                  
-                      <div className="flex items-start gap-4">
-                        {/* Priority number */}
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
-                    style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,99,241,0.15))', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
-                          {rec.priority}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                            <h3 className="text-sm font-bold text-foreground">{rec.title}</h3>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full border"
-                        style={{
-                          background: `${effortColors[rec.effort]}15`,
-                          color: effortColors[rec.effort],
-                          borderColor: `${effortColors[rec.effort]}30`
-                        }}>
-                              {rec.effort} effort
-                            </span>
-                            {/* Estimated score gain */}
-                            <span className="text-xs font-bold px-2 py-0.5 rounded-full"
-                        style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
-                              {rec.estimatedImpact}
-                            </span>
+                    result.recommendations.map((rec, i) =>
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.35, delay: i * 0.06 }}
+                        className="rounded-xl border p-5"
+                        style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.12)' }}>
+
+                        <div className="flex items-start gap-4">
+                          {/* Priority number */}
+                          <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                            style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,99,241,0.15))', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
+                            {rec.priority}
                           </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-                            <span className="inline-flex items-center gap-1 mr-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                              style={{ background: 'rgba(165,180,252,0.1)', color: '#a5b4fc', border: '1px solid rgba(165,180,252,0.2)' }}>
-                              ✦ AI explanation
-                            </span>
-                            {rec.description}
-                          </p>
-                          {/* Impact bar */}
-                          <div className="flex items-center gap-3 p-3 rounded-lg"
-                      style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.1)' }}>
-                            <TrendingUp size={12} style={{ color: '#6366F1', flexShrink: 0 }} />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-semibold text-foreground mb-0.5">Expected Impact</p>
-                              <p className="text-xs text-muted-foreground">{rec.estimatedImpact}</p>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                              <h3 className="text-sm font-bold text-foreground">{rec.title}</h3>
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded-full border"
+                                style={{
+                                  background: `${effortColors[rec.effort]}15`,
+                                  color: effortColors[rec.effort],
+                                  borderColor: `${effortColors[rec.effort]}30`
+                                }}>
+                                {rec.effort} effort
+                              </span>
+                              {/* Estimated score gain */}
+                              <span className="text-xs font-bold px-2 py-0.5 rounded-full"
+                                style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.2)' }}>
+                                {rec.estimatedImpact}
+                              </span>
                             </div>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
-                        style={{ background: 'rgba(99,102,241,0.12)', color: '#818cf8' }}>
-                              #{rec.priority} priority
-                            </span>
-                          </div>
-                          {/* Ranking score breakdown */}
-                          <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
-                        style={{ background: 'rgba(255,255,255,0.03)', color: '#475569', border: '1px solid rgba(255,255,255,0.06)' }}>
-                              Ranked by: severity × category ÷ effort
-                            </span>
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
-                        style={{
-                          background: rec.effort === 'Low' ? 'rgba(16,185,129,0.08)' : rec.effort === 'Medium' ? 'rgba(245,158,11,0.08)' : 'rgba(239,68,68,0.08)',
-                          color: effortColors[rec.effort],
-                          border: `1px solid ${effortColors[rec.effort]}20`
-                        }}>
-                              {rec.effort === 'Low' ? '÷1 quick win' : rec.effort === 'Medium' ? '÷1.6 planned' : '÷2.8 project'}
-                            </span>
+                            <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                              <span className="inline-flex items-center gap-1 mr-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                                style={{ background: 'rgba(165,180,252,0.1)', color: '#a5b4fc', border: '1px solid rgba(165,180,252,0.2)' }}>
+                                ✦ AI explanation
+                              </span>
+                              {rec.description}
+                            </p>
+                            {/* Impact bar */}
+                            <div className="flex items-center gap-3 p-3 rounded-lg"
+                              style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.1)' }}>
+                              <TrendingUp size={12} style={{ color: '#6366F1', flexShrink: 0 }} />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-semibold text-foreground mb-0.5">Expected Impact</p>
+                                <p className="text-xs text-muted-foreground">{rec.estimatedImpact}</p>
+                              </div>
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
+                                style={{ background: 'rgba(99,102,241,0.12)', color: '#818cf8' }}>
+                                #{rec.priority} priority
+                              </span>
+                            </div>
+                            {/* Ranking score breakdown */}
+                            <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
+                                style={{ background: 'rgba(255,255,255,0.03)', color: '#475569', border: '1px solid rgba(255,255,255,0.06)' }}>
+                                Ranked by: severity × category ÷ effort
+                              </span>
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
+                                style={{
+                                  background: rec.effort === 'Low' ? 'rgba(16,185,129,0.08)' : rec.effort === 'Medium' ? 'rgba(245,158,11,0.08)' : 'rgba(239,68,68,0.08)',
+                                  color: effortColors[rec.effort],
+                                  border: `1px solid ${effortColors[rec.effort]}20`
+                                }}>
+                                {rec.effort === 'Low' ? '÷1 quick win' : rec.effort === 'Medium' ? '÷1.6 planned' : '÷2.8 project'}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </motion.div>
-                )}
+                      </motion.div>
+                    )}
                 </div>
                 <div className="space-y-4">
                   <div className="rounded-2xl border p-5"
-                style={{ background: 'rgba(99,102,241,0.04)', borderColor: 'rgba(99,102,241,0.15)' }}>
+                    style={{ background: 'rgba(99,102,241,0.04)', borderColor: 'rgba(99,102,241,0.15)' }}>
                     <h2 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
                       <Target size={13} style={{ color: '#6366F1' }} />
                       Effort vs. Impact
                     </h2>
                     <div className="space-y-2">
                       {[
-                    { effort: 'Low', label: 'Quick wins', desc: 'High impact, low effort — do these first', color: '#10b981' },
-                    { effort: 'Medium', label: 'Planned work', desc: 'Schedule for next sprint', color: '#f59e0b' },
-                    { effort: 'High', label: 'Major projects', desc: 'Requires dedicated time', color: '#ef4444' }].
-                    map((e) => {
-                      const count = result.recommendations.filter((r) => r.effort === e.effort).length;
-                      return (
-                        <div key={e.effort} className="flex items-center gap-3 p-3 rounded-lg"
-                        style={{ background: `${e.color}08`, border: `1px solid ${e.color}20` }}>
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold"
-                          style={{ background: `${e.color}15`, color: e.color }}>
-                              {count}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold" style={{ color: e.color }}>{e.label}</p>
-                              <p className="text-xs text-muted-foreground">{e.desc}</p>
-                            </div>
-                          </div>);
+                        { effort: 'Low', label: 'Quick wins', desc: 'High impact, low effort — do these first', color: '#10b981' },
+                        { effort: 'Medium', label: 'Planned work', desc: 'Schedule for next sprint', color: '#f59e0b' },
+                        { effort: 'High', label: 'Major projects', desc: 'Requires dedicated time', color: '#ef4444' }].
+                        map((e) => {
+                          const count = result.recommendations.filter((r) => r.effort === e.effort).length;
+                          return (
+                            <div key={e.effort} className="flex items-center gap-3 p-3 rounded-lg"
+                              style={{ background: `${e.color}08`, border: `1px solid ${e.color}20` }}>
+                              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                                style={{ background: `${e.color}15`, color: e.color }}>
+                                {count}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold" style={{ color: e.color }}>{e.label}</p>
+                                <p className="text-xs text-muted-foreground">{e.desc}</p>
+                              </div>
+                            </div>);
 
-                    })}
+                        })}
                     </div>
                   </div>
 
                   {/* CTA */}
                   <div className="rounded-2xl border p-5 relative overflow-hidden"
-                style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(167,99,241,0.06))', borderColor: 'rgba(99,102,241,0.25)' }}>
+                    style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(167,99,241,0.06))', borderColor: 'rgba(99,102,241,0.25)' }}>
                     <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full"
-                  style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.3), transparent)', filter: 'blur(16px)' }} />
+                      style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.3), transparent)', filter: 'blur(16px)' }} />
                     <div className="relative z-10">
                       <p className="text-xs font-semibold mb-2" style={{ color: '#818cf8' }}>Skip the manual work</p>
                       <h2 className="text-sm font-bold text-foreground mb-2">Let us implement all {result.recommendations.length} recommendations</h2>
@@ -3314,9 +3562,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         Typical turnaround: 3–5 business days
                       </p>
                       <motion.button onClick={() => setUpgradeOpen(true)}
-                    whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
-                    style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
+                        style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
                         Get Your Site Rebuilt <Zap size={12} fill="white" />
                       </motion.button>
                     </div>
@@ -3330,7 +3578,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                                             TAB: METRICS
                                          ══════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'metrics' &&
-          <motion.div key="metrics" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <motion.div key="metrics" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
               <div className="space-y-6">
                 {/* Lighthouse attribution badge */}
                 <div className="flex items-center justify-between">
@@ -3339,18 +3587,18 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     Core Web Vitals
                   </h2>
                   {result.lighthouseAvailable ?
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border"
-                style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.25)', color: '#10b981' }}>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border"
+                      style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.25)', color: '#10b981' }}>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                      Live Lighthouse + 18 evidence sources
+                      Live Lighthouse + 23 evidence sources
                     </span> :
 
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
-                style={{ background: 'rgba(99,102,241,0.06)', borderColor: 'rgba(99,102,241,0.2)', color: '#818cf8' }}>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
+                      style={{ background: 'rgba(99,102,241,0.06)', borderColor: 'rgba(99,102,241,0.2)', color: '#818cf8' }}>
                       <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: '#6366F1' }} />
                       Probe + 10 sources (Lighthouse unavailable)
                     </span>
-                }
+                  }
                 </div>
 
                 {/* Web Vitals table */}
@@ -3436,12 +3684,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 {/* Engine 7.0: Third-party verified sources panel */}
                 {(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults &&
                   ((result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults!.length > 0) && (
-                  <Suspense fallback={null}>
-                    <ThirdPartySourcesPanel
-                      results={(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults as Parameters<typeof ThirdPartySourcesPanel>[0]['results']}
-                    />
-                  </Suspense>
-                )}
+                    <Suspense fallback={null}>
+                      <ThirdPartySourcesPanel
+                        results={(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults as Parameters<typeof ThirdPartySourcesPanel>[0]['results']}
+                      />
+                    </Suspense>
+                  )}
 
                 {/* Extended metrics grid */}
                 <div>
@@ -3451,19 +3699,19 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   </h2>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {([
-                  { label: 'Load Time', value: result.metrics.loadTime, sub: 'Total page load', icon: Clock, color: result.metrics.loadTimeRaw > 3 ? '#ef4444' : '#10b981' },
-                  ...(result.metrics.pageSize != null ? [{ label: 'Page Size', value: result.metrics.pageSize, sub: 'Transfer size', icon: Activity, color: parseFloat(result.metrics.pageSize) > 2 ? '#f59e0b' : '#10b981' }] : []),
-                  ...(result.metrics.requestCount != null ? [{ label: 'Requests', value: String(result.metrics.requestCount), sub: 'HTTP requests', icon: Globe, color: result.metrics.requestCount > 80 ? '#f59e0b' : '#10b981' }] : []),
-                  { label: 'Issues', value: String(result.metrics.issueCount), sub: `${result.metrics.criticalCount} critical`, icon: AlertCircle, color: result.metrics.criticalCount > 0 ? '#ef4444' : '#10b981' }] as
-                  Array<{label: string;value: string;sub: string;icon: ElementType;color: string;}>).map((m) =>
-                  <div key={m.label} className="rounded-xl border p-4"
-                  style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.1)' }}>
-                        <m.icon size={14} className="mb-2" style={{ color: m.color }} />
-                        <p className="text-xs text-muted-foreground mb-0.5">{m.sub}</p>
-                        <p className="text-xl font-bold font-mono" style={{ color: m.color }}>{m.value}</p>
-                        <p className="text-xs font-semibold text-foreground mt-0.5">{m.label}</p>
-                      </div>
-                  )}
+                      { label: 'Load Time', value: result.metrics.loadTime, sub: 'Total page load', icon: Clock, color: result.metrics.loadTimeRaw > 3 ? '#ef4444' : '#10b981' },
+                      ...(result.metrics.pageSize != null ? [{ label: 'Page Size', value: result.metrics.pageSize, sub: 'Transfer size', icon: Activity, color: parseFloat(result.metrics.pageSize) > 2 ? '#f59e0b' : '#10b981' }] : []),
+                      ...(result.metrics.requestCount != null ? [{ label: 'Requests', value: String(result.metrics.requestCount), sub: 'HTTP requests', icon: Globe, color: result.metrics.requestCount > 80 ? '#f59e0b' : '#10b981' }] : []),
+                      { label: 'Issues', value: String(result.metrics.issueCount), sub: `${result.metrics.criticalCount} critical`, icon: AlertCircle, color: result.metrics.criticalCount > 0 ? '#ef4444' : '#10b981' }] as
+                      Array<{ label: string; value: string; sub: string; icon: ElementType; color: string; }>).map((m) =>
+                        <div key={m.label} className="rounded-xl border p-4"
+                          style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(99,102,241,0.1)' }}>
+                          <m.icon size={14} className="mb-2" style={{ color: m.color }} />
+                          <p className="text-xs text-muted-foreground mb-0.5">{m.sub}</p>
+                          <p className="text-xl font-bold font-mono" style={{ color: m.color }}>{m.value}</p>
+                          <p className="text-xs font-semibold text-foreground mt-0.5">{m.label}</p>
+                        </div>
+                      )}
                   </div>
                 </div>
 
@@ -3474,16 +3722,16 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     Score Breakdown by Category
                   </h2>
                   <div className="rounded-2xl border overflow-hidden"
-                style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(255,255,255,0.01)' }}>
+                    style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(255,255,255,0.01)' }}>
                     {(['seo', 'performance', 'ux', 'design'] as const).map((cat, i) => {
-                    const score = result.scores[cat];
-                    const color = scoreColor(score);
-                    const Icon = categoryIcons[cat] as ElementType;
-                    return (
-                      <div key={cat} className={`px-5 py-4 flex items-center gap-4 ${i > 0 ? 'border-t' : ''}`}
-                      style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                      const score = result.scores[cat];
+                      const color = scoreColor(score);
+                      const Icon = categoryIcons[cat] as ElementType;
+                      return (
+                        <div key={cat} className={`px-5 py-4 flex items-center gap-4 ${i > 0 ? 'border-t' : ''}`}
+                          style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
                           <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ background: 'rgba(99,102,241,0.1)' }}>
+                            style={{ background: 'rgba(99,102,241,0.1)' }}>
                             <Icon size={14} style={{ color: '#818cf8' }} />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -3492,23 +3740,23 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold font-mono" style={{ color }}>{score}/100</span>
                                 <span className="text-xs font-bold w-6 h-6 rounded flex items-center justify-center"
-                              style={{ background: `${gradeColor(result.grades[cat])}20`, color: gradeColor(result.grades[cat]) }}>
+                                  style={{ background: `${gradeColor(result.grades[cat])}20`, color: gradeColor(result.grades[cat]) }}>
                                   {result.grades[cat]}
                                 </span>
                               </div>
                             </div>
                             <div className="h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }}>
                               <motion.div className="h-full rounded-full"
-                            initial={{ width: 0 }}
-                            animate={{ width: `${score}%` }}
-                            transition={{ duration: 1.2, delay: i * 0.1, ease: 'easeOut' as const }}
-                            style={{ background: `linear-gradient(90deg, ${color}80, ${color})` }} />
+                                initial={{ width: 0 }}
+                                animate={{ width: `${score}%` }}
+                                transition={{ duration: 1.2, delay: i * 0.1, ease: 'easeOut' as const }}
+                                style={{ background: `linear-gradient(90deg, ${color}80, ${color})` }} />
                             </div>
                             <p className="text-xs text-muted-foreground mt-1.5">{result.scoreDrivers[cat]}</p>
                           </div>
                         </div>);
 
-                  })}
+                    })}
                   </div>
                 </div>
               </div>
@@ -3520,40 +3768,40 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
       {/* ── Mobile bottom action bar (sm and below) ── */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-3 pt-2.5 flex items-center gap-2"
-      style={{
-        background: 'rgba(13,15,26,0.98)',
-        borderColor: 'rgba(99,102,241,0.2)',
-        backdropFilter: 'blur(12px)',
-        paddingBottom: 'max(10px, env(safe-area-inset-bottom))'
-      }}>
+        style={{
+          background: 'rgba(13,15,26,0.98)',
+          borderColor: 'rgba(99,102,241,0.2)',
+          backdropFilter: 'blur(12px)',
+          paddingBottom: 'max(10px, env(safe-area-inset-bottom))'
+        }}>
         <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-        aria-label="Re-audit this site"
-        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-        style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
+          aria-label="Re-audit this site"
+          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
+          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
           <RefreshCw size={12} /> Re-audit
         </button>
         <button onClick={() => setShareOpen(true)}
-        aria-label="Share this report"
-        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-        style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
+          aria-label="Share this report"
+          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
+          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
           <Share2 size={12} /> Share
         </button>
         <button onClick={handlePrint} disabled={printLoading || !printPortal}
-        aria-label="Download PDF report"
-        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-        style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
+          aria-label="Download PDF report"
+          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
+          style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
           <Download size={12} /> {printLoading ? '…' : 'PDF'}
         </button>
         <button onClick={() => setUpgradeOpen(true)}
-        aria-label="Get a managed rebuild"
-        className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-        style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+          aria-label="Get a managed rebuild"
+          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
+          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
           <Zap size={12} fill="white" /> Get Rebuilt
         </button>
         <button onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
-        aria-label="Ask AI about this report"
-        className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-        style={{ background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)', boxShadow: '0 4px 12px rgba(99,102,241,0.4)' }}>
+          aria-label="Ask AI about this report"
+          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
+          style={{ background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)', boxShadow: '0 4px 12px rgba(99,102,241,0.4)' }}>
           <MessageSquare size={12} fill="white" /> Ask AI
         </button>
       </div>

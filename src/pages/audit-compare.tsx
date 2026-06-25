@@ -28,7 +28,7 @@
  *      so users understand why some categories aren't directly comparable
  */
 import React, { useEffect, useState } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {

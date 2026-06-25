@@ -41,7 +41,7 @@ const RECEIPTS: Receipt[] = [
     icon: FileText,
     label: 'Methodology',
     title: 'How every score is computed',
-    description: '18 verified sources, scoring math, and the exact rules behind every signal. Read it before you trust the number.',
+    description: '23 verified sources, scoring math, and the exact rules behind every signal. Read it before you trust the number.',
     href: '/methodology',
     accent: '#6366F1',
     glow: 'rgba(99,102,241,0.18)',
@@ -66,7 +66,7 @@ const RECEIPTS: Receipt[] = [
   },
   {
     icon: Code2,
-    label: 'Engine v8.3',
+    label: 'Engine v10.0',
     title: 'Audit engine changelog',
     description: 'Every release, every signal added, every scoring change — versioned and dated. JS-shell detection, rendered-meta extraction, 5-run PSI median.',
     href: '/methodology#changelog',

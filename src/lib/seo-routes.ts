@@ -27,8 +27,8 @@ export interface SeoRoute {
 }
 
 export const seoRoutes: SeoRoute[] = [
-	{ path: '/',             changefreq: 'weekly',  priority: 1.0, lastmod: '2026-05-27' },
-	{ path: '/pricing',      changefreq: 'monthly', priority: 0.8, lastmod: '2026-05-22' },
+	{ path: '/',             changefreq: 'weekly',  priority: 1.0, lastmod: '2026-06-18' },
+	{ path: '/pricing',      changefreq: 'monthly', priority: 0.8, lastmod: '2026-06-18' },
 	{ path: '/examples',     changefreq: 'monthly', priority: 0.8, lastmod: '2026-05-22' },
 	{ path: '/transparency', changefreq: 'weekly',  priority: 0.8, lastmod: '2026-05-22' },
 	{ path: '/reliability',  changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-26' },

@@ -1,4 +1,4 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { type ReactElement } from 'react';
 import { ScrollRestoration } from 'react-router-dom';
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <Website>
-      <Helmet>
+      <Helmet prioritizeSeoTags>
         <title>{defaultTitle}</title>
         <meta name="description" content={defaultDescription} />
         <meta name="author" content="ScanoraAI" />

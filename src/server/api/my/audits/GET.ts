@@ -30,6 +30,7 @@ export default async function handler(req: Request, res: Response): Promise<void
         overallScore: auditResults.overallScore,
         scannedAt:    auditResults.scannedAt,
         expiresAt:    auditResults.expiresAt,
+        reportJson:   auditResults.reportJson,
       })
         .from(auditResults)
         .where(eq(auditResults.userId, u.userId))
@@ -59,15 +60,36 @@ export default async function handler(req: Request, res: Response): Promise<void
         .where(eq(siteAudits.userId, u.userId)),
     ]);
 
-    const single = singleRows.map(r => ({
-      kind:         'single' as const,
-      id:           r.id,
-      url:          r.url,
-      overallScore: r.overallScore,
-      scannedAt:    r.scannedAt,
-      expiresAt:    r.expiresAt,
-      reportUrl:    `/report/${r.id}`,
-    }));
+    const single = singleRows.map(r => {
+      let scores = { seo: 0, performance: 0, ux: 0, design: 0 };
+      let reachable = true;
+      try {
+        const rj = JSON.parse(r.reportJson) as {
+          scores?: { seo?: number; performance?: number; ux?: number; design?: number };
+          reachable?: boolean;
+        };
+        if (rj.scores) {
+          scores = {
+            seo:         rj.scores.seo         ?? 0,
+            performance: rj.scores.performance ?? 0,
+            ux:          rj.scores.ux          ?? 0,
+            design:      rj.scores.design      ?? 0,
+          };
+        }
+        if (rj.reachable !== undefined) reachable = rj.reachable;
+      } catch { /* malformed JSON — leave defaults */ }
+      return {
+        kind:         'single' as const,
+        id:           r.id,
+        url:          r.url,
+        overallScore: r.overallScore,
+        scannedAt:    r.scannedAt,
+        expiresAt:    r.expiresAt,
+        reportUrl:    `/report/${r.id}`,
+        scores,
+        reachable,
+      };
+    });
     const site = siteRows.map(r => ({
       kind:         'site' as const,
       id:           r.id,

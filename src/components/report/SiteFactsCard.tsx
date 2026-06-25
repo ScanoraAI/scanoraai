@@ -18,6 +18,8 @@ import { useState } from 'react';
 import {
   ChevronDown, ChevronUp, Server, Zap, ImageIcon, Database,
   FileCode, Languages, Smartphone, Link2, Hash,
+  Shield, ShieldAlert, ShieldCheck, Wifi, WifiOff,
+  Cookie, Eye, Phone, FileWarning, Globe,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { AuditReport } from '@/lib/ai-engine';
@@ -257,6 +259,212 @@ export default function SiteFactsCard({ facts }: Props) {
         value={notes.join(' · ')}
         tone="warn"
         hint="The audit had to fall back to reach your site. Consider adding redirects from the canonical URL."
+      />
+    );
+  }
+
+  // ── v9: CDN detection ──
+  if (facts.hasCdn !== undefined) {
+    rows.push(
+      <FactRow
+        key="cdn"
+        icon={facts.hasCdn ? <Wifi size={13} /> : <WifiOff size={13} />}
+        label="CDN"
+        value={facts.hasCdn ? (facts.cdnProvider ?? 'Detected') : 'None detected'}
+        tone={facts.hasCdn ? 'good' : 'warn'}
+        hint={facts.hasCdn
+          ? `Served via ${facts.cdnProvider ?? 'a CDN'} — global latency is reduced.`
+          : 'No CDN detected. A CDN reduces latency by 40–60% for global visitors. Cloudflare has a free tier.'}
+      />
+    );
+  }
+
+  // ── v9: Mixed content ──
+  if (facts.hasMixedContent !== undefined) {
+    rows.push(
+      <FactRow
+        key="mixedContent"
+        icon={<ShieldAlert size={13} />}
+        label="Mixed content"
+        value={facts.hasMixedContent
+          ? `${facts.mixedContentCount ?? 1} HTTP resource${(facts.mixedContentCount ?? 1) !== 1 ? 's' : ''} on HTTPS page`
+          : 'None detected'}
+        tone={facts.hasMixedContent ? 'bad' : 'good'}
+        hint={facts.hasMixedContent
+          ? 'HTTP resources on an HTTPS page break the secure connection and trigger browser warnings.'
+          : undefined}
+      />
+    );
+  }
+
+  // ── v9: Third-party scripts ──
+  if (facts.thirdPartyScriptCount !== undefined) {
+    const count = facts.thirdPartyScriptCount;
+    rows.push(
+      <FactRow
+        key="thirdPartyScripts"
+        icon={<Globe size={13} />}
+        label="3rd-party script domains"
+        value={`${count} domain${count !== 1 ? 's' : ''}`}
+        tone={count > 10 ? 'bad' : count > 5 ? 'warn' : 'good'}
+        hint={count > 5
+          ? `${count} external script domains adds significant DNS lookup time and latency. Audit and remove unused third-party scripts.`
+          : count > 0 ? `${count} external script domain${count !== 1 ? 's' : ''} — within acceptable range.` : undefined}
+      />
+    );
+  }
+
+  // ── v9: Image lazy loading ──
+  if (facts.imagesWithoutLazyLoad !== undefined && (facts.imageFormats ? Object.values(facts.imageFormats).reduce((a, b) => a + b, 0) : 0) > 0) {
+    const missing = facts.imagesWithoutLazyLoad;
+    rows.push(
+      <FactRow
+        key="lazyLoad"
+        icon={<ImageIcon size={13} />}
+        label="Lazy loading"
+        value={missing === 0 ? 'All images lazy-loaded' : `${missing} image${missing !== 1 ? 's' : ''} missing lazy load`}
+        tone={missing === 0 ? 'good' : missing > 3 ? 'bad' : 'warn'}
+        hint={missing > 0 ? 'Add loading="lazy" to off-screen images to defer their download and improve LCP.' : undefined}
+      />
+    );
+  }
+
+  // ── v9: Cookie security ──
+  if (facts.hasInsecureCookies !== undefined) {
+    rows.push(
+      <FactRow
+        key="cookieSecurity"
+        icon={<Cookie size={13} />}
+        label="Cookie security"
+        value={facts.hasInsecureCookies ? 'Missing security flags' : 'Secure'}
+        tone={facts.hasInsecureCookies ? 'bad' : 'good'}
+        hint={facts.hasInsecureCookies
+          ? 'Cookies are missing Secure, HttpOnly, or SameSite flags — an OWASP Top 10 vulnerability.'
+          : 'Cookies include Secure, HttpOnly, and SameSite flags.'}
+      />
+    );
+  }
+
+  // ── v9: Server version disclosure ──
+  if (facts.serverVersionDisclosed !== undefined) {
+    rows.push(
+      <FactRow
+        key="serverDisclosure"
+        icon={facts.serverVersionDisclosed ? <Eye size={13} /> : <ShieldCheck size={13} />}
+        label="Server version"
+        value={facts.serverVersionDisclosed ? 'Version exposed in headers' : 'Not disclosed'}
+        tone={facts.serverVersionDisclosed ? 'warn' : 'good'}
+        hint={facts.serverVersionDisclosed
+          ? 'Server or X-Powered-By header reveals software version — gives attackers a precise CVE target.'
+          : undefined}
+      />
+    );
+  }
+
+  // ── v9: Contact info ──
+  if (facts.hasContactInfo !== undefined) {
+    rows.push(
+      <FactRow
+        key="contactInfo"
+        icon={<Phone size={13} />}
+        label="Contact information"
+        value={facts.hasContactInfo ? 'Detected' : 'Not found'}
+        tone={facts.hasContactInfo ? 'good' : 'warn'}
+        hint={facts.hasContactInfo
+          ? 'Phone, email, or address found — good for trust and local SEO.'
+          : 'No contact info detected. This weakens E-E-A-T trust signals and local SEO.'}
+      />
+    );
+  }
+
+  // ── v9: Privacy policy ──
+  if (facts.hasPrivacyPolicy !== undefined) {
+    rows.push(
+      <FactRow
+        key="privacyPolicy"
+        icon={<Shield size={13} />}
+        label="Privacy policy"
+        value={facts.hasPrivacyPolicy ? 'Detected' : 'Not found'}
+        tone={facts.hasPrivacyPolicy ? 'good' : 'warn'}
+        hint={facts.hasPrivacyPolicy
+          ? 'Privacy policy link found — required in most jurisdictions.'
+          : 'No privacy policy detected. Required by GDPR, CCPA, and PIPEDA if you collect any user data.'}
+      />
+    );
+  }
+
+  // ── v9: Font display ──
+  if (facts.hasFontDisplayIssue !== undefined) {
+    rows.push(
+      <FactRow
+        key="fontDisplay"
+        icon={<FileCode size={13} />}
+        label="Font display"
+        value={facts.hasFontDisplayIssue ? 'font-display missing' : 'Configured'}
+        tone={facts.hasFontDisplayIssue ? 'warn' : 'good'}
+        hint={facts.hasFontDisplayIssue
+          ? 'Custom fonts lack font-display: swap — causes invisible text (FOIT) during load.'
+          : undefined}
+      />
+    );
+  }
+
+  // ── v9: Lang attribute (when missing — present case already handled above via htmlLang) ──
+  if (!facts.htmlLang && facts.hasLangAttribute === false) {
+    rows.push(
+      <FactRow
+        key="langAttr"
+        icon={<Languages size={13} />}
+        label="Language"
+        value="lang attribute missing"
+        tone="warn"
+        hint='Add lang="en" (or the correct language code) to the <html> element for accessibility and SEO.'
+      />
+    );
+  }
+
+  // ── v9: Exposed sensitive files ──
+  if (facts.hasExposedFiles && facts.exposedFiles && facts.exposedFiles.length > 0) {
+    rows.push(
+      <FactRow
+        key="exposedFiles"
+        icon={<FileWarning size={13} />}
+        label="Exposed files"
+        value={`CRITICAL: ${facts.exposedFiles.length} file${facts.exposedFiles.length !== 1 ? 's' : ''} publicly accessible`}
+        tone="bad"
+        hint={`Publicly accessible: ${facts.exposedFiles.join(', ')}. Block these immediately via server config or .htaccess.`}
+      />
+    );
+  }
+
+  // ── v10: Broken links ──
+  if (facts.hasBrokenLinks !== undefined) {
+    rows.push(
+      <FactRow
+        key="brokenLinks"
+        icon={<Link2 size={13} />}
+        label="Broken internal links"
+        value={facts.hasBrokenLinks ? `${facts.brokenLinkCount ?? 0} broken link${(facts.brokenLinkCount ?? 0) !== 1 ? 's' : ''}` : 'None detected'}
+        tone={facts.hasBrokenLinks ? 'bad' : 'good'}
+        hint={facts.hasBrokenLinks
+          ? `Broken: ${(facts.brokenLinks ?? []).map(l => l.path).join(', ')}. Broken links damage search indexing and UX.`
+          : 'All checked internal links are healthy.'}
+      />
+    );
+  }
+
+  // ── v10: Redirect chains ──
+  if (facts.hasRedirectChains !== undefined) {
+    rows.push(
+      <FactRow
+        key="redirectChains"
+        icon={<Zap size={13} />}
+        label="Internal link redirects"
+        value={facts.hasRedirectChains ? `${facts.redirectedLinkCount ?? 0} links redirect` : 'Direct links'}
+        tone={facts.hasRedirectChains ? 'warn' : 'good'}
+        hint={facts.hasRedirectChains
+          ? `${facts.redirectedLinkCount ?? 0} links point to redirecting URLs instead of direct final destinations.`
+          : 'Internal links point directly to their final destination.'}
       />
     );
   }

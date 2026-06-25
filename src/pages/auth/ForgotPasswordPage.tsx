@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
     setError('');
     setLoading(true);
     try {
-      const result = await authClient.forgetPassword({
+      const result = await authClient.requestPasswordReset({
         email: email.trim().toLowerCase(),
         redirectTo: '/reset-password',
       });

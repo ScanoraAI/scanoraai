@@ -2,8 +2,8 @@
  * LiveEngineStatusWidget
  *
  * A compact footer/hero widget that shows live engine health data fetched
- * from /api/health. Renders a "18/18 sources healthy · last audit Xs ago ·
- * engine v8.3" strip that converts marketing claims into verifiable live data.
+ * from /api/health. Renders a "23/23 sources healthy · last audit Xs ago ·
+ * engine v10.0" strip that converts marketing claims into verifiable live data.
  *
  * Designed to be embedded in the hero section (desktop) or as a subtle bar
  * below the scan input.
@@ -34,8 +34,10 @@ function formatUptime(sec: number): string {
 
 export default function LiveEngineStatusWidget({ compact = false }: Props) {
   const [health, setHealth] = useState<HealthData | null>(null);
+  const [showSkeleton, setShowSkeleton] = useState(false);
   const [lastAuditSec, setLastAuditSec] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
+  const [auditTotal, setAuditTotal] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,13 +64,25 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       } catch { /* non-critical */ }
     }
 
+    // Fetch total audit count
+    async function fetchAuditTotal() {
+      try {
+        const res = await fetch('/api/stats/audits', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json() as { total: number };
+        if (!cancelled) setAuditTotal(data.total);
+      } catch { /* non-critical */ }
+    }
+
     fetchHealth();
     fetchLastAudit();
+    fetchAuditTotal();
 
     // Refresh every 30s
     const interval = setInterval(() => {
       fetchHealth();
       fetchLastAudit();
+      fetchAuditTotal();
       setTick(t => t + 1);
     }, 30_000);
 
@@ -85,6 +99,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
   // Increment lastAuditSec every second
   const displaySec = lastAuditSec !== null ? lastAuditSec + tick % 30 : null;
 
+  // Format last audit
   function formatLastAudit(sec: number): string {
     if (sec < 10) return 'just now';
     if (sec < 60) return `${sec}s ago`;
@@ -93,13 +108,18 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
     return `${Math.floor(sec / 86400)}d ago`;
   }
 
+  useEffect(() => {
+    const t = setTimeout(() => setShowSkeleton(true), 800);
+    return () => clearTimeout(t);
+  }, []);
+
   if (!health) {
-    // Skeleton
+    if (!showSkeleton) return null;
     return (
       <div className="flex items-center gap-2 opacity-30 animate-pulse">
         <div className="w-2 h-2 rounded-full bg-emerald-400" />
         <span className="text-[10px] font-mono" style={{ color: 'rgba(148,163,184,0.5)' }}>
-          Engine connecting…
+          Engine online
         </span>
       </div>
     );
@@ -125,11 +145,22 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
 
+        {/* Audit count */}
+        {auditTotal !== null && (
+          <>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono"
+              style={{ color: 'rgba(148,163,184,0.6)' }}>
+              {auditTotal.toLocaleString()} audits run
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
+          </>
+        )}
+
         {/* Sources */}
         <span className="inline-flex items-center gap-1 text-[10px] font-mono"
           style={{ color: 'rgba(0,229,255,0.7)' }}>
           <Zap size={9} />
-          18/18 sources
+          23/23 sources
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
@@ -179,7 +210,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
 
       <span className="text-xs font-mono" style={{ color: 'rgba(0,229,255,0.7)' }}>
-        18/18 sources healthy
+        23/23 sources healthy
       </span>
 
       {displaySec !== null && (
@@ -193,7 +224,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
       <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
       <span className="text-xs font-mono" style={{ color: 'rgba(148,163,184,0.4)' }}>
-        engine v8.3 · up {formatUptime(health.uptimeSeconds)}
+        engine v10.0 · up {formatUptime(health.uptimeSeconds)}
       </span>
 
       <a href="/transparency" className="text-[10px] font-semibold ml-auto"

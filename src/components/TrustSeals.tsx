@@ -36,7 +36,7 @@ const seals: Seal[] = [
   },
   {
     icon: Zap,
-    title: '18 Verified Sources',
+    title: '23 Verified Sources',
     subtitle: 'Lighthouse · axe-core · SSL Labs · more',
     color: '#fbbf24',
     glow: 'rgba(251,191,36,0.25)',
@@ -164,7 +164,7 @@ export default function TrustSeals() {
               transition={{ duration: 0.5 }}
               className="flex flex-col items-center flex-shrink-0"
             >
-              <div className="text-4xl font-black mb-1" style={{ color: '#e2e8f0', letterSpacing: '-0.05em' }}>v8.3</div>
+              <div className="text-4xl font-black mb-1" style={{ color: '#e2e8f0', letterSpacing: '-0.05em' }}>v10.0</div>
               <div className="flex gap-0.5 mb-2">
                 <ShieldCheck size={16} style={{ color: '#10b981', filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }} />
                 <ShieldCheck size={16} style={{ color: '#10b981', filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }} />

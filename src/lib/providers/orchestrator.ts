@@ -338,7 +338,7 @@ export async function runProviders(
     }
 
     // ── Update engine version ──────────────────────────────────────────
-    report.metadata.engineVersion = '8.3.0';
+    report.metadata.engineVersion = '10.0';
 
     return report;
   } finally {

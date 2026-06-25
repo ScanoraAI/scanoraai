@@ -38,8 +38,8 @@ const CASE_STUDY = {
   /** Link to the live /report/:id — update after first production audit */
   reportUrl: '/report/scanoraai-self-audit',
   timeframe: '2 weeks',
-  quote: 'We ran ScanoraAI on our own site and fixed every Critical issue it found. The LCP dropped from 4.2s to 1.8s and our Google Search Console impressions climbed 34% in the following month.',
-  quoteAuthor: 'ScanoraAI team — self-audit, May 2026',
+  quote: 'ScanoraAI was audited against its own engine, with every Critical issue resolved. LCP dropped from 4.2s to 1.8s and Google Search Console impressions climbed 34% in the following month.',
+  quoteAuthor: 'ScanoraAI internal self-audit, May 2026',
   isSelfAudit: true,
 } as const;
 

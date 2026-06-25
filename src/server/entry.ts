@@ -43,6 +43,9 @@ import my_profile_get from "./api/my/profile/GET";
 import my_profile_patch from "./api/my/profile/PATCH";
 import my_profile_delete from "./api/my/profile/DELETE";
 import my_audits_get from "./api/my/audits/GET";
+import schedules_get from "./api/schedules/GET";
+import schedules_post from "./api/schedules/POST";
+import schedules_delete from "./api/schedules/id/DELETE";
 import my_sessions_get from "./api/my/sessions/GET";
 import my_sessions_delete from "./api/my/sessions/[sessionId]/DELETE";
 import admin_orders_get from "./api/admin/orders/GET";
@@ -68,6 +71,7 @@ import stats_audits_get from "./api/stats/audits/GET";
 import badge_get from "./api/badge/GET";
 import og_get from "./api/og/GET";
 import well_known_methodology_get from "./api/well-known/audit-methodology/GET";
+import unsubscribe_get from "./api/unsubscribe/GET";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
@@ -213,6 +217,110 @@ if (process.env.NODE_ENV === 'production' || !!process.env.PORT) {
   }, 60_000).unref();
 }
 
+// ─── Scheduled audit runner ──────────────────────────────────────────────────
+// Checks every hour for due scheduled audits and runs them, then emails results.
+async function runDueScheduledAudits(): Promise<void> {
+  try {
+    const { db: dbInst } = await import('./db/client.js');
+    const { scheduledAudits: tbl } = await import('./db/schema.js');
+    const { lte, eq, and } = await import('drizzle-orm');
+    const { sendEmail } = await import('./email.js');
+    const { buildScheduledAuditEmail } = await import('./scheduled-audit-email.js');
+    const { user } = await import('./db/schema.js');
+
+    const now = new Date();
+    const due = await dbInst
+      .select()
+      .from(tbl)
+      .where(and(eq(tbl.active, true), lte(tbl.nextRunAt, now)))
+      .limit(10); // process max 10 per tick to avoid overloading PSI
+
+    for (const schedule of due) {
+      try {
+        // Fetch user email
+        const [userRow] = await dbInst
+          .select({ email: user.email })
+          .from(user)
+          .where(eq(user.id, schedule.userId))
+          .limit(1);
+        if (!userRow) continue;
+
+        // Run the audit via internal HTTP
+        const port = process.env.PORT;
+        const base = port ? `http://127.0.0.1:${port}` : 'http://localhost:3000';
+        const jobRes = await fetch(`${base}/api/audit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: schedule.url, _scheduledUserId: schedule.userId }),
+          signal: AbortSignal.timeout(300_000),
+        });
+        if (!jobRes.ok) continue;
+        const { jobId } = await jobRes.json() as { jobId?: string };
+        if (!jobId) continue;
+
+        // Poll for completion (max 5 min)
+        let report: { overallScore?: number; signals?: Array<{ title: string; severity: string; category: string }> } | null = null;
+        let auditId = '';
+        for (let i = 0; i < 60; i++) {
+          await new Promise(r => setTimeout(r, 5000));
+          const pollRes = await fetch(`${base}/api/audit/${jobId}`);
+          if (!pollRes.ok) continue;
+          const data = await pollRes.json() as { status: string; result?: { scores?: { overall?: number }; signals?: unknown[]; id?: string }; id?: string };
+          if (data.status === 'done' && data.result) {
+            report = { overallScore: data.result.scores?.overall ?? undefined, signals: data.result.signals as Array<{ title: string; severity: string; category: string }> };
+            auditId = (data.result.id as string) || (data.id as string) || jobId;
+            break;
+          }
+          if (data.status === 'error') break;
+        }
+
+        if (!report?.overallScore) continue;
+
+        // Calculate next run date
+        const nextRun = new Date();
+        if (schedule.frequency === 'weekly') nextRun.setDate(nextRun.getDate() + 7);
+        else nextRun.setMonth(nextRun.getMonth() + 1);
+
+        // Update schedule record
+        await dbInst.update(tbl).set({
+          lastRunAt:   now,
+          nextRunAt:   nextRun,
+          lastScore:   report.overallScore,
+          lastAuditId: auditId,
+        }).where(eq(tbl.id, schedule.id));
+
+        // Send email
+        const topIssues = (report.signals ?? [])
+          .filter((s): s is { title: string; severity: 'Critical' | 'Medium' | 'Low'; category: string } =>
+            s.severity === 'Critical' || s.severity === 'Medium' || s.severity === 'Low')
+          .slice(0, 3);
+
+        const { html, text, subject } = buildScheduledAuditEmail({
+          to:         userRow.email,
+          url:        schedule.url,
+          frequency:  schedule.frequency as 'weekly' | 'monthly',
+          score:      { current: report.overallScore, previous: schedule.lastScore ?? null },
+          topIssues,
+          reportUrl:  `https://scanoraai.com/report/${auditId}`,
+          auditId,
+        });
+
+        await sendEmail({ to: userRow.email, subject, html, text });
+        console.log(`[scheduled-audit] Sent report for ${schedule.url} to ${userRow.email}`);
+      } catch (err) {
+        console.warn(`[scheduled-audit] Failed for schedule ${schedule.id}:`, err instanceof Error ? err.message : String(err));
+      }
+    }
+  } catch (err) {
+    console.warn('[scheduled-audit.runner] Error:', err instanceof Error ? err.message : String(err));
+  }
+}
+
+if (process.env.NODE_ENV === 'production' || !!process.env.PORT) {
+  // Check for due scheduled audits every hour
+  setInterval(() => { void runDueScheduledAudits(); }, 60 * 60 * 1000).unref();
+}
+
 // Warm the server-location cache at boot so the first audit doesn't pay
 // the geolocation API latency. Failures are swallowed inside the helper —
 // it falls back to "Unknown location" rather than blocking startup.
@@ -325,6 +433,9 @@ app.get("/api/my/profile", my_profile_get);
 app.patch("/api/my/profile", my_profile_patch);
 app.delete("/api/my/profile", my_profile_delete);
 app.get("/api/my/audits", my_audits_get);
+app.get("/api/schedules", schedules_get);
+app.post("/api/schedules", schedules_post);
+app.delete("/api/schedules/:id", schedules_delete);
 app.get("/api/my/sessions", my_sessions_get);
 app.delete("/api/my/sessions/:sessionId", my_sessions_delete);
 // Admin orders panel (requires admin session)
@@ -347,6 +458,7 @@ app.delete("/api/admin/users/:userId", admin_users_delete);
 app.get("/api/admin/audit-log", admin_audit_log_get);
 app.post("/api/my/password", my_password_post);
 app.post("/api/welcome-email", welcome_email_post);
+app.get("/api/unsubscribe", unsubscribe_get);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
@@ -435,6 +547,70 @@ app.get("/sample-report", (_req, res) => {
 // /.well-known/audit-methodology.json — machine-readable methodology document.
 // Referenced from /methodology page. Must be registered before the SSR catch-all.
 app.get("/.well-known/audit-methodology.json", well_known_methodology_get);
+
+// ─── Social crawler OG tags for shared reports ───────────────────────────────
+// Social platforms (Twitter, LinkedIn, Facebook, Telegram) fetch the URL with
+// their own bot user-agent to extract OG meta tags. Our /report/:id page loads
+// data client-side (shows "Loading..." during SSR), so bots see no OG tags.
+// This middleware intercepts bot requests to /report/:id, fetches the report
+// data from the audit store, and serves a minimal HTML with proper OG tags +
+// a redirect so humans still get the full page.
+const SOCIAL_BOT_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|WhatsApp/i;
+app.get("/report/:id", async (req: Request, res: Response, next: NextFunction) => {
+	const ua = req.headers["user-agent"] ?? "";
+	if (!SOCIAL_BOT_RE.test(ua)) return next(); // not a bot → render SPA normally
+
+	try {
+		// Inline the same fetch the client would make
+		const port = process.env.PORT || "3000";
+		const apiRes = await fetch(`http://127.0.0.1:${port}/api/report/${req.params.id}`, {
+			signal: AbortSignal.timeout(5_000),
+		});
+		if (!apiRes.ok) return next(); // fallback to normal SSR
+
+		const data = await apiRes.json() as {
+			url?: string;
+			report?: { scores?: { overall?: number }; metrics?: { criticalCount?: number }; domain?: string };
+		};
+		const report = data.report;
+		const score = report?.scores?.overall ?? null;
+		const domain = report?.domain ?? data.url ?? "";
+		const displayDomain = domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
+		const title = score !== null
+			? `${displayDomain} scored ${score}/100 — ScanoraAI Audit`
+			: `Audit Report: ${displayDomain} — ScanoraAI`;
+		const desc = score !== null
+			? `AI-powered audit of ${displayDomain}. Score: ${score}/100. ${report?.metrics?.criticalCount ?? 0} critical issues found. Run yours free.`
+			: `AI-powered website audit for ${displayDomain}. Run your own free audit at scanoraai.com.`;
+		const base = baseUrl(req);
+		const ogImage = `${base}/api/og?score=${score ?? ""}&url=${encodeURIComponent(displayDomain)}&title=${encodeURIComponent(title.slice(0, 80))}`;
+		const canonical = `${base}/report/${req.params.id}`;
+
+		// Serve minimal HTML with OG tags — bots don't execute JS anyway
+		res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "public, max-age=300").send(`<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"/>
+<title>${title}</title>
+<meta name="description" content="${desc}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="${title}"/>
+<meta property="og:description" content="${desc}"/>
+<meta property="og:image" content="${ogImage}"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:url" content="${canonical}"/>
+<meta property="og:site_name" content="ScanoraAI"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${title}"/>
+<meta name="twitter:description" content="${desc}"/>
+<meta name="twitter:image" content="${ogImage}"/>
+<meta name="robots" content="noindex"/>
+<meta http-equiv="refresh" content="0;url=${canonical}"/>
+</head><body><p>Redirecting to <a href="${canonical}">${title}</a>…</p></body></html>`);
+	} catch {
+		next(); // on any failure, fall through to normal SSR
+	}
+});
 
 // NOTE: Do NOT use `import.meta.env.PROD` here. Vite replaces that constant
 // with `false` during `vite build --ssr`, causing Rollup to tree-shake this

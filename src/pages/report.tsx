@@ -21,7 +21,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Zap, Globe, ArrowRight, AlertTriangle, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import AuditResultsPage from './audit-results';

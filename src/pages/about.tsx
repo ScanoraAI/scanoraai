@@ -1,11 +1,12 @@
 import { motion } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
   Zap, Target, Users, Globe, ArrowRight,
   CheckCircle2, TrendingUp, Shield, Rocket,
-  Sparkles, BarChart3,
+  Sparkles, BarChart3, Phone,
 } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 const values = [
   {
@@ -58,7 +59,7 @@ const timeline = [
   { year: '2025 Q4', event: 'Adaptive fix recommendations engine. Real-time score tracking in Dashboard. Hackathon demo build.' },
   { year: '2026 Q1', event: 'Engine 6.0.0 shipped: 4 new verified probe signals (compression, blocking scripts, html lang, cache headers). Honesty layer — UNVERIFIED badges, per-category data provenance, structural-only mode banner.' },
   { year: '2026 Q2', event: 'Multi-page site audit launched — up to 10 pages per audit, sequential with politeness delay, shared-issue detection, live progress panel. PSI 4-key pool with circuit breaker and retry-after support.' },
-  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v8.3.0 — 18 verified sources, JS-shell detection, rendered meta extraction, TLS cert chain analysis, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
+  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v10.0 — 23 verified sources, JS-shell detection, rendered meta extraction, TLS cert chain analysis, CDN detection, cookie security audit, broken link sampling, exposed sensitive file detection, mixed content detection, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
 ];
 
 export default function AboutPage() {
@@ -434,26 +435,13 @@ export default function AboutPage() {
               {/* Ambient glow */}
               <div className="absolute inset-0 pointer-events-none"
                 style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,0.12) 0%, transparent 70%)' }} />
-              {/* Avatar — photo with neon glow frame + gradient fallback */}
-              <div className="relative w-28 h-28 rounded-2xl mx-auto mb-5 overflow-hidden"
+              {/* Avatar — ScanoraAI logo on gradient background */}
+              <div className="relative w-28 h-28 rounded-2xl mx-auto mb-5 flex items-center justify-center"
                 style={{
                   boxShadow: '0 0 0 2px rgba(99,102,241,0.5), 0 0 40px rgba(99,102,241,0.35), 0 0 80px rgba(167,99,241,0.2)',
                   background: member.bg,
                 }}>
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  width={112}
-                  height={112}
-                  loading="eager"
-                  decoding="async"
-                  sizes="112px"
-                  className="w-full h-full object-cover object-top"
-                  onError={(e) => {
-                    // Fallback: hide broken img, show initials
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
-                />
+                <Logo iconOnly size="lg" className="text-white" />
                 {/* Subtle inner vignette */}
                 <div className="absolute inset-0 pointer-events-none rounded-2xl"
                   style={{ boxShadow: 'inset 0 0 20px rgba(0,0,0,0.3)' }} />
@@ -464,12 +452,35 @@ export default function AboutPage() {
               <p className="relative text-sm leading-relaxed text-left" style={{ color: 'rgba(203,213,225,0.85)' }}>
                 {member.bio}
               </p>
+              {/* Phone contact chip */}
+              <div className="relative mt-4 flex justify-start">
+                <a
+                  href="tel:+919419850262"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
+                  style={{
+                    background: 'rgba(99,102,241,0.08)',
+                    border: '1px solid rgba(99,102,241,0.25)',
+                    color: '#a5b4fc',
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.background = 'rgba(99,102,241,0.15)';
+                    e.currentTarget.style.borderColor = 'rgba(99,102,241,0.45)';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.background = 'rgba(99,102,241,0.08)';
+                    e.currentTarget.style.borderColor = 'rgba(99,102,241,0.25)';
+                  }}
+                >
+                  <Phone size={11} />
+                  +91 94198 50262
+                </a>
+              </div>
               {/* Social proof micro-strip */}
               <div className="relative flex items-center justify-center gap-3 mt-5 pt-5"
                 style={{ borderTop: '1px solid rgba(99,102,241,0.15)' }}>
                 {[
                   { val: '2025', label: 'Founded' },
-                  { val: 'v8.1', label: 'Engine version' },
+                  { val: 'v10.0', label: 'Engine version' },
                   { val: '100%', label: 'Indie-built' },
                 ].map(s => (
                   <div key={s.label} className="text-center">

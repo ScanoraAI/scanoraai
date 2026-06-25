@@ -88,8 +88,108 @@ pids
 # the deployment zip (would push it over the 100MB platform limit).
 .source-site/
 
-# Pre-built production output. The hosting platform rebuilds dist/ during
-# deploy (`npm run build`), so we never commit it. NOTE: the previous rule
-# here was the malformed pattern "dist/" (wrapped in quotes), which git did
-# NOT treat as ignoring the dist directory. Use a plain pattern instead.
-dist/
+# Temporary working directory — runtime scratch files, never commit
+tmp/
+
+# Duplicate / legacy env example — canonical version is .env.example
+env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist-ssr
+*.local
+pnpm-lock.yaml
+
+# Backup / scratch files (must never ship)
+*.bak
+*.orig
+*.old
+*.swp
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs
+build/
+.next/
+out/
+
+# Testing
+coverage/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.vite/
+
+# Publish temporary files
+.publish/
+
+# OS generated files
+Thumbs.db
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Development port configuration
+.dev-ports.json
+
+# Generated API
+.api/
+
+# SSL certificates
+.ssl/*.pem
+
+# AI Assistant Files
+.claude/
+
+# Import temporary files
+.import-*
+
+# Website-rebuild scratch directory — can contain hundreds of MB of
+# downloaded assets/screenshots from source sites. Must never ship in
+# the deployment zip (would push it over the 100MB platform limit).
+.source-site/
+
+# Temporary working directory — runtime scratch files, never commit
+tmp/
+
+# Duplicate / legacy env example — canonical version is .env.example
+env.example
+
+# Large media/data JSON generated at runtime — not source code
+airo-media.json
+
+# Pre-built production output. For GoDaddy (which cannot run esbuild in its
+# sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
+# dist/
+scripts.zip

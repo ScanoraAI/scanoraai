@@ -646,14 +646,14 @@ export async function fetchLighthouse(
   strategy: 'mobile' | 'desktop' = 'mobile',
   clientApiKey?: string,
 ): Promise<LighthouseMetrics | null> {
-  const apiKey = (clientApiKey && clientApiKey.length > 10 ? clientApiKey : null) ?? resolveApiKey();
+  const clientKey = clientApiKey && clientApiKey.length > 10 ? clientApiKey : undefined;
 
   console.log(`[pagespeed] Starting ${NUM_RUNS}-run audit → ${url} (${strategy})`);
 
   // Run all 5 in parallel — PSI is stateless, parallel is fine
-  // Each individual run is wrapped in its own catch so one failure never rejects the whole batch
+  // Each individual run pulls its own key from the pool for proper rotation
   const runPromises = Array.from({ length: NUM_RUNS }, (_, i) =>
-    fetchSingleRun(url, strategy, apiKey)
+    fetchSingleRun(url, strategy, clientKey)
       .then(r => {
         if (r) console.log(`[pagespeed] Run ${i + 1}/${NUM_RUNS} → perf:${r.performanceScore}`);
         return r;

@@ -39,9 +39,10 @@ export default async function handler(req: Request, res: Response) {
     });
 
     // Get total count for operator email
-    const [{ count }] = await db
+    const [subscriberCountRow] = await db
       .select({ count: db.$count(newsletterSubscribers) })
       .from(newsletterSubscribers);
+    const count = subscriberCountRow?.count ?? 0;
 
     // ── 1. Confirmation email to the subscriber ──────────────────────────────
    sendEmail({

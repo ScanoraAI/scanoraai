@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
-import { HelmetProvider } from '@dr.pogodin/react-helmet';
-import type { HelmetServerState } from '@dr.pogodin/react-helmet';
+import { HelmetProvider } from 'react-helmet-async';
+import type { HelmetServerState } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CartProvider } from './contexts/cart-context';
 import {
@@ -68,7 +68,7 @@ export async function render(url: string, host: string | null = null): Promise<R
   }
 
   const router = createStaticRouter(routeTree, context);
-  const helmetContext: { helmet?: HelmetServerState } = {};
+  const helmetContext: { helmet?: any } = {};
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {

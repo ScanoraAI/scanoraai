@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   CheckCircle2, Minus, Zap, ArrowRight, Shield,
   Sparkles, BarChart2, Wrench, HeartHandshake, ChevronDown,
@@ -285,7 +285,7 @@ export default function PricingPage() {
             {
               "@type": "Offer",
               "name": "Free AI website audit",
-              "description": "Full audit of one URL using 18 verified sources (10 third-party + 5 in-house). No card, no signup.",
+              "description": "Full audit of one URL using 23 verified sources (10 third-party + 5 in-house + 8 in-process). No card, no signup.",
               "price": "0",
               "priceCurrency": "INR",
               "availability": "https://schema.org/InStock",
@@ -456,6 +456,48 @@ export default function PricingPage() {
                   </motion.div>
                 );
               })}
+            </motion.div>
+
+            {/* ── Feature / Add-on highlights ── */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="mt-12 flex items-center justify-center gap-3 flex-wrap"
+            >
+              <span className="text-sm font-semibold text-slate-500 mr-2">Explore Add-ons:</span>
+              {[
+                { icon: <Zap size={13} />, label: 'Headless CMS Integration' },
+                { icon: <Shield size={13} />, label: 'Enterprise Security' },
+                { icon: <Globe size={13} />, label: 'Global Edge CDN' },
+                { icon: <Sparkles size={13} />, label: 'AI Content Refinement' },
+              ].map((feature) => (
+                <a
+                  key={feature.label}
+                  href="https://dev.scanoraai.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all"
+                  style={{
+                    background: 'rgba(99,102,241,0.05)',
+                    border: '1px solid rgba(99,102,241,0.15)',
+                    color: '#a5b4fc',
+                    textDecoration: 'none'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(99,102,241,0.1)';
+                    e.currentTarget.style.borderColor = 'rgba(99,102,241,0.3)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(99,102,241,0.05)';
+                    e.currentTarget.style.borderColor = 'rgba(99,102,241,0.15)';
+                  }}
+                >
+                  {feature.icon}
+                  {feature.label}
+                </a>
+              ))}
             </motion.div>
           </div>
         </section>

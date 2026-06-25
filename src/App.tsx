@@ -6,7 +6,6 @@ import {
   type RouteObject,
 } from 'react-router-dom';
 
-import AiroErrorBoundary from '../dev-tools/src/AiroErrorBoundary';
 import AppErrorBoundary from '@/components/AppErrorBoundary';
 import CookieBannerErrorBoundary from '@/components/CookieBannerErrorBoundary';
 import RootLayout from './layouts/RootLayout';
@@ -84,15 +83,9 @@ function DeferredCookieBanner() {
 
 export default function App() {
   const tree = <RouterProvider router={router} />;
-  const withBoundary =
-    import.meta.env.MODE === 'development' ? (
-      <AiroErrorBoundary>{tree}</AiroErrorBoundary>
-    ) : (
-      <AppErrorBoundary>{tree}</AppErrorBoundary>
-    );
   return (
     <CartProvider>
-      {withBoundary}
+      <AppErrorBoundary>{tree}</AppErrorBoundary>
       <DeferredCookieBanner />
       <Toaster
         position="bottom-right"

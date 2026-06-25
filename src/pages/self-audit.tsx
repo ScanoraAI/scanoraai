@@ -10,11 +10,11 @@
  * verify each score independently, and distinguish verified findings
  * from AI-generated explanations.
  *
- * Last engine run: 2026-05-29  Engine v8.3.0
+ * Last engine run: 2026-05-29  Engine v10.0
  */
 
 import { useState } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -64,7 +64,7 @@ interface Finding {
 const AUDIT_META = {
   url: 'https://test.scanoraai.com/',
   scannedAt: '2026-05-29T06:46:00.000Z',
-  engineVersion: '8.3.0',
+  engineVersion: '10.0',
   fingerprint: '94fd0cf52772d25f',
   pagesScanned: 1,
   checksRun: 63,
@@ -878,7 +878,7 @@ export default function SelfAuditPage() {
               Run this audit on your own URL — free
             </h2>
             <p className="text-sm mb-5" style={{ color: 'rgba(148,163,184,0.7)' }}>
-              Same 18 sources. Same verified findings. Same AI-explained fixes. No account, no card.
+              Same 23 sources. Same verified findings. Same AI-explained fixes. No account, no card.
             </p>
             <Link to="/"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-black text-white"

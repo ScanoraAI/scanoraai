@@ -21,7 +21,7 @@
  *   unavailable?" link.
  */
 
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Shield, Activity, AlertTriangle, CheckCircle2, ExternalLink, Clock, Database } from 'lucide-react';
@@ -220,7 +220,7 @@ export default function ReliabilityPage() {
             What we measure, and what happens when a source fails
           </h1>
           <p className="text-lg leading-relaxed max-w-3xl" style={{ color: '#cbd5e1' }}>
-            The audit engine pulls from PSI/Lighthouse plus 10 external providers plus 5 in-house parsers (18 evidence sources total). Each external provider has its own quota, throttling
+            The audit engine pulls from 10 third-party APIs, 5 in-house parsers, and 8 in-process probes (23 total sources). Each external provider has its own quota, throttling
             policy, and failure mode. We never invent a number to cover a gap — when a source is
             unavailable, the audit says so. This page is the public receipt for that contract.
           </p>

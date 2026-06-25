@@ -244,6 +244,8 @@ async function runSiteAudit(job: SiteAuditJob): Promise<void> {
       aggregate,
       pagesAudited: successfulReports.length,
       crawlResult,
+      userId: job.userId ?? null,
+      isPaid: job.isPaid ?? false,
     }).catch((err) => {
       console.warn('[site-audit.persist.error]', err instanceof Error ? err.message : err);
     });

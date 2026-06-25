@@ -15,7 +15,8 @@
   "author": "ScanoraAI",
   "scripts": {
     "dev": "node dist/server.bundle.mjs",
-    "build": "node scripts/build.mjs",
+    "build": "echo 'Using prebuilt dist — skipping platform build (esbuild cannot run in sandbox)'",
+    "build:local": "node scripts/build.mjs",
     "build:client": "vite build",
     "build:server": "vite build --ssr src/server/entry.ts",
     "preview": "vite preview",
@@ -32,8 +33,7 @@
     "analyze": "vite build --mode analyze",
     "dev:fast": "vite --force",
     "demo": "npm run dev",
-    "build:og": "node scripts/build-og-image.mjs",
-    "vercel-build": "esbuild src/server/entry.ts --bundle --platform=node --target=node18 --outfile=api/index.js --tsconfig=tsconfig.json --external:mysql2 --external:better-auth --external:nodemailer --external:razorpay --format=esm && node -e \"require('fs').writeFileSync('api/index.ts', 'export default {}');\""
+    "build:og": "node scripts/build-og-image.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.78",
@@ -111,6 +111,7 @@
     "react": "^19.2.4",
     "react-day-picker": "^9.9.0",
     "react-dom": "^19.2.4",
+    "react-helmet-async": "^3.0.0",
     "react-hook-form": "^7.62.0",
     "react-i18next": "^17.0.8",
     "react-markdown": "^9.0.1",

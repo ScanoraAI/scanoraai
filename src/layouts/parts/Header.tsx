@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
 import { useSession, signOut } from '@/lib/auth/auth-client';
+import { useCart } from '@/contexts/use-cart';
 
 
 function scrollToSection(id: string) {
@@ -145,6 +146,15 @@ function UserMenu() {
                 Profile
               </Link>
               <Link
+                to="/dashboard"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
+                role="menuitem"
+              >
+                <LayoutDashboard className="w-4 h-4 text-indigo-400" />
+                Dashboard
+              </Link>
+              <Link
                 to="/my-orders"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04] hover:text-white transition-colors"
@@ -219,6 +229,14 @@ function MobileAccountSection({ onNavigate }: { onNavigate: () => void }) {
         <span className="text-sm font-medium">Profile</span>
       </Link>
       <Link
+        to="/dashboard"
+        onClick={onNavigate}
+        className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-200 hover:bg-white/[0.04] transition-colors"
+      >
+        <LayoutDashboard className="w-4 h-4 text-indigo-400" />
+        <span className="text-sm font-medium">Dashboard</span>
+      </Link>
+      <Link
         to="/my-orders"
         onClick={onNavigate}
         className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-200 hover:bg-white/[0.04] transition-colors"
@@ -256,6 +274,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const { cartCount } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -275,9 +294,10 @@ export default function Header() {
   const pageLinks = [
     { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
     { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
-    { to: '/examples',       label: 'Demo',           Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
+    { to: '/examples',       label: 'Examples',       Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
     { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
     { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
+    { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
   ];
 
   function handleDemoClick(e: React.MouseEvent) {
@@ -436,11 +456,56 @@ export default function Header() {
                 <Zap size={14} fill="white" className="relative z-10" />
                 <span className="relative z-10">Analyze My Site Free →</span>
               </motion.a>
+
+              {/* Cart Icon (Desktop) */}
+              <Link
+                to="/cart"
+                className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                aria-label={`Cart with ${cartCount} items`}
+              >
+                <ShoppingCart size={20} />
+                <AnimatePresence>
+                  {cartCount > 0 && (
+                    <motion.div
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
+                      style={{ boxShadow: '0 0 10px rgba(99,102,241,0.5)' }}
+                    >
+                      {cartCount}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Link>
+
               <UserMenu />
             </div>
 
-            {/* Mobile toggle */}
-            <button
+            {/* Mobile toggle & cart */}
+            <div className="md:hidden flex items-center gap-2">
+              {/* Cart Icon (Mobile) */}
+              <Link
+                to="/cart"
+                className="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                aria-label={`Cart with ${cartCount} items`}
+              >
+                <ShoppingCart size={20} />
+                <AnimatePresence>
+                  {cartCount > 0 && (
+                    <motion.div
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      className="absolute top-1 right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                    >
+                      {cartCount}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Link>
+
+              <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="md:hidden p-2.5 rounded-xl"
               style={{
@@ -478,6 +543,7 @@ export default function Header() {
                 )}
               </AnimatePresence>
             </button>
+            </div>
           </div>
         </div>
       </header>

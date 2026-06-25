@@ -61,7 +61,7 @@ const STATS = [
     duration: 1400,
     formatValue: (_n: number) => `30s–5m`,
     formatUnit: 'typical audit time',
-    label: '10 external providers + 5 in-house parsers + AI explanations, every audit',
+    label: '10 external providers + 5 in-house parsers + 8 in-process probes + AI explanations, every audit',
     color: '#6366F1',
     bg: 'rgba(99,102,241,0.1)',
     border: 'rgba(99,102,241,0.22)',
@@ -99,7 +99,7 @@ const STATS = [
   },
   {
     icon: BarChart2,
-    target: 15,
+    target: 23,
     duration: 1200,
     formatValue: (n: number) => `${n}`,
     formatUnit: 'verified data sources',
@@ -109,7 +109,7 @@ const STATS = [
     border: 'rgba(167,99,241,0.22)',
     hoverBorder: 'rgba(167,99,241,0.6)',
     hoverGlow: 'rgba(167,99,241,0.24)',
-    sparkline: [3, 5, 7, 8, 9, 10, 11, 15],
+    sparkline: [3, 5, 7, 8, 9, 10, 11, 23],
   },
   {
     icon: Users,
@@ -433,7 +433,7 @@ export default function StatsBar() {
         >
           <div className="h-px w-16" style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.35))' }} />
           <p className="text-[10px] text-center" style={{ color: 'rgba(148,163,184,0.55)' }}>
-            Lighthouse + 18 verified sources · No account required · Free audit · 30s–5 min per audit
+            Lighthouse + 23 verified sources · No account required · Free audit · 30s–5 min per audit
           </p>
           <div className="h-px w-16" style={{ background: 'linear-gradient(90deg, rgba(99,102,241,0.35), transparent)' }} />
         </motion.div>

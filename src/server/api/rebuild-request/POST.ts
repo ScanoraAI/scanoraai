@@ -60,6 +60,7 @@ export default async function handler(req: Request, res: Response) {
       replyTo: email.trim(),
       subject: `[ScanoraAI Rebuild] ${safeName} — ${safeWebsite}`,
       text: adminTextBody,
+      html: `<p>${adminTextBody.replace(/\n/g, '<br>')}</p>`,
     });
   } catch (err) {
     console.error('[rebuild-request] admin email send failed:', err);
