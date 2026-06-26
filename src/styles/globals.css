@@ -59,10 +59,11 @@
   transform: translateY(-2px) scale(1.02);
 }
 
-/* ── section-offscreen: retained as a no-op class for semantic grouping ── */
-/* content-visibility:auto was removed — without contain-intrinsic-size    */
-/* the browser collapses off-screen sections to 0px, creating blank gaps.  */
-.section-offscreen {}
+/* ── section-offscreen: keeps SSR content while deferring paint ── */
+.section-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px; /* Approximate average height */
+}
 
 /* ── Core Web Vitals: isolate paint layers for animated elements ── */
 /* Orbs and background blobs: promote to own compositor layer */

@@ -21,44 +21,29 @@ import {
 } from '@/components/home/HeroComponents';
 import { TrustStatsBar } from '@/components/home/TrustStatsBar';
 
-// ── Lazy-loaded sections (below fold — never block initial paint) ─────────────
-// const TrustSeals         = lazy(() => import('@/components/TrustSeals'));
-const TrustLogosStrip    = lazy(() => import('@/components/TrustLogosStrip'));
-// const SocialProofStrip   = lazy(() => import('@/components/SocialProofStrip'));
-// const SocialProofBar     = lazy(() => import('@/components/SocialProofBar'));
-const AiFeaturesSection  = lazy(() => import('@/components/AiFeaturesSection'));
-const DemoSection        = lazy(() => import('@/components/DemoSection'));
+// ── Lazy-loaded modals/client-components ──────────────────────────────────
 const HeroVariantB       = lazy(() => import('@/components/HeroVariantB'));
 const HeroVariantC       = lazy(() => import('@/components/HeroVariantC'));
 const DemoModal          = lazy(() => import('@/components/DemoModal'));
-const FaqSection         = lazy(() => import('@/components/FaqSection'));
-const ConversionSection  = lazy(() => import('@/components/ConversionSection'));
-const PricingTeaserSection = lazy(() => import('@/components/PricingTeaserSection'));
-// UrgencyBanner is intentionally NOT imported here — kept available as a component
-// for future activation, but not used on the current homepage variant.
-const ComparisonTable    = lazy(() => import('@/components/ComparisonTable'));
-// const EvidenceVocabularySection = lazy(() => import('@/components/EvidenceVocabularySection'));
-// const ViralitySection    = lazy(() => import('@/components/ViralitySection'));
 const ExitIntentModal    = lazy(() => import('@/components/ExitIntentModal'));
-// const WhyScanoraSection   = lazy(() => import('@/components/WhyScanoraSection'));
+const LiveEngineStatusWidget = lazy(() => import('@/components/home/LiveEngineStatusWidget'));
 
-// Sections lifted out of this file to reduce parse budget (was ~3,134 lines).
-// Each is fully self-contained — the only state they need (a scroll handler)
-// is passed in as a prop where required.
-const HowItWorksSection          = lazy(() => import('@/components/home/HowItWorksSection'));
-const SampleReportTeaser         = lazy(() => import('@/components/home/SampleReportTeaser'));
-const PricingSnapshotSection     = lazy(() => import('@/components/home/PricingSnapshotSection'));
-// const TrustStripSection          = lazy(() => import('@/components/home/TrustStripSection'));
-// const EngineTransparencySection  = lazy(() => import('@/components/home/EngineTransparencySection'));
-const RecentAuditsWidget         = lazy(() => import('@/components/home/RecentAuditsWidget'));
-const InstantFixesSection        = lazy(() => import('@/components/home/InstantFixesSection'));
-const BeforeAfterSection         = lazy(() => import('@/components/home/BeforeAfterSection'));
-// const TrustProfessionalsSection = lazy(() => import('@/components/home/TrustProfessionalsSection'));
-// const BuiltInOpenSection         = lazy(() => import('@/components/home/BuiltInOpenSection'));
-const LiveProofSection           = lazy(() => import('@/components/home/LiveProofSection'));
-const LiveEngineStatusWidget     = lazy(() => import('@/components/home/LiveEngineStatusWidget'));
-
-const CaseStudySection           = lazy(() => import('@/components/home/CaseStudySection'));
+// ── Static imports for content sections (SEO critical, must be SSR'd) ──
+import TrustLogosStrip from '@/components/TrustLogosStrip';
+import AiFeaturesSection from '@/components/AiFeaturesSection';
+import DemoSection from '@/components/DemoSection';
+import FaqSection from '@/components/FaqSection';
+import ConversionSection from '@/components/ConversionSection';
+import PricingTeaserSection from '@/components/PricingTeaserSection';
+import ComparisonTable from '@/components/ComparisonTable';
+import HowItWorksSection from '@/components/home/HowItWorksSection';
+import SampleReportTeaser from '@/components/home/SampleReportTeaser';
+import PricingSnapshotSection from '@/components/home/PricingSnapshotSection';
+import RecentAuditsWidget from '@/components/home/RecentAuditsWidget';
+import InstantFixesSection from '@/components/home/InstantFixesSection';
+import BeforeAfterSection from '@/components/home/BeforeAfterSection';
+import LiveProofSection from '@/components/home/LiveProofSection';
+import CaseStudySection from '@/components/home/CaseStudySection';
 /** Scroll to an element, accounting for the sticky header height. */
 function scrollTo(id: string) {
   const el = document.getElementById(id);
@@ -581,7 +566,6 @@ export default function HomePage() {
   return (
     <>
       <Helmet prioritizeSeoTags>
-        <title>ScanoraAI — Fix Your Website in Seconds with AI</title>
         <meta name="description" content={`Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~${siteClaims.speed.auditDeliveryTime}, complex sites up to 5 minutes. SEO, performance, accessibility, UX. No signup, no credit card.`} />
         {/* Robots directive intentionally omitted — RootLayout emits a
             host-aware robots tag (index,follow on prod, noindex on staging).
@@ -589,24 +573,6 @@ export default function HomePage() {
             noindex on test.scanoraai.com and leak the staging build into
             Google's index. */}
         <link rel="canonical" href="https://scanoraai.com/" />
-
-        {/* Open Graph */}
-        <meta property="og:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta property="og:description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~30 seconds, complex sites up to 5 minutes. No signup, no credit card." />
-        <meta property="og:url" content="https://scanoraai.com/" />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="ScanoraAI — website audit dashboard showing before and after scores" />
-        <meta property="og:site_name" content="ScanoraAI" />
-
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="ScanoraAI — Fix Your Website in Seconds with AI" />
-        <meta name="twitter:description" content="Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Free, no signup." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
-        <meta name="twitter:image:alt" content="ScanoraAI audit dashboard" />
 
         {/* JSON-LD: HowTo — enables rich snippets for "how to audit a website" queries.
             Single canonical HowTo block. Previously had two competing HowTo schemas,
@@ -2107,61 +2073,61 @@ export default function HomePage() {
       </section>
 
       {/* ── RECENT AUDITS (logged-in users only) ─────────────────────────── */}
-      <Suspense fallback={null}>
+      <div className="section-offscreen">
         <RecentAuditsWidget onReaudit={(u) => { setUrl(u); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
-      </Suspense>
+      </div>
 
       {/* ── LIVE PROOF — real public audit links ─────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 240, background: '#04060f' }} />}>
+      <div className="section-offscreen">
         <LiveProofSection onAuditClick={() => scrollTo('hero-input')} />
-      </Suspense>
+      </div>
 
       {/* ── TRUST LOGOS (powered by / compliant with) ───────────────────── */}
-      <Suspense fallback={<div style={{ height: 120, background: '#050818' }} />}>
+      <div className="section-offscreen">
         <TrustLogosStrip />
-      </Suspense>
+      </div>
 
       {/* ── HOW IT WORKS (4-step) ────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 540, background: '#03040e' }} />}>
+      <div className="section-offscreen">
         <HowItWorksSection />
-      </Suspense>
+      </div>
 
       {/* ── SAMPLE REPORT LINK ───────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 120, background: '#03040e' }} />}>
+      <div className="section-offscreen">
         <SampleReportTeaser />
-      </Suspense>
+      </div>
 
       {/* ── AI FEATURES ──────────────────────────────────────────────────── */}
       {/* id="features-section" lives on the inner <section> in AiFeaturesSection.tsx
           (single source of truth — duplicate id was a HTML-spec violation flagged by audit). */}
-      <Suspense fallback={<div style={{ height: 400, background: '#050710' }} />}>
+      <div className="section-offscreen">
         <AiFeaturesSection />
-      </Suspense>
+      </div>
 
       {/* ── DEMO SECTION — before/after AI fix visuals ───────────────────── */}
-      <Suspense fallback={<div style={{ height: 400, background: '#060818' }} />}>
+      <div className="section-offscreen">
         <DemoSection />
-      </Suspense>
+      </div>
 
       {/* ── PRICING SNAPSHOT — surfaces clarity early ────────────────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#060818' }} />}>
+      <div className="section-offscreen">
         <PricingSnapshotSection onAuditClick={() => scrollTo('hero-input')} />
-      </Suspense>
+      </div>
 
       {/* ── INSTANT AI FIXES YOU CAN APPLY TODAY ─────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#060818' }} />}>
+      <div className="section-offscreen">
         <InstantFixesSection onScrollToHero={() => scrollTo('hero-input')} />
-      </Suspense>
+      </div>
 
       {/* ── BEFORE / AFTER ────────────────────────────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 600, background: '#020308' }} />}>
+      <div className="section-offscreen">
         <BeforeAfterSection />
-      </Suspense>
+      </div>
 
       {/* ── CASE STUDY — self-audit before/after ─────────────────────────── */}
-      <Suspense fallback={<div style={{ height: 480, background: '#03040e' }} />}>
+      <div className="section-offscreen">
         <CaseStudySection />
-      </Suspense>
+      </div>
 
       {/* ── BUILD & MANAGE CTA ────────────────────────────────────────────── */}
       <section
@@ -2396,24 +2362,24 @@ export default function HomePage() {
       </section>
 
       {/* ── COMPARISON TABLE ──────────────────────────────────────────────── */}
-      <Suspense fallback={null}>
+      <div className="section-offscreen">
         <ComparisonTable onAuditClick={() => scrollTo('hero-input')} />
-      </Suspense>
+      </div>
 
       {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-      <Suspense fallback={null}>
+      <div className="section-offscreen">
         <FaqSection faqRef={faqRef} fadeUp={fadeUp} stagger={stagger} />
-      </Suspense>
+      </div>
 
       {/* ── Pricing teaser ────────────────────────────────────────────────── */}
-      <Suspense fallback={null}>
+      <div className="section-offscreen">
         <PricingTeaserSection onAuditClick={(e) => {e.preventDefault();scrollTo('hero-input');}} />
-      </Suspense>
+      </div>
 
       {/* ── Final conversion ──────────────────────────────────────────────── */}
-      <Suspense fallback={null}>
+      <div className="section-offscreen">
         <ConversionSection onAuditClick={(e) => {e.preventDefault();scrollTo('hero-input');}} />
-      </Suspense>
+      </div>
 
       </main>
 
