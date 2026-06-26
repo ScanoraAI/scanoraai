@@ -619,7 +619,7 @@ export default function HomePage() {
           "browserRequirements": "Requires JavaScript",
           "offers": [
             { "@type": "Offer", "name": "Free Audit", "price": "0", "priceCurrency": "USD", "description": "Full Lighthouse audit with AI-ranked fix list. No signup required." },
-            { "@type": "Offer", "name": "Managed AI Rebuild", "description": "Full AI-powered site rebuild service starting at $499 — one-time. Site Optimization delivered in 5 business days; Full Rebuild typically 10–15 business days depending on site complexity." }
+            { "@type": "Offer", "name": "Managed AI Rebuild", "description": `Full AI-powered site rebuild service starting at $${siteClaims.pricing.siteOptimization} — one-time. Site Optimization delivered in ${siteClaims.speed.deliveryWindowOptimization}; Full Rebuild typically ${siteClaims.speed.deliveryWindowRebuild} depending on site complexity.` }
           ],
           "author": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "publisher": { "@type": "Organization", "name": "ScanoraAI", "url": "https://scanoraai.com" },
@@ -650,7 +650,6 @@ export default function HomePage() {
           "@type": "Organization",
           "name": "ScanoraAI",
           "url": "https://scanoraai.com",
-          "logo": "https://scanoraai.com/og-image.png",
           "description": "AI-powered website audit and managed rebuild platform. Find and fix SEO, performance, and UX issues in seconds.",
           "founder": { "@type": "Person", "name": "Imaan" },
           "foundingDate": "2025",

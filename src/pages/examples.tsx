@@ -480,7 +480,6 @@ export default function ExamplesPage() {
         <meta property="og:description" content="Real before-and-after examples: SEO 38→97, LCP 8.2s→1.1s, 14 critical issues fixed. Lighthouse + 23 verified sources + AI." />
         <meta property="og:url" content="https://scanoraai.com/examples" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="ScanoraAI audit examples — before and after Lighthouse scores" />
@@ -489,7 +488,6 @@ export default function ExamplesPage() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Audit Examples — ScanoraAI | Before & After" />
         <meta name="twitter:description" content="SEO 38→97, LCP 8.2s→1.1s, 14 issues fixed. Lighthouse + 23 verified sources." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI audit examples — before and after results" />
 
         {/* BreadcrumbList */}

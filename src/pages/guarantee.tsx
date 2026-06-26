@@ -17,9 +17,7 @@ export default function GuaranteePage() {
         <meta property="og:description" content="Every managed rebuild comes with a 30-day results guarantee. +30 pts or we redo it free. No questions asked." />
         <meta property="og:url" content={CANONICAL} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <script type="application/ld+json">{JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',

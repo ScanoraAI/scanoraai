@@ -15,11 +15,13 @@
  * Note: Requires CartProvider wrapper in App.tsx or layout.
  */
 import { useState } from 'react';
+import { Helmet } from '@dr.pogodin/react-helmet';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useCart } from '../contexts/use-cart';
 import { formatPrice } from '../lib/stripe/format';
+import { siteClaims } from '@/lib/site-claims';
 
 const ENABLE_CART = true;
 
@@ -65,22 +67,22 @@ interface Product {
  */
 const PRODUCTS: Product[] = [
   {
-    id: 'starter-rebuild',
+    id: 'opt',
     name: 'Site Optimization',
-    description: 'We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Your site stays as it is, just faster and better-ranked. Delivered within 5 business days.',
+    description: `We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Your site stays as it is, just faster and better-ranked. Delivered within ${siteClaims.speed.deliveryWindowOptimization}.`,
     images: [],
-    priceId: 'starter-rebuild',
-    amount: 49900, // $499 USD in cents
+    priceId: 'price_1Opt...',
+    amount: siteClaims.pricing.siteOptimization,
     currency: 'USD',
     recurring: null,
   },
   {
-    id: 'full-rebuild',
+    id: 'rebuild',
     name: 'Full Rebuild',
-    description: 'Complete AI-powered site rebuild — every issue resolved, Core Web Vitals optimised, accessibility improved, and launched for you.',
+    description: `Complete site rebuild from scratch — every issue resolved, Core Web Vitals optimised, accessibility improved, modern design, and launched for you. Delivered in ${siteClaims.speed.deliveryWindowRebuild}.`,
     images: [],
-    priceId: 'full-rebuild',
-    amount: 149900, // $1,499 USD in cents
+    priceId: 'price_1Reb...',
+    amount: siteClaims.pricing.fullRebuild,
     currency: 'USD',
     recurring: null,
   },

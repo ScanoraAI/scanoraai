@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Zap, CheckCircle2, ArrowRight, Loader2, Sparkles, Mail, Building2 } from 'lucide-react';
+import { siteClaims } from '@/lib/site-claims';
 
 interface Props {
   open: boolean;
@@ -173,7 +174,7 @@ export default function ManagedRebuildModal({ open, onClose, plan }: Props) {
                           style={{ background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)' }}>
                           <span className="text-xs font-semibold flex-shrink-0" style={{ color: '#10b981' }}>⏱</span>
                           <p className="text-xs" style={{ color: 'rgba(148,163,184,0.75)' }}>
-                            Typical rebuild turnaround: <strong style={{ color: '#10b981' }}>3–5 business days</strong> · Delivered by our expert team.
+                            Typical rebuild turnaround: <strong style={{ color: '#10b981' }}>{siteClaims.speed.deliveryWindowOptimization}</strong> · Delivered by our expert team.
                           </p>
                         </div>
                       </div>

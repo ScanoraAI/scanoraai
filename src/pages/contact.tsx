@@ -199,7 +199,6 @@ export default function ContactPage() {
         <meta property="og:description" content="Questions about your audit, partnership enquiries, or bug reports — we respond within 24 hours." />
         <meta property="og:url" content="https://scanoraai.com/contact" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="Contact ScanoraAI — we respond within 24 hours" />
@@ -208,7 +207,6 @@ export default function ContactPage() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contact — ScanoraAI" />
         <meta name="twitter:description" content="Questions, partnerships, or bug reports — we respond within 24 hours." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="Contact ScanoraAI" />
 
         {/* BreadcrumbList */}

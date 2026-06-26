@@ -404,7 +404,6 @@ const FIXES: Fix[] = [
 <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
 <meta property="og:title"       content="Your Page Title" />
 <meta property="og:description" content="150-char description" />
-<meta property="og:image"       content="https://yourdomain.com/og-image.jpg" />
 <meta property="og:url"         content="https://yourdomain.com/this-page" />
 <meta property="og:type"        content="website" />
 
@@ -412,7 +411,6 @@ const FIXES: Fix[] = [
 <meta name="twitter:card"        content="summary_large_image" />
 <meta name="twitter:title"       content="Your Page Title" />
 <meta name="twitter:description" content="150-char description" />
-<meta name="twitter:image"       content="https://yourdomain.com/og-image.jpg" />
 
 <!-- OG image: 1200×630px, < 1 MB, JPG or PNG -->`,
     },

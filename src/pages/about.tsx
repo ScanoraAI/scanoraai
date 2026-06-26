@@ -75,7 +75,6 @@ export default function AboutPage() {
         <meta property="og:description" content="ScanoraAI is a solo-built AI website audit tool. Real Lighthouse data, AI-ranked fixes, and managed rebuilds. Our mission: make every site fast and findable." />
         <meta property="og:url" content="https://scanoraai.com/about" />
         <meta property="og:type" content="profile" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="Imaan — founder of ScanoraAI" />
@@ -84,7 +83,6 @@ export default function AboutPage() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About — ScanoraAI | Built by Imaan" />
         <meta name="twitter:description" content="Solo-built AI website audit tool. Real Lighthouse data, AI-ranked fixes, managed rebuilds." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="Imaan — founder of ScanoraAI" />
 
         {/* BreadcrumbList */}

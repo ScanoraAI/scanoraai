@@ -207,14 +207,12 @@ export default function TransparencyPage() {
         <meta property="og:description" content="We publish our own Lighthouse scores and document every scoring algorithm. No black boxes." />
         <meta property="og:url" content="https://scanoraai.com/transparency" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:site_name" content="ScanoraAI" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Transparency &amp; Methodology — ScanoraAI" />
         <meta name="twitter:description" content="We publish our own Lighthouse scores and document every scoring algorithm. No black boxes." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <script type="application/ld+json">{JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'WebPage',

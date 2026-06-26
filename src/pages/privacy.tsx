@@ -15,13 +15,11 @@ export default function PrivacyPage() {
         <meta property="og:url" content="https://scanoraai.com/privacy" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ScanoraAI" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Privacy Policy — ScanoraAI" />
         <meta name="twitter:description" content="ScanoraAI Privacy Policy — how we collect, use, and protect your data." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
       </Helmet>
 
       <main className="min-h-screen py-16 px-4" style={{ background: '#0d0f1a' }}>

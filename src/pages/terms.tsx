@@ -15,13 +15,11 @@ export default function TermsPage() {
         <meta property="og:url" content="https://scanoraai.com/terms" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ScanoraAI" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Terms of Service — ScanoraAI" />
         <meta name="twitter:description" content="ScanoraAI Terms of Service — the rules and conditions for using our website audit platform." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
       </Helmet>
 
       <div className="min-h-screen py-16 px-4" style={{ background: '#0d0f1a' }}>

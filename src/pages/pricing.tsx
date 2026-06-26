@@ -9,6 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/contexts/use-cart';
 import { trackPricingCTA } from '@/lib/analytics';
+import { siteClaims } from '@/lib/site-claims';
 
 // Map pricing-page tier name → cart product (must match PRODUCTS array in src/pages/Products.tsx).
 const REBUILD_PRODUCTS: Record<string, { id: string; name: string; price: number; currency: string; priceId: string }> = {
@@ -87,7 +88,7 @@ const plans: Plan[] = [
       'SEO on-page optimisation',
       'Performance & speed tuning',
       'Mobile responsiveness fixes',
-      'Delivered in 5 business days',
+      `Delivered in ${siteClaims.speed.deliveryWindowOptimization}`,
       'One round of revisions',
       'Post-fix audit report',
     ],
@@ -176,7 +177,7 @@ const faqs = [
   },
   {
     q: 'How long does a rebuild take?',
-    a: 'Site Optimizations are delivered within 5 business days. Full Rebuilds typically take 10–15 business days depending on site complexity. Growth Partner engagements are ongoing with monthly deliverables.',
+    a: `Site Optimizations are delivered within ${siteClaims.speed.deliveryWindowOptimization}. Full Rebuilds typically take ${siteClaims.speed.deliveryWindowRebuild} depending on site complexity. Growth Partner engagements are ongoing with monthly deliverables.`,
   },
   {
     q: 'Do I need to provide anything?',
@@ -242,14 +243,12 @@ export default function PricingPage() {
         <meta property="og:description" content="Free AI website audit — no card, no signup. Or let us fix everything for you." />
         <meta property="og:url" content="https://scanoraai.com/pricing" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="ScanoraAI pricing — free audit and managed rebuild plans" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Pricing — Scanora AI" />
         <meta name="twitter:description" content="Free audit. Or let us rebuild your site for you." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI pricing" />
         {/*
           BreadcrumbList helps Google show /pricing under the site's

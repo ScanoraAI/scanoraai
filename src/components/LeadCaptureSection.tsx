@@ -13,6 +13,7 @@
  */
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { siteClaims } from '@/lib/site-claims';
 import { CheckCircle2, ArrowRight, Sparkles, Users, Zap, Shield, Wrench } from 'lucide-react';
 
 const TRUST_ITEMS = [
@@ -115,7 +116,7 @@ export default function LeadCaptureSection() {
           </div>
 
           <p className="mt-4 text-xs" style={{ color: 'rgba(100,116,139,0.5)' }}>
-            Site Optimization $499 · Full Rebuild $1,499 · Delivered in 5 business days
+            Site Optimization $499 · Full Rebuild $1,499 · Delivered in {siteClaims.speed.deliveryWindowOptimization}
           </p>
 
           {/* Trust row */}

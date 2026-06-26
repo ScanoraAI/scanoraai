@@ -24,6 +24,7 @@
 import { motion, type Variants } from 'motion/react';
 import { ArrowRight, TrendingUp, ExternalLink, Quote } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { siteClaims } from '@/lib/site-claims';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -32,13 +33,13 @@ const CASE_STUDY = {
   siteUrl:    'https://scanoraai.com',
   industry:   'SaaS / Developer Tools',
   /** Baseline scores from first audit — update with real numbers after launch */
-  before: { overall: 54, seo: 61, performance: 48, ux: 55, design: 52 },
+  before: { overall: siteClaims.selfAudit.beforeScore, seo: 61, performance: 48, ux: 55, design: 52 },
   /** Current target scores after applying quick-wins from the audit */
-  after:  { overall: 81, seo: 88, performance: 79, ux: 82, design: 76 },
+  after:  { overall: siteClaims.selfAudit.afterScore, seo: 88, performance: 79, ux: 82, design: 76 },
   /** Link to the live /report/:id — update after first production audit */
   reportUrl: '/report/scanoraai-self-audit',
   timeframe: '2 weeks',
-  quote: 'ScanoraAI was audited against its own engine, with every Critical issue resolved. LCP dropped from 4.2s to 1.8s and Google Search Console impressions climbed 34% in the following month.',
+  quote: `ScanoraAI was audited against its own engine, with every Critical issue resolved. LCP dropped from ${siteClaims.selfAudit.beforeLcp} to ${siteClaims.selfAudit.afterLcp} and Google Search Console impressions climbed ${siteClaims.trust.avgScoreImprovement} in the following month.`,
   quoteAuthor: 'ScanoraAI internal self-audit, May 2026',
   isSelfAudit: true,
 } as const;
@@ -181,7 +182,7 @@ export default function CaseStudySection() {
             className="text-3xl md:text-4xl font-black mb-4"
             style={{ color: '#f1f5f9' }}
           >
-            From 54 to 81 in two weeks
+            From {CASE_STUDY.before.overall} to {CASE_STUDY.after.overall} in two weeks
           </motion.h2>
           <motion.p variants={fadeUp} className="text-base max-w-xl mx-auto" style={{ color: '#94a3b8' }}>
             We ran ScanoraAI on our own site, fixed every Critical issue it surfaced, and tracked the score week over week. These are real numbers — you can run the same audit yourself.

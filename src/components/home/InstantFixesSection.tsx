@@ -8,6 +8,7 @@ import { motion, type Variants, useReducedMotion } from 'motion/react';
 import { Zap, Rocket, CheckCircle2, ArrowRight } from 'lucide-react';
 import { FixCard, type FixCardData } from '@/components/home/HeroComponents';
 import { useMobile } from '@/lib/use-mobile';
+import { siteClaims } from '@/lib/site-claims';
 
 interface Props {
   onScrollToHero: () => void;
@@ -214,10 +215,10 @@ export default function InstantFixesSection({ onScrollToHero }: Props) {
               </div>
               <h3 className="text-lg font-black mb-2 leading-tight" style={{ color: '#f1f5f9', letterSpacing: '-0.02em' }}>Done For You — Two Tiers</h3>
               <p className="text-sm leading-relaxed mb-5" style={{ color: 'rgba(148,163,184,0.7)' }}>
-                <strong style={{ color: '#e2e8f0' }}>$499 Site Optimization</strong> — we fix the top issues on your existing site (no rebuild). Or <strong style={{ color: '#e2e8f0' }}>$1,499 Full Rebuild</strong> — we rebuild it from scratch, every issue resolved.
+                <strong style={{ color: '#e2e8f0' }}>${siteClaims.pricing.siteOptimization} Site Optimization</strong> — we fix the top issues on your existing site (no rebuild). Or <strong style={{ color: '#e2e8f0' }}>${siteClaims.pricing.fullRebuild.toLocaleString()} Full Rebuild</strong> — we rebuild it from scratch, every issue resolved.
               </p>
               <ul className="flex flex-col gap-2 mb-6">
-                {['$499 — top issues fixed on your existing site', '$1,499 — complete rebuild from scratch', 'One-time pricing — no subscription', 'Delivered in 5–15 business days'].map((b) =>
+                {[`$${siteClaims.pricing.siteOptimization} — top issues fixed on your existing site`, `$${siteClaims.pricing.fullRebuild.toLocaleString()} — complete rebuild from scratch`, 'One-time pricing — no subscription', `Delivered in ${siteClaims.speed.deliveryWindowOptimization} to ${siteClaims.speed.deliveryWindowRebuild.replace('typically ', '').replace(' depending on site complexity', '')}`].map((b) =>
                   <li key={b} className="flex items-center gap-2 text-xs font-medium" style={{ color: 'rgba(148,163,184,0.8)' }}>
                     <CheckCircle2 size={10} style={{ color: '#818cf8', filter: 'drop-shadow(0 0 4px rgba(99,102,241,0.6))' }} />
                     {b}

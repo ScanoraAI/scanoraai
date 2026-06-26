@@ -491,14 +491,12 @@ export default function SelfAuditPage() {
         <meta property="og:description" content="We run our engine on ourselves. Every score is verifiable. Verified findings and AI explanations are clearly labelled." />
         <meta property="og:url" content="https://scanoraai.com/self-audit" />
         <meta property="og:type" content="article" />
-        <meta property="og:image" content="https://scanoraai.com/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="ScanoraAI self-audit — performance, SEO, accessibility, and best-practices scores with evidence labels" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Self-Audit: ScanoraAI on ScanoraAI" />
         <meta name="twitter:description" content="We run our engine on ourselves. Every score verifiable. AI explanations clearly labelled." />
-        <meta name="twitter:image" content="https://scanoraai.com/og-image.png" />
         <meta name="twitter:image:alt" content="ScanoraAI self-audit" />
         {/*
           JSON-LD: TechArticle is the right schema.org type for a documented
@@ -516,7 +514,6 @@ export default function SelfAuditPage() {
             datePublished: AUDIT_META.scannedAt,
             dateModified: AUDIT_META.scannedAt,
             url: 'https://scanoraai.com/self-audit',
-            image: 'https://scanoraai.com/og-image.png',
             author: { '@type': 'Organization', name: 'ScanoraAI' },
             publisher: {
               '@type': 'Organization',
