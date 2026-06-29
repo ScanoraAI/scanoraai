@@ -404,7 +404,7 @@ export default function EngineTransparencySection() {
               className="text-sm leading-relaxed mx-auto mb-5"
               style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}
             >
-              23 verified sources — 10 third-party APIs + 5 in-house parsers + 8 in-process probes.
+              18 verified signals — 10 third-party APIs + 5 in-house parsers + 3 in-process probes.
               Every result is independently verifiable. No black boxes.
             </p>
             {/* Transparency note */}
@@ -494,7 +494,7 @@ export default function EngineTransparencySection() {
               className="text-[10px] font-black uppercase tracking-widest mb-3 text-center"
               style={{ color: 'rgba(148,163,184,0.4)' }}
             >
-              + 8 In-Process Probes (no external API required)
+              + In-Process Probes (no external API required) — 3 counted in the 18, plus extra security/quality probes
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {PROBES.map((p) => (

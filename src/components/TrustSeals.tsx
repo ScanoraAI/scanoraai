@@ -36,7 +36,7 @@ const seals: Seal[] = [
   },
   {
     icon: Zap,
-    title: '23 Verified Sources',
+    title: '18 Verified Signals',
     subtitle: 'Lighthouse · axe-core · SSL Labs · more',
     color: '#fbbf24',
     glow: 'rgba(251,191,36,0.25)',

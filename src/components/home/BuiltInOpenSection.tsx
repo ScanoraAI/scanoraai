@@ -41,7 +41,7 @@ const RECEIPTS: Receipt[] = [
     icon: FileText,
     label: 'Methodology',
     title: 'How every score is computed',
-    description: '23 verified sources, scoring math, and the exact rules behind every signal. Read it before you trust the number.',
+    description: '18 verified signals, scoring math, and the exact rules behind every signal. Read it before you trust the number.',
     href: '/methodology',
     accent: '#6366F1',
     glow: 'rgba(99,102,241,0.18)',
