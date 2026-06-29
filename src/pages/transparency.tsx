@@ -14,6 +14,7 @@ import {
   Clock, Shield, Database, Zap, Globe, BarChart3, Lock, Code2,
   ChevronDown, ChevronUp, Info, CheckCircle, Cpu, Search,
 } from 'lucide-react';
+import { useInitialSelfAudit } from '../lib/ssr-data-context';
 
 interface SelfAuditData {
   /**
@@ -22,6 +23,12 @@ interface SelfAuditData {
    * 0/0/0/0/0 ScoreBars, which previously read as "we scored 0/100."
    */
   pending?: boolean;
+  /**
+   * ISO timestamp of the last self-audit run that FAILED. When set (and no
+   * fresh scores are available) we show an honest "last run failed on {date},
+   * retrying" notice rather than stale or invented numbers.
+   */
+  lastRunFailedAt?: string;
   scannedAt: string;
   scores: {
     overall: number;
@@ -156,18 +163,32 @@ function SourceBadge({ name, url, color }: { name: string; url: string; color: s
 }
 
 export default function TransparencyPage() {
-  const [data, setData] = useState<SelfAuditData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Server-seeded self-audit payload (from entry-server via SSRDataProvider /
+  // window.__SSR_SELF_AUDIT__). When present, the page renders real scores in
+  // the SSR HTML and the client hydrates against the same data — no infinite
+  // "Loading…" on a direct or JS-disabled load. `null` on routes that weren't
+  // seeded, in which case we fetch client-side exactly as before.
+  const initialSelfAudit = useInitialSelfAudit() as SelfAuditData | null;
+  const [data, setData] = useState<SelfAuditData | null>(initialSelfAudit);
+  const [loading, setLoading] = useState(!initialSelfAudit);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
 
   function loadData() {
-    setLoading(true);
+    // Only show the spinner when we have nothing to display yet; if SSR already
+    // seeded data, refresh silently in the background.
+    setData((prev) => { if (!prev) setLoading(true); return prev; });
     fetch('/api/transparency')
       .then(r => r.json())
-      .then((d: SelfAuditData) => { setData(d); setLoading(false); })
-      .catch(() => { setError('Could not load self-audit data.'); setLoading(false); });
+      .then((d: SelfAuditData) => { setData(d); setError(null); setLoading(false); })
+      .catch(() => {
+        setLoading(false);
+        // Only surface an error if there's nothing to show. If SSR seeded data
+        // (or a prior fetch succeeded), keep displaying it on a background
+        // refresh failure rather than replacing real scores with an error.
+        setData((prev) => { if (!prev) setError('Could not load self-audit data.'); return prev; });
+      });
   }
 
   useEffect(() => { loadData(); }, []);
@@ -289,6 +310,22 @@ export default function TransparencyPage() {
                 color: '#ef4444',
               }}>
                 {error}
+              </div>
+            )}
+
+            {data?.lastRunFailedAt && (
+              <div className="rounded-xl p-4 text-sm flex items-start gap-2.5" style={{
+                background: 'rgba(245,158,11,0.08)',
+                border: '1px solid rgba(245,158,11,0.25)',
+                color: '#fbbf24',
+              }}>
+                <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
+                <span>
+                  The last scheduled self-audit failed on{' '}
+                  <strong>{new Date(data.lastRunFailedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                  {' '}— the engine retries automatically on the next cycle. We show the
+                  last known-good scores below (if any) rather than an invented number.
+                </span>
               </div>
             )}
 

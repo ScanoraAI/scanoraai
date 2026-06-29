@@ -19,6 +19,8 @@ import Spinner from './components/Spinner';
 // in routes.tsx are for the client bundle only (code-splitting).
 import { routes } from './routes.server';
 import { SSRHostProvider } from './lib/ssr-host-context';
+import { SSRDataProvider, serializeSSRSelfAudit, type SSRData } from './lib/ssr-data-context';
+import { resolveSelfAuditFromDisk } from './server/lib/self-audit-data';
 
 export interface RenderResult {
   html: string;
@@ -69,6 +71,28 @@ export async function render(url: string, host: string | null = null): Promise<R
 
   const router = createStaticRouter(routeTree, context);
   const helmetContext: { helmet?: any } = {};
+
+  // ─── Server-seeded page data ──────────────────────────────────────────────
+  // /transparency renders its self-audit scores from a useEffect fetch, so a
+  // direct or JS-disabled load would otherwise show an infinite "Loading…"
+  // spinner. Read the last-good self-audit JSON here (server-only fs) and seed
+  // it through SSRDataProvider so the SSR HTML shows real scores — or an
+  // honest pending / last-run-failed state, never invented numbers. The same
+  // payload is serialized into the head below so the client hydrates against
+  // identical data. Only read for routes that consume it, to avoid a needless
+  // fs hit on every other page.
+  const pathname = url.split('?')[0];
+  const ssrData: SSRData = {};
+  if (pathname === '/transparency' || pathname.startsWith('/transparency/')) {
+    try {
+      ssrData.selfAudit = resolveSelfAuditFromDisk();
+    } catch {
+      // resolveSelfAuditFromDisk already fails safe, but never let a data
+      // read break the whole render.
+      ssrData.selfAudit = null;
+    }
+  }
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -84,13 +108,15 @@ export async function render(url: string, host: string | null = null): Promise<R
   const html = renderToString(
     <StrictMode>
       <SSRHostProvider host={host}>
-        <HelmetProvider context={helmetContext}>
-          <QueryClientProvider client={queryClient}>
-            <CartProvider>
-              <StaticRouterProvider router={router} context={context} />
-            </CartProvider>
-          </QueryClientProvider>
-        </HelmetProvider>
+        <SSRDataProvider value={ssrData}>
+          <HelmetProvider context={helmetContext}>
+            <QueryClientProvider client={queryClient}>
+              <CartProvider>
+                <StaticRouterProvider router={router} context={context} />
+              </CartProvider>
+            </QueryClientProvider>
+          </HelmetProvider>
+        </SSRDataProvider>
       </SSRHostProvider>
     </StrictMode>
   );
@@ -115,5 +141,10 @@ export async function render(url: string, host: string | null = null): Promise<R
         .join('\n')
     : '';
 
-  return { html: cleanedHtml, head, status: context.statusCode ?? 200 };
+  // Bridge any server-seeded data into the client's first render so hydration
+  // matches the SSR output. Serializer escapes `<` to prevent script breakout.
+  const ssrDataScript = serializeSSRSelfAudit(ssrData.selfAudit);
+  const headWithData = ssrDataScript ? `${head}\n${ssrDataScript}` : head;
+
+  return { html: cleanedHtml, head: headWithData, status: context.statusCode ?? 200 };
 }
