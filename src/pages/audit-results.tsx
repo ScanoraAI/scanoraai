@@ -3627,7 +3627,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                           We don&apos;t make these scores up. Core Web Vitals come from Google&apos;s PageSpeed Insights API ({result.stability?.runCount ?? 5}-run median for stability), and every other check (accessibility, security headers, TLS, HTML standards, malware screen, carbon, tech stack) is independently verifiable on the source provider&apos;s own site — see the &ldquo;Verified by&rdquo; panel below for direct deep-links. You can confirm any number two ways:
                         </p>
                         <ol className="text-xs text-muted-foreground space-y-1.5 mb-4 ml-4 list-decimal">
-                          <li><span className="text-foreground font-medium">Re-run on Google directly</span> — same URL, same Lighthouse engine, same numbers (within ±5 points run-to-run variance).</li>
+                          <li><span className="text-foreground font-medium">Re-run on Google directly</span> — same URL, same Lighthouse engine. We report the median of 5 runs, so expect small differences from a single PageSpeed Insights run (device profile, CrUX field-data availability, run-to-run variance).</li>
                           <li><span className="text-foreground font-medium">Inspect the raw PSI response</span> — the exact JSON Google returned to us, unmodified.</li>
                         </ol>
                         <div className="flex flex-wrap gap-2">
