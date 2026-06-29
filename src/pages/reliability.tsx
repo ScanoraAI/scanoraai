@@ -220,7 +220,7 @@ export default function ReliabilityPage() {
             What we measure, and what happens when a source fails
           </h1>
           <p className="text-lg leading-relaxed max-w-3xl" style={{ color: '#cbd5e1' }}>
-            The audit engine pulls from 10 third-party APIs, 5 in-house parsers, and 8 in-process probes (23 total sources). Each external provider has its own quota, throttling
+            The audit engine pulls from 10 third-party APIs, 5 in-house parsers, and 3 in-process probes (18 verified signals total; the 10 APIs + 5 parsers are our 15 verified data sources). Each external provider has its own quota, throttling
             policy, and failure mode. We never invent a number to cover a gap — when a source is
             unavailable, the audit says so. This page is the public receipt for that contract.
           </p>

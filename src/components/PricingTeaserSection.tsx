@@ -47,9 +47,9 @@ const PLANS = [
     glowColor: 'rgba(99,102,241,0.18)',
     Icon: Zap,
     tagline: 'Cross-checked scoring — not a black-box number',
-    pitch: 'Get a full audit of any URL in 60 sec to a few minutes — cross-checked against 23 verified data sources: 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Every issue ranked by revenue impact with AI-explained copy-paste code fixes. No account. No card. Always free.',
+    pitch: 'Get a full audit of any URL in 60 sec to a few minutes — cross-checked against 18 verified signals: 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph), and 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Every issue ranked by revenue impact with AI-explained copy-paste code fixes. No account. No card. Always free.',
     features: [
-      { icon: BarChart3, text: 'Lighthouse + 23 evidence sources — measured, with confidence labels', highlight: false },
+      { icon: BarChart3, text: 'Lighthouse + 18 verified signals — measured, with confidence labels', highlight: false },
       { icon: Globe,     text: 'SEO · Perf · A11y · Security · TLS · Carbon',     highlight: false },
       { icon: TrendingUp,text: 'Issues ranked by revenue impact',                 highlight: false },
       { icon: Code2,     text: 'AI-explained copy-paste code fixes',              highlight: true  },

@@ -212,7 +212,7 @@ export const SCAN_PHASES: ScanPhase[] = [
 /* ─── SEO insight facts ─────────────────────────────────────────────────────── */
 const FACTS = [
   { icon: '📊', text: 'A 1-second delay in load time reduces conversions by up to 7%. Every millisecond counts.' },
-  { icon: '🔍', text: 'Google uses Core Web Vitals (LCP, FID, CLS) as a direct ranking signal since May 2021.' },
+  { icon: '🔍', text: 'Google uses Core Web Vitals (LCP, INP, CLS) as a direct ranking signal since the 2021 Page Experience update (INP replaced FID in March 2024).' },
   { icon: '📱', text: '60% of all searches happen on mobile — we\'re testing your mobile score right now.' },
   { icon: '✍️', text: 'Pages with a proper meta description get 5.8% more clicks in search results on average.' },
   { icon: '🔒', text: 'HTTPS is a confirmed Google ranking factor. We\'re checking your security headers too.' },
@@ -873,7 +873,7 @@ export function AuditCompleteScreen({ url }: AuditCompleteScreenProps) {
           style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.22)' }}>
           <Zap size={10} style={{ color: '#10b981' }} />
           <span className="text-[10px] font-semibold" style={{ color: '#6ee7b7' }}>
-            Lighthouse + 23 verified sources · cross-checked in real time
+            Lighthouse + 18 verified signals · cross-checked in real time
           </span>
         </div>
       </div>

@@ -1055,9 +1055,9 @@ export default function HomePage() {
                 {[
                 { icon: <CheckCircle2 size={11} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
                 { icon: <Shield size={11} />, text: 'No Card', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                { icon: <Zap size={11} fill="currentColor" />, text: '23 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
+                { icon: <Zap size={11} fill="currentColor" />, text: `${siteClaims.engine.sourcesCount} Verified Signals`, color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
                 { icon: <TrendingUp size={11} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
-                { icon: <Clock size={11} />, text: '~45s avg audit', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)' }].
+                { icon: <Clock size={11} />, text: `~${siteClaims.speed.auditDeliverySeconds}s typical audit`, color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)' }].
                 map((item) =>
                 <span key={item.text} className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
                 style={{ color: item.color, background: item.bg, border: `1px solid ${item.border}` }}>
@@ -1226,7 +1226,7 @@ export default function HomePage() {
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
               style={{ border: '1px solid rgba(0,229,255,0.22)', background: 'rgba(0,229,255,0.05)', color: '#67e8f9' }}>
-              <Zap size={9} fill="currentColor" /> Lighthouse + 23 verified sources · 5-run median
+              <Zap size={9} fill="currentColor" /> Lighthouse + 18 verified signals · 5-run median
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
@@ -1598,7 +1598,7 @@ export default function HomePage() {
                   {[
                     { icon: <CheckCircle2 size={13} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
                     { icon: <Shield size={13} />, text: 'No Card Required', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                    { icon: <Zap size={13} fill="currentColor" />, text: '23 Verified Sources', color: '#67e8f9', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
+                    { icon: <Zap size={13} fill="currentColor" />, text: `${siteClaims.engine.sourcesCount} Verified Signals`, color: '#67e8f9', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
                     { icon: <TrendingUp size={13} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
                     { icon: <Clock size={13} />, text: 'Fast results', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.25)' }].
                     map((item) =>
@@ -1923,7 +1923,7 @@ export default function HomePage() {
             className="mb-8"
           >
             <p className="text-xs font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
-              23 verified sources — cross-checked every scan
+              18 verified signals — cross-checked every scan
             </p>
             
             <div className="flex flex-col gap-4 w-full">

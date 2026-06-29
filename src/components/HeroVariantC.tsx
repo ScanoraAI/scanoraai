@@ -341,7 +341,7 @@ export default function HeroVariantC({
           <motion.div custom={0.4} variants={fadeUp} initial="hidden" animate="visible"
             className="flex flex-wrap gap-2">
             {[
-              { icon: <Zap size={10} fill="currentColor" />, text: '23 evidence sources — measured, not guessed', color: '#00e5ff' },
+              { icon: <Zap size={10} fill="currentColor" />, text: '18 verified signals — measured, not guessed', color: '#00e5ff' },
               { icon: <Shield size={10} />, text: '+30 pt lift guaranteed', color: '#10b981' },
               { icon: <Users size={10} />, text: 'No account required', color: '#a5b4fc' },
             ].map(chip => (
@@ -493,7 +493,7 @@ export default function HeroVariantC({
       >
         {[
           { icon: <CheckCircle2 size={11} />, text: '100% Free · No Card Required', color: '#10b981' },
-          { icon: <Zap size={11} fill="currentColor" />, text: '11 Evidence Sources', color: '#00e5ff' },
+          { icon: <Zap size={11} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff' },
           { icon: <Shield size={11} />, text: '+30 pt Score Lift Guaranteed', color: '#a5b4fc' },
           { icon: <TrendingUp size={11} />, text: 'Managed Rebuild from $499', color: '#f59e0b' },
         ].map(item => (

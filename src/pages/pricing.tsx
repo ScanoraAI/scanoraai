@@ -62,7 +62,7 @@ const plans: Plan[] = [
     features: [
       'Full AI website audit',
       'SEO analysis & scoring',
-      'Core Web Vitals (LCP, CLS, FID)',
+      'Core Web Vitals (LCP, CLS, INP)',
       'Performance scoring',
       'UX & accessibility insights',
       'AI-ranked fix recommendations',
@@ -284,7 +284,7 @@ export default function PricingPage() {
             {
               "@type": "Offer",
               "name": "Free AI website audit",
-              "description": "Full audit of one URL using 23 verified sources (10 third-party + 5 in-house + 8 in-process). No card, no signup.",
+              "description": "Full audit of one URL using 18 verified signals (10 third-party + 5 in-house + 3 in-process). No card, no signup.",
               "price": "0",
               "priceCurrency": "INR",
               "availability": "https://schema.org/InStock",

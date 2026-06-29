@@ -16,17 +16,19 @@ const METHODOLOGY = {
     version: 'v10.0',
     releaseDate: '2026-06',
     description:
-      'ScanoraAI audit engine — 23 evidence sources, 5-run PSI median, AI-ranked fix list.',
+      'ScanoraAI audit engine — 18 verified signals (15 verified data sources + 3 in-process probes), 5-run PSI median, AI-ranked fix list.',
   },
   signalInventory: {
-    total: 23,
+    total: 18,
     breakdown: {
       externalProviders: 10,
       inHouseParsers: 5,
-      inProcessProbes: 8,
+      inProcessProbes: 3,
     },
+    verifiedDataSources: 15,
+    additionalProbes: 5,
     note:
-      '23 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection).',
+      '18 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 18 — they are listed below with counted=false.',
   },
   dataSources: [
     { id: 'psi',              name: 'Google PageSpeed Insights / Lighthouse', tier: 'external', keyRequired: true,  runs: 5, strategy: 'median' },
@@ -44,14 +46,14 @@ const METHODOLOGY = {
     { id: 'robots-sitemap',   name: 'Robots/sitemap deep audit (in-house)',   tier: 'in-house', keyRequired: false },
     { id: 'image-audit',      name: 'Image format/lazy-load audit (in-house)', tier: 'in-house', keyRequired: false },
     { id: 'link-graph',       name: 'Internal-link graph audit (in-house)',   tier: 'in-house', keyRequired: false },
-    { id: 'js-shell',         name: 'JS-shell detection (in-process)',        tier: 'probe',    keyRequired: false },
-    { id: 'rendered-meta',    name: 'Rendered-meta extraction (in-process)',  tier: 'probe',    keyRequired: false },
-    { id: 'tls-chain',        name: 'TLS certificate-chain (in-process)',     tier: 'probe',    keyRequired: false },
-    { id: 'cdn-detect',       name: 'CDN detection (in-process)',             tier: 'probe',    keyRequired: false },
-    { id: 'cookie-sec',       name: 'Cookie security audit (in-process)',     tier: 'probe',    keyRequired: false },
-    { id: 'broken-link',      name: 'Broken link sampling (in-process)',      tier: 'probe',    keyRequired: false },
-    { id: 'exposed-files',    name: 'Exposed file detection (in-process)',    tier: 'probe',    keyRequired: false },
-    { id: 'mixed-content',    name: 'Mixed content detection (in-process)',   tier: 'probe',    keyRequired: false },
+    { id: 'js-shell',         name: 'JS-shell detection (in-process)',        tier: 'probe',    keyRequired: false, counted: true },
+    { id: 'rendered-meta',    name: 'Rendered-meta extraction (in-process)',  tier: 'probe',    keyRequired: false, counted: true },
+    { id: 'tls-chain',        name: 'TLS certificate-chain (in-process)',     tier: 'probe',    keyRequired: false, counted: true },
+    { id: 'cdn-detect',       name: 'CDN detection (in-process)',             tier: 'probe',    keyRequired: false, counted: false },
+    { id: 'cookie-sec',       name: 'Cookie security audit (in-process)',     tier: 'probe',    keyRequired: false, counted: false },
+    { id: 'broken-link',      name: 'Broken link sampling (in-process)',      tier: 'probe',    keyRequired: false, counted: false },
+    { id: 'exposed-files',    name: 'Exposed file detection (in-process)',    tier: 'probe',    keyRequired: false, counted: false },
+    { id: 'mixed-content',    name: 'Mixed content detection (in-process)',   tier: 'probe',    keyRequired: false, counted: false },
   ],
   scoring: {
     categories: [
