@@ -26,7 +26,7 @@ const ROWS: {
   { category: 'Speed & Ease',   feature: 'Shareable report link',              scanora: true,          scanners: true,          agencies: null  },
   // Intelligence
   { category: 'Intelligence',   feature: 'Real Lighthouse / CWV scores',       scanora: true,          scanners: true,          agencies: true  },
-  { category: 'Intelligence',   feature: '23 verified data sources',          scanora: true,          scanners: false,         agencies: null  },
+  { category: 'Intelligence',   feature: '18 verified signals',          scanora: true,          scanners: false,         agencies: null  },
   { category: 'Intelligence',   feature: 'WCAG 2.1 AA via axe-core',             scanora: true,          scanners: null,          agencies: null  },
   { category: 'Intelligence',   feature: 'TLS / security-headers grade',        scanora: true,          scanners: false,         agencies: null  },
   { category: 'Intelligence',   feature: 'Malware / phishing screen',           scanora: true,          scanners: false,         agencies: null  },

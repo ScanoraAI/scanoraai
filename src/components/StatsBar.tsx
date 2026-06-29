@@ -61,7 +61,7 @@ const STATS = [
     duration: 1400,
     formatValue: (_n: number) => `30s–5m`,
     formatUnit: 'typical audit time',
-    label: '10 external providers + 5 in-house parsers + 8 in-process probes + AI explanations, every audit',
+    label: '10 external providers + 5 in-house parsers + 3 in-process probes + AI explanations, every audit',
     color: '#6366F1',
     bg: 'rgba(99,102,241,0.1)',
     border: 'rgba(99,102,241,0.22)',
@@ -433,7 +433,7 @@ export default function StatsBar() {
         >
           <div className="h-px w-16" style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.35))' }} />
           <p className="text-[10px] text-center" style={{ color: 'rgba(148,163,184,0.55)' }}>
-            Lighthouse + 23 verified sources · No account required · Free audit · 30s–5 min per audit
+            Lighthouse + 18 verified signals · No account required · Free audit · 30s–5 min per audit
           </p>
           <div className="h-px w-16" style={{ background: 'linear-gradient(90deg, rgba(99,102,241,0.35), transparent)' }} />
         </motion.div>

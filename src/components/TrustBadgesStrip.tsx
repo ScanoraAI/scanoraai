@@ -48,7 +48,7 @@ const BADGES = [
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     ),
-    label: '11 Evidence Sources',
+    label: '18 Verified Signals',
     sublabel: 'Lighthouse · axe-core · SSL Labs · more',
     detail: '10 external providers + 5 in-house parsers, every audit',
     color: '#f59e0b',
