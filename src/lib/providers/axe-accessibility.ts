@@ -241,6 +241,25 @@ export const axeAccessibilityProvider: Provider = {
       });
     }
 
+    // ── Post-hydration headless-Chromium augmentation (additive scaffold) ──
+    // The static jsdom pass above is the source of truth and always stands.
+    // When SCANORA_AXE_HEADLESS=1 *and* Playwright/Chromium are available, we
+    // ALSO run axe-core against the live, hydrated page and append any NEW
+    // violations the static DOM couldn't reveal. Guarded to no-op (returns
+    // null, never throws) when disabled or Chromium is unavailable, so it can
+    // only ever add findings — never break an audit or remove the static path.
+    // See src/lib/providers/axe-headless.ts and docs/LAUNCH-READINESS-v11.md.
+    try {
+      const staticViolationIds = new Set(axeResults.violations.map((v) => v.id));
+      const { runHeadlessAxe } = await import('./axe-headless.js');
+      const hydratedSignals = await runHeadlessAxe(url, signal, probe, staticViolationIds);
+      if (hydratedSignals && hydratedSignals.length > 0) {
+        signals.push(...hydratedSignals);
+      }
+    } catch {
+      /* no-op: the static axe result already stands on its own. */
+    }
+
     // ── Headline summary signal ─────────────────────────────────────────
     const totalViolations = axeResults.violations.length;
     const totalPasses = axeResults.passes.length;

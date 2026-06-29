@@ -1127,6 +1127,33 @@ const KIND_META: Record<ChangelogKind, { label: string; bg: string; color: strin
  */
 const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
   {
+    version: 'v11',
+    date: 'June 2026',
+    summary: 'Pre-launch credibility hardening: single source of truth for engine config, site-wide count unification to 18 verified signals, FID→INP, server-rendered /transparency self-audit, and honest PSI-comparison wording.',
+    items: [
+      {
+        kind: 'honesty',
+        text: 'Single source of truth: engine version, signal/source counts, Core Web Vitals, audit timing, PSI-comparison wording, and pricing now live in one module (src/lib/evidence-labels.ts) that every page imports. A guard test fails CI if banned literals or the deprecated FID metric drift back in.',
+      },
+      {
+        kind: 'fix',
+        text: 'Source-count unification: the site previously drifted across "23 sources", "11 evidence sources", "8 in-process probes" and "28 checks". Everything now uses one framing — 18 verified signals = 15 verified data sources (10 third-party APIs + 5 in-house parsers) + 3 in-process probes. Nothing was removed: the additional security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content) still run and report, but fold into the signals they inform rather than being counted as independent evidence sources.',
+      },
+      {
+        kind: 'honesty',
+        text: 'Core Web Vitals corrected to INP: the deprecated FID metric (replaced by INP in March 2024) was removed from all marketing and demo surfaces. Accurate historical references to the FID→INP change are kept.',
+      },
+      {
+        kind: 'honesty',
+        text: '/transparency now renders its self-audit scores server-side, so a direct or JS-disabled load shows real scores — or an honest "first self-audit pending" / "last run failed, retrying" state — instead of an infinite loading spinner. The public /api/transparency JSON is unchanged.',
+      },
+      {
+        kind: 'honesty',
+        text: 'Honest PSI comparison: replaced "your score will match pagespeed.web.dev within ±5 points" with the truthful median-of-5 framing — a single PSI run can differ due to device profile, CrUX field-data availability, and run-to-run variance. A benchmark harness was added to measure the real variance window before any numeric bound is published.',
+      },
+    ],
+  },
+  {
     version: 'v8.3',
     date: 'May 2026',
     summary: 'JS-framework rendering gap closed: engine now detects React/Next.js/Nuxt/Vue/Gatsby/Remix/SvelteKit shells and overrides raw-HTML-derived signals with Lighthouse-rendered values.',
