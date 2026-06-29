@@ -496,7 +496,7 @@ const SCAN_PHASES_DEMO = [
   { label: 'Scoring carbon footprint…',              color: '#22c55e', pct: 89 },
   { label: 'Running Lighthouse (run 5/5)…',          color: '#34A853', pct: 93 },
   { label: 'Generating AI-ranked fix list…',         color: '#f59e0b', pct: 97 },
-  { label: 'Audit complete — 23 sources checked ✓',  color: '#10b981', pct: 100 },
+  { label: 'Audit complete — 18 signals checked ✓',  color: '#10b981', pct: 100 },
 ];
 
 export function ScanProgressDemo() {
@@ -581,7 +581,7 @@ export function ScanProgressDemo() {
               />
             </div>
 
-            {/* Source chips — all 23 verified sources */}
+            {/* Source chips — all 18 verified signals */}
             <div className="mt-2 mb-2.5 flex items-center gap-1 flex-wrap">
               {[
                 ['PSI ×5', '#34A853', 0],
@@ -627,7 +627,7 @@ export function ScanProgressDemo() {
                   </motion.span>
                 );
               })}
-              <span className="text-[8px] font-bold ml-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>= 23 sources</span>
+              <span className="text-[8px] font-bold ml-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>= 18 signals</span>
             </div>
           </div>
 

@@ -175,3 +175,77 @@ export const PRIVACY_PHRASE =
 export function getEvidenceMeta(label: EvidenceLabel): EvidenceLabelMeta {
   return EVIDENCE_LABELS[label] ?? EVIDENCE_LABELS.unavailable;
 }
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// engineConfig — single source of truth for every repeated engine "fact"
+// (v11 credibility hardening, 2026-06). Added here, in the existing truth
+// anchor, so the source/signal math lives in exactly ONE module. Every page
+// MUST import these instead of hardcoding counts/timings/prices/version.
+//
+// Contradictions this resolves: homepage "23 sources" vs /about "18-source
+// engine"; signal counts 23/28/47+/60+; timing 30s–5min / 60s / 20s avg.
+// GUARD: engineConfig.test.ts fails CI if banned literals reappear.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Engine version — bump on every scoring change; mirror in CHANGELOG. */
+export const ENGINE_VERSION = '6.0.0';
+
+/** 18 signals = 15 verified sources (10 third-party + 5 in-house) + 3 probes. */
+export const SIGNAL_COUNT = 18;
+export const VERIFIED_SOURCE_COUNT = 15;
+export const THIRD_PARTY_API_COUNT = 10;
+export const IN_HOUSE_PARSER_COUNT = 5;
+export const IN_PROCESS_PROBE_COUNT = 3;
+/** The "60+ checks" claim. */
+export const CHECK_COUNT_MIN = 60;
+
+/**
+ * Core Web Vitals — canonical metric set. Google replaced FID with INP in
+ * March 2024, so FID must never appear. Use this list everywhere CWV are named.
+ */
+export const CORE_WEB_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
+export type CoreWebVital = (typeof CORE_WEB_VITALS)[number];
+
+/** One canonical timing statement — use verbatim wherever timing is stated. */
+export const AUDIT_TIMING = {
+  simpleSeconds: 30,
+  complexMaxMinutes: 5,
+  phrase: 'Simple sites in ~30 seconds; complex or large sites up to 5 minutes.',
+} as const;
+
+/**
+ * PSI comparison honesty (§3.5). Until the 50-site benchmark harness proves a
+ * tighter bound, describe real variance drivers instead of asserting "±5".
+ */
+export const PSI_COMPARISON = {
+  medianRuns: 5,
+  keyPoolSize: 4,
+  variancePhrase:
+    'We report the median of 5 Lighthouse runs. Scores can differ from a single PageSpeed Insights run due to device profile, CrUX field-data availability, and run-to-run variance.',
+} as const;
+
+/** Pricing — single source of truth. */
+export const PRICING = {
+  freeAudit: { price: 0, label: 'Free', note: 'forever' },
+  siteOptimization: { price: 499, currency: 'USD', label: '$499', note: 'one-time' },
+  fullRebuild: { price: 1499, currency: 'USD', label: '$1,499', note: 'one-time' },
+  growthPartner: { label: 'Custom', note: 'contact us' },
+} as const;
+
+/** Aggregate — convenient for JSON-LD / API responses. */
+export const ENGINE_CONFIG = {
+  version: ENGINE_VERSION,
+  signalCount: SIGNAL_COUNT,
+  verifiedSourceCount: VERIFIED_SOURCE_COUNT,
+  thirdPartyApiCount: THIRD_PARTY_API_COUNT,
+  inHouseParserCount: IN_HOUSE_PARSER_COUNT,
+  inProcessProbeCount: IN_PROCESS_PROBE_COUNT,
+  checkCountMin: CHECK_COUNT_MIN,
+  coreWebVitals: CORE_WEB_VITALS,
+  timing: AUDIT_TIMING,
+  psi: PSI_COMPARISON,
+  pricing: PRICING,
+  sourceHeadline: SOURCE_COUNT_HEADLINE,
+  sourceBreakdown: SOURCE_COUNT_BREAKDOWN,
+} as const;

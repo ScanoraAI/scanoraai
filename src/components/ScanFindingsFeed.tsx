@@ -23,7 +23,7 @@ function buildFindings(hostname: string): Finding[] {
     { id: 'links',     icon: <Info size={10} />,       text: 'Counting internal & external links',            color: '#818cf8', type: 'info',   appearsAt: 13 },
     { id: 'images',    icon: <Image size={10} />,      text: 'Auditing image alt attributes',                 color: '#f59e0b', type: 'warn',   appearsAt: 15 },
     { id: 'lh_start',  icon: <Zap size={10} />,        text: 'Google Lighthouse engine started',              color: '#6366F1', type: 'active', appearsAt: 17 },
-    { id: 'lh_perf',   icon: <Clock size={10} />,      text: 'Measuring Core Web Vitals (LCP, CLS, FID)',     color: '#818cf8', type: 'active', appearsAt: 22 },
+    { id: 'lh_perf',   icon: <Clock size={10} />,      text: 'Measuring Core Web Vitals (LCP, CLS, INP)',     color: '#818cf8', type: 'active', appearsAt: 22 },
     { id: 'lh_a11y',   icon: <Shield size={10} />,     text: 'Running accessibility audit',                   color: '#818cf8', type: 'active', appearsAt: 28 },
     { id: 'lh_seo',    icon: <Search size={10} />,     text: 'Running SEO audit checks',                      color: '#818cf8', type: 'active', appearsAt: 34 },
     { id: 'lh_bp',     icon: <CheckCircle size={10} />,text: 'Checking best practices & security headers',    color: '#818cf8', type: 'active', appearsAt: 40 },

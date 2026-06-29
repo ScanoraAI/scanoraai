@@ -2529,7 +2529,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Info size={10} style={{ color: '#f59e0b' }} />
                 <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Lighthouse + 23 sources
+                  Lighthouse + 18 signals
                 </span>
               </div>
               {result.auditFingerprint && (
@@ -3590,7 +3590,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border"
                       style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.25)', color: '#10b981' }}>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                      Live Lighthouse + 23 evidence sources
+                      Live Lighthouse + 18 verified signals
                     </span> :
 
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"

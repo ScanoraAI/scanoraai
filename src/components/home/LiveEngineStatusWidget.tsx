@@ -2,7 +2,7 @@
  * LiveEngineStatusWidget
  *
  * A compact footer/hero widget that shows live engine health data fetched
- * from /api/health. Renders a "23/23 sources healthy · last audit Xs ago ·
+ * from /api/health. Renders a "18/18 signals healthy · last audit Xs ago ·
  * engine v10.0" strip that converts marketing claims into verifiable live data.
  *
  * Designed to be embedded in the hero section (desktop) or as a subtle bar
@@ -160,7 +160,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
         <span className="inline-flex items-center gap-1 text-[10px] font-mono"
           style={{ color: 'rgba(0,229,255,0.7)' }}>
           <Zap size={9} />
-          23/23 sources
+          18/18 signals
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
@@ -210,7 +210,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
 
       <span className="text-xs font-mono" style={{ color: 'rgba(0,229,255,0.7)' }}>
-        23/23 sources healthy
+        18/18 signals healthy
       </span>
 
       {displaySec !== null && (

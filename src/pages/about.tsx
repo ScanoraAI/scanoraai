@@ -59,7 +59,7 @@ const timeline = [
   { year: '2025 Q4', event: 'Adaptive fix recommendations engine. Real-time score tracking in Dashboard. Hackathon demo build.' },
   { year: '2026 Q1', event: 'Engine 6.0.0 shipped: 4 new verified probe signals (compression, blocking scripts, html lang, cache headers). Honesty layer — UNVERIFIED badges, per-category data provenance, structural-only mode banner.' },
   { year: '2026 Q2', event: 'Multi-page site audit launched — up to 10 pages per audit, sequential with politeness delay, shared-issue detection, live progress panel. PSI 4-key pool with circuit breaker and retry-after support.' },
-  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v10.0 — 23 verified sources, JS-shell detection, rendered meta extraction, TLS cert chain analysis, CDN detection, cookie security audit, broken link sampling, exposed sensitive file detection, mixed content detection, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
+  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v10.0 — 18 verified signals (15 verified data sources + 3 in-process probes), JS-shell detection, rendered meta extraction, TLS cert chain analysis, CDN detection, cookie security audit, broken link sampling, exposed sensitive file detection, mixed content detection, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
 ];
 
 export default function AboutPage() {
@@ -206,7 +206,7 @@ export default function AboutPage() {
                 { label: 'HTML Parser', sub: 'DOM analysis', color: '#6366F1' },
                 { label: 'SEO Analyzer', sub: 'Meta · Schema', color: '#a763f1' },
                 { label: 'A11y Checker', sub: 'WCAG 2.1', color: '#6366F1' },
-                { label: 'Perf Monitor', sub: 'LCP · CLS · FID', color: '#a763f1' },
+                { label: 'Perf Monitor', sub: 'LCP · CLS · INP', color: '#a763f1' },
               ].map(n => (
                 <div key={n.label} className="rounded-lg border p-3 text-center" style={{ background: 'rgba(255,255,255,0.025)', borderColor: 'rgba(255,255,255,0.07)' }}>
                   <div className="text-[11px] font-semibold mb-0.5" style={{ color: n.color }}>{n.label}</div>

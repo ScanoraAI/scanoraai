@@ -3,11 +3,11 @@
  *
  * Builds credibility by naming the real, verifiable services that power the
  * v10.0 audit engine. We run every audit against 10 external providers plus
- * 13 in-house/in-process checks (23 evidence sources total) — each external one is
+ * 8 in-house/in-process checks (18 verified signals total) — each external one is
  * independently verifiable on its own site (every row in the audit results
  * panel includes a "Verify" deep-link).
  *
- * Sources group (the "Powered by" half — 10 third-party + 5 in-house + 8 in-process = 23):
+ * Sources group (the "Powered by" half — 10 third-party + 5 in-house + 3 in-process = 18):
  *   Third-party (10):
  *     1.  Google PageSpeed Insights  — Lighthouse runner + CrUX field data
  *     2.  Lighthouse                  — Performance, SEO, A11y, Best Practices
@@ -53,7 +53,7 @@ interface LogoItem {
 }
 
 const LOGOS: LogoItem[] = [
-  // ── Powered-by: 23 verified data sources ───────────────────────────────
+  // ── Powered-by: 18 verified signals ───────────────────────────────
   {
     name: 'Google PageSpeed',
     detail: 'Lighthouse runner + CrUX',
@@ -295,7 +295,7 @@ export default function TrustLogosStrip() {
           className="text-center text-[10px] font-bold uppercase mb-6"
           style={{ color: 'rgba(148,163,184,0.45)', letterSpacing: '0.18em' }}
         >
-          Powered by · 23 verified data sources
+          Powered by · 18 verified signals
         </motion.p>
         <LogoRow items={SOURCE_LOGOS} />
 

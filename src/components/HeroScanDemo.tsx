@@ -389,7 +389,7 @@ export default function HeroScanDemo() {
                 <div className="flex items-center gap-2">
                   <Zap size={12} style={{ color: '#6366F1' }} />
                   <span className="text-[11px] font-semibold" style={{ color: '#a5b4fc' }}>
-                    AI fix plan ready — 23 verified sources, free forever
+                    AI fix plan ready — 18 verified signals, free forever
                   </span>
                 </div>
                 <motion.div
