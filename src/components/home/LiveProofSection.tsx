@@ -110,7 +110,9 @@ export default function LiveProofSection({ onAuditClick }: Props) {
               className="underline" style={{ color: '#818cf8' }}>
               pagespeed.web.dev
             </a>{' '}
-            with the same URL. The numbers will match within ±5 points (normal run-to-run variance).
+            with the same URL. We report the median of 5 Lighthouse runs, so your
+            score can differ from a single PageSpeed Insights run due to device
+            profile, CrUX field-data availability, and normal run-to-run variance.
           </p>
         </motion.div>
 
@@ -183,7 +185,8 @@ export default function LiveProofSection({ onAuditClick }: Props) {
               Click a site above → wait for the audit → note the Performance score → open{' '}
               <a href="https://pagespeed.web.dev" target="_blank" rel="noopener noreferrer"
                 className="underline" style={{ color: '#818cf8' }}>pagespeed.web.dev</a>{' '}
-              with the same URL → compare. Scores match within ±5 pts (5-run median vs single run).
+              with the same URL → compare. We show the median of 5 runs; expect small
+              differences from a single PSI run (device profile, CrUX availability, run-to-run variance).
             </p>
           </div>
           <motion.button
