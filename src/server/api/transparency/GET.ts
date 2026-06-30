@@ -12,20 +12,21 @@ import fs from 'fs';
 const SELF_AUDIT_PATH = '/shared-storage/public/assets/self-audit.json';
 
 interface SelfAuditData {
-  /**
-   * True when no real audit has run yet (or stored data is unreadable).
-   * The /transparency page uses this to render a "first audit pending"
-   * state instead of literal 0/0/0/0/0 score bars, which previously
-   * looked like "we audited ourselves and got 0/100 across the board."
-   */
   pending?: boolean;
   scannedAt: string;
+  engineVersion: string;
+  gitSha: string;
   scores: {
     overall: number;
     performance: number;
     seo: number;
     ux: number;
     design: number;
+  };
+  cwv?: {
+    lcpMs?: number;
+    clsScore?: number;
+    inpMs?: number;
   };
   unfixedIssues: Array<{
     title: string;
@@ -36,12 +37,23 @@ interface SelfAuditData {
     runCount: number;
     scoreRange: string;
   };
+  history: Array<{
+    scannedAt: string;
+    engineVersion: string;
+    overall: number;
+    performance: number;
+    seo: number;
+    ux: number;
+    design: number;
+  }>;
 }
 
 function getDefaultData(): SelfAuditData {
   return {
     pending: true,
     scannedAt: new Date().toISOString(),
+    engineVersion: '11.0',
+    gitSha: 'pending',
     scores: {
       overall: 0,
       performance: 0,
@@ -60,6 +72,7 @@ function getDefaultData(): SelfAuditData {
       runCount: 0,
       scoreRange: 'pending',
     },
+    history: [],
   };
 }
 

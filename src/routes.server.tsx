@@ -23,6 +23,7 @@ import ContactPage         from './pages/contact';
 import DashboardPage       from './pages/dashboard';
 import PrivacyPage         from './pages/privacy';
 import TermsPage           from './pages/terms';
+import BenchmarkPage       from './pages/benchmark';
 import ReportPage          from './pages/report';
 import CheckoutSuccessPage from './pages/checkout/success';
 import CheckoutCancelPage  from './pages/checkout/cancel';
@@ -104,11 +105,34 @@ export const routes: RouteObject[] = [
   { path: '/about',               element: <AboutPage />,             errorElement: <RouteError /> },
   { path: '/contact',             element: <ContactPage />,           errorElement: <RouteError /> },
   { path: '/dashboard',           element: <DashboardPage />,         errorElement: <RouteError /> },
-  { path: '/privacy',             element: <PrivacyPage />,           errorElement: <RouteError /> },
-  { path: '/terms',               element: <TermsPage />,             errorElement: <RouteError /> },
+  { path: '/privacy',             element: <PrivacyPage />,               errorElement: <RouteError /> },
+  { path: '/terms',               element: <TermsPage />,                 errorElement: <RouteError /> },
+  { path: '/benchmark',           element: <BenchmarkPage />,             errorElement: <RouteError /> },
   { path: '/checkout/success',    element: <CheckoutSuccessPage />,   errorElement: <RouteError /> },
   { path: '/checkout/cancel',     element: <CheckoutCancelPage />,    errorElement: <RouteError /> },
-  { path: '/transparency',        element: <TransparencyPage />,      errorElement: <RouteError /> },
+  { 
+    path: '/transparency',        
+    element: <TransparencyPage />,      
+    errorElement: <RouteError />,
+    loader: async () => {
+      try {
+        const fs = await import('fs');
+        const raw = fs.readFileSync('/shared-storage/public/assets/self-audit.json', 'utf-8');
+        return JSON.parse(raw);
+      } catch {
+        return {
+          pending: true,
+          scannedAt: new Date().toISOString(),
+          engineVersion: '11.0',
+          gitSha: 'pending',
+          scores: { overall: 0, performance: 0, seo: 0, ux: 0, design: 0 },
+          unfixedIssues: [{ title: 'Self-audit not yet run', reason: 'Pending', severity: 'Low' }],
+          metadata: { runCount: 0, scoreRange: 'pending' },
+          history: []
+        };
+      }
+    }
+  },
   { path: '/methodology',         element: <MethodologyPage />,       errorElement: <RouteError /> },
   { path: '/reliability',         element: <ReliabilityPage />,       errorElement: <RouteError /> },
   { path: '/audit-compare',       element: <AuditComparePage />,      errorElement: <RouteError /> },
@@ -128,7 +152,20 @@ export const routes: RouteObject[] = [
   { path: '/reset-password', element: <ResetPasswordPage />, errorElement: <RouteError /> },
   { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
   { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
-  { path: '/self-audit',          element: <SelfAuditPage />,         errorElement: <RouteError /> },
+  { 
+    path: '/self-audit',          
+    element: <SelfAuditPage />,         
+    errorElement: <RouteError />,
+    loader: async () => {
+      try {
+        const fs = await import('fs');
+        const raw = fs.readFileSync('/shared-storage/public/assets/self-audit-full.json', 'utf-8');
+        return JSON.parse(raw);
+      } catch {
+        return null; // Handle null gracefully in the component
+      }
+    }
+  },
   { path: '/blog',           element: <BlogIndexPage />,         errorElement: <RouteError /> },
   { path: '/blog/:slug',     element: <BlogPostPage />,          errorElement: <RouteError /> },
   { path: '*',                    element: <NotFoundPage />,          errorElement: <RouteError /> },

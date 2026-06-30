@@ -7,6 +7,7 @@ import {
   Sparkles, BarChart3, Phone,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { engineConfig, SIGNAL_COUNT_LABEL, SOURCE_ENGINE_LABEL } from '@/lib/engine-config';
 
 const values = [
   {
@@ -37,7 +38,7 @@ const values = [
 
 const stats = [
   { value: 'Free',   label: 'No account required',       icon: BarChart3 },
-  { value: '47+',   label: 'Audit signals checked',      icon: Target },
+  { value: `${engineConfig.signalCount}+`,   label: 'Audit signals checked',      icon: Target },
   { value: '20s+',  label: 'Average audit time',         icon: Zap },
   { value: 'Live',  label: 'Lighthouse data when available', icon: Sparkles },
 ];
@@ -206,7 +207,7 @@ export default function AboutPage() {
                 { label: 'HTML Parser', sub: 'DOM analysis', color: '#6366F1' },
                 { label: 'SEO Analyzer', sub: 'Meta · Schema', color: '#a763f1' },
                 { label: 'A11y Checker', sub: 'WCAG 2.1', color: '#6366F1' },
-                { label: 'Perf Monitor', sub: 'LCP · CLS · FID', color: '#a763f1' },
+                { label: 'Perf Monitor', sub: 'LCP · CLS · INP', color: '#a763f1' },
               ].map(n => (
                 <div key={n.label} className="rounded-lg border p-3 text-center" style={{ background: 'rgba(255,255,255,0.025)', borderColor: 'rgba(255,255,255,0.07)' }}>
                   <div className="text-[11px] font-semibold mb-0.5" style={{ color: n.color }}>{n.label}</div>
@@ -531,7 +532,7 @@ export default function AboutPage() {
             {
               step: '03',
               title: 'Regression test',
-              body: 'Re-audit the staging build with the same 18-source engine. Compare before/after Lighthouse, axe-core, schema, and link-graph results. Fix anything that worsened.',
+              body: `Re-audit the staging build with the same ${SOURCE_ENGINE_LABEL}. Compare before/after Lighthouse, axe-core, schema, and link-graph results. Fix anything that worsened.`,
             },
             {
               step: '04',

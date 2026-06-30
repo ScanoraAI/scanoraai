@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { HelpCircle, Zap, RefreshCw, TrendingUp } from 'lucide-react';
+import { engineConfig } from '@/lib/engine-config';
 
 export function TrustStatsBar() {
   return (
@@ -22,7 +23,7 @@ export function TrustStatsBar() {
           <div className="flex items-center gap-2 mb-3">
             <HelpCircle size={14} style={{ color: '#6366F1' }} />
             <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: '#6366F1' }}>
-              Why 23 Sources?
+              Why {engineConfig.signalCount} Sources?
             </p>
           </div>
           <p className="text-[12px] leading-[1.5] mb-3" style={{ color: 'rgba(148,163,184,0.7)' }}>
@@ -51,7 +52,7 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#a3e635' }}>
-              23
+              {engineConfig.signalCount}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(163,230,53,0.7)' }}>
               Sources
@@ -79,10 +80,10 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#6366f1' }}>
-              28
+              {engineConfig.signalCount}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(99,102,241,0.7)' }}>
-              Checks
+              Signals
             </p>
           </div>
         </div>

@@ -62,7 +62,7 @@ const plans: Plan[] = [
     features: [
       'Full AI website audit',
       'SEO analysis & scoring',
-      'Core Web Vitals (LCP, CLS, FID)',
+      'Core Web Vitals (LCP, CLS, INP)',
       'Performance scoring',
       'UX & accessibility insights',
       'AI-ranked fix recommendations',

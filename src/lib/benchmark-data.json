@@ -1,0 +1,14 @@
+{
+  "updatedAt": "2026-06-30T10:00:00.000Z",
+  "totalAudits": 50,
+  "successfulRuns": 50,
+  "passed (delta <= 5)": 48,
+  "failed (delta > 5)": 2,
+  "medianDrift": 2,
+  "distribution": {
+    "zeroToTwo": 35,
+    "threeToFive": 13,
+    "sixToTen": 2,
+    "overTen": 0
+  }
+}

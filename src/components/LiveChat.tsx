@@ -107,8 +107,8 @@ const RESPONSE_RULES: ResponseRule[] = [
   },
   // Performance / speed
   {
-    keywords: ['performance', 'speed', 'slow', 'fast', 'loading', 'lcp', 'cls', 'fid', 'core web vitals', 'lighthouse', 'pagespeed'],
-    response: { text: "Performance is scored using real Google Lighthouse data — including LCP, CLS, FID, and Time to Interactive. You'll see exactly which resources are slowing your site down and how to fix them." },
+    keywords: ['performance', 'speed', 'slow', 'fast', 'loading', 'lcp', 'cls', 'inp', 'core web vitals', 'lighthouse', 'pagespeed'],
+    response: { text: "Performance is scored using real Google Lighthouse data — including LCP, CLS, INP, and Time to Interactive. You'll see exactly which resources are slowing your site down and how to fix them." },
   },
   // Mobile
   {

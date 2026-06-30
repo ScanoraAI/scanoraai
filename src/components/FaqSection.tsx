@@ -3,6 +3,7 @@ import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { ChevronDown, Zap, MessageCircle, ArrowRight, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { type RefObject } from 'react';
+import { engineConfig } from '@/lib/engine-config';
 
 const FAQS = [
   {
@@ -15,7 +16,7 @@ const FAQS = [
     q: 'What data sources does Scanora use?',
     a: "Twenty-three verified data sources, run in parallel on every audit. Ten independent third-party APIs: (1) Google Lighthouse via PageSpeed Insights — Performance, SEO, Accessibility, Best Practices; (2) axe-core — the industry-standard WCAG 2.1 AA accessibility engine; (3) Mozilla Observatory — security headers grade (CSP, HSTS, X-Frame-Options, more); (4) SSL Labs — TLS / certificate grade; (5) Google Safe Browsing — live malware and phishing screen; (6) W3C HTML Validator — markup compliance; (7) Website Carbon — sustainability score; (8) Tech-stack detection — 3,000+ technology fingerprints powered by Wappalyzer (open-source, MIT-licensed); (9) DNS health — live DoH lookups (Cloudflare/Google) for SPF, DMARC, MX, CAA, AAAA records; (10) Wayback Machine — archive.org CDX for domain age (first-archive date) and change cadence as a trust signal. Plus five in-house parsers we run on the page bytes we already fetched: (11) Content-SEO — thin content, heading hierarchy, anchor-text quality, multiple-H1 detection; (12) Schema.org validator — JSON-LD extraction with required-property checks for 18 schema types; (13) Robots.txt + Sitemap.xml deep audit — crawl-delay, sitemap freshness, mixed-protocol detection, sitemap-index descent, 10-URL HEAD sample; (14) Image weight/format audit — CLS risk from missing dimensions, lazy-load coverage on positions 4+, modern-format opportunity (WebP/AVIF), fetchpriority misuse; (15) Internal-link graph — link map from audited pages, orphan detection, shallow-link pages, hub-page identification (depth scales with crawl mode: single-page default audits the homepage; multi-page mode crawls up to 10 pages). Plus eight in-process network/runtime probes: (16) JS-shell detection — compares raw HTTP response against the post-hydration DOM to flag SPAs that ship empty shells to non-JS crawlers; (17) Rendered-meta extraction — diffs raw vs. rendered <head> to catch react-helmet/next-head titles that Googlebot's initial crawl pass misses; (18) TLS certificate-chain inspection — parses the full DER-encoded chain from Node's TLS handshake to flag intermediate-cert misconfigurations SSL Labs grades but doesn't expose machine-readably; (19) CDN detection — identifies CDN presence and provider via headers; (20) Cookie security audit — checks for Secure, HttpOnly, and SameSite flags; (21) Broken link sampling — HEAD-checks top internal sitemap paths for broken links; (22) Exposed file detection — checks for public sensitive files (.env, .git/config, etc.); (23) Mixed content detection — finds insecure HTTP resources loaded on HTTPS pages. Every audit row links back to the source so you can verify it independently.",
     accent: '#00e5ff',
-    tag: '23 sources',
+    tag: `${engineConfig.signalCount} sources`,
   },
   {
     q: 'How many pages of my site do you actually crawl?',

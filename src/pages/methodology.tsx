@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { EvidenceLabel } from '@/components/EvidenceLabel';
 import { EVIDENCE_LABELS, type EvidenceLabel as EvidenceLabelType } from '@/lib/evidence-labels';
+import { engineConfig, ISSUE_CATEGORY_LABEL } from '@/lib/engine-config';
 
 const SECTIONS = [
   { id: 'principles', label: 'Principles' },
@@ -37,7 +38,7 @@ const SECTIONS = [
   { id: 'lighthouse', label: 'Lighthouse / Core Web Vitals' },
   { id: 'crux', label: 'CrUX field data' },
   { id: 'structural', label: 'Structural signals' },
-  { id: 'rule-set', label: 'Full rule set (60+ checks)' },
+  { id: 'rule-set', label: `Full rule set (${ISSUE_CATEGORY_LABEL})` },
   { id: 'new-signals', label: 'New signals (v6)' },
   { id: 'third-party', label: 'Third-party sources (v7)' },
   { id: 'device-weighting', label: 'Device weighting (v7)' },
@@ -314,7 +315,7 @@ export default function MethodologyPage() {
         </Section>
 
         {/* Full rule set */}
-        <Section id="rule-set" icon={Database} title="Full rule set — all 60+ checks">
+        <Section id="rule-set" icon={Database} title={`Full rule set — all ${ISSUE_CATEGORY_LABEL}`}>
           <p className="text-sm leading-relaxed mb-6">
             Every check the engine runs, its source, the maximum penalty it can apply, and its confidence level.
             <strong className="text-foreground"> Verified</strong> = measured directly by Lighthouse or a third-party provider.
@@ -907,7 +908,7 @@ priority = 18 × 1.5 × 1.2 ÷ 1.4 = 23.1  ← ranked lower despite higher penal
           </p>
           <ol className="space-y-3 text-sm leading-relaxed list-decimal ml-5">
             <li>
-              <strong className="text-foreground">Re-run on Google directly.</strong> Every audit page has a button that opens <code className="text-[11px]" style={{ color: '#a5b4fc' }}>pagespeed.web.dev</code> with your URL pre-filled. Compare the scores. They should match within ±5 points (run-to-run variance).
+              <strong className="text-foreground">Re-run on Google directly.</strong> Every audit page has a button that opens <code className="text-[11px]" style={{ color: '#a5b4fc' }}>pagespeed.web.dev</code> with your URL pre-filled. Compare the scores. They will be highly similar (accounting for normal run-to-run variance).
             </li>
             <li>
               <strong className="text-foreground">Download the raw PSI response.</strong> Each audit links to the verbatim JSON Google returned to us, unmodified. You can run <code className="text-[11px]" style={{ color: '#a5b4fc' }}>curl</code> against the same endpoint with your own API key and diff the responses.

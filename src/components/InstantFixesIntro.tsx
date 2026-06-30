@@ -171,7 +171,7 @@ const DIY_FIXES = [
 // ─── DFY features list ────────────────────────────────────────────────────────
 const DFY_FEATURES = [
   { text: 'Every issue fixed — not just surface quick wins', highlight: false },
-  { text: 'Core Web Vitals fully optimised (LCP, CLS, FID)', highlight: false },
+  { text: 'Core Web Vitals fully optimised (LCP, CLS, INP)', highlight: false },
   { text: 'SEO architecture, schema markup, canonical URLs', highlight: false },
   { text: 'Accessibility WCAG 2.1 AA compliance', highlight: false },
   { text: 'Mobile-first rebuild with real device testing', highlight: false },
@@ -779,7 +779,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
                 { issue: 'Image compression & WebP', diy: true, managed: true },
                 { issue: 'Alt text & WCAG contrast', diy: true, managed: true },
                 { issue: 'CTA copy & conversion', diy: true, managed: true },
-                { issue: 'Core Web Vitals (LCP, CLS, FID)', diy: false, managed: true },
+                { issue: 'Core Web Vitals (LCP, CLS, INP)', diy: false, managed: true },
                 { issue: 'JavaScript bundle optimisation', diy: false, managed: true },
                 { issue: 'Server config & caching', diy: false, managed: true },
                 { issue: 'Full SEO architecture rebuild', diy: false, managed: true },

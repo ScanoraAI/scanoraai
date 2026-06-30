@@ -212,7 +212,7 @@ export const SCAN_PHASES: ScanPhase[] = [
 /* ─── SEO insight facts ─────────────────────────────────────────────────────── */
 const FACTS = [
   { icon: '📊', text: 'A 1-second delay in load time reduces conversions by up to 7%. Every millisecond counts.' },
-  { icon: '🔍', text: 'Google uses Core Web Vitals (LCP, FID, CLS) as a direct ranking signal since May 2021.' },
+  { icon: '🔍', text: 'Google uses Core Web Vitals (LCP, INP, CLS) as a direct ranking signal since May 2021.' },
   { icon: '📱', text: '60% of all searches happen on mobile — we\'re testing your mobile score right now.' },
   { icon: '✍️', text: 'Pages with a proper meta description get 5.8% more clicks in search results on average.' },
   { icon: '🔒', text: 'HTTPS is a confirmed Google ranking factor. We\'re checking your security headers too.' },
@@ -425,7 +425,7 @@ interface AuditScanOverlayProps {
   elapsedSec: number;
   onCancel: () => void;
   /** Optional: called when user submits "email me when done" */
-  onEmailCapture?: (email: string) => void;
+  onEmailCapture?: (email: string, optInTips: boolean) => void;
 }
 
 export default function AuditScanOverlay({ url, progress, elapsedSec, onCancel, onEmailCapture }: AuditScanOverlayProps) {
@@ -439,11 +439,12 @@ export default function AuditScanOverlay({ url, progress, elapsedSec, onCancel, 
   // Email capture state
   const [emailValue, setEmailValue] = useState('');
   const [emailSubmitted, setEmailSubmitted] = useState(false);
+  const [optInTips, setOptInTips] = useState(true);
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = emailValue.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return;
-    onEmailCapture?.(trimmed);
+    onEmailCapture?.(trimmed, optInTips);
     setEmailSubmitted(true);
   };
 
@@ -732,7 +733,7 @@ export default function AuditScanOverlay({ url, progress, elapsedSec, onCancel, 
                       Don't want to wait? Email me when it's done
                     </span>
                   </div>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-1.5 mt-2">
                     <input
                       type="email"
                       required
@@ -753,6 +754,19 @@ export default function AuditScanOverlay({ url, progress, elapsedSec, onCancel, 
                       Notify me
                     </button>
                   </div>
+                  <label className="flex items-start gap-1.5 mt-2 cursor-pointer">
+                    <div className="pt-0.5">
+                      <input 
+                        type="checkbox" 
+                        checked={optInTips}
+                        onChange={(e) => setOptInTips(e.target.checked)}
+                        className="w-3 h-3 rounded border-slate-700 bg-slate-900/50 text-indigo-500 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <span className="text-[9px] text-slate-400 leading-tight">
+                      Send me weekly optimization tips and exclusive offers (unsubscribe anytime).
+                    </span>
+                  </label>
                 </form>
               )}
             </motion.div>

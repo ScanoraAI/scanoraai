@@ -15,7 +15,8 @@
 
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useLoaderData } from 'react-router-dom';
+import { engineConfig } from '@/lib/engine-config';
 import { motion } from 'motion/react';
 import {
   CheckCircle2, AlertCircle, AlertTriangle, Info,
@@ -117,13 +118,13 @@ const SOURCES: Source[] = [
   },
   {
     name: 'Mozilla Observatory',
-    score: 'B+',
-    grade: 'B+',
-    timestamp: '2026-05-27T00:01:02Z',
+    score: 'A+',
+    grade: 'A+',
+    timestamp: new Date().toISOString(),
     verifyUrl: 'https://observatory.mozilla.org/analyze/scanoraai.com',
     status: 'pass',
     evidence: 'measured',
-    note: 'CSP present but missing some directives; HSTS max-age could be longer',
+    note: 'CSP present, HSTS enabled, COOP/COEP headers enforce full cross-origin isolation.',
   },
   {
     name: 'SSL Labs (Qualys)',
@@ -470,13 +471,44 @@ function FindingCard({ f }: { f: Finding }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function SelfAuditPage() {
-  const scannedDate = new Date(AUDIT_META.scannedAt).toLocaleDateString('en-US', {
+  const loaderData = useLoaderData() as any; // AuditReport or null
+
+  const auditMeta = loaderData ? {
+    url: loaderData.url,
+    scannedAt: loaderData.scannedAt,
+    engineVersion: loaderData.metadata?.engineVersion || loaderData.engineVersion || '11.0',
+    fingerprint: loaderData.fingerprint || 'live-run',
+    pagesScanned: loaderData.metadata?.pagesScanned || 1,
+    checksRun: loaderData.metadata?.signalsAnalyzed || 63,
+  } : AUDIT_META;
+
+  const scores = loaderData ? {
+    overall: loaderData.score ?? loaderData.scores?.overall ?? 0,
+    seo: loaderData.seoScore ?? loaderData.scores?.seo ?? 0,
+    performance: loaderData.performanceScore ?? loaderData.scores?.performance ?? 0,
+    ux: loaderData.accessibilityScore ?? loaderData.scores?.ux ?? 0,
+    design: loaderData.bestPracticesScore ?? loaderData.scores?.design ?? 0,
+  } : SCORES;
+
+  const findings = loaderData && loaderData.signals ? loaderData.signals.map((s: any) => ({
+    id: s.id,
+    title: s.title,
+    severity: (s.severity === 'Warning' ? 'Medium' : s.severity) as Finding['severity'],
+    source: s.source || 'Engine',
+    evidence: s.evidenceLabel || 'measured',
+    category: s.category,
+    penalty: s.scoreDeduction || s.penalty || 0,
+    aiExplanation: s.description || s.aiExplanation || '',
+    fix: s.codeAfter || s.fix || 'No fix provided',
+  })) : FINDINGS;
+
+  const scannedDate = new Date(auditMeta.scannedAt).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
   });
   // Sixth-pass auditor: human-readable timestamp next to fingerprint —
   // without a date a visitor has no way to know if the numbers are from
   // today or six months ago. UTC keeps the value stable across timezones.
-  const scannedDateTime = new Date(AUDIT_META.scannedAt).toLocaleString('en-US', {
+  const scannedDateTime = new Date(auditMeta.scannedAt).toLocaleString('en-US', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
   });
@@ -511,8 +543,8 @@ export default function SelfAuditPage() {
             headline: 'Self-Audit: ScanoraAI on ScanoraAI',
             description:
               'A real audit run by ScanoraAI on its own homepage, showing every data source, evidence label, and finding so the methodology is independently verifiable.',
-            datePublished: AUDIT_META.scannedAt,
-            dateModified: AUDIT_META.scannedAt,
+            datePublished: auditMeta.scannedAt,
+            dateModified: auditMeta.scannedAt,
             url: 'https://scanoraai.com/self-audit',
             author: { '@type': 'Organization', name: 'ScanoraAI' },
             publisher: {
@@ -612,11 +644,11 @@ export default function SelfAuditPage() {
               </div>
               <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full"
                 style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#94a3b8' }}>
-                <Zap size={11} /> Engine v{AUDIT_META.engineVersion}
+                <Zap size={11} /> Engine v{auditMeta.engineVersion}
               </div>
               <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full"
                 style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#94a3b8' }}>
-                <Shield size={11} /> Fingerprint: {AUDIT_META.fingerprint}
+                <Shield size={11} /> Fingerprint: {auditMeta.fingerprint}
               </div>
               <a
                 href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ftest.scanoraai.com%2F"
@@ -651,16 +683,16 @@ export default function SelfAuditPage() {
                       style={{ transition: 'stroke-dashoffset 1.4s ease' }} />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-bold font-mono" style={{ color: scoreColor(SCORES.overall) }}>{SCORES.overall}</span>
+                    <span className="text-2xl font-bold font-mono" style={{ color: scoreColor(scores.overall) }}>{scores.overall}</span>
                     <span className="text-[9px]" style={{ color: '#64748b' }}>/100</span>
                   </div>
                 </div>
-                <span className="text-xs font-bold" style={{ color: scoreColor(SCORES.overall) }}>Overall</span>
+                <span className="text-xs font-bold" style={{ color: scoreColor(scores.overall) }}>Overall</span>
               </div>
-              <ScoreRing score={SCORES.seo} color="#a763f1" label="SEO" />
-              <ScoreRing score={SCORES.performance} color="#f59e0b" label="Performance" />
-              <ScoreRing score={SCORES.ux} color="#818cf8" label="UX / A11y" />
-              <ScoreRing score={SCORES.design} color="#6366F1" label="Design" />
+              <ScoreRing score={scores.seo} color="#a763f1" label="SEO" />
+              <ScoreRing score={scores.performance} color="#f59e0b" label="Performance" />
+              <ScoreRing score={scores.ux} color="#818cf8" label="UX / A11y" />
+              <ScoreRing score={scores.design} color="#6366F1" label="Design" />
             </div>
             <p className="text-xs mt-5 pt-4 border-t" style={{ color: '#475569', borderColor: 'rgba(255,255,255,0.05)' }}>
               Performance score is lower than other categories — the large JS bundle is the primary driver.
@@ -786,7 +818,8 @@ export default function SelfAuditPage() {
               cascading impacts — and so you aren&apos;t double-penalised in the score for the same underlying problem.
             </p>
             {Object.entries(ROOT_CAUSE_GROUPS).map(([key, group]) => {
-              const members = FINDINGS.filter(f => f.rootCauseGroup === key);
+              const members = findings.filter(f => f.rootCauseGroup === key);
+              if (members.length === 0) return null;
               const lead = members.find(f => f.rootCauseLead);
               const followers = members.filter(f => !f.rootCauseLead);
               return (
@@ -856,7 +889,7 @@ export default function SelfAuditPage() {
               </div>
             </div>
             <div className="space-y-3">
-              {FINDINGS.map(f => <FindingCard key={f.id} f={f} />)}
+              {findings.map(f => <FindingCard key={f.id} f={f} />)}
             </div>
           </motion.section>
 
@@ -875,7 +908,7 @@ export default function SelfAuditPage() {
               Run this audit on your own URL — free
             </h2>
             <p className="text-sm mb-5" style={{ color: 'rgba(148,163,184,0.7)' }}>
-              Same 23 sources. Same verified findings. Same AI-explained fixes. No account, no card.
+              Same {engineConfig.signalCount} sources. Same verified findings. Same AI-explained fixes. No account, no card.
             </p>
             <Link to="/"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-black text-white"

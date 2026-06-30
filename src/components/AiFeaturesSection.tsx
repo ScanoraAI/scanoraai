@@ -22,6 +22,7 @@ import {
   Accessibility, ShieldAlert, Lock, Wifi, Leaf, Cpu, Sparkles,
   FileText, Boxes, Map, Server, History, Image as ImageIcon, Network,
 } from 'lucide-react';
+import { engineConfig, ISSUE_CATEGORY_LABEL } from '@/lib/engine-config';
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 28 },
@@ -55,7 +56,7 @@ const VERIFIED_SOURCES = [
 /* ── What we analyse in every scan — categories rolled up across sources ── */
 const WHAT_WE_SCAN = [
   { Icon: Globe,       color: '#6366F1', label: 'SEO Signals',              detail: 'Meta tags, canonicals, Open Graph, schema.org, robots.txt, sitemap, hreflang, duplicate titles' },
-  { Icon: Gauge,       color: '#00e5ff', label: 'Core Web Vitals',          detail: 'LCP, CLS, INP/FID, FCP, TTFB — CrUX p75 field data + 5-run PSI lab median' },
+  { Icon: Gauge,       color: '#00e5ff', label: 'Core Web Vitals',          detail: 'LCP, CLS, INP, FCP, TTFB — CrUX p75 field data + 5-run PSI lab median' },
   { Icon: Smartphone,  color: '#a763f1', label: 'Mobile Usability',         detail: 'Viewport config, touch target sizing, font legibility, horizontal scroll, tap spacing' },
   { Icon: ShieldCheck, color: '#10b981', label: 'Security & TLS',           detail: 'Headers (Mozilla Observatory), certificate / chain (SSL Labs), HSTS, CSP, malware screen' },
   { Icon: Eye,         color: '#ec4899', label: 'Accessibility (WCAG)',     detail: 'axe-core 2.1 AA — contrast, alt coverage, ARIA, keyboard nav, focus indicators, form labels' },
@@ -73,10 +74,10 @@ const FEATURES = [
     bg: 'rgba(99,102,241,0.07)',
     border: 'rgba(99,102,241,0.22)',
     title: 'Automated Troubleshooting',
-    desc: 'Scanora cross-checks every layer of your site against 23 verified data sources — HTML, CSS, JS, server headers, certificates, accessibility, malware screens, schema, and crawl/index signals — then ranks every issue by its real-world impact on rankings and conversions.',
+    desc: `Scanora cross-checks every layer of your site against ${engineConfig.signalCount} verified data sources — HTML, CSS, JS, server headers, certificates, accessibility, malware screens, schema, and crawl/index signals — then ranks every issue by its real-world impact on rankings and conversions.`,
     bullets: [
-      '23 verified data sources, run in parallel',
-      'Detects 60+ issue categories per scan',
+      `${engineConfig.signalCount} verified data sources, run in parallel`,
+      `Detects ${ISSUE_CATEGORY_LABEL} per scan`,
       'AI-explained fixes with copy-paste code',
     ],
   },
@@ -197,14 +198,14 @@ export default function AiFeaturesSection() {
                 Icon: Search,
                 color: '#6366F1',
                 title: 'Scan',
-                desc: 'We fan out 23 parallel checks: Lighthouse (5-run PSI median + CrUX), axe-core for WCAG 2.1 AA, Mozilla Observatory for security headers, SSL Labs for TLS, Safe Browsing for malware, W3C for HTML, Website Carbon for sustainability, Wappalyzer tech-stack fingerprinting, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph, JS-shell detection, rendered-meta extraction, TLS cert chain, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection.',
+                desc: `We fan out ${engineConfig.signalCount} parallel checks: Lighthouse (5-run PSI median + CrUX), axe-core for WCAG 2.1 AA, Mozilla Observatory for security headers, SSL Labs for TLS, Safe Browsing for malware, W3C for HTML, Website Carbon for sustainability, Wappalyzer tech-stack fingerprinting, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph, JS-shell detection, rendered-meta extraction, TLS cert chain, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection.`,
               },
               {
                 step: '02',
                 Icon: BrainCircuit,
                 color: '#00e5ff',
                 title: 'Analyse',
-                desc: 'Our engine merges the raw results from all 23 evidence sources, cross-references 60+ issue patterns, dedupes, and ranks every problem by its real-world impact on SEO, speed, security, and conversions.',
+                desc: `Our engine merges the raw results from all ${engineConfig.signalCount} evidence sources, cross-references ${ISSUE_CATEGORY_LABEL} patterns, dedupes, and ranks every problem by its real-world impact on SEO, speed, security, and conversions.`,
               },
               {
                 step: '03',

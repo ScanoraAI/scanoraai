@@ -234,6 +234,19 @@ export async function runProviders(
     // In-house tech-detector fills in anything Wappalyzer missed.
     const detectedTech = mergeTechDetections(wappalyzerResults, techDetectorResults);
 
+    // Wappalyzer raw-signature mapping
+    if (probe) {
+      const wappalyzerServers = detectedTech.filter(t => t.category === 'server' || t.category === 'cdn').map(t => t.name).join(', ');
+      if (wappalyzerServers && !probe.serverSignature) {
+        probe.serverSignature = wappalyzerServers;
+      }
+      
+      const wappalyzerBackends = detectedTech.filter(t => t.category === 'framework' || t.category === 'language').map(t => t.name).join(', ');
+      if (wappalyzerBackends && !probe.poweredBy) {
+        probe.poweredBy = wappalyzerBackends;
+      }
+    }
+
     // ── Merge new signals into report ──────────────────────────────────
     // Provider signals are additive — they never replace engine signals.
     // We deduplicate by id (engine signals win on collision).

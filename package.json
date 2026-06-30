@@ -16,7 +16,7 @@
   "scripts": {
     "dev": "node dist/server.bundle.mjs",
     "build": "echo 'Using prebuilt dist — skipping platform build (esbuild cannot run in sandbox)'",
-    "build:local": "node scripts/build.mjs",
+    "build:local": "npm run test:calibrate && node scripts/build.mjs",
     "build:client": "vite build",
     "build:server": "vite build --ssr src/server/entry.ts",
     "preview": "vite preview",
@@ -24,6 +24,8 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
+    "test:e2e": "playwright test",
+    "test:calibrate": "npx tsx scripts/calibrate.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
@@ -107,6 +109,7 @@
     "motion": "^12.29.2",
     "mysql2": "^3.22.3",
     "nodemailer": "^8.0.7",
+    "playwright": "^1.61.1",
     "razorpay": "^2.9.6",
     "react": "^19.2.4",
     "react-day-picker": "^9.9.0",
@@ -129,9 +132,13 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@playwright/browser-chromium": "^1.61.1",
+    "@playwright/test": "^1.61.1",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.5.0",
+    "dotenv": "^17.4.2",
     "postcss": "^8.5.15",
+    "serve": "^14.2.6",
     "tailwindcss": "^3.4.19",
     "vite": "^5.4.21"
   }

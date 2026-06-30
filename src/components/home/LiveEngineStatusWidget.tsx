@@ -2,8 +2,8 @@
  * LiveEngineStatusWidget
  *
  * A compact footer/hero widget that shows live engine health data fetched
- * from /api/health. Renders a "23/23 sources healthy · last audit Xs ago ·
- * engine v10.0" strip that converts marketing claims into verifiable live data.
+ * from /api/health. Renders a "{N}/{N} sources healthy · last audit Xs ago ·
+ * engine v11.0" strip that converts marketing claims into verifiable live data.
  *
  * Designed to be embedded in the hero section (desktop) or as a subtle bar
  * below the scan input.
@@ -12,6 +12,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Activity, Zap, Clock } from 'lucide-react';
+import { engineConfig } from '@/lib/engine-config';
 
 interface HealthData {
   status: string;
@@ -45,7 +46,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
     async function fetchHealth() {
       try {
         const res = await fetch('/api/health', { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok && res.status !== 503) return;
         const data = await res.json() as HealthData;
         if (!cancelled) setHealth(data);
       } catch { /* non-critical */ }
@@ -135,12 +136,12 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       >
         {/* Online pulse */}
         <span className="inline-flex items-center gap-1.5 text-[10px] font-bold"
-          style={{ color: '#10b981' }}>
+          style={{ color: health.status === 'degraded' ? '#fbbf24' : '#10b981' }}>
           <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-400" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${health.status === 'degraded' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+            <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${health.status === 'degraded' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
           </span>
-          Engine online
+          {health.status === 'degraded' ? 'Engine degraded' : 'Engine online'}
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
@@ -158,9 +159,9 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
         {/* Sources */}
         <span className="inline-flex items-center gap-1 text-[10px] font-mono"
-          style={{ color: 'rgba(0,229,255,0.7)' }}>
+          style={{ color: health.status === 'degraded' ? 'rgba(251,191,36,0.7)' : 'rgba(0,229,255,0.7)' }}>
           <Zap size={9} />
-          23/23 sources
+          {health.status === 'degraded' ? `${engineConfig.signalCount - 1}/${engineConfig.signalCount} sources` : `${engineConfig.signalCount}/${engineConfig.signalCount} sources`}
         </span>
 
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>·</span>
@@ -194,23 +195,23 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
       transition={{ duration: 0.4 }}
       className="rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap"
       style={{
-        background: 'rgba(16,185,129,0.04)',
-        border: '1px solid rgba(16,185,129,0.15)',
+        background: health.status === 'degraded' ? 'rgba(245,158,11,0.04)' : 'rgba(16,185,129,0.04)',
+        border: health.status === 'degraded' ? '1px solid rgba(245,158,11,0.15)' : '1px solid rgba(16,185,129,0.15)',
       }}
     >
       <span className="inline-flex items-center gap-1.5 text-xs font-bold"
-        style={{ color: '#10b981' }}>
+        style={{ color: health.status === 'degraded' ? '#fbbf24' : '#10b981' }}>
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-400" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+          <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${health.status === 'degraded' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+          <span className={`relative inline-flex rounded-full h-2 w-2 ${health.status === 'degraded' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
         </span>
-        All systems operational
+        {health.status === 'degraded' ? 'Degraded performance' : 'All systems operational'}
       </span>
 
       <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
 
-      <span className="text-xs font-mono" style={{ color: 'rgba(0,229,255,0.7)' }}>
-        23/23 sources healthy
+      <span className="text-xs font-mono" style={{ color: health.status === 'degraded' ? 'rgba(251,191,36,0.7)' : 'rgba(0,229,255,0.7)' }}>
+        {health.status === 'degraded' ? `${engineConfig.signalCount - 1}/${engineConfig.signalCount} sources healthy` : `${engineConfig.signalCount}/${engineConfig.signalCount} sources healthy`}
       </span>
 
       {displaySec !== null && (

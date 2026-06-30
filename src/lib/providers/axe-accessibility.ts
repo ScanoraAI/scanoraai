@@ -6,30 +6,25 @@
  * automatically — roughly double what Lighthouse covers (~30%).
  *
  * We run it server-side by:
- *   1. Creating a jsdom window from the page's raw HTML (already fetched by probe)
- *   2. Injecting axe-core's source string into that window as a <script> tag
- *   3. Running window.axe.run() with WCAG 2.1 AA rules
- *   4. Mapping violations → AuditSignal[]
+ *   1. Launching a headless Chromium instance via Playwright
+ *   2. Navigating to the URL and waiting for network idle (post-hydration)
+ *   3. Injecting axe-core's source string into the page context
+ *   4. Running window.axe.run() with WCAG 2.1 AA rules
+ *   5. Mapping violations → AuditSignal[]
  *
- * Why jsdom instead of Playwright?
- *   - Zero extra infrastructure — jsdom is already a dev dependency
- *   - ~300ms vs ~3s per page
- *   - Covers static DOM violations (the vast majority of real issues)
- *   - Dynamic ARIA / focus-trap violations require a real browser; we note
- *     this limitation honestly in the signal metadata
+ * Why Playwright instead of jsdom?
+ *   - jsdom cannot compute CSS, meaning it misses all color-contrast violations
+ *   - jsdom cannot evaluate elements injected post-hydration by React/Vue
+ *   - A real browser evaluates the actual rendered state of the application
  *
- * Why runScripts:'dangerously'?
- *   - axe-core needs to execute inside the jsdom window context to access
- *     the DOM APIs (getComputedStyle, TreeWalker, etc.)
- *   - We only inject the axe-core source string — no external scripts are
- *     loaded. The HTML is already fetched; we do NOT load external resources.
- *   - resources:'usable' is intentionally omitted to prevent external fetches.
+ * Performance considerations:
+ *   - We launch a new context per audit. This takes ~2-3 seconds compared to
+ *     jsdom's ~300ms, but the accuracy trade-off is required for engine depth.
  *
  * Honesty contract:
  *   - We only emit signals for violations axe explicitly reports
  *   - Each signal cites the axe rule ID and WCAG criterion
- *   - We note "static DOM analysis — dynamic interactions not tested"
- *   - If rawHtml is unavailable, we return null (never invent findings)
+ *   - Analyzes post-hydration DOM in a real headless browser
  *
  * Verify URL: https://dequeuniversity.com/rules/axe/4.9/<ruleId>
  */
@@ -108,75 +103,50 @@ export const axeAccessibilityProvider: Provider = {
   async run(url: string, probe: RealProbeData | undefined, signal: AbortSignal): Promise<ProviderResult | null> {
     const start = Date.now();
 
-    // We need the raw HTML from the probe. If it's not available, return null.
-    // We access rawHtml via the extended probe type — it's set by probeUrl() but
-    // not in the RealProbeData interface (it's stripped before engine handoff).
-    // The orchestrator passes the full probe object which includes rawHtml.
-    const rawHtml = (probe as (RealProbeData & { rawHtml?: string }) | undefined)?.rawHtml;
-    if (!rawHtml || rawHtml.length < 100) return null;
-
-    // Check for cancellation before the expensive jsdom work
-    if (signal.aborted) return null;
-
     let axeResults: AxeResults;
     try {
-      // Dynamic imports so this module doesn't bloat the client bundle.
-      // jsdom is server-only.
-      const { JSDOM } = await import('jsdom');
+      // Dynamic import of playwright so we don't bloat the bundle
+      const { chromium } = await import('playwright');
 
-      // Load axe-core source via createRequire (works in both ESM and CJS).
-      // We read the file directly to get the raw source string for injection.
+      // Load axe-core source to inject into the page
       const _require = createRequire(import.meta.url);
       const axePath = _require.resolve('axe-core');
       const axeSource = readFileSync(axePath, 'utf8');
 
-      // Create a jsdom window from the raw HTML.
-      // runScripts:'dangerously' is required so axe-core can execute inside
-      // the jsdom window and access DOM APIs (getComputedStyle, TreeWalker).
-      // We do NOT set resources:'usable' — external resources are never fetched.
-      const dom = new JSDOM(rawHtml, {
-        url,
-        runScripts: 'dangerously',
-        pretendToBeVisual: true,
-      });
+      // Launch headless Chromium
+      const browser = await chromium.launch({ headless: true });
+      const context = await browser.newContext();
+      const page = await context.newPage();
 
-      if (signal.aborted) return null;
+      // Navigate to the target URL and wait for hydration/idle
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 15_000 });
 
-      const { window } = dom;
+      if (signal.aborted) {
+        await browser.close();
+        return null;
+      }
 
-      // Inject axe-core source into the jsdom window as a <script> tag.
-      // This is the standard server-side axe-core pattern — axe registers
-      // itself as window.axe inside the jsdom execution context.
-      const scriptEl = window.document.createElement('script');
-      scriptEl.textContent = axeSource;
-      window.document.head.appendChild(scriptEl);
+      // Inject axe-core into the page
+      await page.addScriptTag({ content: axeSource });
 
-      // Run axe with WCAG 2.1 AA rules only (the standard enterprise baseline).
-      // We exclude rules that require real user interaction (keyboard traps,
-      // focus management) since jsdom can't simulate those.
-      const axeWindow = window as unknown as {
-        axe: { run: (ctx: unknown, opts: unknown) => Promise<AxeResults> };
-      };
+      // Run axe inside the page context
+      const results = await page.evaluate(async () => {
+        const axeWindow = window as unknown as {
+          axe: { run: (opts: unknown) => Promise<AxeResults> };
+        };
 
-      const results = await axeWindow.axe.run(
-        window.document,
-        {
+        return await axeWindow.axe.run({
           runOnly: {
             type: 'tag',
             values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
           },
-          // Exclude rules that require real browser interaction
-          rules: {
-            'scrollable-region-focusable': { enabled: false }, // needs real scroll
-          },
           resultTypes: ['violations', 'passes', 'incomplete'],
-        },
-      );
+        });
+      });
 
-      axeResults = results;
+      axeResults = results as AxeResults;
 
-      // Clean up the jsdom window to free memory
-      window.close();
+      await browser.close();
     } catch {
       return null;
     }
@@ -232,7 +202,7 @@ export const axeAccessibilityProvider: Provider = {
         confidence: 'verified',
         confidenceLabel: 'VERIFIED',
         confidenceReason:
-          `Detected by axe-core ${v.id} rule on static DOM. axe-core is the WCAG engine used by Microsoft, BBC, and Deque.`,
+          `Detected by axe-core ${v.id} rule in a real Chromium browser. axe-core is the WCAG engine used by Microsoft, BBC, and Deque.`,
         impactScore,
         effortScore: sev === 'Critical' ? 4 : 3,
         priorityScore: 0,

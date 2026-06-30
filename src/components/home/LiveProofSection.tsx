@@ -110,7 +110,7 @@ export default function LiveProofSection({ onAuditClick }: Props) {
               className="underline" style={{ color: '#818cf8' }}>
               pagespeed.web.dev
             </a>{' '}
-            with the same URL. The numbers will match within ±5 points (normal run-to-run variance).
+            with the same URL. The numbers will be highly similar (accounting for normal run-to-run variance).
           </p>
         </motion.div>
 

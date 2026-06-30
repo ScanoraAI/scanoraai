@@ -72,6 +72,7 @@ import badge_get from "./api/badge/GET";
 import og_get from "./api/og/GET";
 import well_known_methodology_get from "./api/well-known/audit-methodology/GET";
 import unsubscribe_get from "./api/unsubscribe/GET";
+import leads_post from "./api/leads/POST";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
@@ -148,6 +149,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   // Cross-Origin Opener Policy — prevents cross-window attacks via window.opener.
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  // Cross-Origin Embedder Policy - locks down resource embedding for side-channel protection.
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
 
   // Block search-engine indexing on preview/draft hosts (*.airoapp.ai) and
   // staging/test subdomains (test.scanoraai.com, staging.scanoraai.com, dev.*).
@@ -459,6 +462,7 @@ app.get("/api/admin/audit-log", admin_audit_log_get);
 app.post("/api/my/password", my_password_post);
 app.post("/api/welcome-email", welcome_email_post);
 app.get("/api/unsubscribe", unsubscribe_get);
+app.post("/api/leads", leads_post);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
