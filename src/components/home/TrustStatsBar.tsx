@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { HelpCircle, Zap, RefreshCw, TrendingUp } from 'lucide-react';
 import { engineConfig } from '@/lib/engine-config';
 
