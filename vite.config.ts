@@ -136,6 +136,13 @@ export default defineConfig((env) => {
 				: { configFile: false, babelrc: false },
 		}),
 		apiDevPlugin(),
+		{
+			name: 'trace-transform',
+			transform(code, id) {
+				console.log('Transforming:', id);
+				return null;
+			}
+		},
 		...devPlugins,
 	],
 
@@ -199,6 +206,8 @@ export default defineConfig((env) => {
 				'@babel/traverse',
 				'@babel/generator',
 				'@babel/types',
+				'playwright',
+				'playwright-core',
 			],
 		}
 		: {
@@ -266,8 +275,8 @@ export default defineConfig((env) => {
 						banner: (chunk) => {
 							if (!chunk.isEntry) return "";
 							return [
-								"import { createRequire } from 'module';",
-								"const require = createRequire(import.meta.url);",
+								"import { createRequire as __vite_banner_createRequire } from 'module';",
+								"const require = __vite_banner_createRequire(import.meta.url);",
 								"// Ensure NODE_ENV=production so React uses its production JSX runtime.",
 								"// The hosting platform may start the bundle without setting NODE_ENV,",
 								"// which causes react/jsx-dev-runtime to export undefined jsxDEV and",
