@@ -30,13 +30,29 @@ export const { signIn, signUp, signOut } = _authClient;
  *   return isAuthenticated ? <span>{user.name}</span> : <a href="/login">Sign In</a>;
  */
 export function useSession() {
-  const { data: session, isPending, error } = _authClient.useSession();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) {
+    return {
+      session: null,
+      user: null,
+      isPending: false,
+      error: null,
+      isAuthenticated: false,
+    };
+  }
+
+  // Only call the hook when mounted to avoid SSR suspense/fetch
+  const raw = _authClient.useSession();
+
+  const session = raw.data ?? null;
   return {
     session,
     user: session?.user ?? null,
-    isPending,
-    error,
-    isAuthenticated: !isPending && !!session?.user,
+    isPending: raw.isPending,
+    error: raw.error,
+    isAuthenticated: !raw.isPending && !!session?.user,
   };
 }
 
