@@ -99,6 +99,7 @@ export interface AuditReport {
     ux: 'A' | 'B' | 'C' | 'D' | 'F';
     performance: 'A' | 'B' | 'C' | 'D' | 'F';
   };
+  weakestPillar?: 'seo' | 'design' | 'ux' | 'performance';
   signals: AuditSignal[];
   /** The geographical location where this scan was executed. */
   scanLocation?: string | null;
@@ -1280,8 +1281,8 @@ export const _ADVANCED_SIGNAL_DEFS: AdvancedSignalDef[] = [
 
 export function analyzeSEO(_url: string): CategoryAnalysis {
   return {
-    score: 100,
-    grade: grade(100),
+    score: 50,
+    grade: grade(50),
     signals: [],
     summary: 'Awaiting probe results',
     topIssue: null,
@@ -1290,8 +1291,8 @@ export function analyzeSEO(_url: string): CategoryAnalysis {
 
 export function analyzePerformance(_url: string): CategoryAnalysis {
   return {
-    score: 100,
-    grade: grade(100),
+    score: 50,
+    grade: grade(50),
     signals: [],
     summary: 'Awaiting probe results',
     topIssue: null,
@@ -1300,8 +1301,8 @@ export function analyzePerformance(_url: string): CategoryAnalysis {
 
 export function analyzeUX(_url: string): CategoryAnalysis {
   return {
-    score: 100,
-    grade: grade(100),
+    score: 50,
+    grade: grade(50),
     signals: [],
     summary: 'Awaiting probe results',
     topIssue: null,
@@ -1310,8 +1311,8 @@ export function analyzeUX(_url: string): CategoryAnalysis {
 
 export function analyzeDesign(_url: string): CategoryAnalysis {
   return {
-    score: 100,
-    grade: grade(100),
+    score: 50,
+    grade: grade(50),
     signals: [],
     summary: 'Awaiting probe results',
     topIssue: null,
@@ -3081,9 +3082,24 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   const lh = probe?.lighthouse;
   const lighthouseAvailable = !!lh;
   if (lh) {
+    // CrUX 60/40 Weighting
+    let cruxScore: number | null = null;
+    if (lh.crux?.available) {
+      const lcp = lh.crux.lcpMs ? Math.max(0, Math.min(100, 100 - ((lh.crux.lcpMs - 2500) / 15))) : null;
+      const cls = lh.crux.clsScore ? Math.max(0, Math.min(100, 100 - ((lh.crux.clsScore - 0.1) / 0.0015))) : null;
+      const inp = lh.crux.inpMs ? Math.max(0, Math.min(100, 100 - ((lh.crux.inpMs - 200) / 3))) : null;
+      
+      const valid = [lcp, cls, inp].filter(s => s !== null) as number[];
+      if (valid.length > 0) {
+        cruxScore = valid.reduce((a, b) => a + b, 0) / valid.length;
+      }
+    }
+
     // All Lighthouse fields are validated finite numbers before blending.
     if (Number.isFinite(lh.performanceScore) && lh.performanceScore > 0) {
-      perf.score = safeScore(lh.performanceScore * 0.7 + perf.score * 0.3, perf.score, 8, 96);
+      const labPerf = lh.performanceScore;
+      const blendedPerf = cruxScore != null ? (cruxScore * 0.6 + labPerf * 0.4) : labPerf;
+      perf.score = safeScore(blendedPerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
     }
     if (Number.isFinite(lh.seoScore) && lh.seoScore > 0) {
       seo.score = safeScore(lh.seoScore * 0.7 + seo.score * 0.3, seo.score, 8, 96);
@@ -3119,9 +3135,14 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     // mobileScore: use real mobile Lighthouse score when available, else desktop perf
     const mobileLh = probe?.lighthouseMobile;
     if (mobileLh && Number.isFinite(mobileLh.performanceScore) && mobileLh.performanceScore > 0) {
-      metrics.mobileScore = mobileLh.performanceScore;
+      const mobileLab = mobileLh.performanceScore;
+      const blendedMobilePerf = cruxScore != null ? (cruxScore * 0.6 + mobileLab * 0.4) : mobileLab;
+      metrics.mobileScore = safeScore(blendedMobilePerf);
+      
+      // Mobile-first headline: The performance category score is driven by Mobile, not Desktop.
+      perf.score = safeScore(blendedMobilePerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
     } else {
-      metrics.mobileScore = safeScore(lh.performanceScore, metrics.mobileScore);
+      metrics.mobileScore = safeScore(perf.score, metrics.mobileScore);
     }
     metrics.accessibilityScore = safeScore(lh.accessibilityScore, metrics.accessibilityScore);
     // Re-clamp after Lighthouse override (defense-in-depth — already done above per-field)
@@ -3138,6 +3159,12 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   perf.grade = grade(perf.score);
 
   const overall = safeScore((seo.score + design.score + ux.score + perf.score) / 4, 50);
+  const weakestPillar = [
+    { name: 'seo', score: seo.score },
+    { name: 'design', score: design.score },
+    { name: 'ux', score: ux.score },
+    { name: 'performance', score: perf.score },
+  ].sort((a, b) => a.score - b.score)[0].name as 'seo' | 'design' | 'ux' | 'performance';
 
   // ── Per-category provenance ─────────────────────────────────────────────
   // Honesty: we want the UI to be able to say "we measured this" or "we did
@@ -3263,6 +3290,7 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
       performance: perf.grade,
     },
     signals: allSignals,
+    weakestPillar,
     lighthouseAvailable,
     dataSources,
     metrics: {

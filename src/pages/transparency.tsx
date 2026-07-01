@@ -6,36 +6,32 @@
  *  2. Methodology — how scores are computed, data sources, limitations
  */
 
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
+import { useLoaderData } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, useInView } from 'motion/react';
 import {
   RefreshCw, CheckCircle2, AlertTriangle, AlertCircle, ExternalLink,
   Clock, Shield, Database, Zap, Globe, BarChart3, Lock, Code2,
-  ChevronDown, ChevronUp, Info, CheckCircle, Cpu, Search,
+  ChevronDown, ChevronUp, Info, CheckCircle, Cpu, Search, GitBranch,
 } from 'lucide-react';
-import { useInitialSelfAudit } from '../lib/ssr-data-context';
 
 interface SelfAuditData {
-  /**
-   * True when no real self-audit has run yet. We render an explicit
-   * "first audit pending" panel in this state instead of literal
-   * 0/0/0/0/0 ScoreBars, which previously read as "we scored 0/100."
-   */
   pending?: boolean;
-  /**
-   * ISO timestamp of the last self-audit run that FAILED. When set (and no
-   * fresh scores are available) we show an honest "last run failed on {date},
-   * retrying" notice rather than stale or invented numbers.
-   */
-  lastRunFailedAt?: string;
   scannedAt: string;
+  engineVersion: string;
+  gitSha: string;
   scores: {
     overall: number;
     performance: number;
     seo: number;
     ux: number;
     design: number;
+  };
+  cwv?: {
+    lcpMs?: number;
+    clsScore?: number;
+    inpMs?: number;
   };
   unfixedIssues: Array<{
     title: string;
@@ -46,6 +42,15 @@ interface SelfAuditData {
     runCount: number;
     scoreRange: string;
   };
+  history: Array<{
+    scannedAt: string;
+    engineVersion: string;
+    overall: number;
+    performance: number;
+    seo: number;
+    ux: number;
+    design: number;
+  }>;
 }
 
 function ScoreBar({ label, score, color, delay = 0 }: { label: string; score: number; color: string; delay?: number }) {
@@ -163,35 +168,9 @@ function SourceBadge({ name, url, color }: { name: string; url: string; color: s
 }
 
 export default function TransparencyPage() {
-  // Server-seeded self-audit payload (from entry-server via SSRDataProvider /
-  // window.__SSR_SELF_AUDIT__). When present, the page renders real scores in
-  // the SSR HTML and the client hydrates against the same data — no infinite
-  // "Loading…" on a direct or JS-disabled load. `null` on routes that weren't
-  // seeded, in which case we fetch client-side exactly as before.
-  const initialSelfAudit = useInitialSelfAudit() as SelfAuditData | null;
-  const [data, setData] = useState<SelfAuditData | null>(initialSelfAudit);
-  const [loading, setLoading] = useState(!initialSelfAudit);
-  const [error, setError] = useState<string | null>(null);
+  const data = useLoaderData() as SelfAuditData;
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
-
-  function loadData() {
-    // Only show the spinner when we have nothing to display yet; if SSR already
-    // seeded data, refresh silently in the background.
-    setData((prev) => { if (!prev) setLoading(true); return prev; });
-    fetch('/api/transparency')
-      .then(r => r.json())
-      .then((d: SelfAuditData) => { setData(d); setError(null); setLoading(false); })
-      .catch(() => {
-        setLoading(false);
-        // Only surface an error if there's nothing to show. If SSR seeded data
-        // (or a prior fetch succeeded), keep displaying it on a background
-        // refresh failure rather than replacing real scores with an error.
-        setData((prev) => { if (!prev) setError('Could not load self-audit data.'); return prev; });
-      });
-  }
-
-  useEffect(() => { loadData(); }, []);
 
   async function triggerRefresh() {
     setRefreshing(true);
@@ -296,38 +275,7 @@ export default function TransparencyPage() {
               The honesty is the product.
             </p>
 
-            {loading && (
-              <div className="flex items-center gap-3 py-12 justify-center">
-                <RefreshCw size={16} className="animate-spin" style={{ color: '#6366F1' }} />
-                <span className="text-sm" style={{ color: '#64748b' }}>Loading self-audit data…</span>
-              </div>
-            )}
-
-            {error && (
-              <div className="rounded-xl p-4 text-sm" style={{
-                background: 'rgba(239,68,68,0.08)',
-                border: '1px solid rgba(239,68,68,0.2)',
-                color: '#ef4444',
-              }}>
-                {error}
-              </div>
-            )}
-
-            {data?.lastRunFailedAt && (
-              <div className="rounded-xl p-4 text-sm flex items-start gap-2.5" style={{
-                background: 'rgba(245,158,11,0.08)',
-                border: '1px solid rgba(245,158,11,0.25)',
-                color: '#fbbf24',
-              }}>
-                <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
-                <span>
-                  The last scheduled self-audit failed on{' '}
-                  <strong>{new Date(data.lastRunFailedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
-                  {' '}— the engine retries automatically on the next cycle. We show the
-                  last known-good scores below (if any) rather than an invented number.
-                </span>
-              </div>
-            )}
+            {/* Error handling for loader is done via RouteError */}
 
             {data && data.pending && (
               <motion.div
@@ -478,6 +426,23 @@ export default function TransparencyPage() {
                     color: '#818cf8',
                     border: '1px solid rgba(99,102,241,0.2)',
                   }}>
+                    Engine v{data.engineVersion}
+                  </span>
+                  {data.gitSha && data.gitSha !== 'pending' && (
+                    <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{
+                      background: 'rgba(245,158,11,0.08)',
+                      color: '#fbbf24',
+                      border: '1px solid rgba(245,158,11,0.2)',
+                    }}>
+                      <GitBranch size={10} />
+                      {data.gitSha}
+                    </span>
+                  )}
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{
+                    background: 'rgba(99,102,241,0.08)',
+                    color: '#818cf8',
+                    border: '1px solid rgba(99,102,241,0.2)',
+                  }}>
                     Auto-generated · never manually edited
                   </span>
                   <a
@@ -570,6 +535,74 @@ export default function TransparencyPage() {
                   </span>
                 </div>
               </motion.div>
+            )}
+
+            {data && !data.pending && data.history && data.history.length > 0 && (
+              <div className="pt-8 space-y-4">
+                <h3 className="text-sm font-semibold" style={{ color: '#94a3b8' }}>Audit History</h3>
+                <div className="overflow-x-auto rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr style={{ background: 'rgba(255,255,255,0.03)', color: '#64748b' }}>
+                        <th className="px-4 py-3 font-medium">Date</th>
+                        <th className="px-4 py-3 font-medium">Engine</th>
+                        <th className="px-4 py-3 font-medium">Overall</th>
+                        <th className="px-4 py-3 font-medium">Perf</th>
+                        <th className="px-4 py-3 font-medium">SEO</th>
+                        <th className="px-4 py-3 font-medium">UX</th>
+                        <th className="px-4 py-3 font-medium">Design</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ color: '#94a3b8' }}>
+                      {data.history.map((h, i) => (
+                        <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                          <td className="px-4 py-3">{new Date(h.scannedAt).toLocaleDateString()}</td>
+                          <td className="px-4 py-3">v{h.engineVersion}</td>
+                          <td className="px-4 py-3 text-white font-mono">{h.overall}</td>
+                          <td className="px-4 py-3 font-mono">{h.performance}</td>
+                          <td className="px-4 py-3 font-mono">{h.seo}</td>
+                          <td className="px-4 py-3 font-mono">{h.ux}</td>
+                          <td className="px-4 py-3 font-mono">{h.design}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {data && !data.pending && data.history && data.history.length > 0 && (
+              <div className="pt-8 space-y-4">
+                <h3 className="text-sm font-semibold" style={{ color: '#94a3b8' }}>Audit History</h3>
+                <div className="overflow-x-auto rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr style={{ background: 'rgba(255,255,255,0.03)', color: '#64748b' }}>
+                        <th className="px-4 py-3 font-medium">Date</th>
+                        <th className="px-4 py-3 font-medium">Engine</th>
+                        <th className="px-4 py-3 font-medium">Overall</th>
+                        <th className="px-4 py-3 font-medium">Perf</th>
+                        <th className="px-4 py-3 font-medium">SEO</th>
+                        <th className="px-4 py-3 font-medium">UX</th>
+                        <th className="px-4 py-3 font-medium">Design</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ color: '#94a3b8' }}>
+                      {data.history.map((h, i) => (
+                        <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                          <td className="px-4 py-3">{new Date(h.scannedAt).toLocaleDateString()}</td>
+                          <td className="px-4 py-3">v{h.engineVersion}</td>
+                          <td className="px-4 py-3 text-white font-mono">{h.overall}</td>
+                          <td className="px-4 py-3 font-mono">{h.performance}</td>
+                          <td className="px-4 py-3 font-mono">{h.seo}</td>
+                          <td className="px-4 py-3 font-mono">{h.ux}</td>
+                          <td className="px-4 py-3 font-mono">{h.design}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             )}
           </section>
 
@@ -903,7 +936,7 @@ Cache-Control: public, max-age=3600, stale-while-revalidate=86400
                   icon: <Cpu size={13} style={{ color: '#6366F1' }} />,
                   color: '#6366F1',
                   title: 'Score variance between runs',
-                  body: 'Lighthouse scores can vary by ±5 points between runs due to network conditions and server load. We run 5 independent PSI audits and take the median to reduce this variance. The stability panel on your results page shows the score range.',
+                  body: 'Lighthouse scores can naturally vary between runs due to network conditions and server load. We run 5 independent PSI audits and take the median to reduce this variance. The stability panel on your results page shows the score range.',
                 },
               ].map((item, i) => (
                 <motion.div

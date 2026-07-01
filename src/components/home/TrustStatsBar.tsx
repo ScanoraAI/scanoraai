@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { HelpCircle, Zap, RefreshCw, TrendingUp } from 'lucide-react';
-import { SIGNAL_COUNT, CHECK_COUNT_MIN } from '../../lib/evidence-labels';
+import { engineConfig } from '@/lib/engine-config';
 
 export function TrustStatsBar() {
   return (
@@ -11,7 +11,7 @@ export function TrustStatsBar() {
       transition={{ duration: 0.5, delay: 0.75, ease: 'easeOut' as const }}
       className="grid grid-cols-[0.6fr_1fr] gap-6 items-stretch w-full"
     >
-      {/* ── LEFT: Why 18? Trust Card ── */}
+      {/* ── LEFT: Why 23? Trust Card ── */}
       <div
         className="p-4 rounded-lg border flex flex-col justify-between"
         style={{
@@ -23,7 +23,7 @@ export function TrustStatsBar() {
           <div className="flex items-center gap-2 mb-3">
             <HelpCircle size={14} style={{ color: '#6366F1' }} />
             <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: '#6366F1' }}>
-              Why {SIGNAL_COUNT} Signals?
+              Why {engineConfig.signalCount} Sources?
             </p>
           </div>
           <p className="text-[12px] leading-[1.5] mb-3" style={{ color: 'rgba(148,163,184,0.7)' }}>
@@ -42,7 +42,7 @@ export function TrustStatsBar() {
 
       {/* ── RIGHT: Speed + Scope Stats ── */}
       <div className="flex flex-col gap-2.5 w-full min-w-0">
-        {/* Top row: 18 Signals + 30s + 60+ Checks */}
+        {/* Top row: 23 Sources + 30s + 28 Checks */}
         <div className="grid grid-cols-3 gap-2.5 w-full">
           <div
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
@@ -52,10 +52,10 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#a3e635' }}>
-              {SIGNAL_COUNT}
+              {engineConfig.signalCount}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(163,230,53,0.7)' }}>
-              Signals
+              Sources
             </p>
           </div>
           <div
@@ -80,10 +80,10 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#6366f1' }}>
-              {CHECK_COUNT_MIN}+
+              {engineConfig.signalCount}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(99,102,241,0.7)' }}>
-              Checks
+              Signals
             </p>
           </div>
         </div>

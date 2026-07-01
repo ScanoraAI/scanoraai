@@ -2028,10 +2028,15 @@ export default function HomePage() {
                     url={url}
                     progress={scanProgress}
                     elapsedSec={scanElapsedSec}
-                    onEmailCapture={(email) => {
+                    onEmailCapture={(email, optInTips) => {
                       // Best-effort lead capture — fire and forget
                       try {
-                        const payload: { email: string; url: string; jobId?: string } = { email, url };
+                        const payload: { email: string; url: string; jobId?: string; source: string; optInTips: boolean } = { 
+                          email, 
+                          url, 
+                          source: 'audit-scan-overlay', 
+                          optInTips 
+                        };
                         const stored = sessionStorage.getItem('scanora.activeAudit');
                         if (stored) {
                           try {
@@ -2039,7 +2044,8 @@ export default function HomePage() {
                             if (parsed.jobId) payload.jobId = parsed.jobId;
                           } catch { /* ignore */ }
                         }
-                        fetch('/api/notify-when-done', {
+                        // Post to unified leads endpoint which handles opt-ins
+                        fetch('/api/leads', {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify(payload),

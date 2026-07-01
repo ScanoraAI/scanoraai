@@ -88,7 +88,7 @@ const RESPONSE_RULES: ResponseRule[] = [
   {
     keywords: ['audit', 'scan', 'analyze', 'analyse', 'check my site', 'check website', 'test my site', 'how does it work', 'what does it check'],
     response: [
-      { text: "ScanoraAI runs a live probe of your site and cross-checks against 18 verified signals — 10 independent third-party APIs (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health via Cloudflare/Google DoH, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) — covering SEO, Core Web Vitals, accessibility, security, UX patterns, and crawl/index signals." },
+      { text: "ScanoraAI runs a live probe of your site and cross-checks against 23 verified data sources — 10 independent third-party APIs (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health via Cloudflare/Google DoH, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) — covering SEO, Core Web Vitals, accessibility, security, UX patterns, and crawl/index signals." },
       { text: "You get a 0–100 score in each category plus a prioritised fix list. Just paste your URL on the homepage and results are ready in ~25 seconds." },
     ],
   },
@@ -107,7 +107,7 @@ const RESPONSE_RULES: ResponseRule[] = [
   },
   // Performance / speed
   {
-    keywords: ['performance', 'speed', 'slow', 'fast', 'loading', 'lcp', 'cls', 'fid', 'core web vitals', 'lighthouse', 'pagespeed'],
+    keywords: ['performance', 'speed', 'slow', 'fast', 'loading', 'lcp', 'cls', 'inp', 'core web vitals', 'lighthouse', 'pagespeed'],
     response: { text: "Performance is scored using real Google Lighthouse data — including LCP, CLS, INP, and Time to Interactive. You'll see exactly which resources are slowing your site down and how to fix them." },
   },
   // Mobile
@@ -171,7 +171,7 @@ const RESPONSE_RULES: ResponseRule[] = [
     keywords: ['what is scanora', 'what does scanora do', 'about scanora', 'who are you', 'what is this'],
     response: [
       { text: "ScanoraAI is a signal-driven website audit platform. You paste a URL, and in seconds you get a full breakdown of your site's SEO, performance, UX, and design — with a prioritised fix plan." },
-      { text: "Think of it as a health check for your website — powered by 18 verified signals (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer tech detection, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image audit, and internal-link graph parsers, plus three in-process probes — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection — and additional security/quality probes: CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) plus AI-explained fixes." },
+      { text: "Think of it as a health check for your website — powered by 23 verified data sources (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer tech detection, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image audit, and internal-link graph parsers, plus eight in-process probes — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) plus AI-explained fixes." },
     ],
   },
   // Issues / problems / fixes

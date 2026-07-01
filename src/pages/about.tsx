@@ -7,6 +7,7 @@ import {
   Sparkles, BarChart3, Phone,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { engineConfig, SIGNAL_COUNT_LABEL, SOURCE_ENGINE_LABEL } from '@/lib/engine-config';
 
 const values = [
   {
@@ -37,7 +38,7 @@ const values = [
 
 const stats = [
   { value: 'Free',   label: 'No account required',       icon: BarChart3 },
-  { value: '47+',   label: 'Audit signals checked',      icon: Target },
+  { value: `${engineConfig.signalCount}+`,   label: 'Audit signals checked',      icon: Target },
   { value: '20s+',  label: 'Average audit time',         icon: Zap },
   { value: 'Live',  label: 'Lighthouse data when available', icon: Sparkles },
 ];
@@ -531,7 +532,7 @@ export default function AboutPage() {
             {
               step: '03',
               title: 'Regression test',
-              body: 'Re-audit the staging build with the same 18-source engine. Compare before/after Lighthouse, axe-core, schema, and link-graph results. Fix anything that worsened.',
+              body: `Re-audit the staging build with the same ${SOURCE_ENGINE_LABEL}. Compare before/after Lighthouse, axe-core, schema, and link-graph results. Fix anything that worsened.`,
             },
             {
               step: '04',

@@ -15,57 +15,18 @@
 import type { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { getSecret } from '@/lib/secrets';
+import { runSinglePageAudit } from '../audit/runner.js';
+import { engineConfig } from '@/lib/engine-config';
 
 const SELF_AUDIT_PATH = '/shared-storage/public/assets/self-audit.json';
-
-// Minimal subset of the PSI response we need for the transparency page
-interface PsiScore {
-  overall: number;
-  performance: number;
-  seo: number;
-  ux: number;
-  design: number;
-}
-
-async function runSelfAudit(): Promise<PsiScore> {
-  const apiKey = getSecret('PAGESPEED_API_KEY');
-  if (!apiKey) throw new Error('PAGESPEED_API_KEY not configured');
-
-  const target = 'https://scanoraai.com';
-  const url = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(target)}&strategy=mobile&key=${apiKey}`;
-
-  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`PSI returned ${res.status}`);
-
-  const json = await res.json() as {
-    lighthouseResult?: {
-      categories?: {
-        performance?: { score?: number };
-        seo?: { score?: number };
-        accessibility?: { score?: number };
-        'best-practices'?: { score?: number };
-      };
-    };
-  };
-
-  const cats = json.lighthouseResult?.categories ?? {};
-  const perf = Math.round((cats.performance?.score ?? 0) * 100);
-  const seo  = Math.round((cats.seo?.score ?? 0) * 100);
-  const a11y = Math.round((cats.accessibility?.score ?? 0) * 100);
-  const bp   = Math.round((cats['best-practices']?.score ?? 0) * 100);
-
-  // overall = weighted average matching our engine weights
-  const overall = Math.round(perf * 0.35 + seo * 0.30 + a11y * 0.20 + bp * 0.15);
-
-  return { overall, performance: perf, seo, ux: a11y, design: bp };
-}
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   // Verify secret — if not set, endpoint is disabled
   const secret = getSecret('TRANSPARENCY_REFRESH_SECRET');
   if (!secret) {
-    res.status(503).json({ error: 'Transparency refresh not configured (missing TRANSPARENCY_REFRESH_SECRET).' });
+    res.status(503).json({ error: 'Transparency refresh not configured.' });
     return;
   }
 
@@ -76,29 +37,76 @@ export default async function handler(req: Request, res: Response): Promise<void
   }
 
   try {
-    const scores = await runSelfAudit();
+    // 1. Run the full real engine against scanoraai.com
+    const report = await runSinglePageAudit('https://scanoraai.com');
+
+    // 2. Extract Git SHA
+    let gitSha = 'unknown';
+    try {
+      gitSha = execSync('git rev-parse --short HEAD').toString().trim();
+    } catch {
+      /* ignore if not in git repo */
+    }
+
+    const scores = {
+      overall: report.score,
+      performance: report.performanceScore,
+      seo: report.seoScore,
+      ux: report.accessibilityScore,
+      design: report.bestPracticesScore, // mapped to design/BP
+    };
+
+    const newRun = {
+      scannedAt: new Date().toISOString(),
+      engineVersion: engineConfig.version,
+      gitSha,
+      scores,
+      unfixedIssues: report.signals.map(s => ({
+        title: s.ruleId,
+        reason: s.description,
+        severity: s.penalty >= 10 ? 'Critical' : (s.penalty >= 5 ? 'Medium' : 'Low')
+      })) as Array<{ title: string; reason: string; severity: 'Critical' | 'Medium' | 'Low' }>,
+      cwv: {
+        lcpMs: report.coreWebVitals?.lcpMs,
+        clsScore: report.coreWebVitals?.clsScore,
+        inpMs: report.coreWebVitals?.inpMs,
+      }
+    };
 
     const data = {
-      scannedAt: new Date().toISOString(),
-      scores,
-      unfixedIssues: [] as Array<{ title: string; reason: string; severity: 'Critical' | 'Medium' | 'Low' }>,
+      ...newRun,
       metadata: {
         runCount: 1,
         scoreRange: `${scores.overall}`,
       },
+      history: [] as Array<typeof scores & { scannedAt: string; engineVersion: string }>,
     };
 
-    // Read existing to preserve unfixedIssues if present
+    // 3. Read existing to preserve history and runCount
     try {
       if (fs.existsSync(SELF_AUDIT_PATH)) {
-        const existing = JSON.parse(fs.readFileSync(SELF_AUDIT_PATH, 'utf-8')) as typeof data;
-        data.unfixedIssues = existing.unfixedIssues ?? [];
+        const existing = JSON.parse(fs.readFileSync(SELF_AUDIT_PATH, 'utf-8'));
         data.metadata.runCount = (existing.metadata?.runCount ?? 0) + 1;
+        
+        // Append previous run to history (capped at 52 entries = 1 year weekly)
+        const prevHistory = existing.history ?? [];
+        if (existing.scannedAt && existing.scores) {
+          prevHistory.unshift({
+            scannedAt: existing.scannedAt,
+            engineVersion: existing.engineVersion ?? '10.0',
+            ...existing.scores
+          });
+        }
+        data.history = prevHistory.slice(0, 52);
       }
     } catch { /* use defaults */ }
 
     fs.mkdirSync(path.dirname(SELF_AUDIT_PATH), { recursive: true });
     fs.writeFileSync(SELF_AUDIT_PATH, JSON.stringify(data, null, 2), 'utf-8');
+    
+    // 4. Save the full audit report for /self-audit page
+    const FULL_AUDIT_PATH = '/shared-storage/public/assets/self-audit-full.json';
+    fs.writeFileSync(FULL_AUDIT_PATH, JSON.stringify(report, null, 2), 'utf-8');
 
     res.json({ ok: true, scores, scannedAt: data.scannedAt });
   } catch (err) {

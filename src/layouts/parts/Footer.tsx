@@ -320,6 +320,7 @@ export default function Footer() {
                 <Link to="/terms" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Terms of Service</Link>
                 <Link to="/guarantee" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Guarantee</Link>
                 <Link to="/transparency" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Transparency</Link>
+                <Link to="/benchmark" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Engine Benchmark</Link>
                 <Link to="/reliability" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Reliability</Link>
               </div>
             </nav>

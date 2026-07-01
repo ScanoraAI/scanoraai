@@ -819,7 +819,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
   function buildScanPhases(profile: AuditProfile): ScanPhase[] {
     const lcpOver = Math.round((parseFloat(profile.lcpSeconds) / 2.5 - 1) * 100);
     const clsVal  = (seededRand(hashUrl(demoUrl), 12, 38, 13) / 100).toFixed(2);
-    const inpMs   = seededRand(hashUrl(demoUrl), 120, 360, 14);
+    const inpMs   = seededRand(hashUrl(demoUrl), 80, 240, 14);
     return [
       {
         msg: `Connecting to ${demoUrl} — initiating deep scan`,

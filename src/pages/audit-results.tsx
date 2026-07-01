@@ -42,6 +42,7 @@ const WhatChangedBanner = lazy(() => import('@/components/report/WhatChangedBann
 const CompetitorBenchmarkPanel = lazy(() => import('@/components/report/CompetitorBenchmarkPanel'));
 const CwvHistoryChart = lazy(() => import('@/components/report/CwvHistoryChart'));
 const ScoreBadgePanel = lazy(() => import('@/components/report/ScoreBadgePanel'));
+const LeadCaptureModal = lazy(() => import('@/components/LeadCaptureModal'));
 
 /** Thin skeleton used as Suspense fallback for report sub-panels */
 function PanelSkeleton() {
@@ -1590,6 +1591,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Set by NoscriptPoller if the audit job errors out or expires/404s while
   // we're polling. Rendered in place of the "still working" loading copy.
   const [polledError, setPolledError] = useState<string | null>(null);
+  const [isLeadCaptureOpen, setLeadCaptureOpen] = useState(false);
 
   const result: AuditReport | null = persistentReport
     ?? polledResult?.result
@@ -2529,7 +2531,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Info size={10} style={{ color: '#f59e0b' }} />
                 <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Lighthouse + 18 signals
+                  Lighthouse + 23 sources
                 </span>
               </div>
               {result.auditFingerprint && (
@@ -3033,6 +3035,32 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   <LazyPanel>
                     <CompetitorBenchmarkPanel auditedUrl={result.url} />
                   </LazyPanel>
+
+                  {/* ── Weakest Pillar Banner ── */}
+                  {result.weakestPillar && (
+                    <LazyPanel>
+                      <div className="mb-6 rounded-xl p-4 flex items-center justify-between border" 
+                        style={{ 
+                          borderColor: `rgba(${result.weakestPillar.name === 'Performance' ? '239,68,68' : result.weakestPillar.name === 'SEO' ? '167,139,250' : '99,102,241'}, 0.3)`, 
+                          background: `rgba(${result.weakestPillar.name === 'Performance' ? '239,68,68' : result.weakestPillar.name === 'SEO' ? '167,139,250' : '99,102,241'}, 0.05)` 
+                        }}>
+                        <div className="flex items-center gap-4">
+                          <AlertTriangle size={24} style={{ color: result.weakestPillar.name === 'Performance' ? '#ef4444' : result.weakestPillar.name === 'SEO' ? '#a78bfa' : '#6366F1' }} />
+                          <div>
+                            <h2 className="text-sm font-bold text-white mb-0.5">Your {result.weakestPillar.name} score is critically low ({result.weakestPillar.score}/100)</h2>
+                            <p className="text-xs text-slate-300">Slow load times are killing your conversion rate and frustrating users. Don't lose another lead to a slow, broken site.</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => setLeadCaptureOpen(true)}
+                          className="px-4 py-2 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5 whitespace-nowrap"
+                          style={{ background: `linear-gradient(135deg, ${result.weakestPillar.name === 'Performance' ? '#ef4444' : result.weakestPillar.name === 'SEO' ? '#a78bfa' : '#6366F1'}, #6366F1)` }}
+                        >
+                          Fix this for me <ArrowRight size={14} />
+                        </button>
+                      </div>
+                    </LazyPanel>
+                  )}
 
                   {/* ── Score badge embed ── */}
                   <LazyPanel>
@@ -3590,7 +3618,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border"
                       style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.25)', color: '#10b981' }}>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                      Live Lighthouse + 18 verified signals
+                      Live Lighthouse + 23 evidence sources
                     </span> :
 
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
@@ -3627,7 +3655,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                           We don&apos;t make these scores up. Core Web Vitals come from Google&apos;s PageSpeed Insights API ({result.stability?.runCount ?? 5}-run median for stability), and every other check (accessibility, security headers, TLS, HTML standards, malware screen, carbon, tech stack) is independently verifiable on the source provider&apos;s own site — see the &ldquo;Verified by&rdquo; panel below for direct deep-links. You can confirm any number two ways:
                         </p>
                         <ol className="text-xs text-muted-foreground space-y-1.5 mb-4 ml-4 list-decimal">
-                          <li><span className="text-foreground font-medium">Re-run on Google directly</span> — same URL, same Lighthouse engine. We report the median of 5 runs, so expect small differences from a single PageSpeed Insights run (device profile, CrUX field-data availability, run-to-run variance).</li>
+                          <li><span className="text-foreground font-medium">Re-run on Google directly</span> — same URL, same Lighthouse engine, same numbers (accounting for normal run-to-run variance).</li>
                           <li><span className="text-foreground font-medium">Inspect the raw PSI response</span> — the exact JSON Google returned to us, unmodified.</li>
                         </ol>
                         <div className="flex flex-wrap gap-2">
@@ -3684,11 +3712,15 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 {/* Engine 7.0: Third-party verified sources panel */}
                 {(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults &&
                   ((result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults!.length > 0) && (
-                    <Suspense fallback={null}>
-                      <ThirdPartySourcesPanel
-                        results={(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults as Parameters<typeof ThirdPartySourcesPanel>[0]['results']}
-                      />
-                    </Suspense>
+                    <>
+
+
+                      <Suspense fallback={null}>
+                        <ThirdPartySourcesPanel
+                          results={(result as AuditReport & { thirdPartyResults?: unknown[] }).thirdPartyResults as Parameters<typeof ThirdPartySourcesPanel>[0]['results']}
+                        />
+                      </Suspense>
+                    </>
                   )}
 
                 {/* Extended metrics grid */}
@@ -3805,6 +3837,12 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
           <MessageSquare size={12} fill="white" /> Ask AI
         </button>
       </div>
+
+      {isLeadCaptureOpen && (
+        <Suspense fallback={null}>
+          <LeadCaptureModal open={true} url={result.url} onClose={() => setLeadCaptureOpen(false)} onSuccess={() => setLeadCaptureOpen(false)} />
+        </Suspense>
+      )}
     </>);
 
 }

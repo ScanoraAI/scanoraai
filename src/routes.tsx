@@ -13,6 +13,7 @@ const ContactPage         = lazy(() => import('./pages/contact'));
 const DashboardPage       = lazy(() => import('./pages/dashboard'));
 const PrivacyPage         = lazy(() => import('./pages/privacy'));
 const TermsPage           = lazy(() => import('./pages/terms'));
+const BenchmarkPage       = lazy(() => import('./pages/benchmark'));
 const ReportPage          = lazy(() => import('./pages/report'));
 const CheckoutSuccessPage = lazy(() => import('./pages/checkout/success'));
 const CheckoutCancelPage  = lazy(() => import('./pages/checkout/cancel'));
@@ -118,10 +119,20 @@ export const routes: RouteObject[] = [
   { path: '/dashboard',           element: withSuspense(<DashboardPage />),       errorElement: <RouteError /> },
   { path: '/privacy',             element: withSuspense(<PrivacyPage />),         errorElement: <RouteError /> },
   { path: '/terms',               element: withSuspense(<TermsPage />),           errorElement: <RouteError /> },
+  { path: '/benchmark',           element: withSuspense(<BenchmarkPage />),       errorElement: <RouteError /> },
   { path: '/checkout/success',    element: withSuspense(<CheckoutSuccessPage />), errorElement: <RouteError /> },
   { path: '/checkout/cancel',     element: withSuspense(<CheckoutCancelPage />),  errorElement: <RouteError /> },
-  { path: '/transparency',        element: withSuspense(<TransparencyPage />),    errorElement: <RouteError /> },
-  { path: '/methodology',         element: withSuspense(<MethodologyPage />),     errorElement: <RouteError /> },
+  { 
+    path: '/transparency',        
+    element: withSuspense(<TransparencyPage />),      
+    errorElement: <RouteError />,
+    loader: async () => {
+      const res = await fetch('/api/transparency');
+      if (!res.ok) throw new Error('Failed to load transparency data');
+      return res.json();
+    }
+  },
+  { path: '/methodology',         element: <MethodologyPage />,       errorElement: <RouteError /> },
   { path: '/reliability',         element: withSuspense(<ReliabilityPage />),     errorElement: <RouteError /> },
   { path: '/audit-compare',       element: withSuspense(<AuditComparePage />),    errorElement: <RouteError /> },
   { path: '/credentials',         element: withSuspense(<CredentialsPage />),     errorElement: <RouteError /> },
@@ -138,15 +149,24 @@ export const routes: RouteObject[] = [
   { path: '/signup',              element: withSuspense(<AuthPage mode="signup" />), errorElement: <RouteError /> },
   { path: '/forgot-password', element: withSuspense(<ForgotPasswordPage />), errorElement: <RouteError /> },
 { path: '/reset-password',  element: withSuspense(<ResetPasswordPage />),  errorElement: <RouteError /> },
-  { path: '/products',            element: withSuspense(<ProductsPage />),        errorElement: <RouteError /> },
-  { path: '/guarantee',           element: withSuspense(<GuaranteePage />),       errorElement: <RouteError /> },
-  { path: '/self-audit',          element: withSuspense(<SelfAuditPage />),       errorElement: <RouteError /> },
+  { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
+  { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
+  { 
+    path: '/self-audit',          
+    element: <SelfAuditPage />,         
+    errorElement: <RouteError />,
+    loader: async () => {
+      const res = await fetch('/api/transparency/full');
+      if (!res.ok) return null;
+      return res.json();
+    }
+  },
   { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
     { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
     { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },
 ];
 
 // Types for type-safe navigation
-export type Path = '/' | '/audit-results' | '/pricing' | '/examples' | '/about' | '/contact' | '/dashboard' | '/privacy' | '/terms';
+export type Path = '/' | '/audit-results' | '/pricing' | '/examples' | '/about' | '/contact' | '/dashboard' | '/privacy' | '/terms' | '/benchmark';
 
 export type Params = Record<string, string | undefined>;

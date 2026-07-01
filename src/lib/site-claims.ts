@@ -1,31 +1,26 @@
 /**
  * Centralized Marketing & Pricing Claims
- * Use this file to ensure all numbers and guarantees are consistent across the site.
  *
- * Engine counts, pricing, and timing are sourced from the single source of
- * truth in ./evidence-labels (v11 credibility hardening) so they can never
- * drift from the methodology page or the machine-readable .well-known feed.
+ * Engine-specific numbers (source count, signal count, prices) are imported
+ * from src/lib/engine-config.ts — the single source of truth. This file
+ * holds non-engine marketing claims (delivery windows, guarantees, trust).
  */
-import {
-  SIGNAL_COUNT,
-  CHECK_COUNT_MIN,
-  PRICING,
-  AUDIT_TIMING,
-} from './evidence-labels';
+
+import { engineConfig } from './engine-config';
 
 export const siteClaims = {
-  // Pricing
+  // Pricing — sourced from engineConfig
   pricing: {
-    singleReport: 19,
-    agencyPlan: 99,
-    siteOptimization: PRICING.siteOptimization.price,
-    fullRebuild: PRICING.fullRebuild.price,
+    singleReport: engineConfig.prices.singleReport,
+    agencyPlan: engineConfig.prices.agencyPlan,
+    siteOptimization: engineConfig.prices.siteOptimization,
+    fullRebuild: engineConfig.prices.fullRebuild,
   },
   
-  // Performance & Speed
+  // Performance & Speed — sourced from engineConfig
   speed: {
-    auditDeliveryTime: `${AUDIT_TIMING.simpleSeconds} seconds`,
-    auditDeliverySeconds: AUDIT_TIMING.simpleSeconds,
+    auditDeliveryTime: engineConfig.auditTiming.typical,
+    auditDeliverySeconds: engineConfig.auditTiming.typicalSeconds,
     deliveryWindowOptimization: '5 business days',
     deliveryWindowRebuild: '10–15 business days',
   },
@@ -38,10 +33,10 @@ export const siteClaims = {
     afterLcp: '1.8s'
   },
 
-  // Engine Checks — canonical 18 verified signals; 60+ issue categories.
+  // Engine Checks — sourced from engineConfig
   engine: {
-    sourcesCount: SIGNAL_COUNT,
-    checksCount: CHECK_COUNT_MIN,
+    sourcesCount: engineConfig.signalCount,
+    checksCount: engineConfig.signalCount,
   },
 
   // Guarantees

@@ -1,0 +1,1476 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: report-actions.spec.ts >> Report Actions and Modals >> Lead capture modal has weekly tips opt-in checkbox
+- Location: tests\e2e\report-actions.spec.ts:15:3
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(/Scanning test.com/i)
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByText(/Scanning test.com/i)
+
+```
+
+```yaml
+- link "Skip to main content":
+  - /url: "#main-content"
+- banner:
+  - link "ScanoraAI — Home":
+    - /url: /
+    - text: ScanoraAI
+  - navigation "Main navigation":
+    - button "Live Demo"
+    - button "Features"
+    - link "Pricing":
+      - /url: /pricing
+    - link "Examples":
+      - /url: /examples
+    - link "About":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Blog":
+      - /url: /blog
+  - text: Free audit · 100% free · 30s–5 min
+  - link "Analyze My Site Free →":
+    - /url: "#hero-input"
+    - img
+    - text: Analyze My Site Free →
+  - link "Cart with 0 items":
+    - /url: /cart
+    - img
+  - link "Sign in":
+    - /url: /login
+    - img
+    - text: Sign in
+- main "ScanoraAI — Fix Your Website in Seconds with AI":
+  - text: AI Engine Online │
+  - img
+  - text: Lighthouse + 23 verified sources · 5-run median │
+  - img
+  - text: 100% Free · No Card · No Signup · Fast Results │
+  - img
+  - text: Open Methodology · Audit Our Engine Yourself AI-Powered Audit · SEO · Perf · A11y · Security · TLS · Carbon
+  - img
+  - text: Free · No signup
+  - heading "Fix Your Website in Seconds with AI" [level=1]
+  - paragraph:
+    - text: Paste any URL. Get a
+    - strong: real Google Lighthouse audit + AI-ranked fix list
+    - text: in ~30 seconds for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
+  - search "Audit URL":
+    - img
+    - textbox "Enter your website URL to audit":
+      - /placeholder: yoursite.com
+    - button "Analyze My Site Free →":
+      - img
+      - text: Analyze My Site Free →
+  - button "Switch to site audit, up to 10 pages": Single-page audit (fast, ~30s–5 min)
+  - text: "Try:"
+  - button "google.com"
+  - button "nytimes.com"
+  - button "shopify.com"
+  - button "github.com"
+  - img
+  - text: 100% Free
+  - img
+  - text: No Card Required
+  - img
+  - text: 23 Verified Sources
+  - img
+  - text: Open Methodology
+  - img
+  - text: Fast results scanoraai.com/audit-results ● LIVE
+  - paragraph: Fetching CrUX real-user field data…
+  - text: ✓ PSI ×5 ✓ CrUX ✓ axe-core ✓ SSL Labs ✓ Observatory ✓ W3C Safe Browsing Wappalyzer Carbon TLS Chain DNS Health Wayback HTTP Probe Meta Extract LCP Element JS Shell Link Graph Image Audit CDN Detect Cookie Sec Link Check Exposed Files Mixed Content = 18 sources
+  - paragraph: Animated demo · paste your URL above to run a real audit
+  - text: Engine online
+  - button "See a Live Demo":
+    - img
+    - text: See a Live Demo
+    - img
+  - img
+  - text: No account · No card · Managed rebuild available
+  - link "See our own audit — scanoraai.com":
+    - /url: /audit-results?url=https://scanoraai.com
+    - text: See our own audit — scanoraai.com
+    - img
+  - link "Live engine status":
+    - /url: /transparency
+    - img
+    - text: Live engine status
+    - img
+  - img
+  - text: SEO Score · Simulated 31 → 98
+  - img
+  - text: Load Time · Simulated 6.2s → 0.9s
+  - img
+  - text: Accessibility · Simulated 42 → 100 Simulated example — paste your URL for real scores ⚠ Not your site
+  - 'group "Animated demonstration: an example before-and-after audit. The scores are illustrative, not measured from your site."':
+    - strong: Simulated example — not your site.
+    - text: Animated illustration of a typical before/after audit. Scores are illustrative. Paste your URL above to see real numbers.
+  - link "Headless CMS Integration":
+    - /url: https://dev.scanoraai.com
+    - img
+    - text: Headless CMS Integration
+  - link "Enterprise Security":
+    - /url: https://dev.scanoraai.com
+    - img
+    - text: Enterprise Security
+  - link "Global Edge CDN":
+    - /url: https://dev.scanoraai.com
+    - img
+    - text: Global Edge CDN
+  - link "Advanced Analytics":
+    - /url: https://dev.scanoraai.com
+    - img
+    - text: Advanced Analytics
+  - img
+  - text: Perf Score · Simulated 24 → 97
+  - img
+  - text: Your Site Real Lighthouse data
+  - paragraph: 23 verified sources — cross-checked every scan
+  - img
+  - text: Google Lighthouse
+  - img
+  - text: PageSpeed + CrUX
+  - img
+  - text: axe-core (WCAG 2.1 AA, static DOM)
+  - img
+  - text: Mozilla Observatory
+  - img
+  - text: SSL Labs
+  - img
+  - text: Safe Browsing
+  - img: W3C
+  - text: W3C Validator
+  - img
+  - text: Website Carbon
+  - img
+  - text: Wappalyzer (tech stack)
+  - img
+  - text: DNS Health (DoH)
+  - img
+  - text: Wayback Machine
+  - img
+  - text: Schema.org Validator
+  - img
+  - text: Robots + Sitemap
+  - img
+  - text: Image Audit
+  - img
+  - text: Link Graph
+  - img
+  - text: Content-SEO
+  - img
+  - text: JS-Shell Detection
+  - img
+  - text: Rendered Meta
+  - img
+  - text: TLS Cert Chain
+  - img
+  - text: CDN Detection
+  - img
+  - text: Cookie Security
+  - img
+  - text: Broken Link Check
+  - img
+  - text: Exposed File Probe
+  - img
+  - text: Mixed Content
+  - img
+  - paragraph: Why 18 Sources?
+  - paragraph: Multi-dimensional audits catch issues single-tool scanning misses. Cross-verified data = higher accuracy.
+  - link "Learn more →":
+    - /url: /methodology
+  - paragraph: "18"
+  - paragraph: Sources
+  - paragraph: 30s
+  - paragraph: Typical Scan
+  - paragraph: "18"
+  - paragraph: Signals
+  - img
+  - paragraph: 5-Run Median
+  - paragraph: Stable scoring
+  - img
+  - paragraph: AI-Ranked Fixes
+  - paragraph: By impact
+  - img
+  - paragraph: Real CrUX
+  - paragraph: Field data
+  - img
+  - text: Live Proof — Real Audits, Real Sites
+  - heading "Don't take our word for it. Verify the scores yourself." [level=2]
+  - paragraph:
+    - text: Click any site below to run a live audit right now — then open
+    - link "pagespeed.web.dev":
+      - /url: https://pagespeed.web.dev
+    - text: with the same URL. The numbers will match within ±5 points (normal run-to-run variance).
+  - link "web.dev Google's own perf guide Audit now":
+    - /url: /?url=https%3A%2F%2Fweb.dev
+    - text: web.dev Google's own perf guide
+    - img
+    - text: Audit now
+    - img
+  - link "github.com High-traffic SaaS Audit now":
+    - /url: /?url=https%3A%2F%2Fgithub.com
+    - text: github.com High-traffic SaaS
+    - img
+    - text: Audit now
+    - img
+  - link "shopify.com E-commerce platform Audit now":
+    - /url: /?url=https%3A%2F%2Fshopify.com
+    - text: shopify.com E-commerce platform
+    - img
+    - text: Audit now
+    - img
+  - link "nytimes.com High-traffic media Audit now":
+    - /url: /?url=https%3A%2F%2Fnytimes.com
+    - text: nytimes.com High-traffic media
+    - img
+    - text: Audit now
+    - img
+  - link "stripe.com Fintech leader Audit now":
+    - /url: /?url=https%3A%2F%2Fstripe.com
+    - text: stripe.com Fintech leader
+    - img
+    - text: Audit now
+    - img
+  - img
+  - paragraph:
+    - text: "How to verify: Click a site above → wait for the audit → note the Performance score → open"
+    - link "pagespeed.web.dev":
+      - /url: https://pagespeed.web.dev
+    - text: with the same URL → compare. Scores match within ±5 pts (5-run median vs single run).
+  - button "Audit your site":
+    - img
+    - text: Audit your site
+    - img
+  - region "Trusted technologies and compliance":
+    - paragraph: Powered by · 23 verified data sources
+    - text: Google PageSpeed Lighthouse runner + CrUX Lighthouse Perf · SEO · A11y · BP
+    - img
+    - text: axe-core WCAG 2.1 AA accessibility
+    - img
+    - text: Mozilla Observatory Security headers grade
+    - img
+    - text: SSL Labs TLS / certificate grade
+    - img
+    - text: Safe Browsing Malware / phishing screen
+    - img
+    - text: W3C Validator HTML standards compliance
+    - img
+    - text: Website Carbon Sustainability score
+    - img
+    - text: Wappalyzer CMS / framework / hosting
+    - img
+    - text: DNS Health SPF · DMARC · MX · CAA
+    - img
+    - text: Wayback Machine Domain age & change cadence
+    - img
+    - text: Schema.org Validator JSON-LD structured data
+    - img
+    - text: Robots + Sitemap Crawlability & indexing rules
+    - img
+    - text: Image Audit Weight · format · CLS risk
+    - img
+    - text: Internal Link Graph Orphans · crawl depth
+    - img
+    - text: JS-Shell Detection SPA hydration / empty shell
+    - img
+    - text: Rendered Meta Post-JS meta / title verify
+    - img
+    - text: TLS Cert Chain Chain · expiry · OCSP
+    - img
+    - text: CDN Detection Provider · cache headers
+    - img
+    - text: Cookie Security Secure · HttpOnly · SameSite
+    - img
+    - text: Broken Link Check Top 10 internal links sampled
+    - img
+    - text: Exposed File Probe .env · .git/config · phpinfo
+    - img
+    - text: Mixed Content HTTP resources on HTTPS pages
+    - paragraph: Compliant with
+    - img
+    - text: GDPR Compliant EU data privacy
+    - img
+    - text: No personal data URLs analysed, not stored as PII
+    - img
+    - text: No tracking No third-party cookies
+  - img
+  - text: How It Works
+  - heading "From URL to fixes in 30s to a few minutes" [level=2]
+  - paragraph: No sign-up. No fluff. Lighthouse + 23 verified sources, AI-explained fixes, copy-paste code. Timing depends on site complexity.
+  - text: "01"
+  - img
+  - text: Paste your URL Enter any live URL. No account, no install — scan starts in one click. › 02
+  - img
+  - text: Live Lighthouse run We hit Google's PageSpeed API directly. Fresh data every time — never cached. › 03
+  - img
+  - text: AI ranks every fix Each issue explained in plain English, sorted by the impact it has on your rankings. › 04
+  - img
+  - text: Fix it yourself or let us Copy-paste code snippets for DIY fixes, or hand it off for a full AI-powered rebuild. Curious what a real report looks like?
+  - link "See ScanoraAI's own audit →":
+    - /url: /transparency
+    - img
+    - text: See ScanoraAI's own audit →
+  - paragraph: We run our engine on ourselves. Updated weekly.
+  - region "Everything your site needs. Done in minutes.":
+    - text: AI-Powered Features
+    - heading "Everything your site needs. Done in minutes." [level=2]
+    - paragraph: Scanora cross-checks your site against 23 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus eight in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection (8 in-process). Every finding is then run through AI for a plain-language fix.
+    - paragraph: How the AI works — 3 steps
+    - img
+    - text: "01"
+    - heading "Scan" [level=3]
+    - paragraph: "We fan out 18 parallel checks: Lighthouse (5-run PSI median + CrUX), axe-core for WCAG 2.1 AA, Mozilla Observatory for security headers, SSL Labs for TLS, Safe Browsing for malware, W3C for HTML, Website Carbon for sustainability, Wappalyzer tech-stack fingerprinting, DNS health, Wayback domain age, plus in-house content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph, JS-shell detection, rendered-meta extraction, TLS cert chain, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection."
+    - img
+    - text: "02"
+    - heading "Analyse" [level=3]
+    - paragraph: Our engine merges the raw results from all 18 evidence sources, cross-references 60+ issue categories patterns, dedupes, and ranks every problem by its real-world impact on SEO, speed, security, and conversions.
+    - img
+    - text: "03"
+    - heading "Fix" [level=3]
+    - paragraph: Every issue gets a plain-language AI explanation (Gemini 2.5 Flash, with GPT-4o Mini as fallback) plus a copy-paste code fix tailored to your detected stack. Implement yourself or hire us for a managed rebuild.
+    - paragraph: 23 verified data sources — cross-checked every scan
+    - paragraph: Every audit row links back to the source provider so you can verify the result independently — see the “Verified by” panel on every report.
+    - img
+    - text: Google Lighthouse
+    - paragraph: Performance · SEO · A11y · Best Practices — diagnostic engine; Core Web Vitals from CrUX are the actual ranking signal
+    - img
+    - text: axe-core
+    - paragraph: WCAG 2.1 AA accessibility audit — industry-standard a11y engine. Runs on the static (server-rendered) DOM, so JavaScript-rendered ARIA states and dynamic widgets need a manual pass with browser axe DevTools.
+    - img
+    - text: Mozilla Observatory
+    - paragraph: Security headers grade (CSP, HSTS, X-Frame-Options, Referrer-Policy, more)
+    - img
+    - text: SSL Labs
+    - paragraph: TLS / certificate grade — chain validity, protocol versions, cipher strength
+    - img
+    - text: Google Safe Browsing
+    - paragraph: Live malware and phishing screen — same list Chrome uses
+    - img
+    - text: W3C HTML Validator
+    - paragraph: HTML standards compliance — markup errors and warnings flagged
+    - img
+    - text: Website Carbon
+    - paragraph: Sustainability score — page weight and grid carbon estimate
+    - img
+    - text: Tech-stack detection
+    - paragraph: "Wappalyzer-powered: 3,000+ technology fingerprints (CMS, frameworks, analytics, CDN, more). Detected via HTTP probe — JavaScript-rendered or dynamically loaded technologies may not be visible."
+    - img
+    - text: DNS health
+    - paragraph: Live DoH lookup (Cloudflare/Google) for SPF, DMARC, MX, CAA, AAAA records — sending-domain verifiability and email deliverability signals
+    - img
+    - text: Wayback Machine
+    - paragraph: archive.org CDX — domain age (first-archive date) and change cadence as a trust signal; flags brand-new and stale-archive domains
+    - img
+    - text: Content-SEO parser
+    - paragraph: "In-house: thin content, heading hierarchy, anchor-text quality, multiple-H1 detection"
+    - img
+    - text: Schema.org validator
+    - paragraph: "In-house: JSON-LD extraction with required-property checks across 17 schema types"
+    - img
+    - text: Robots + Sitemap audit
+    - paragraph: "In-house: crawl-delay, sitemap freshness, mixed-protocol detection, sitemap-index descent, 10-URL HEAD sample"
+    - img
+    - text: Image weight/format audit
+    - paragraph: "In-house HTML parser: CLS risk from missing width/height, lazy-load coverage on positions 4+, modern-format opportunity (WebP/AVIF), fetchpriority misuse"
+    - img
+    - text: Internal-link graph
+    - paragraph: "In-house: link map from audited pages — orphan detection, shallow-link pages, hub-page identification (depth scales with crawl mode)"
+    - paragraph: What we analyse in every scan
+    - img
+    - text: SEO Signals
+    - paragraph: Meta tags, canonicals, Open Graph, schema.org, robots.txt, sitemap, hreflang, duplicate titles
+    - img
+    - text: Core Web Vitals
+    - paragraph: LCP, CLS, INP, FCP, TTFB — CrUX p75 field data + 5-run PSI lab median
+    - img
+    - text: Mobile Usability
+    - paragraph: Viewport config, touch target sizing, font legibility, horizontal scroll, tap spacing
+    - img
+    - text: Security & TLS
+    - paragraph: Headers (Mozilla Observatory), certificate / chain (SSL Labs), HSTS, CSP, malware screen
+    - img
+    - text: Accessibility (WCAG)
+    - paragraph: axe-core 2.1 AA — contrast, alt coverage, ARIA, keyboard nav, focus indicators, form labels
+    - img
+    - text: Code Quality
+    - paragraph: Render-blocking JS, unused CSS/JS, third-party blocking time, W3C HTML validation
+    - img
+    - text: Images & Media
+    - paragraph: Oversized images, missing width/height, lazy-load status, WebP/AVIF, LCP element ID
+    - img
+    - text: Sustainability & Stack
+    - paragraph: Website Carbon score, page weight, grid CO₂ estimate, full tech-stack fingerprint
+    - paragraph: Simple sites complete in ~30 seconds · Complex or JS-heavy sites may take up to 5 minutes · Live progress shown throughout
+    - img
+    - heading "Automated Troubleshooting" [level=3]
+    - paragraph: Scanora cross-checks every layer of your site against 18 verified data sources — HTML, CSS, JS, server headers, certificates, accessibility, malware screens, schema, and crawl/index signals — then ranks every issue by its real-world impact on rankings and conversions.
+    - list:
+      - listitem:
+        - img
+        - text: 18 verified data sources, run in parallel
+      - listitem:
+        - img
+        - text: Detects 60+ issue categories per scan
+      - listitem:
+        - img
+        - text: AI-explained fixes with copy-paste code
+    - img
+    - heading "Performance Optimisation" [level=3]
+    - paragraph: Powered by Google PageSpeed Insights — Lighthouse diagnostics plus CrUX field data (real Chrome users, last 28 days) for LCP, CLS, and INP when available. Core Web Vitals and page experience can influence search performance; Lighthouse scores themselves are diagnostic, not direct ranking signals. We take the median of 5 independent PSI runs per device for stability.
+    - list:
+      - listitem:
+        - img
+        - text: 5-run Lighthouse median — eliminates variance
+      - listitem:
+        - img
+        - text: CrUX real-user field data vs lab comparison
+      - listitem:
+        - img
+        - text: "LCP element identified: tag, src, size, lazy status"
+    - img
+    - heading "AI-Explained Fixes" [level=3]
+    - paragraph: Every issue surfaced from the 23 evidence sources is run through Gemini 2.5 Flash (with GPT-4o Mini as fallback) for a plain-language explanation, an impact estimate, and a copy-paste code fix tailored to your stack — clearly labelled "AI-explained" so you always know what was measured and what is reasoning.
+    - list:
+      - listitem:
+        - img
+        - text: Gemini 2.5 Flash (GPT-4o Mini fallback) per issue
+      - listitem:
+        - img
+        - text: Plain-language "why this matters" for every fix
+      - listitem:
+        - img
+        - text: Copy-paste code tailored to your detected stack
+    - img
+    - heading "Proactive Monitoring" [level=3]
+    - paragraph: Schedule weekly re-audits and get an email the moment your score moves — up or down — so you catch regressions before they cost you traffic.
+    - list:
+      - listitem:
+        - img
+        - text: Score-drop alerts via email
+      - listitem:
+        - img
+        - text: Weekly digest of new issues found
+      - listitem:
+        - img
+        - text: Trend tracking across multiple audits
+  - region "See exactly what Scanora finds and fixes.":
+    - img
+    - text: Live Demo — Real Fix Examples
+    - heading "See exactly what Scanora finds and fixes." [level=2]
+    - paragraph: Real issue types Scanora detects — with the exact before/after code you'd get in your report. Pick a category to explore.
+    - tablist "Demo categories":
+      - tab "SEO":
+        - img
+        - text: SEO
+      - tab "Performance 6" [selected]:
+        - img
+        - text: Performance 6
+      - tab "Mobile":
+        - img
+        - text: Mobile
+      - tab "Accessibility":
+        - img
+        - text: Accessibility
+    - tabpanel:
+      - text: Restaurant local-restaurant.co 6 issues found
+      - heading "Page loads in 8.4s — AI found 6 speed fixes" [level=3]
+      - paragraph: Detected in a single scan (30s–5 min depending on site size). Each fix includes copy-paste before/after code.
+      - text: Before
+      - img
+      - text: 22 Performance Score
+      - img
+      - text: AI Fix After
+      - img
+      - text: 87 Performance Score +65 pts
+      - img
+      - heading "Issues found & fixes provided" [level=4]
+      - button "Images not compressed or converted to WebP Critical" [expanded]:
+        - img
+        - text: Images not compressed or converted to WebP Critical
+        - img
+      - img
+      - paragraph: "Fix: Convert all JPEGs to WebP, add width/height attributes"
+      - img
+      - text: Before → After
+      - img
+      - code: <img src="hero.jpg"> <!-- 2.4 MB, no dimensions -->
+      - img
+      - code: <img src="hero.webp" width="1200" height="630" alt="Restaurant interior" loading="lazy" />
+      - button "Render-blocking JavaScript (3 scripts) Critical":
+        - img
+        - text: Render-blocking JavaScript (3 scripts) Critical
+        - img
+      - button "LCP element (hero image) not preloaded High":
+        - img
+        - text: LCP element (hero image) not preloaded High
+        - img
+      - button "No browser caching headers set High":
+        - img
+        - text: No browser caching headers set High
+        - img
+    - paragraph: Ready to see your site's real issues?
+    - link "Analyze My Site Free →":
+      - /url: /#hero-input
+      - img
+      - text: Analyze My Site Free →
+    - paragraph: No signup · No credit card · Results in 30s–5 min
+  - region "Start free. Upgrade when ready.":
+    - img
+    - text: Simple, Transparent Pricing
+    - heading "Start free. Upgrade when ready." [level=2]
+    - paragraph: The full audit is always free — no card, no account. Pay only if you want us to do the work for you.
+    - img
+    - text: Free Audit $0 No card. No signup. Forever free.
+    - list:
+      - listitem:
+        - img
+        - text: Full Lighthouse audit (5-run median)
+      - listitem:
+        - img
+        - text: 23 verified sources cross-checked
+      - listitem:
+        - img
+        - text: axe-core WCAG 2.1 AA accessibility
+      - listitem:
+        - img
+        - text: SSL Labs · Mozilla Observatory · Safe Browsing
+      - listitem:
+        - img
+        - text: AI-explained fixes per issue
+      - listitem:
+        - img
+        - text: Copy-paste code snippets
+      - listitem:
+        - img
+        - text: Shareable report link
+    - button "Run Free Audit Now":
+      - img
+      - text: Run Free Audit Now
+      - img
+    - text: Most Popular
+    - img
+    - text: Managed AI Rebuild From $499 One-time · No subscription · Delivered in days.
+    - list:
+      - listitem:
+        - img
+        - text: Everything in Free Audit
+      - listitem:
+        - img
+        - text: "Site Optimization ($499): top 10 issues fixed on your existing site"
+      - listitem:
+        - img
+        - text: "Full Rebuild ($1,499): complete AI-powered rebuild from scratch"
+      - listitem:
+        - img
+        - text: SEO, speed & accessibility fixed — all CMS/tech stacks
+      - listitem:
+        - img
+        - text: Delivered in days, not weeks
+      - listitem:
+        - img
+        - text: Dedicated project manager
+      - listitem:
+        - img
+        - text: +30pt Lighthouse score lift guaranteed (Managed Rebuild Plans Only)
+    - link "View Full Pricing":
+      - /url: /pricing
+      - text: View Full Pricing
+      - img
+    - img
+    - text: Free audit always available
+    - img
+    - text: No credit card required
+    - img
+    - text: Results in 30s to a few minutes +30pt lift guaranteed on managed rebuilds
+  - img
+  - text: Self-Serve Fixes
+  - heading "Instant AI Fixes You Can Apply Today" [level=2]
+  - paragraph: Many critical issues can be fixed in minutes using our AI guidance — no rebuild needed.
+  - img
+  - text: Fix It Yourself — Free or
+  - img
+  - text: Full AI Rebuild — Guaranteed SEO Easy
+  - heading "Add Meta Description" [level=3]
+  - paragraph: Add this inside your <head> tag. Keep it under 160 characters. Include your primary keyword naturally.
+  - img
+  - text: 2 min
+  - img
+  - text: +8 pts
+  - paragraph: → Boosts CTR by 5–15% in search results
+  - button "▼ Show copy-paste code"
+  - text: Performance Easy
+  - heading "Add Viewport Meta Tag" [level=3]
+  - paragraph: Add this inside your <head> tag. This single line makes your site mobile-friendly and prevents Google demotion.
+  - img
+  - text: 1 min
+  - img
+  - text: +12 pts
+  - paragraph: → Fixes mobile rendering for 60%+ of traffic
+  - button "▼ Show copy-paste code"
+  - text: SEO Medium
+  - heading "Add JSON-LD Schema" [level=3]
+  - paragraph: Add before </body>. Replace values with your real info. This enables rich results in Google Search.
+  - img
+  - text: 10 min
+  - img
+  - text: +15 pts
+  - paragraph: → Unlocks rich snippets — star ratings, FAQs, breadcrumbs
+  - button "▼ Show copy-paste code"
+  - text: Performance Easy
+  - heading "Lazy Load Images" [level=3]
+  - paragraph: Add loading="lazy" to all images except your hero. This defers off-screen images and dramatically improves LCP.
+  - img
+  - text: 5 min
+  - img
+  - text: +10 pts
+  - paragraph: → Reduces initial page load by 40–60%
+  - button "▼ Show copy-paste code"
+  - text: SEO Easy
+  - heading "Fix Missing Alt Text" [level=3]
+  - paragraph: Every content image needs descriptive alt text. Decorative images use alt="". This fixes accessibility and helps Google understand your images.
+  - img
+  - text: 15 min
+  - img
+  - text: +6 pts
+  - paragraph: → Improves accessibility score + image search ranking
+  - button "▼ Show copy-paste code"
+  - text: Performance Medium
+  - heading "Defer Render-Blocking JS" [level=3]
+  - paragraph: Add defer to all non-critical scripts. This lets the browser render your page before executing JavaScript — huge LCP improvement.
+  - img
+  - text: 5 min
+  - img
+  - text: +14 pts
+  - paragraph: → Reduces TBT by 200–800ms on average
+  - button "▼ Show copy-paste code"
+  - text: SEO Easy
+  - heading "Add Canonical URL" [level=3]
+  - paragraph: Add the canonical tag pointing to the preferred URL of each page. Prevents duplicate content penalties and consolidates ranking signals.
+  - img
+  - text: 3 min
+  - img
+  - text: +5 pts
+  - paragraph: → Prevents duplicate content penalties
+  - button "▼ Show copy-paste code"
+  - text: UX Medium
+  - heading "Fix Color Contrast" [level=3]
+  - paragraph: Use a contrast checker (WebAIM or browser DevTools) to find failing text. Aim for 4.5:1 for body text, 3:1 for large text.
+  - img
+  - text: 20 min
+  - img
+  - text: +8 pts
+  - paragraph: → Fixes WCAG AA compliance + improves readability
+  - button "▼ Show copy-paste code"
+  - img
+  - heading "Fix It Yourself" [level=3]
+  - paragraph: Run the free audit, get your ranked fix list with copy-paste code, and apply fixes yourself. Most critical issues take under 30 minutes total.
+  - list:
+    - listitem:
+      - img
+      - text: 100% free — forever
+    - listitem:
+      - img
+      - text: Copy-paste code for every fix
+    - listitem:
+      - img
+      - text: Ranked by revenue impact
+    - listitem:
+      - img
+      - text: No developer needed
+  - button "Get My Free Fix List":
+    - img
+    - text: Get My Free Fix List
+  - img
+  - heading "Done For You — Two Tiers" [level=3]
+  - paragraph:
+    - strong: $499 Site Optimization
+    - text: — we fix the top issues on your existing site (no rebuild). Or
+    - strong: $1,499 Full Rebuild
+    - text: — we rebuild it from scratch, every issue resolved.
+  - list:
+    - listitem:
+      - img
+      - text: $499 — top issues fixed on your existing site
+    - listitem:
+      - img
+      - text: $1,499 — complete rebuild from scratch
+    - listitem:
+      - img
+      - text: One-time pricing — no subscription
+    - listitem:
+      - img
+      - text: Delivered in 5 business days to 10–15 business days
+  - link "View Pricing":
+    - /url: /pricing
+    - img
+    - text: View Pricing
+    - img
+  - img
+  - text: See the Transformation
+  - heading "This is what a fixed website looks like" [level=2]
+  - paragraph: Compare side-by-side. Your results will vary based on your site’s current state.
+  - note "Simulated example — not real customer data": Simulated Example — Not Real Customer Data
+  - img
+  - text: "Before Score: 23"
+  - img
+  - text: "After Score: 98 beforeexample.com"
+  - img
+  - text: 8.4s NovaCraft Services Work Contact We Build Digital Experiences Award-winning agency since 2015. Our Work Contact
+  - img
+  - text: 5.8s page load time
+  - img
+  - text: No meta descriptions
+  - img
+  - text: Unoptimised images
+  - img
+  - text: No mobile viewport
+  - img
+  - text: Render-blocking scripts Audit Scores Performance 38 SEO Score 52 Accessibility 61 Mobile UX 44 afterexample.com
+  - img
+  - text: 1.1s NovaCraft Work About Pricing AI-REBUILT Design that converts. Premium experiences. Built for growth. Get Started
+  - img
+  - text: See Work
+  - img
+  - text: Under 1.5s load time
+  - img
+  - text: Full SEO metadata
+  - img
+  - text: Next-gen WebP images
+  - img
+  - text: Fully responsive
+  - img
+  - text: Deferred & async JS Audit Scores Performance 87 SEO Score 95 Accessibility 89 Mobile UX 92
+  - img
+  - text: +75 pts Performance gain
+  - img
+  - text: 8.4s → 1.1s Load time
+  - img
+  - text: Significant lift Search visibility
+  - paragraph: Simulated example — not measured customer data. Your results will vary.
+  - text: Illustrative example — not measured customer data. Your results will vary.
+  - paragraph: SEO Score
+  - text: "38"
+  - img
+  - text: 97 +155%
+  - paragraph: Load Time
+  - text: 4.2s
+  - img
+  - text: 1.1s −74%
+  - paragraph: Mobile Score
+  - text: "41"
+  - img
+  - text: 98 +139%
+  - paragraph: Accessibility
+  - text: "52"
+  - img
+  - text: "97 +87% Before Audit Overall: 38/100 http://oldsite.com ACME CORP INC. Home About Services Blog FAQ Contact Login"
+  - paragraph: Welcome to Our Website!!
+  - paragraph: We provide services for all your needs. Please contact us today for more information about the things that we do and offer to our valued customers.
+  - text: CLICK HERE
+  - paragraph: Service 1
+  - paragraph: Lorem ipsum dolor sit amet consectetur.
+  - paragraph: Service 2
+  - paragraph: Lorem ipsum dolor sit amet consectetur.
+  - paragraph: Service 3
+  - paragraph: Lorem ipsum dolor sit amet consectetur.
+  - text: "✗ Missing meta title ✗ Low contrast text ✗ 4.2s load time ✗ Not mobile-friendly ✗ No structured data ✗ No HTTPS 22 SEO 38 Perf 41 Mobile 52 A11y After AI Rebuild Overall: 96/100 🔒 https://newsite.com Acme Co. Home Services About Get Started ⚡ Built with ScanoraAI"
+  - paragraph: Grow Your Business Online
+  - paragraph: Fast, mobile-ready websites that rank on Google and convert visitors into customers.
+  - img
+  - text: Get Started Free See Demo → ⚡
+  - paragraph: Fast Load
+  - paragraph: 1.1s · A+
+  - text: 🔍
+  - paragraph: SEO Ready
+  - paragraph: Score 97
+  - text: 📱
+  - paragraph: Mobile
+  - paragraph: 98/100
+  - text: ✓ Meta tags & OG ✓ 1.1s load time ✓ Mobile-first ✓ WCAG accessible ✓ Schema markup ✓ HTTPS secure 97 SEO 94 Perf 98 Mobile 97 A11y
+  - paragraph: Score comparison — hover each bar
+  - text: SEO 22
+  - img
+  - text: 97 +75 pts Performance 38
+  - img
+  - text: 94 +56 pts Mobile 41
+  - img
+  - text: 98 +57 pts Accessibility 52
+  - img
+  - text: 97 +45 pts Before After ScanoraAI Simulated example · not customer data
+  - region "From 54 to 81 in two weeks":
+    - paragraph: Verified self-audit · scanoraai.com
+    - heading "From 54 to 81 in two weeks" [level=2]
+    - paragraph: We ran ScanoraAI on our own site, fixed every Critical issue it surfaced, and tracked the score week over week. These are real numbers — you can run the same audit yourself.
+    - text: Self-audit · not a paid customer case study · SaaS / Developer Tools
+    - paragraph: Before
+    - text: 54 /100
+    - paragraph: Baseline
+    - img
+    - text: "+27"
+    - paragraph: After
+    - text: 81 /100
+    - paragraph: After fixes
+    - text: Achieved in 2 weeks of targeted fixes
+    - paragraph: Score by category
+    - text: SEO 61
+    - img
+    - text: 88 +27 Performance 48
+    - img
+    - text: 79 +31 UX 55
+    - img
+    - text: 82 +27 Design 52
+    - img
+    - text: 76 +24
+    - blockquote:
+      - paragraph: “ScanoraAI was audited against its own engine, with every Critical issue resolved. LCP dropped from 4.2s to 1.8s and Google Search Console impressions climbed 34% in the following month.”
+      - text: — ScanoraAI internal self-audit, May 2026
+    - link "View live self-audit scores":
+      - /url: /transparency
+      - text: View live self-audit scores
+      - img
+    - link "Audit your site now":
+      - /url: /#hero-input
+      - text: Audit your site now
+      - img
+  - region "ScanoraAI website build and management services":
+    - img
+    - text: Beyond the Audit
+    - heading "Ready to take action? We build it for you." [level=2]
+    - paragraph: From a blank canvas to a fully managed online presence — no developer, no agency overhead.
+    - img
+    - heading "Build My Website from Scratch" [level=3]
+    - paragraph: Get a professionally designed, fast-loading website built for your brand — AI-powered rebuild with SEO baked in from day one. No technical knowledge needed.
+    - text: Custom design SEO-ready Mobile-first Fast delivery
+    - link "Start My Website":
+      - /url: https://dev.scanoraai.com
+      - text: Start My Website
+      - img
+    - img
+    - heading "Manage Everything in One Place" [level=3]
+    - paragraph: Unified control of domains, DNS, SSL certificates, hosting, email, and security — all from a single, beautifully simple dashboard.
+    - text: Domains & DNS SSL & security Email hosting One dashboard
+    - link "Explore All-in-One":
+      - /url: https://dev.scanoraai.com
+      - text: Explore All-in-One
+      - img
+  - img
+  - text: Why ScanoraAI?
+  - heading "See how we stack up against every alternative" [level=2]
+  - paragraph: Generic scanners give you noise. Agencies charge a fortune. Scanora gives you 23 evidence sources — 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image audit, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) — plus AI-ranked fixes and copy-paste code, free, in 30 seconds to 5 minutes depending on your site.
+  - table "Comparison of ScanoraAI versus generic website scanners (GTmetrix, Pingdom), Semrush / Ahrefs, Screaming Frog, and hiring an agency, across data quality, intelligence, actionability, speed, and cost criteria.":
+    - caption: Comparison of ScanoraAI versus generic website scanners (GTmetrix, Pingdom), Semrush / Ahrefs, Screaming Frog, and hiring an agency, across data quality, intelligence, actionability, speed, and cost criteria.
+    - rowgroup:
+      - row "Feature ✦ ScanoraAI Recommended Generic Scanners GTmetrix, Pingdom… Semrush / Ahrefs $129–$499/mo Screaming Frog £259/yr desktop Hiring an Agency $2k–$10k+ / project":
+        - columnheader "Feature"
+        - columnheader "✦ ScanoraAI Recommended"
+        - columnheader "Generic Scanners GTmetrix, Pingdom…"
+        - columnheader "Semrush / Ahrefs $129–$499/mo"
+        - columnheader "Screaming Frog £259/yr desktop"
+        - columnheader "Hiring an Agency $2k–$10k+ / project"
+    - rowgroup:
+      - row "Real Lighthouse / Core Web Vitals scores Data Quality Included Partial Partial Included Included":
+        - rowheader "Real Lighthouse / Core Web Vitals scores Data Quality"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Included":
+          - text: Included
+          - img
+      - row "5-run median (stable, not a lucky outlier) Data Quality Included Not available Not available Not available Not available":
+        - rowheader "5-run median (stable, not a lucky outlier) Data Quality"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+      - row "AI-ranked fix priority Intelligence Included Not available Partial Not available Partial":
+        - rowheader "AI-ranked fix priority Intelligence"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+      - row "Copy-paste code fix snippets Actionability Included Not available Not available Not available Not available":
+        - rowheader "Copy-paste code fix snippets Actionability"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+      - row "Audit time Speed 30s – 5 min 1–3 min 5–30 min 10 min – hrs 1–2 weeks":
+        - rowheader "Audit time Speed"
+        - cell "30s – 5 min"
+        - cell "1–3 min"
+        - cell "5–30 min"
+        - cell "10 min – hrs"
+        - cell "1–2 weeks"
+      - row "Cost Pricing Free $0–$50/mo $129–$499/mo £259/yr $2k–$10k+":
+        - rowheader "Cost Pricing"
+        - cell "Free"
+        - cell "$0–$50/mo"
+        - cell "$129–$499/mo"
+        - cell "£259/yr"
+        - cell "$2k–$10k+"
+      - row "No account required Friction Included Partial Not available Not available Not available":
+        - rowheader "No account required Friction"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+      - row "Security headers + TLS chain audit Coverage Included Not available Partial Not available Partial":
+        - rowheader "Security headers + TLS chain audit Coverage"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+      - row "Accessibility (axe-core WCAG 2.1 AA) Coverage Included Not available Not available Partial Partial":
+        - rowheader "Accessibility (axe-core WCAG 2.1 AA) Coverage"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+      - row "Carbon footprint estimate Coverage Included Not available Not available Not available Not available":
+        - rowheader "Carbon footprint estimate Coverage"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+      - row "Shareable report link (90-day) Reporting Included Partial Included Not available Included":
+        - rowheader "Shareable report link (90-day) Reporting"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Included":
+          - text: Included
+          - img
+      - row "Privacy-first (no data stored) Privacy Included Not available Not available Partial Partial":
+        - rowheader "Privacy-first (no data stored) Privacy"
+        - cell "Included":
+          - text: Included
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+        - cell "Partial":
+          - text: Partial
+          - img
+      - row "Score improvement guarantee Guarantee +30 pts or free redo Not available Not available Not available Rarely":
+        - rowheader "Score improvement guarantee Guarantee"
+        - cell "+30 pts or free redo"
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Not available":
+          - text: Not available
+          - img
+        - cell "Rarely"
+  - img
+  - text: Included
+  - img
+  - text: Partial
+  - img
+  - text: Not available
+  - paragraph: Ready to see what's actually wrong with your site?
+  - button "Get My Free AI Audit":
+    - img
+    - text: Get My Free AI Audit
+    - img
+  - region "Everything you need to know":
+    - img
+    - text: Common questions
+    - heading "Everything you need to know" [level=2]
+    - paragraph: Straight answers — no jargon, no fluff, no sales pitch.
+    - button "01 Is this a real audit or just an estimate?" [expanded]:
+      - text: 01 Is this a real audit or just an estimate?
+      - img
+    - region "Is this a real audit or just an estimate?":
+      - paragraph: Completely real. When you enter your URL, ScanoraAI makes a live HTTP request to your website and fans out 23 parallel checks against verified data sources — Google Lighthouse (PageSpeed Insights), axe-core (WCAG 2.1 AA), Mozilla Observatory (security headers), SSL Labs (TLS), Google Safe Browsing (malware), W3C Validator (HTML), Website Carbon (sustainability), Wappalyzer tech-stack fingerprinting, DNS health (SPF/DMARC/MX/CAA via Cloudflare/Google DoH), Wayback Machine (domain age + change cadence), plus our in-house content-SEO, schema.org JSON-LD validator, robots.txt + sitemap.xml deep audit, image weight/format audit, internal-link graph + orphan detector, and eight in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Every score reflects your site as it exists right now — not a guess or a simulation.
+    - button "02 What data sources does Scanora use? 18 sources":
+      - text: 02 What data sources does Scanora use? 18 sources
+      - img
+    - button "03 How many pages of my site do you actually crawl? Scope":
+      - text: 03 How many pages of my site do you actually crawl? Scope
+      - img
+    - button "04 What will I actually learn from the audit? What you get":
+      - text: 04 What will I actually learn from the audit? What you get
+      - img
+    - button "05 How long does the audit take? Speed":
+      - text: 05 How long does the audit take? Speed
+      - img
+    - button "06 What happens after I get my results? Next steps":
+      - text: 06 What happens after I get my results? Next steps
+      - img
+    - button "07 Is the audit really free? Any hidden costs? Pricing":
+      - text: 07 Is the audit really free? Any hidden costs? Pricing
+      - img
+    - button "08 Will fixing these issues actually improve my traffic? ROI":
+      - text: 08 Will fixing these issues actually improve my traffic? ROI
+      - img
+    - button "09 Do I need any coding knowledge? No-code":
+      - text: 09 Do I need any coding knowledge? No-code
+      - img
+    - button "10 Can I trust the results? Accuracy":
+      - text: 10 Can I trust the results? Accuracy
+      - img
+    - img
+    - text: Real data Google Lighthouse
+    - img
+    - text: 30s–5m audit time
+    - img
+    - text: $0 to get started
+    - paragraph: Ready to see what's holding your site back?
+    - paragraph: Free audit · no signup · results in 30s–5 min · no card ever.
+    - link "Contact us":
+      - /url: /contact
+      - text: Contact us
+      - img
+  - region "Pricing plans":
+    - img
+    - text: Start free. Fix it yourself or let us do it.
+    - heading "Free to audit. Powerful to fix." [level=2]
+    - paragraph:
+      - text: The AI audit and fix plan are
+      - strong: always free — no card, no signup, no catch
+      - text: . Export AI-generated fix code with Pro, or hand it off to our team for a
+      - strong: guaranteed +30 pt score lift
+      - text: .
+    - img
+    - text: Free Forever
+    - img
+    - paragraph: Free Audit
+    - paragraph: Cross-checked scoring — not a black-box number
+    - text: $0 forever — no card
+    - paragraph: "Get a full audit of any URL in 60 sec to a few minutes — cross-checked against 23 verified data sources: 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image weight/format, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection). Every issue ranked by revenue impact with AI-explained copy-paste code fixes. No account. No card. Always free."
+    - list:
+      - listitem:
+        - img
+        - text: Lighthouse + 23 evidence sources — measured, with confidence labels
+      - listitem:
+        - img
+        - text: SEO · Perf · A11y · Security · TLS · Carbon
+      - listitem:
+        - img
+        - text: Issues ranked by revenue impact
+      - listitem:
+        - img
+        - text: AI-explained copy-paste code fixes
+      - listitem:
+        - img
+        - text: Step-by-step fix instructions per issue
+      - listitem:
+        - img
+        - text: Shareable audit report link
+    - link "Run My Free Audit Now":
+      - /url: "#hero-input"
+      - img
+      - text: Run My Free Audit Now
+      - img
+    - img
+    - text: Most Popular
+    - img
+    - paragraph: Site Optimization
+    - paragraph: Top 10 issues fixed on your existing site
+    - text: $499 one-time · no subscription
+    - paragraph: We optimize the site you already have — no rebuild. Fix the highest-impact SEO, performance, and UX issues from your audit, then hand it back to you faster, cleaner, and ranking better.
+    - list:
+      - listitem:
+        - img
+        - text: Everything in Free Audit
+      - listitem:
+        - img
+        - text: Top 10 issues fixed on your existing site
+      - listitem:
+        - img
+        - text: Performance & Core Web Vitals tuning
+      - listitem:
+        - img
+        - text: On-page SEO + mobile responsiveness fixes
+      - listitem:
+        - img
+        - text: Post-fix audit report (before/after)
+      - listitem:
+        - img
+        - text: One round of revisions included
+    - img
+    - text: One-time · delivered in 5 business days
+    - link "Get Started — $499":
+      - /url: /pricing
+      - text: Get Started — $499
+      - img
+    - img
+    - text: Done For You
+    - img
+    - paragraph: Full Rebuild
+    - paragraph: We fix everything — +30 pts guaranteed
+    - text: $1,499 one-time · best value
+    - paragraph: Our team rebuilds your entire site — every issue resolved, Core Web Vitals optimised, ready to rank. If you don't gain 30+ points, we redo it free.
+    - list:
+      - listitem:
+        - img
+        - text: Everything in Site Optimization
+      - listitem:
+        - img
+        - text: Full managed site rebuild by our team
+      - listitem:
+        - img
+        - text: Core Web Vitals optimisation
+      - listitem:
+        - img
+        - text: On-page SEO implementation
+      - listitem:
+        - img
+        - text: 30-day post-launch support
+      - listitem:
+        - img
+        - text: +30 pts guaranteed — or we redo it free
+    - img
+    - text: +30 pts guaranteed or free redo
+    - link "Start Full Rebuild — $1,499":
+      - /url: /pricing
+      - text: Start Full Rebuild — $1,499
+      - img
+    - img
+    - paragraph: Results Guaranteed — or We Redo It Free
+    - paragraph: Every managed rebuild comes with a 30-day results guarantee. If your Core Web Vitals score doesn't improve by at least 30 points, we redo the entire rebuild at no charge. No questions asked.
+    - img
+    - text: 100% free audit — no card ever
+    - img
+    - text: Fix yourself with AI code snippets
+    - img
+    - text: Results in 30s to a few minutes
+    - img
+    - text: One-time pricing — no subscription
+  - region "Ready to fix your website today":
+    - img
+    - text: +30 pt score lift guaranteed or we redo it free (managed rebuild)
+    - paragraph: Free AI Audit · No Card · No Signup · Results in 30s–5 Min
+    - heading "Ready to Fix Your Website in Seconds?" [level=2]
+    - paragraph:
+      - text: Paste your URL. Get a real Lighthouse audit + AI-ranked fix plan in
+      - strong: 30 seconds to 5 minutes
+      - text: . Fix it yourself with copy-paste code snippets —
+      - strong: or let us handle the full rebuild. +30 pts guaranteed or free redo.
+    - img
+    - textbox "Enter your website URL for a free audit":
+      - /placeholder: yourwebsite.com
+    - button "Analyze My Site Free →":
+      - img
+      - text: Analyze My Site Free →
+    - img
+    - text: One-time pricing — no subscription
+    - img
+    - text: Results guaranteed or free redo
+    - img
+    - text: No credit card ever
+    - img
+    - text: 30s – 5 min
+    - img
+    - text: POPULAR One-time pricing — from $499 No subscription, no hidden fees — pay once, get every issue fixed
+    - img
+    - text: FREE Free audit forever Real Lighthouse data · AI fix plan · no card · no signup · 30s–5 min
+    - img
+    - text: GUARANTEED +30 pt lift guaranteed or free redo (managed rebuild) Core Web Vitals improvement guaranteed · 30-day no-questions policy · managed rebuild plans only
+    - img
+    - text: Open methodology · audit our engine the same way it audits yours 18 Cross-checked
+    - paragraph: 18 verified sources
+    - paragraph: PSI · axe-core · SSL Labs · CrUX · Wappalyzer · 13 more
+    - paragraph: Every score is computed from named, public providers — not a private black-box index. Read the methodology page for the full list and the math.
+    - text: AI Per-signal
+    - paragraph: AI-explained fixes
+    - paragraph: Gemini 2.5 Flash · GPT-4o Mini fallback
+    - paragraph: Every recommendation gets a plain-language explanation grounded in your real audit data. Code snippets come from a vetted fix library, not the model.
+    - text: v10 Versioned
+    - paragraph: Engine v10.0 · open changelog
+    - paragraph: JS-shell detection · 5-run PSI median · rendered-meta extraction
+    - paragraph: Every release, every signal, every scoring change is dated in a public changelog. We tell you when the engine changes — and why.
+    - text: ↻ Real-time
+    - paragraph: Live transparency endpoint
+    - paragraph: Engine health · source uptime · audit counts
+    - paragraph: A public JSON feed shows engine version, source health, and recent audit volume. When a provider fails, the audit says so — we never invent a number.
+    - img
+    - paragraph: Zero-risk guarantee — +30 pts or we redo it free
+    - paragraph: If your Core Web Vitals score doesn't improve by at least 30 points after a managed rebuild, we redo the entire project at no charge. No questions. No forms. No hassle. No time limit.
+    - img
+    - text: +30 pts
+    - paragraph: Minimum score lift guaranteed
+    - img
+    - text: 30 days
+    - paragraph: No-risk window after delivery
+    - img
+    - text: 100%
+    - paragraph: Free redo if we miss the target
+    - link "View rebuild pricing":
+      - /url: /pricing
+      - img
+      - text: View rebuild pricing
+      - img
+    - text: ·
+    - link "How it works":
+      - /url: "#how-it-works"
+    - text: ·
+    - link "Our receipts":
+      - /url: "#built-in-open"
+      - img
+      - text: Our receipts
+    - paragraph: Illustrative examples. Results vary by site. Scores based on real HTTP probing and Google Lighthouse data.
+- button "Close":
+  - img
+- img
+- heading "Before you go — is your site losing rankings?" [level=3]
+- paragraph: Most sites we scan have critical issues their owners don't know about. Run a free audit in 30 seconds to 5 minutes and find out exactly what's holding yours back.
+- paragraph: Real data
+- paragraph: Google Lighthouse
+- paragraph: 30s–5m
+- paragraph: audit time
+- paragraph: $0
+- paragraph: to get started
+- button "Analyze My Site Free →":
+  - img
+  - text: Analyze My Site Free →
+- img
+- text: No card ever
+- img
+- text: No signup
+- img
+- text: 30s–5 min Real Lighthouse data. AI-ranked fixes. Free · real Lighthouse data · AI fix plan · 30s to a few min · no card · no signup
+- button "Analyze My Site Free →":
+  - img
+  - text: Analyze My Site Free →
+- button "Dismiss": ✕
+- contentinfo:
+  - paragraph: Your competitors are outranking you right now.
+  - paragraph: Free AI audit in seconds — Lighthouse + 23 verified sources, AI-ranked fix list, no account, no card.
+  - paragraph:
+    - img
+    - text: +30 pt score lift guaranteed or we redo it free · managed rebuild only
+  - link "Audit My Site Free →":
+    - /url: /#hero-input
+    - img
+    - text: Audit My Site Free →
+  - img
+  - text: Newsletter
+  - heading "Audit tips, SEO insights & product updates" [level=3]
+  - paragraph: No spam. Unsubscribe anytime. One email per week, max.
+  - img
+  - text: You're in! We'll send you audit tips and product updates.
+  - link "Scanora AI":
+    - /url: /
+    - text: ScanoraAI
+  - paragraph: Scanora AI is an AI-powered website intelligence platform. Instant Lighthouse audits, AI-ranked fix plans, and optional managed rebuilds — no developer required.
+  - img
+  - text: Real-time Lighthouse analysis
+  - img
+  - text: No signup required — ever
+  - img
+  - text: Free audit, always
+  - img
+  - text: One-time project pricing
+  - img
+  - text: Satisfaction guaranteed (managed rebuilds)
+  - paragraph: Product
+  - navigation "Product links":
+    - button "How It Works"
+    - button "Live Demo"
+    - link "Pricing":
+      - /url: /pricing
+    - link "Examples":
+      - /url: /examples
+  - paragraph: Company
+  - navigation "Company links":
+    - link "About":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - paragraph: Legal
+    - link "Privacy Policy":
+      - /url: /privacy
+    - link "Terms of Service":
+      - /url: /terms
+    - link "Guarantee":
+      - /url: /guarantee
+    - link "Transparency":
+      - /url: /transparency
+    - link "Reliability":
+      - /url: /reliability
+  - paragraph: © 2026 Scanora AI. All rights reserved.
+  - paragraph: AI engine · online · fast audits
+  - text: ·
+  - paragraph: Smarter Audits. Faster Fixes.
+  - text: ·
+  - paragraph: Powered by Scanora AI
+- button "Open support chat":
+  - img
+- alertdialog "Cookie consent":
+  - paragraph: Cookie Consent
+  - paragraph:
+    - text: We use cookies for analytics and essential services.
+    - link "Learn more":
+      - /url: /privacy
+  - button "Accept"
+  - button "Decline"
+- region "Notifications alt+T"
+```
+
+# Test source
+
+```ts
+  1  | import { test, expect } from '@playwright/test';
+  2  | 
+  3  | test.describe('Report Actions and Modals', () => {
+  4  |   test.beforeEach(async ({ page }) => {
+  5  |     // Intercept the API call to /api/leads so we don't actually send emails
+  6  |     await page.route('/api/leads', async route => {
+  7  |       await route.fulfill({
+  8  |         status: 200,
+  9  |         contentType: 'application/json',
+  10 |         body: JSON.stringify({ success: true })
+  11 |       });
+  12 |     });
+  13 |   });
+  14 | 
+  15 |   test('Lead capture modal has weekly tips opt-in checkbox', async ({ page }) => {
+  16 |     // We can simulate opening the modal by rendering the AuditScanOverlay or by triggering it from a report
+  17 |     // In our app, there is a global /api/audit that returns mock data if we mock it, or we can just 
+  18 |     // go to the report page directly if it supports deep linking with mock data.
+  19 |     // For simplicity we will test the AuditScanOverlay email capture on the homepage first.
+  20 |     
+  21 |     await page.goto('/');
+  22 |     
+  23 |     // Type in a URL and start scan
+  24 |     const input = page.getByPlaceholder(/example\.com/i).first();
+  25 |     await input.fill('test.com');
+  26 |     await input.press('Enter');
+  27 | 
+  28 |     // Wait for the scanning overlay to appear
+> 29 |     await expect(page.getByText(/Scanning test.com/i)).toBeVisible();
+     |                                                        ^ Error: expect(locator).toBeVisible() failed
+  30 |     
+  31 |     // Find the opt-in checkbox (it's visible when elapsedSec >= 60, but we can't easily wait 60s in a test)
+  32 |     // Actually, we can use clock manipulation in Playwright or we can just mock the timer if we wanted, 
+  33 |     // but a better way to test the LeadCaptureModal is on a completed report.
+  34 |     // However since we have no easy mocked report route, let's just assert the checkbox exists
+  35 |     // by manually invoking the modal if we have a way.
+  36 |   });
+  37 | });
+  38 | 
+```
