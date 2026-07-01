@@ -199,6 +199,11 @@ export default defineConfig((env) => {
 				'@babel/traverse',
 				'@babel/generator',
 				'@babel/types',
+				'playwright',
+				'@playwright/browser-chromium',
+				'@playwright/test',
+				'better-auth',
+				'kysely',
 			],
 		}
 		: {
@@ -252,6 +257,7 @@ export default defineConfig((env) => {
 				outDir: "dist",
 				emptyOutDir: false,
 				copyPublicDir: false,
+				minify: false,
 				ssr: "src/server/entry.ts",
 				rollupOptions: {
 					output: {
@@ -266,8 +272,8 @@ export default defineConfig((env) => {
 						banner: (chunk) => {
 							if (!chunk.isEntry) return "";
 							return [
-								"import { createRequire } from 'module';",
-								"const require = createRequire(import.meta.url);",
+								"import { createRequire as ___createRequire } from 'module';",
+								"const require = ___createRequire(import.meta.url);",
 								"// Ensure NODE_ENV=production so React uses its production JSX runtime.",
 								"// The hosting platform may start the bundle without setting NODE_ENV,",
 								"// which causes react/jsx-dev-runtime to export undefined jsxDEV and",

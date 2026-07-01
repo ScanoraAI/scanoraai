@@ -17,7 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { getSecret } from '@/lib/secrets';
-import { runSinglePageAudit } from '../audit/runner.js';
+import { runSinglePageAudit } from '../../audit/runner.js';
 import { engineConfig } from '@/lib/engine-config';
 
 const SELF_AUDIT_PATH = '/shared-storage/public/assets/self-audit.json';
