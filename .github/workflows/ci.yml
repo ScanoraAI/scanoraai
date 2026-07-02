@@ -60,6 +60,13 @@ jobs:
       - name: Unit tests (vitest)
         run: npm run test -- --run
 
+      - name: Pre-build guard (operator corruption check)
+        run: |
+          if grep -rn "_[0-9][0-9]_" src/ | grep -v "Mac OS X"; then
+            echo "❌ Operator corruption (_NN_) detected in source — aborting build."
+            exit 1
+          fi
+
       - name: Build client + SSR server
         run: |
           npm run build:client
