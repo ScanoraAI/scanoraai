@@ -13,7 +13,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 // Auth client - baseURL must be the full origin for BetterAuth's URL construction.
 // window.location.origin works in all environments (local dev, iframe preview, published).
 const _authClient = createAuthClient({
-  baseURL: typeof window !== 'undefined' ? window.location.origin : '',
+  baseURL: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
 });
 
 export const authClient = _authClient;

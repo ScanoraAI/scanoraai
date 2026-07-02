@@ -167780,7 +167780,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-DDbC8vMZ.js").then((n) => n.a4).then(
+  import("./bin/entry-server-DJ87s9n7.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
