@@ -17,7 +17,6 @@ import { siteClaims } from '@/lib/site-claims';
 // ─── Sub-components extracted to reduce parse budget ─────────────────────────
 import {
   AuditPreviewPanel,
-  ScanProgressDemo,
 } from '@/components/home/HeroComponents';
 import { TrustStatsBar } from '@/components/home/TrustStatsBar';
 
@@ -25,25 +24,15 @@ import { TrustStatsBar } from '@/components/home/TrustStatsBar';
 const HeroVariantB       = lazy(() => import('@/components/HeroVariantB'));
 const HeroVariantC       = lazy(() => import('@/components/HeroVariantC'));
 const DemoModal          = lazy(() => import('@/components/DemoModal'));
-const ExitIntentModal    = lazy(() => import('@/components/ExitIntentModal'));
-const LiveEngineStatusWidget = lazy(() => import('@/components/home/LiveEngineStatusWidget'));
 
 // ── Static imports for content sections (SEO critical, must be SSR'd) ──
 import TrustLogosStrip from '@/components/TrustLogosStrip';
-import AiFeaturesSection from '@/components/AiFeaturesSection';
-import DemoSection from '@/components/DemoSection';
 import FaqSection from '@/components/FaqSection';
-import ConversionSection from '@/components/ConversionSection';
-import PricingTeaserSection from '@/components/PricingTeaserSection';
-import ComparisonTable from '@/components/ComparisonTable';
 import HowItWorksSection from '@/components/home/HowItWorksSection';
-import SampleReportTeaser from '@/components/home/SampleReportTeaser';
 import PricingSnapshotSection from '@/components/home/PricingSnapshotSection';
 import RecentAuditsWidget from '@/components/home/RecentAuditsWidget';
 import InstantFixesSection from '@/components/home/InstantFixesSection';
 import BeforeAfterSection from '@/components/home/BeforeAfterSection';
-import LiveProofSection from '@/components/home/LiveProofSection';
-import CaseStudySection from '@/components/home/CaseStudySection';
 /** Scroll to an element, accounting for the sticky header height. */
 function scrollTo(id: string) {
   const el = document.getElementById(id);
@@ -1068,22 +1057,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Scan-in-progress demo — only shown when idle */}
-            {auditState === 'idle' && url.trim().length > 0 && (
-              <div className="max-w-xl mx-auto w-full px-1">
-                <ScanProgressDemo />
-              </div>
-            )}
-
-            {/* Live engine status — compact strip */}
-            {auditState === 'idle' && (
-              <div className="flex justify-center">
-                <Suspense fallback={null}>
-                  <LiveEngineStatusWidget compact />
-                </Suspense>
-              </div>
-            )}
-
             {/* Secondary CTA */}
             <div className="flex flex-col items-center gap-2">
               <div className="flex items-center gap-3 flex-wrap justify-center">
@@ -1619,32 +1592,6 @@ export default function HomePage() {
                 </motion.div>
               </motion.div>
 
-              {/* ── Scan-in-progress demo — desktop, shown when idle ── */}
-              {auditState === 'idle' && (
-                <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.6, ease: 'easeOut' as const }}
-                  className="mb-4"
-                >
-                  <ScanProgressDemo />
-                </motion.div>
-              )}
-
-              {/* ── Live engine status strip ── */}
-              {auditState === 'idle' && (
-                <motion.div
-                  initial={false}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5, delay: 0.65 }}
-                  className="mb-5"
-                >
-                  <Suspense fallback={null}>
-                    <LiveEngineStatusWidget compact />
-                  </Suspense>
-                </motion.div>
-              )}
-
               {/* ── Secondary CTA row ── */}
               <motion.div
                   initial={false}
@@ -1667,66 +1614,9 @@ export default function HomePage() {
                 </motion.button>
                 <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
                   <Shield size={11} style={{ color: '#10b981' }} />
-                  No account · No card · Managed rebuild available
+                  No account · No card · Instant results
                 </span>
               </motion.div>
-
-              {/* ── Live engine proof strip ── */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.62, ease: 'easeOut' as const }}
-                className="mb-5 flex items-center gap-3 flex-wrap"
-              >
-                <a
-                  href="/audit-results?url=https://scanoraai.com"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold"
-                  style={{
-                    background: 'rgba(16,185,129,0.07)',
-                    border: '1px solid rgba(16,185,129,0.28)',
-                    color: '#6ee7b7',
-                    textDecoration: 'none',
-                    transition: 'background 0.15s, border-color 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(16,185,129,0.13)';
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(16,185,129,0.5)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(16,185,129,0.07)';
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(16,185,129,0.28)';
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse flex-shrink-0" />
-                  See our own audit — scanoraai.com
-                  <ArrowRight size={11} />
-                </a>
-                <a
-                  href="/transparency"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold"
-                  style={{
-                    background: 'rgba(99,102,241,0.06)',
-                    border: '1px solid rgba(99,102,241,0.22)',
-                    color: '#a5b4fc',
-                    textDecoration: 'none',
-                    transition: 'background 0.15s, border-color 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(99,102,241,0.12)';
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(99,102,241,0.4)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(99,102,241,0.06)';
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(99,102,241,0.22)';
-                  }}
-                >
-                  <Zap size={11} style={{ color: '#818cf8' }} />
-                  Live engine status
-                  <ArrowRight size={11} />
-                </a>
-              </motion.div>
-
-
 
             </div>
 
@@ -1736,175 +1626,18 @@ export default function HomePage() {
             <motion.div
                 initial={false}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                 className="relative flex flex-col gap-3"
                 style={{ marginTop: '-4px' }}>
-                
-              {/* Ambient glow behind the panel */}
+
+              {/* Subtle static radial glow */}
               <div className="absolute inset-0 pointer-events-none -z-10"
                 style={{
-                  background: 'radial-gradient(ellipse at 30% 30%, rgba(99,102,241,0.12) 0%, transparent 55%), radial-gradient(ellipse at 70% 70%, rgba(167,99,241,0.08) 0%, transparent 55%)',
-                  filter: 'blur(50px)',
-                  transform: 'scale(1.4)'
+                  background: 'radial-gradient(ellipse at 50% 45%, rgba(0,242,254,0.08) 0%, rgba(168,85,247,0.06) 45%, transparent 72%)',
                 }} />
 
-              {/* ── Metric badges row — ABOVE the browser frame ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                  className="grid grid-cols-3 gap-2 pointer-events-none">
-                  
-                {/* SEO Score */}
-                <motion.div
-                    style={{ animation: 'badgeDrift 7s ease-in-out infinite' }}>
-                    
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
-                    style={{ background: 'rgba(4,6,18,0.96)', border: '1px solid rgba(16,185,129,0.35)', backdropFilter: 'blur(20px)', boxShadow: '0 0 20px rgba(16,185,129,0.1), 0 6px 24px rgba(0,0,0,0.6)' }}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)' }}>
-                      <TrendingUp size={13} style={{ color: '#10b981' }} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(16,185,129,0.6)' }}>SEO Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
-                      <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>31 → <span style={{ color: '#10b981' }}>98</span></div>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Load Time */}
-                <motion.div
-                    style={{ animation: 'badgeDrift 9s 1.5s ease-in-out infinite' }}>
-                    
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
-                    style={{ background: 'rgba(4,6,18,0.96)', border: '1px solid rgba(0,229,255,0.3)', backdropFilter: 'blur(20px)', boxShadow: '0 0 18px rgba(0,229,255,0.1), 0 6px 24px rgba(0,0,0,0.6)' }}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(0,229,255,0.1)', border: '1px solid rgba(0,229,255,0.22)' }}>
-                      <Zap size={13} style={{ color: '#00e5ff' }} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(0,229,255,0.6)' }}>Load Time <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
-                      <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>6.2s → <span style={{ color: '#00e5ff' }}>0.9s</span></div>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Accessibility */}
-                <motion.div
-                    style={{ animation: 'badgeDrift 11s 4s ease-in-out infinite' }}>
-                    
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
-                    style={{ background: 'rgba(4,6,18,0.96)', border: '1px solid rgba(251,191,36,0.28)', backdropFilter: 'blur(20px)', boxShadow: '0 0 16px rgba(251,191,36,0.08), 0 6px 24px rgba(0,0,0,0.6)' }}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.22)' }}>
-                      <Shield size={13} style={{ color: '#fbbf24' }} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(251,191,36,0.6)' }}>Accessibility <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
-                      <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>42 → <span style={{ color: '#fbbf24' }}>100</span></div>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-
-              {/* ── Panel label ── */}
-              <div className="flex items-center justify-between px-1">
-                <span className="flex items-center gap-2 text-xs font-black tracking-widest uppercase"
-                  style={{ color: 'rgba(0,229,255,0.6)', letterSpacing: '0.14em' }}>
-                  <motion.span
-                      className="w-2 h-2 rounded-full"
-                      style={{ background: '#00e5ff', boxShadow: '0 0 10px rgba(0,229,255,1)' }}
-                      animate={{ opacity: [1, 0.3, 1], scale: [1, 1.5, 1] }}
-                      transition={{ duration: 1.8, repeat: Infinity }} />
-                    
-                  Simulated example — paste your URL for real scores
-                </span>
-                <span className="flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded-full"
-                  style={{ color: 'rgba(251,191,36,0.7)', background: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.2)' }}>
-                  ⚠ Not your site
-                </span>
-              </div>
-
-              {/* ── Before/After morph — ENLARGED ── */}
+              {/* ── Before/After morph — clean focal preview ── */}
               <AuditPreviewPanel />
-
-              {/* ── Feature / Add-on highlights ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.85, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                  className="flex items-center justify-center gap-2 mt-4 flex-wrap z-10">
-                {[
-                  { icon: <Zap size={12} />, label: 'Headless CMS Integration' },
-                  { icon: <Shield size={12} />, label: 'Enterprise Security' },
-                  { icon: <Globe size={12} />, label: 'Global Edge CDN' },
-                  { icon: <TrendingUp size={12} />, label: 'Advanced Analytics' },
-                ].map((feature) => (
-                  <a
-                    key={feature.label}
-                    href="https://dev.scanoraai.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
-                    style={{
-                      background: 'rgba(99,102,241,0.05)',
-                      border: '1px solid rgba(99,102,241,0.15)',
-                      color: '#a5b4fc',
-                      textDecoration: 'none'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(99,102,241,0.1)';
-                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.3)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(99,102,241,0.05)';
-                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.15)';
-                    }}
-                  >
-                    {feature.icon}
-                    {feature.label}
-                  </a>
-                ))}
-              </motion.div>
-
-              {/* ── Metric badges row — BELOW the browser frame ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                  className="grid grid-cols-2 gap-2 pointer-events-none">
-                  
-                {/* Perf Score */}
-                <motion.div
-                    style={{ animation: 'badgeDrift 8s 3s ease-in-out infinite' }}>
-                    
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
-                    style={{ background: 'rgba(4,6,18,0.96)', border: '1px solid rgba(167,99,241,0.32)', backdropFilter: 'blur(20px)', boxShadow: '0 0 18px rgba(167,99,241,0.1), 0 6px 24px rgba(0,0,0,0.6)' }}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(167,99,241,0.1)', border: '1px solid rgba(167,99,241,0.25)' }}>
-                      <Rocket size={13} style={{ color: '#a763f1' }} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(167,99,241,0.6)' }}>Perf Score <span style={{ color: 'rgba(251,191,36,0.7)', fontWeight: 700 }}>· Simulated</span></div>
-                      <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>24 → <span style={{ color: '#c084fc' }}>97</span></div>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Traffic Lift */}
-                <motion.div
-                    style={{ animation: 'badgeDrift 10s 2s ease-in-out infinite' }}>
-                    
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
-                    style={{ background: 'rgba(4,6,18,0.96)', border: '1px solid rgba(52,211,153,0.3)', backdropFilter: 'blur(20px)', boxShadow: '0 0 16px rgba(52,211,153,0.1), 0 6px 24px rgba(0,0,0,0.6)' }}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.22)' }}>
-                      <CheckCircle size={13} style={{ color: '#34d399' }} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: 'rgba(52,211,153,0.6)' }}>Your Site</div>
-                      <div className="text-sm font-black tabular-nums" style={{ color: '#fff', letterSpacing: '-0.04em' }}>Real <span style={{ color: '#34d399' }}>Lighthouse</span> data</div>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-
-              {/* ── Below-panel CTA strip — moved to below-hero two-col row ── */}
             </motion.div>
 
           </div>{/* end grid */}
@@ -1913,87 +1646,13 @@ export default function HomePage() {
 
         </div>
 
-        {/* ── Full-width sources + TrustStatsBar — below hero grid ── */}
-        <div className="w-full pb-12 px-6 max-w-[1380px] mx-auto" style={{ position: 'relative', zIndex: 1 }}>
-          {/* ── Compact "Powered by" strip + TrustStatsBar — side by side ── */}
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.65, ease: 'easeOut' as const }}
-            className="mb-8"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.16em] mb-2.5" style={{ color: 'rgba(148,163,184,0.35)' }}>
-              18 verified signals — cross-checked every scan
-            </p>
-            
-            <div className="flex flex-col gap-4 w-full">
-              {/* BADGES ROW: full width, wraps naturally */}
-              <div className="flex items-center gap-2 flex-wrap w-full">
-              {[
-                { label: 'Google Lighthouse', color: '#4285F4', border: 'rgba(66,133,244,0.22)', bg: 'rgba(66,133,244,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 8h8L12 2z" fill="#F4B400"/><path d="M8 8H4l4 6h8l4-6H8z" fill="#4285F4"/><path d="M8 14l-2 8h12l-2-8H8z" fill="#0F9D58"/></svg> },
-                { label: 'PageSpeed + CrUX', color: '#34A853', border: 'rgba(52,168,83,0.22)', bg: 'rgba(52,168,83,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#4285F4" strokeWidth="1.5" fill="none"/><path d="M12 6v6l4 2" stroke="#34A853" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="2" fill="#EA4335"/></svg> },
-                { label: 'axe-core (WCAG 2.1 AA, static DOM)', color: '#ec4899', border: 'rgba(236,72,153,0.22)', bg: 'rgba(236,72,153,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2" fill="#ec4899"/><path d="M5 10h14M12 10v6m-3 4l3-4 3 4" stroke="#ec4899" strokeWidth="2" strokeLinecap="round" fill="none"/></svg> },
-                { label: 'Mozilla Observatory', color: '#f59e0b', border: 'rgba(245,158,11,0.22)', bg: 'rgba(245,158,11,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 4.5 3.4 8.7 8 10 4.6-1.3 8-5.5 8-10V6l-8-4z" stroke="#f59e0b" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                { label: 'SSL Labs', color: '#10b981', border: 'rgba(16,185,129,0.22)', bg: 'rgba(16,185,129,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke="#10b981" strokeWidth="1.6" fill="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#10b981" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Safe Browsing', color: '#6366F1', border: 'rgba(99,102,241,0.22)', bg: 'rgba(99,102,241,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#6366F1" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'W3C Validator', color: '#005A9C', border: 'rgba(0,90,156,0.22)', bg: 'rgba(0,90,156,0.06)',
-                  icon: <svg width="20" height="14" viewBox="0 0 56 32" fill="none"><text x="0" y="24" fontFamily="Georgia,serif" fontWeight="700" fontSize="26" fill="#005A9C">W3C</text></svg> },
-                { label: 'Website Carbon', color: '#22c55e', border: 'rgba(34,197,94,0.22)', bg: 'rgba(34,197,94,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3c-4 4-7 7-7 11a7 7 0 0 0 14 0c0-4-3-7-7-11z" stroke="#22c55e" strokeWidth="1.6" fill="none"/><path d="M12 9v8" stroke="#22c55e" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                { label: 'Wappalyzer (tech stack)', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'DNS Health (DoH)', color: '#60a5fa', border: 'rgba(96,165,250,0.22)', bg: 'rgba(96,165,250,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><rect x="3" y="14" width="18" height="5" rx="1" stroke="#60a5fa" strokeWidth="1.6" fill="none"/><circle cx="7" cy="7.5" r="0.8" fill="#60a5fa"/><circle cx="7" cy="16.5" r="0.8" fill="#60a5fa"/></svg> },
-                { label: 'Wayback Machine', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><path d="M12 6v6l4 2" stroke="#fb923c" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                { label: 'Schema.org Validator', color: '#c084fc', border: 'rgba(192,132,252,0.22)', bg: 'rgba(192,132,252,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4-8 4-8-4z" stroke="#c084fc" strokeWidth="1.6" fill="none"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4" stroke="#c084fc" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Robots + Sitemap', color: '#34d399', border: 'rgba(52,211,153,0.22)', bg: 'rgba(52,211,153,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6l9-3 9 3v3l-9 3-9-3V6z" stroke="#34d399" strokeWidth="1.6" fill="none"/><path d="M3 12l9 3 9-3M3 18l9 3 9-3" stroke="#34d399" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Image Audit', color: '#f472b6', border: 'rgba(244,114,182,0.22)', bg: 'rgba(244,114,182,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#f472b6" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1.6" fill="#f472b6"/><path d="M3 17l5-5 4 4 3-3 6 6" stroke="#f472b6" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Link Graph', color: '#a3e635', border: 'rgba(163,230,53,0.22)', bg: 'rgba(163,230,53,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="18" cy="6" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><circle cx="12" cy="18" r="2.4" stroke="#a3e635" strokeWidth="1.6" fill="none"/><path d="M8 7l3 9M16 7l-3 9M8 6h8" stroke="#a3e635" strokeWidth="1.4"/></svg> },
-                { label: 'Content-SEO', color: '#67e8f9', border: 'rgba(103,232,249,0.22)', bg: 'rgba(103,232,249,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="#67e8f9" strokeWidth="1.6" fill="none"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#67e8f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                { label: 'JS-Shell Detection', color: '#94a3b8', border: 'rgba(148,163,184,0.22)', bg: 'rgba(148,163,184,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                { label: 'Rendered Meta', color: '#a78bfa', border: 'rgba(167,139,250,0.22)', bg: 'rgba(167,139,250,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#a78bfa" strokeWidth="1.6" fill="none"/><path d="M14 2v6h6M9 13h6M9 17h4" stroke="#a78bfa" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                { label: 'TLS Cert Chain', color: '#2dd4bf', border: 'rgba(45,212,191,0.22)', bg: 'rgba(45,212,191,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 3-3 3-3-3 3-3zM12 8v4M8 14l-2 2 2 2M16 14l2 2-2 2M12 12l-4 2M12 12l4 2" stroke="#2dd4bf" strokeWidth="1.6" strokeLinecap="round" fill="none"/></svg> },
-                { label: 'CDN Detection', color: '#38bdf8', border: 'rgba(56,189,248,0.22)', bg: 'rgba(56,189,248,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 15a4 4 0 0 1 4-4h.5A5.5 5.5 0 0 1 19 10a4 4 0 0 1 2 7H5a4 4 0 0 1-2-2z" stroke="#38bdf8" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Cookie Security', color: '#fb923c', border: 'rgba(251,146,60,0.22)', bg: 'rgba(251,146,60,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fb923c" strokeWidth="1.6" fill="none"/><circle cx="9" cy="10" r="1" fill="#fb923c"/><circle cx="14" cy="14" r="1" fill="#fb923c"/><circle cx="10" cy="15" r="1" fill="#fb923c"/></svg> },
-                { label: 'Broken Link Check', color: '#f87171', border: 'rgba(248,113,113,0.22)', bg: 'rgba(248,113,113,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="4" y1="4" x2="20" y2="20" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-                { label: 'Exposed File Probe', color: '#fbbf24', border: 'rgba(251,191,36,0.22)', bg: 'rgba(251,191,36,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#fbbf24" strokeWidth="1.6" fill="none"/></svg> },
-                { label: 'Mixed Content', color: '#e879f9', border: 'rgba(232,121,249,0.22)', bg: 'rgba(232,121,249,0.06)',
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 10-4.6-1.5-8-5.5-8-10V7l8-4z" stroke="#e879f9" strokeWidth="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="#e879f9" strokeWidth="1.6" strokeLinecap="round"/></svg> },
-              ].map((src) => (
-                <div key={src.label}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
-                  style={{ background: src.bg, border: `1px solid ${src.border}`, color: src.color }}>
-                  {src.icon}
-                  {src.label}
-                </div>
-              ))}
-              </div>
-
-              {/* STATS ROW: full width */}
-              <div className="w-full">
-                <TrustStatsBar />
-              </div>
-            </div>
-          </motion.div>
+        {/* ── TrustStatsBar — below hero grid ── */}
+        <div className="w-full pb-10 px-6 max-w-[1380px] mx-auto" style={{ position: 'relative', zIndex: 1 }}>
+          <div className="w-full">
+            <Suspense fallback={null}>
+              <TrustStatsBar />
+            </Suspense>
+          </div>
         </div>
       </>
     ))
@@ -2082,11 +1741,6 @@ export default function HomePage() {
         <RecentAuditsWidget onReaudit={(u) => { setUrl(u); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
       </div>
 
-      {/* ── LIVE PROOF — real public audit links ─────────────────────────── */}
-      <div className="section-offscreen">
-        <LiveProofSection onAuditClick={() => scrollTo('hero-input')} />
-      </div>
-
       {/* ── TRUST LOGOS (powered by / compliant with) ───────────────────── */}
       <div className="section-offscreen">
         <TrustLogosStrip />
@@ -2095,23 +1749,6 @@ export default function HomePage() {
       {/* ── HOW IT WORKS (4-step) ────────────────────────────────────────── */}
       <div className="section-offscreen">
         <HowItWorksSection />
-      </div>
-
-      {/* ── SAMPLE REPORT LINK ───────────────────────────────────────────── */}
-      <div className="section-offscreen">
-        <SampleReportTeaser />
-      </div>
-
-      {/* ── AI FEATURES ──────────────────────────────────────────────────── */}
-      {/* id="features-section" lives on the inner <section> in AiFeaturesSection.tsx
-          (single source of truth — duplicate id was a HTML-spec violation flagged by audit). */}
-      <div className="section-offscreen">
-        <AiFeaturesSection />
-      </div>
-
-      {/* ── DEMO SECTION — before/after AI fix visuals ───────────────────── */}
-      <div className="section-offscreen">
-        <DemoSection />
       </div>
 
       {/* ── PRICING SNAPSHOT — surfaces clarity early ────────────────────── */}
@@ -2129,269 +1766,36 @@ export default function HomePage() {
         <BeforeAfterSection />
       </div>
 
-      {/* ── CASE STUDY — self-audit before/after ─────────────────────────── */}
-      <div className="section-offscreen">
-        <CaseStudySection />
-      </div>
-
-      {/* ── BUILD & MANAGE CTA ────────────────────────────────────────────── */}
-      <section
-        id="dev-services"
-        aria-label="ScanoraAI website build and management services"
-        style={{ background: 'linear-gradient(180deg, #03040e 0%, #050818 100%)', padding: '80px 0' }}
-      >
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
-          {/* Section eyebrow */}
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 8,
-                padding: '6px 16px', borderRadius: 999,
-                background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.3)',
-                color: '#a5b4fc', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
-                textTransform: 'uppercase', marginBottom: 20,
-              }}
-            >
-              <Zap size={11} fill="currentColor" />
-              Beyond the Audit
-            </span>
-            <h2
-              style={{
-                fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', fontWeight: 900,
-                letterSpacing: '-0.04em', lineHeight: 1.1, color: '#f1f5f9',
-                margin: '0 0 12px',
-              }}
-            >
-              Ready to take action?{' '}
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 55%, #a763f1 100%)',
-                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                }}
-              >
-                We build it for you.
-              </span>
+      {/* ── DNS PROPAGATION & HISTORY TOOL ────────────────────────────────── */}
+      <section className="section-offscreen py-14 px-4 sm:px-6" aria-label="DNS Propagation and DNS History Checker">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-white/10 bg-[#0D121F] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
+              <Globe size={12} /> Free Infrastructure Tool
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-2">
+              Check Global DNS Propagation &amp; DNS History
             </h2>
-            <p style={{ color: '#64748b', fontSize: '1rem', maxWidth: 500, margin: '0 auto' }}>
-              From a blank canvas to a fully managed online presence — no developer, no agency overhead.
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Verify A, AAAA, MX, TXT, NS, and CNAME propagation across Cloudflare, Google, Quad9, and DNS.SB — plus trace SSL certificate history, SPF/DMARC, and DNSSEC posture.
             </p>
           </div>
-
-          {/* Two cards */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))',
-              gap: 24,
-            }}
+          <Link
+            to="/dns-check"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white shrink-0 transition-opacity hover:opacity-90"
+            style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)' }}
           >
-            {/* Card A — Build from Scratch */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, ease: 'easeOut' }}
-              whileHover={{ y: -6, transition: { duration: 0.22 } }}
-              style={{
-                borderRadius: 20,
-                border: '1px solid rgba(99,102,241,0.3)',
-                background: 'linear-gradient(145deg, rgba(6,8,22,0.97) 0%, rgba(12,8,30,0.97) 100%)',
-                boxShadow: '0 0 80px rgba(99,102,241,0.1), 0 24px 64px rgba(0,0,0,0.5)',
-                padding: '36px 32px',
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Top accent line */}
-              <div style={{
-                position: 'absolute', top: 0, left: 0, right: 0, height: 2, borderRadius: '20px 20px 0 0',
-                background: 'linear-gradient(90deg, #6366F1, #a763f1)',
-              }} />
-              {/* Ambient glow */}
-              <div style={{
-                position: 'absolute', top: -40, left: -40, width: 200, height: 200,
-                background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)',
-                filter: 'blur(30px)', pointerEvents: 'none',
-              }} />
-
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                {/* Icon */}
-                <div style={{
-                  width: 52, height: 52, borderRadius: 14, marginBottom: 20,
-                  background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,99,241,0.15))',
-                  border: '1px solid rgba(99,102,241,0.4)',
-                  boxShadow: '0 0 24px rgba(99,102,241,0.25)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <Rocket size={22} style={{ color: '#a5b4fc' }} />
-                </div>
-
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.03em', margin: '0 0 10px' }}>
-                  Build My Website from Scratch
-                </h3>
-                <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.65, margin: '0 0 24px' }}>
-                  Get a professionally designed, fast-loading website built for your brand — AI-powered rebuild with SEO baked in from day one. No technical knowledge needed.
-                </p>
-
-                {/* Feature pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
-                  {['Custom design', 'SEO-ready', 'Mobile-first', 'Fast delivery'].map(f => (
-                    <span key={f} style={{
-                      fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
-                      background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-                      color: '#818cf8',
-                    }}>{f}</span>
-                  ))}
-                </div>
-
-                {/* CTA */}
-                <a
-                  href="https://dev.scanoraai.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  id="cta-build-from-scratch"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8,
-                    padding: '12px 24px', borderRadius: 12,
-                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                    color: '#fff', fontSize: '0.875rem', fontWeight: 700,
-                    textDecoration: 'none',
-                    boxShadow: '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.18)',
-                    transition: 'box-shadow 0.2s ease, transform 0.15s ease',
-                  }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 48px rgba(99,102,241,0.65), inset 0 1px 0 rgba(255,255,255,0.2)';
-                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.18)';
-                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(0)';
-                  }}
-                >
-                  Start My Website
-                  <ArrowRight size={15} />
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Card B — Manage Everything */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
-              whileHover={{ y: -6, transition: { duration: 0.22 } }}
-              style={{
-                borderRadius: 20,
-                border: '1px solid rgba(0,229,255,0.22)',
-                background: 'linear-gradient(145deg, rgba(4,6,18,0.97) 0%, rgba(2,8,22,0.97) 100%)',
-                boxShadow: '0 0 80px rgba(0,229,255,0.06), 0 24px 64px rgba(0,0,0,0.5)',
-                padding: '36px 32px',
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Top accent line */}
-              <div style={{
-                position: 'absolute', top: 0, left: 0, right: 0, height: 2, borderRadius: '20px 20px 0 0',
-                background: 'linear-gradient(90deg, #00e5ff, #6366F1)',
-              }} />
-              {/* Ambient glow */}
-              <div style={{
-                position: 'absolute', top: -40, right: -40, width: 200, height: 200,
-                background: 'radial-gradient(circle, rgba(0,229,255,0.1) 0%, transparent 70%)',
-                filter: 'blur(30px)', pointerEvents: 'none',
-              }} />
-
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                {/* Icon */}
-                <div style={{
-                  width: 52, height: 52, borderRadius: 14, marginBottom: 20,
-                  background: 'linear-gradient(135deg, rgba(0,229,255,0.15), rgba(99,102,241,0.12))',
-                  border: '1px solid rgba(0,229,255,0.3)',
-                  boxShadow: '0 0 24px rgba(0,229,255,0.2)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <Globe size={22} style={{ color: '#67e8f9' }} />
-                </div>
-
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.03em', margin: '0 0 10px' }}>
-                  Manage Everything in One Place
-                </h3>
-                <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.65, margin: '0 0 24px' }}>
-                  Unified control of domains, DNS, SSL certificates, hosting, email, and security — all from a single, beautifully simple dashboard.
-                </p>
-
-                {/* Feature pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
-                  {['Domains & DNS', 'SSL & security', 'Email hosting', 'One dashboard'].map(f => (
-                    <span key={f} style={{
-                      fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
-                      background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.2)',
-                      color: '#67e8f9',
-                    }}>{f}</span>
-                  ))}
-                </div>
-
-                {/* CTA */}
-                <a
-                  href="https://dev.scanoraai.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  id="cta-manage-everything"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8,
-                    padding: '12px 24px', borderRadius: 12,
-                    background: 'linear-gradient(135deg, #00b4d8, #6366F1)',
-                    color: '#fff', fontSize: '0.875rem', fontWeight: 700,
-                    textDecoration: 'none',
-                    boxShadow: '0 0 24px rgba(0,180,216,0.4), inset 0 1px 0 rgba(255,255,255,0.18)',
-                    transition: 'box-shadow 0.2s ease, transform 0.15s ease',
-                  }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 48px rgba(0,180,216,0.6), inset 0 1px 0 rgba(255,255,255,0.2)';
-                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 0 24px rgba(0,180,216,0.4), inset 0 1px 0 rgba(255,255,255,0.18)';
-                    (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(0)';
-                  }}
-                >
-                  Explore All-in-One
-                  <ArrowRight size={15} />
-                </a>
-              </div>
-            </motion.div>
-          </div>
+            Check DNS Propagation <ArrowRight size={15} />
+          </Link>
         </div>
       </section>
-
-      {/* ── COMPARISON TABLE ──────────────────────────────────────────────── */}
-      <div className="section-offscreen">
-        <ComparisonTable onAuditClick={() => scrollTo('hero-input')} />
-      </div>
 
       {/* ── FAQ ───────────────────────────────────────────────────────────── */}
       <div className="section-offscreen">
         <FaqSection faqRef={faqRef} fadeUp={fadeUp} stagger={stagger} />
       </div>
 
-      {/* ── Pricing teaser ────────────────────────────────────────────────── */}
-      <div className="section-offscreen">
-        <PricingTeaserSection onAuditClick={(e) => {e.preventDefault();scrollTo('hero-input');}} />
-      </div>
-
-      {/* ── Final conversion ──────────────────────────────────────────────── */}
-      <div className="section-offscreen">
-        <ConversionSection onAuditClick={(e) => {e.preventDefault();scrollTo('hero-input');}} />
-      </div>
-
       </main>
-
-      {/* ── Exit-intent / scroll-depth CTA modal ──────────────────────────── */}
-      <Suspense fallback={null}>
-        <ExitIntentModal onAuditClick={() => scrollTo('hero-input')} />
-      </Suspense>
 
       {/* ── Sticky CTA Bar — premium floating pill ─────────────────────────── */}
       <AnimatePresence>
@@ -2471,30 +1875,6 @@ export default function HomePage() {
           </motion.div>
         }
       </AnimatePresence>
-
-      {/* ── Floating Action Button — mobile only, follows scroll ─────────── */}
-      <AnimatePresence>
-        {showStickyBar && auditState !== 'scanning' &&
-        <motion.button
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
-          whileHover={{ scale: 1.1, boxShadow: '0 0 70px rgba(0,229,255,0.6), 0 0 40px rgba(99,102,241,0.5)' }}
-          whileTap={{ scale: 0.93 }}
-          onClick={() => scrollTo('hero-input')}
-          className="fixed bottom-24 right-5 z-50 sm:hidden flex items-center justify-center w-14 h-14 rounded-2xl fab-float-anim"
-          style={{
-            background: 'linear-gradient(135deg, #6366F1, #00b4d8)',
-            boxShadow: '0 8px 40px rgba(99,102,241,0.6), 0 0 0 1px rgba(0,229,255,0.25), 0 0 60px rgba(0,180,216,0.3)'
-          }}
-          aria-label="Analyze my site">
-          
-            <Zap size={22} fill="white" color="white" />
-          </motion.button>
-        }
-      </AnimatePresence>
-
 
     </>);
 

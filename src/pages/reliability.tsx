@@ -387,6 +387,13 @@ export default function ReliabilityPage() {
               <Activity size={13} />
               Transparency — we audit ourselves
             </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-1.5 rounded text-white"
+              style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}
+            >
+              Run Free Audit →
+            </Link>
           </div>
         </footer>
       </div>

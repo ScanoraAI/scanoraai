@@ -1,5 +1,5 @@
 /**
- * Provider: axe-core accessibility engine (via jsdom)
+ * Provider: axe-core accessibility engine (via headless Chromium)
  *
  * axe-core is the industry-standard WCAG checker used by Microsoft, BBC,
  * Deque, IBM, and Salesforce. It catches ~57% of WCAG 2.1 violations
@@ -104,6 +104,12 @@ export const axeAccessibilityProvider: Provider = {
     const start = Date.now();
 
     let axeResults: AxeResults;
+    let browser: { close: () => Promise<void> } | undefined;
+    const onAbort = () => {
+      if (browser) void browser.close().catch(() => {});
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+
     try {
       // Dynamic import of playwright so we don't bloat the bundle
       const { chromium } = await import('playwright');
@@ -114,15 +120,15 @@ export const axeAccessibilityProvider: Provider = {
       const axeSource = readFileSync(axePath, 'utf8');
 
       // Launch headless Chromium
-      const browser = await chromium.launch({ headless: true });
+      browser = await chromium.launch({ headless: true });
       const context = await browser.newContext();
       const page = await context.newPage();
 
-      // Navigate to the target URL and wait for hydration/idle
-      await page.goto(url, { waitUntil: 'networkidle', timeout: 15_000 });
+      // Use domcontentloaded + brief hydration settle to avoid hanging on analytics/websockets
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 14_000 });
+      await page.waitForTimeout(1_200);
 
       if (signal.aborted) {
-        await browser.close();
         return null;
       }
 
@@ -146,9 +152,20 @@ export const axeAccessibilityProvider: Provider = {
 
       axeResults = results as AxeResults;
 
-      await browser.close();
+      // Share post-hydration DOM with in-house HTML parsers for CSR/SPA sites
+      if (probe && probe.jsRendered) {
+        const renderedHtml = await page.content().catch(() => '');
+        if (renderedHtml && renderedHtml.length > (probe.rawHtml?.length ?? 0)) {
+          (probe as { renderedHtml?: string }).renderedHtml = renderedHtml;
+        }
+      }
     } catch {
       return null;
+    } finally {
+      signal.removeEventListener('abort', onAbort);
+      if (browser) {
+        await browser.close().catch(() => {});
+      }
     }
 
     if (signal.aborted) return null;

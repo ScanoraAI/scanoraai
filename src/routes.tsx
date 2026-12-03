@@ -40,6 +40,8 @@ const ResetPasswordPage   = lazy(() => import('./pages/auth/ResetPasswordPage'))
 const ProductsPage        = lazy(() => import('./pages/Products'));
 const GuaranteePage       = lazy(() => import('./pages/guarantee'));
 const SelfAuditPage       = lazy(() => import('./pages/self-audit'));
+const DnsCheckPage        = lazy(() => import('./pages/dns-check'));
+const SslCheckPage        = lazy(() => import('./pages/ssl-check'));
 // dev-tools/PageNotFound was never committed to this repo (confirmed via
 // `git log --all -- dev-tools` returning empty) — always use the real
 // production 404 page so a fresh clone builds correctly in every mode.
@@ -132,7 +134,7 @@ export const routes: RouteObject[] = [
       return res.json();
     }
   },
-  { path: '/methodology',         element: <MethodologyPage />,       errorElement: <RouteError /> },
+  { path: '/methodology',         element: withSuspense(<MethodologyPage />),     errorElement: <RouteError /> },
   { path: '/reliability',         element: withSuspense(<ReliabilityPage />),     errorElement: <RouteError /> },
   { path: '/audit-compare',       element: withSuspense(<AuditComparePage />),    errorElement: <RouteError /> },
   { path: '/credentials',         element: withSuspense(<CredentialsPage />),     errorElement: <RouteError /> },
@@ -149,11 +151,10 @@ export const routes: RouteObject[] = [
   { path: '/signup',              element: withSuspense(<AuthPage mode="signup" />), errorElement: <RouteError /> },
   { path: '/forgot-password', element: withSuspense(<ForgotPasswordPage />), errorElement: <RouteError /> },
 { path: '/reset-password',  element: withSuspense(<ResetPasswordPage />),  errorElement: <RouteError /> },
-  { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
-  { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
-  { 
-    path: '/self-audit',          
-    element: <SelfAuditPage />,         
+  { path: '/products',            element: withSuspense(<ProductsPage />),        errorElement: <RouteError /> },
+  { path: '/guarantee',           element: withSuspense(<GuaranteePage />),       errorElement: <RouteError /> },
+  { path: '/self-audit',
+    element: withSuspense(<SelfAuditPage />),
     errorElement: <RouteError />,
     loader: async () => {
       const res = await fetch('/api/transparency/full');
@@ -161,6 +162,8 @@ export const routes: RouteObject[] = [
       return res.json();
     }
   },
+  { path: '/dns-check',           element: withSuspense(<DnsCheckPage />),        errorElement: <RouteError /> },
+  { path: '/ssl-check',           element: withSuspense(<SslCheckPage />),        errorElement: <RouteError /> },
   { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
     { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
     { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },

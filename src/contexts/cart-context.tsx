@@ -9,7 +9,7 @@
  * 2. Use useCart() hook in any component
  *
  * Example:
- *   const { cart, addToCart, removeFromCart, cartCount } = useCart();
+ *   const { cart, addToCart, addItem, removeFromCart, cartCount } = useCart();
  */
 import type { ReactNode } from 'react';
 import { createContext, useState, useEffect } from 'react';
@@ -38,6 +38,7 @@ type AddToCartInput = Omit<CartItem, 'quantity' | 'id'> & { id: string | number;
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: AddToCartInput) => AddToCartResult;
+  addItem: (item: AddToCartInput) => AddToCartResult;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -122,6 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         cart,
         addToCart,
+        addItem: addToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
@@ -133,4 +135,3 @@ export function CartProvider({ children }: { children: ReactNode }) {
     </CartContext.Provider>
   );
 }
-

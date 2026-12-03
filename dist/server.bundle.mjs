@@ -17,10 +17,10 @@ import require$$4$1 from "node:zlib";
 import require$$1$5, { once as once$2 } from "node:events";
 import require$$0$7 from "url";
 import require$$8, { join as join$2, dirname as dirname$1, extname as extname$3 } from "node:path";
-import require$$2$1, { promises, existsSync, readFileSync as readFileSync$1 } from "node:fs";
+import require$$2$1, { existsSync, readFileSync, mkdirSync, writeFileSync, promises } from "node:fs";
 import require$$2$2 from "node:http";
 import require$$0$8, { randomBytes as randomBytes$1, createCipheriv, createDecipheriv, pbkdf2Sync } from "crypto";
-import fs$3, { readFileSync } from "fs";
+import fs$3, { readFileSync as readFileSync$1 } from "fs";
 import require$$6$1 from "node:querystring";
 import require$$7$1 from "node:buffer";
 import require$$1$4 from "node:net";
@@ -34,6 +34,7 @@ import require$$1$7 from "tls";
 import require$$1$6 from "timers";
 import require$$0$b from "zlib";
 import { env } from "node:process";
+import { tmpdir } from "node:os";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import require$$3$2 from "http";
@@ -43,6 +44,7 @@ import require$$6$2 from "http2";
 import { execSync } from "child_process";
 import { createRequire } from "module";
 import * as tls from "node:tls";
+import tls__default from "node:tls";
 var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -54021,7 +54023,7 @@ async function cleanupExpiredAudits() {
     return 0;
   }
 }
-async function handler$Y(req2, res2) {
+async function handler$_(req2, res2) {
   try {
     const payload = req2.body;
     const safe = {
@@ -55415,26 +55417,26 @@ function generateAuditReport(url2, processingTimeMs, probe) {
   if (lh) {
     let cruxScore = null;
     if ((_b16 = lh.crux) == null ? void 0 : _b16.available) {
-      const lcp = lh.crux.lcpMs ? Math.max(0, Math.min(100, 100 - (lh.crux.lcpMs - 2500) / 15)) : null;
-      const cls = lh.crux.clsScore ? Math.max(0, Math.min(100, 100 - (lh.crux.clsScore - 0.1) / 15e-4)) : null;
-      const inp = lh.crux.inpMs ? Math.max(0, Math.min(100, 100 - (lh.crux.inpMs - 200) / 3)) : null;
+      const lcp = lh.crux.lcpMs != null && Number.isFinite(lh.crux.lcpMs) ? Math.max(0, Math.min(100, 100 - (lh.crux.lcpMs - 2500) / 15)) : null;
+      const cls = lh.crux.clsScore != null && Number.isFinite(lh.crux.clsScore) ? Math.max(0, Math.min(100, 100 - (lh.crux.clsScore - 0.1) / 15e-4)) : null;
+      const inp = lh.crux.inpMs != null && Number.isFinite(lh.crux.inpMs) ? Math.max(0, Math.min(100, 100 - (lh.crux.inpMs - 200) / 3)) : null;
       const valid = [lcp, cls, inp].filter((s2) => s2 !== null);
       if (valid.length > 0) {
         cruxScore = valid.reduce((a, b) => a + b, 0) / valid.length;
       }
     }
-    if (Number.isFinite(lh.performanceScore) && lh.performanceScore > 0) {
+    if (Number.isFinite(lh.performanceScore) && lh.performanceScore >= 0) {
       const labPerf = lh.performanceScore;
       const blendedPerf = cruxScore != null ? cruxScore * 0.6 + labPerf * 0.4 : labPerf;
       perf.score = safeScore(blendedPerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
     }
-    if (Number.isFinite(lh.seoScore) && lh.seoScore > 0) {
+    if (Number.isFinite(lh.seoScore) && lh.seoScore >= 0) {
       seo.score = safeScore(lh.seoScore * 0.7 + seo.score * 0.3, seo.score, 8, 96);
     }
-    if (Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore > 0) {
+    if (Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore >= 0) {
       ux.score = safeScore(lh.accessibilityScore * 0.7 + ux.score * 0.3, ux.score, 8, 96);
     }
-    if (Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore > 0) {
+    if (Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore >= 0) {
       design.score = safeScore(lh.bestPracticesScore * 0.5 + design.score * 0.5, design.score, 8, 96);
     }
     if (lh.lcpMs != null && Number.isFinite(lh.lcpMs)) {
@@ -56383,6 +56385,14 @@ function median(values) {
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 0 ? Math.round(((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2) : sorted[mid] ?? 0;
 }
+function medianNullable(values, round2 = true) {
+  const valid = values.filter((v) => v !== null && Number.isFinite(v));
+  if (valid.length === 0) return null;
+  const sorted = [...valid].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const raw = sorted.length % 2 === 0 ? ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2 : sorted[mid] ?? 0;
+  return round2 ? Math.round(raw) : Math.round(raw * 1e3) / 1e3;
+}
 function variance(values) {
   if (values.length < 2) return 0;
   const m2 = values.reduce((a, b) => a + b, 0) / values.length;
@@ -56650,7 +56660,6 @@ async function fetchSingleRun(url2, strategy, apiKey) {
 }
 const NUM_RUNS = 5;
 async function fetchLighthouse(url2, strategy = "mobile", clientApiKey) {
-  var _a22, _b16, _c2;
   const clientKey = clientApiKey && clientApiKey.length > 10 ? clientApiKey : void 0;
   console.log(`[pagespeed] Starting ${NUM_RUNS}-run audit → ${url2} (${strategy})`);
   const runPromises = Array.from(
@@ -56675,7 +56684,8 @@ async function fetchLighthouse(url2, strategy = "mobile", clientApiKey) {
     console.warn(`[pagespeed] All ${NUM_RUNS} runs failed for ${url2}`);
     return null;
   }
-  const primaryRun = successfulRuns[0];
+  const sortedByPerf = [...successfulRuns].sort((a, b) => a.performanceScore - b.performanceScore);
+  const primaryRun = sortedByPerf[Math.floor(sortedByPerf.length / 2)];
   const lr = primaryRun.data.lighthouseResult;
   const audits = lr.audits ?? {};
   const cats = lr.categories ?? {};
@@ -56721,17 +56731,34 @@ async function fetchLighthouse(url2, strategy = "mobile", clientApiKey) {
   } catch {
     renderedMeta = void 0;
   }
+  const runAudits = successfulRuns.map((r) => {
+    var _a22;
+    return ((_a22 = r.data.lighthouseResult) == null ? void 0 : _a22.audits) ?? {};
+  });
+  const runCats = successfulRuns.map((r) => {
+    var _a22;
+    return ((_a22 = r.data.lighthouseResult) == null ? void 0 : _a22.categories) ?? {};
+  });
   const metrics = {
-    // Use median performance score; other categories from primary run
+    // True multi-run medians across all core scores and CWV metrics
     performanceScore: medianPerf,
-    accessibilityScore: toScore((_a22 = cats.accessibility) == null ? void 0 : _a22.score),
-    seoScore: toScore((_b16 = cats.seo) == null ? void 0 : _b16.score),
-    bestPracticesScore: toScore((_c2 = cats["best-practices"]) == null ? void 0 : _c2.score),
-    lcpMs: auditNumeric(audits, "largest-contentful-paint"),
-    fcpMs: auditNumeric(audits, "first-contentful-paint"),
-    tbtMs: auditNumeric(audits, "total-blocking-time"),
-    clsScore: auditNumeric(audits, "cumulative-layout-shift"),
-    speedIndex: auditNumeric(audits, "speed-index"),
+    accessibilityScore: median(runCats.map((c) => {
+      var _a22;
+      return toScore((_a22 = c.accessibility) == null ? void 0 : _a22.score);
+    })),
+    seoScore: median(runCats.map((c) => {
+      var _a22;
+      return toScore((_a22 = c.seo) == null ? void 0 : _a22.score);
+    })),
+    bestPracticesScore: median(runCats.map((c) => {
+      var _a22;
+      return toScore((_a22 = c["best-practices"]) == null ? void 0 : _a22.score);
+    })),
+    lcpMs: medianNullable(runAudits.map((a) => auditNumeric(a, "largest-contentful-paint"))),
+    fcpMs: medianNullable(runAudits.map((a) => auditNumeric(a, "first-contentful-paint"))),
+    tbtMs: medianNullable(runAudits.map((a) => auditNumeric(a, "total-blocking-time"))),
+    clsScore: medianNullable(runAudits.map((a) => auditNumeric(a, "cumulative-layout-shift")), false),
+    speedIndex: medianNullable(runAudits.map((a) => auditNumeric(a, "speed-index"))),
     strategy,
     source: "lighthouse",
     // Multi-run stability
@@ -57597,8 +57624,32 @@ globalThis.__scanoraAuditJobsCleaner = setInterval(() => {
     if (job.createdAt < cutoff) _jobs$1.delete(id);
   }
 }, 6e4);
+const JOB_DISK_DIR = join$2(tmpdir(), "scanora-audit-jobs");
+function persistJobToDisk(job) {
+  try {
+    if (!existsSync(JOB_DISK_DIR)) mkdirSync(JOB_DISK_DIR, { recursive: true });
+    const safeId = job.id.replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!safeId) return;
+    const { rawLighthouseJson: _raw, ...lite } = job;
+    writeFileSync(join$2(JOB_DISK_DIR, `${safeId}.json`), JSON.stringify(lite), "utf8");
+  } catch {
+  }
+}
+function readJobFromDisk(id) {
+  try {
+    const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!safeId) return void 0;
+    const file = join$2(JOB_DISK_DIR, `${safeId}.json`);
+    if (!existsSync(file)) return void 0;
+    const parsed = JSON.parse(readFileSync(file, "utf8"));
+    if (Date.now() - (parsed.createdAt ?? 0) > 60 * 60 * 1e3) return void 0;
+    return parsed;
+  } catch {
+    return void 0;
+  }
+}
 function getJob(id) {
-  return _jobs$1.get(id);
+  return _jobs$1.get(id) ?? readJobFromDisk(id);
 }
 async function runAuditJob(job, normalizedUrl, psiApiKey) {
   var _a22;
@@ -57931,20 +57982,38 @@ Unsubscribe: ${unsubscribeUrl}`
       console.warn("[audit.persist.error]", persistErr instanceof Error ? persistErr.message : persistErr);
     }
     job.status = "done";
+    persistJobToDisk(job);
+    if (job.result) {
+      if (_recentReportCache.size >= 100) {
+        const oldestKey = _recentReportCache.keys().next().value;
+        if (oldestKey) _recentReportCache.delete(oldestKey);
+      }
+      _recentReportCache.set(normalizedUrl, {
+        report: job.result,
+        rawLighthouseJson: job.rawLighthouseJson,
+        cachedAt: Date.now()
+      });
+    }
     console.log("[audit.engine.done]", JSON.stringify({ jobId: job.id, ts: (/* @__PURE__ */ new Date()).toISOString() }));
   } catch (error2) {
     console.error("audit.job.error", { error: error2 instanceof Error ? error2.message : String(error2) });
     if (job.status === "pending") {
       job.status = "error";
       job.error = "Audit failed unexpectedly. Please try again.";
+      persistJobToDisk(job);
     }
   }
 }
 const _inFlight = globalThis.__scanoraInFlight ?? /* @__PURE__ */ new Map();
 globalThis.__scanoraInFlight = _inFlight;
+const _inFlightJobs = globalThis.__scanoraInFlightJobs ?? /* @__PURE__ */ new Map();
+globalThis.__scanoraInFlightJobs = _inFlightJobs;
+const _recentReportCache = globalThis.__scanoraRecentReports ?? /* @__PURE__ */ new Map();
+globalThis.__scanoraRecentReports = _recentReportCache;
 const DEDUP_WINDOW_MS = 2e3;
-async function handler$X(req2, res2) {
-  var _a22, _b16, _c2;
+const REPORT_CACHE_TTL_MS = 5 * 6e4;
+async function handler$Z(req2, res2) {
+  var _a22, _b16, _c2, _d2;
   const accept = String(req2.headers.accept ?? "");
   const isFormFallback = !accept.includes("application/json") && accept.includes("text/html") && String(req2.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
   const respondError = (status3, message) => {
@@ -57962,7 +58031,8 @@ async function handler$X(req2, res2) {
     return;
   }
   try {
-    const { url: url2, psiApiKey } = req2.body;
+    const { url: url2, psiApiKey, fresh: fresh2 } = req2.body;
+    const bypassCache = fresh2 === true || ((_d2 = req2.query) == null ? void 0 : _d2.fresh) === "1";
     if (!url2 || typeof url2 !== "string") {
       respondError(400, "Enter a website URL to analyze (e.g. example.com).");
       return;
@@ -57974,6 +58044,37 @@ async function handler$X(req2, res2) {
     }
     const normalizedUrl = validation.normalized;
     const now2 = Date.now();
+    if (!bypassCache) {
+      const cached2 = _recentReportCache.get(normalizedUrl);
+      if (cached2 && now2 - cached2.cachedAt < REPORT_CACHE_TTL_MS) {
+        const cachedJobId = `job_${now2.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        _jobs$1.set(cachedJobId, {
+          id: cachedJobId,
+          status: "done",
+          createdAt: now2,
+          result: cached2.report,
+          rawLighthouseJson: cached2.rawLighthouseJson
+        });
+        if (isFormFallback) {
+          res2.redirect(303, `/audit-results?id=${encodeURIComponent(cachedJobId)}&url=${encodeURIComponent(normalizedUrl)}`);
+          return;
+        }
+        void res2.status(202).json({ jobId: cachedJobId, cached: true });
+        return;
+      }
+    }
+    const existingJobId = _inFlightJobs.get(normalizedUrl);
+    if (existingJobId) {
+      const existingJob = _jobs$1.get(existingJobId);
+      if (existingJob && existingJob.status === "pending") {
+        if (isFormFallback) {
+          res2.redirect(303, `/audit-results?id=${encodeURIComponent(existingJobId)}&url=${encodeURIComponent(normalizedUrl)}`);
+          return;
+        }
+        void res2.status(202).json({ jobId: existingJobId, coalesced: true });
+        return;
+      }
+    }
     const lastSeen = _inFlight.get(normalizedUrl);
     if (lastSeen !== void 0 && now2 - lastSeen < DEDUP_WINDOW_MS) {
       respondError(429, "An audit for this URL is already in progress. Please wait a moment.");
@@ -57986,7 +58087,7 @@ async function handler$X(req2, res2) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema),
-        import("./bin/index-BUdrrgAD.js")
+        import("./bin/index-9b0bjbSE.js")
       ]);
       const sessionUser = await getCurrentUser2(req2);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -58011,6 +58112,7 @@ async function handler$X(req2, res2) {
     const jobId = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     const job = { id: jobId, status: "pending", createdAt: now2, session: sessionContext };
     _jobs$1.set(jobId, job);
+    _inFlightJobs.set(normalizedUrl, jobId);
     const WATCHDOG_MS2 = 4 * 6e4;
     const work = runAuditJob(job, normalizedUrl, psiApiKey);
     const watchdog = new Promise((resolve3) => setTimeout(() => {
@@ -58027,6 +58129,9 @@ async function handler$X(req2, res2) {
     }, WATCHDOG_MS2));
     void Promise.race([work, watchdog]).finally(() => {
       _inFlight.delete(normalizedUrl);
+      if (_inFlightJobs.get(normalizedUrl) === jobId) {
+        _inFlightJobs.delete(normalizedUrl);
+      }
     });
     if (isFormFallback) {
       const target = `/audit-results?id=${encodeURIComponent(jobId)}&url=${encodeURIComponent(normalizedUrl)}`;
@@ -58039,7 +58144,7 @@ async function handler$X(req2, res2) {
     respondError(500, "Audit failed unexpectedly. Please try again.");
   }
 }
-function handler$W(req2, res2) {
+async function handler$Y(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -58047,6 +58152,15 @@ function handler$W(req2, res2) {
   }
   const job = getJob(id);
   if (!job) {
+    const saved = await getAudit(id).catch(() => null);
+    if (saved) {
+      void res2.status(200).json({
+        status: "done",
+        result: saved.report,
+        scannedAt: saved.createdAt
+      });
+      return;
+    }
     void res2.status(404).json({ error: "Job not found. It may have expired — please start a new audit." });
     return;
   }
@@ -58065,7 +58179,7 @@ function handler$W(req2, res2) {
     serverLocation: job.serverLocation
   });
 }
-function handler$V(req2, res2) {
+function handler$X(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -58524,7 +58638,7 @@ if (typeof _cleanup.unref === "function") _cleanup.unref();
 function generateJobId() {
   return `sa_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
-function sleep$1(ms2) {
+function sleep(ms2) {
   return new Promise((resolve3) => setTimeout(resolve3, ms2));
 }
 async function runSiteAudit(job) {
@@ -58580,7 +58694,7 @@ async function runSiteAudit(job) {
       const { url: url2 } = additionalUrls[i];
       const logEntry = job.pageLog[1 + i];
       logEntry.status = "running";
-      await sleep$1(POLITENESS_DELAY_MS);
+      await sleep(POLITENESS_DELAY_MS);
       try {
         const pageResult = await runSinglePageAuditWithProbe2(url2, { userId: job.userId, isPaid: job.isPaid });
         const pageReport = pageResult.report;
@@ -58649,7 +58763,7 @@ async function runSiteAudit(job) {
     console.error("[site-audit.job.error]", { jobId: job.id, error: job.error });
   }
 }
-async function handler$U(req2, res2) {
+async function handler$W(req2, res2) {
   var _a22, _b16, _c2;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip2, 2, 10 * 60 * 1e3, "site-audit-post");
@@ -58681,7 +58795,7 @@ async function handler$U(req2, res2) {
       siteAuditUserId = sessionUser.userId;
       const { db: db2 } = await Promise.resolve().then(() => client);
       const { orders: orders2 } = await Promise.resolve().then(() => schema);
-      const { eq: eq2 } = await import("./bin/index-BUdrrgAD.js");
+      const { eq: eq2 } = await import("./bin/index-9b0bjbSE.js");
       const orderRows = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, sessionUser.userId)).limit(1);
       siteAuditIsPaid = orderRows.length > 0;
     }
@@ -58731,7 +58845,7 @@ function getJobStatus(req2, res2) {
     completedAt: job.completedAt
   });
 }
-async function handler$T(req2, res2) {
+async function handler$V(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "report-get");
@@ -58920,7 +59034,7 @@ function buildSummary(resolvedCount, introducedCount, severityChangeCount, overa
   return parts.join(" · ");
 }
 const ID_RE = /^[A-Za-z0-9]{16}$/;
-async function handler$S(req2, res2) {
+async function handler$U(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "audit-diff");
@@ -59097,7 +59211,7 @@ function normaliseUrl(input) {
     return null;
   }
 }
-async function handler$R(req2, res2) {
+async function handler$T(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 1, 10 * 6e4, "competitor-benchmark");
@@ -59414,10 +59528,10 @@ async function authHandler(req2, res2) {
     res2.status(500).json({ error: "Authentication request failed" });
   }
 }
-async function handler$Q(req2, res2) {
+async function handler$S(req2, res2) {
   await authHandler(req2, res2);
 }
-async function handler$P(req2, res2) {
+async function handler$R(req2, res2) {
   var _a22, _b16, _c2;
   const action = req2.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
@@ -59482,11 +59596,11 @@ ${resetUrl}`
   }
   await authHandler(req2, res2);
 }
-async function handler$O(req2, res2) {
+async function handler$Q(req2, res2) {
   await authHandler(req2, res2);
 }
 const RATE_LIMITED_ACTIONS = /* @__PURE__ */ new Set(["reset-password", "verify-email", "forget-password"]);
-async function handler$N(req2, res2) {
+async function handler$P(req2, res2) {
   var _a22, _b16;
   const action = req2.params.action ?? "unknown";
   if (RATE_LIMITED_ACTIONS.has(action)) {
@@ -76069,8 +76183,8 @@ async function getVercelOidcToken(options) {
   }
   try {
     const [{ getTokenPayload, isExpired }, { refreshToken }] = await Promise.all([
-      await import("./bin/token-util-BoHsg2y0.js").then((n) => n.t),
-      await import("./bin/token-DF3sfLp4.js").then((n) => n.t)
+      await import("./bin/token-util-D1G90fvS.js").then((n) => n.t),
+      await import("./bin/token-DwzS6jgL.js").then((n) => n.t)
     ]);
     if (!token || isExpired(getTokenPayload(token), options == null ? void 0 : options.expirationBufferMs)) {
       await refreshToken(options);
@@ -92092,7 +92206,7 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   zodSchema
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
-async function handler$M(req2, res2) {
+async function handler$O(req2, res2) {
   var _a22;
   const messages = (_a22 = req2.body) == null ? void 0 : _a22.messages;
   if (!Array.isArray(messages)) {
@@ -98859,7 +98973,7 @@ function extractMessages(input) {
     content: typeof m2.content === "string" ? m2.content : String(m2.content ?? "")
   })).filter((m2) => ALLOWED_ROLES.has(m2.role) && m2.content.trim().length > 0);
 }
-async function handler$L(req2, res2) {
+async function handler$N(req2, res2) {
   var _a22, _b16;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -99122,7 +99236,7 @@ function buildUserConfirmation(args) {
 function escapeHtml$3(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$K(req2, res2) {
+async function handler$M(req2, res2) {
   const { name: name21, email: email2, website, message, reason, type: type3 } = req2.body;
   const isWaitlist = type3 === "waitlist";
   if (!(email2 == null ? void 0 : email2.trim())) {
@@ -99189,7 +99303,7 @@ function withTimeout(promise2, ms2, fallback) {
     new Promise((resolve3) => setTimeout(() => resolve3(fallback), ms2))
   ]);
 }
-async function handler$J(_req, res2) {
+async function handler$L(_req, res2) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
   const dbStart = Date.now();
   const dbOk = await withTimeout(testConnection(), 3e3, false);
@@ -99209,7 +99323,7 @@ async function handler$J(_req, res2) {
     }
   });
 }
-function handler$I(_req, res2) {
+function handler$K(_req, res2) {
   let hasKey = false;
   try {
     const raw = getSecret("PAGESPEED_API_KEY");
@@ -99223,7 +99337,7 @@ function handler$I(_req, res2) {
     message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
   });
 }
-async function handler$H(req2, res2) {
+async function handler$J(req2, res2) {
   const { email: email2 } = req2.body;
   if (!email2 || typeof email2 !== "string") {
     return res2.status(400).json({ error: "A valid email address is required." });
@@ -99312,7 +99426,7 @@ View list: https://scanoraai.com/admin/subscribers`
 const STORE_DIR = "/private/scanora";
 const STORE_FILE = require$$8.join(STORE_DIR, "notify-queue.jsonl");
 const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$G(req2, res2) {
+async function handler$I(req2, res2) {
   var _a22, _b16;
   try {
     const body = req2.body ?? {};
@@ -99342,7 +99456,7 @@ const SITE_URL$1 = "https://scanoraai.com";
 function escapeHtml$2(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$F(req2, res2) {
+async function handler$H(req2, res2) {
   const { name: name21, email: email2, company, website, message, plan, auditScore } = req2.body;
   if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
     return res2.status(400).json({ error: "Missing required fields: name, email, website." });
@@ -99515,7 +99629,7 @@ function auditToSignal(id, audit) {
   const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
   return { id, title, severity, category, description };
 }
-async function handler$E(req2, res2) {
+async function handler$G(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -118517,7 +118631,7 @@ function verifyWebhookSignature(rawBody2, signature) {
   if (a.length !== b.length) return false;
   return crypto$6.timingSafeEqual(a, b);
 }
-async function handler$D(req2, res2) {
+async function handler$F(req2, res2) {
   var _a22;
   try {
     const body = req2.body ?? {};
@@ -118716,7 +118830,7 @@ const userSession = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineP
   getCurrentUser,
   requireUser
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$C(req2, res2) {
+async function handler$E(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const body = req2.body ?? {};
   const orderId = String(body.razorpay_order_id ?? "");
@@ -118887,7 +119001,7 @@ function getDefaultData() {
     history: []
   };
 }
-function handler$B(_req, res2) {
+function handler$D(_req, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   res2.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   try {
@@ -119078,6 +119192,9 @@ const W3C_API = "https://validator.w3.org/nu/";
 const MAX_SIGNALS = 12;
 function parseW3C(raw) {
   if (!Array.isArray(raw.messages)) return null;
+  if (raw.messages.some((m2) => !!m2 && typeof m2 === "object" && m2.type === "non-document-error")) {
+    return null;
+  }
   const errors2 = raw.messages.filter(
     (m2) => !!m2 && typeof m2 === "object" && m2.type === "error"
   );
@@ -119124,12 +119241,16 @@ const w3cValidatorProvider = {
         15e3,
         signal
       );
+      if (res2.status === 429 || res2.status >= 500) {
+        throw new Error(`W3C HTTP ${res2.status}`);
+      }
       if (!res2.ok) return null;
       const json3 = await res2.json();
       if (!json3 || typeof json3 !== "object") return null;
       raw = json3;
-    } catch {
-      return null;
+    } catch (err) {
+      if (signal.aborted) throw err;
+      throw err;
     }
     const parsed = parseW3C(raw);
     if (!parsed) return null;
@@ -119314,11 +119435,13 @@ const sslLabsProvider = {
     const parsed = parseSsl(raw);
     if (!parsed) return null;
     if (parsed.status !== "READY" || !parsed.bestGrade) {
-      void fetch(`${SSL_LABS_API}?host=${encodeURIComponent(host2)}&startNew=on&all=done`, {
-        method: "GET",
-        keepalive: true
-      }).catch(() => {
-      });
+      if (parsed.status !== "IN_PROGRESS" && parsed.status !== "DNS" && parsed.status !== "ERROR") {
+        void fetch(`${SSL_LABS_API}?host=${encodeURIComponent(host2)}&startNew=on&all=done`, {
+          method: "GET",
+          signal: AbortSignal.timeout(5e3)
+        }).catch(() => {
+        });
+      }
       return null;
     }
     const observedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -119748,8 +119871,13 @@ const websiteCarbonProvider = {
     if (!parsed) return null;
     const observedAt = (/* @__PURE__ */ new Date()).toISOString();
     const signals = [];
-    const priorHistory = loadCarbonHistory(url2);
-    const priorReadings = (priorHistory == null ? void 0 : priorHistory.entries) ?? [];
+    let priorReadings = [];
+    try {
+      const priorHistory = loadCarbonHistory(url2);
+      priorReadings = (priorHistory == null ? void 0 : priorHistory.entries) ?? [];
+    } catch {
+      priorReadings = [];
+    }
     const carbonCtx = buildCarbonContext({
       co2GramsGrid: parsed.co2GramsGrid,
       cleanerThanPercent: parsed.cleanerThanPercent,
@@ -119757,7 +119885,10 @@ const websiteCarbonProvider = {
       priorReadings
     });
     if (parsed.co2GramsGrid !== null) {
-      saveCarbonHistory(url2, parsed.co2GramsGrid, observedAt);
+      try {
+        saveCarbonHistory(url2, parsed.co2GramsGrid, observedAt);
+      } catch {
+      }
     }
     if (parsed.cleanerThanPercent !== null) {
       const sev = parsed.cleanerThanPercent >= 80 ? "Pass" : parsed.cleanerThanPercent >= 50 ? "Low" : parsed.cleanerThanPercent >= 20 ? "Medium" : "Critical";
@@ -119874,20 +120005,26 @@ const axeAccessibilityProvider = {
   name: "axe-core (Deque)",
   defaultTimeoutMs: 2e4,
   async run(url2, probe, signal) {
-    var _a22;
+    var _a22, _b16;
     const start = Date.now();
     let axeResults;
+    let browser2;
+    const onAbort = () => {
+      if (browser2) void browser2.close().catch(() => {
+      });
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
     try {
       const { chromium } = await import("playwright");
       const _require2 = createRequire(import.meta.url);
       const axePath = _require2.resolve("axe-core");
-      const axeSource = readFileSync(axePath, "utf8");
-      const browser2 = await chromium.launch({ headless: true });
+      const axeSource = readFileSync$1(axePath, "utf8");
+      browser2 = await chromium.launch({ headless: true });
       const context2 = await browser2.newContext();
       const page = await context2.newPage();
-      await page.goto(url2, { waitUntil: "networkidle", timeout: 15e3 });
+      await page.goto(url2, { waitUntil: "domcontentloaded", timeout: 14e3 });
+      await page.waitForTimeout(1200);
       if (signal.aborted) {
-        await browser2.close();
         return null;
       }
       await page.addScriptTag({ content: axeSource });
@@ -119902,9 +120039,20 @@ const axeAccessibilityProvider = {
         });
       });
       axeResults = results;
-      await browser2.close();
+      if (probe && probe.jsRendered) {
+        const renderedHtml = await page.content().catch(() => "");
+        if (renderedHtml && renderedHtml.length > (((_a22 = probe.rawHtml) == null ? void 0 : _a22.length) ?? 0)) {
+          probe.renderedHtml = renderedHtml;
+        }
+      }
     } catch {
       return null;
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+      if (browser2) {
+        await browser2.close().catch(() => {
+        });
+      }
     }
     if (signal.aborted) return null;
     const observedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -119920,7 +120068,7 @@ const axeAccessibilityProvider = {
       const citationUrl = `${citationBase}${encodeURIComponent(v.id)}`;
       const firstNode = v.nodes[0];
       const nodeHtml = (firstNode == null ? void 0 : firstNode.html) ? firstNode.html.slice(0, 200) : null;
-      const nodeTarget = ((_a22 = firstNode == null ? void 0 : firstNode.target) == null ? void 0 : _a22.join(", ")) ?? null;
+      const nodeTarget = ((_b16 = firstNode == null ? void 0 : firstNode.target) == null ? void 0 : _b16.join(", ")) ?? null;
       const failureSummary = (firstNode == null ? void 0 : firstNode.failureSummary) ?? null;
       signals.push({
         id: `axe:${v.id}`,
@@ -121170,7 +121318,7 @@ async function probeTlsCert(host2, port = 443, timeoutMs = 5e3) {
         timeout: timeoutMs
       },
       () => {
-        var _a22, _b16;
+        var _a22;
         try {
           const cert = socket.getPeerCertificate(false);
           if (!cert || Object.keys(cert).length === 0) {
@@ -121186,7 +121334,7 @@ async function probeTlsCert(host2, port = 443, timeoutMs = 5e3) {
           const validFrom = cert.valid_from ?? "";
           const daysRemaining = validTo ? daysUntil(validTo) : Infinity;
           const authError = socket.authorizationError;
-          const hostnameMatches = socket.authorized || ((_b16 = authError == null ? void 0 : authError.message) == null ? void 0 : _b16.toUpperCase()) !== "ERR_TLS_CERT_ALTNAME_INVALID";
+          const hostnameMatches = socket.authorized || String(authError ?? "").toUpperCase() !== "ERR_TLS_CERT_ALTNAME_INVALID";
           finish({
             subject,
             issuer: issuerName,
@@ -121402,22 +121550,28 @@ const tlsCertHealthProvider = {
   }
 };
 const DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
+const DOH_FALLBACK_ENDPOINT = "https://dns.google/resolve";
 async function dohQuery(name21, type3, outerSignal, timeoutMs = 4e3) {
-  try {
-    const url2 = `${DOH_ENDPOINT}?name=${encodeURIComponent(name21)}&type=${type3}`;
-    const res2 = await fetchWithProviderTimeout(
-      url2,
-      { headers: { Accept: "application/dns-json" } },
-      timeoutMs,
-      outerSignal
-    );
-    if (!res2.ok) return null;
-    const json3 = await res2.json();
-    if (json3.Status !== 0) return json3.Answer ?? [];
-    return json3.Answer ?? [];
-  } catch {
-    return null;
+  const endpoints = [DOH_ENDPOINT, DOH_FALLBACK_ENDPOINT];
+  for (const endpoint of endpoints) {
+    if (outerSignal.aborted) return null;
+    try {
+      const url2 = `${endpoint}?name=${encodeURIComponent(name21)}&type=${type3}`;
+      const res2 = await fetchWithProviderTimeout(
+        url2,
+        { headers: { Accept: "application/dns-json" } },
+        timeoutMs,
+        outerSignal
+      );
+      if (!res2.ok) continue;
+      const json3 = await res2.json();
+      if (json3.Status === 2 || json3.Status === 5) continue;
+      return json3.Answer ?? [];
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 function analyzeSpf(txtRecords) {
   const stripped = txtRecords.map((r) => r.data.replace(/^"|"$/g, "").replace(/""/g, ""));
@@ -122080,25 +122234,27 @@ const waybackProvider = {
     let firstRaw = null;
     let lastRaw = null;
     try {
-      const earliest = await fetchWithProviderTimeout(
-        params({ limit: "1" }),
-        { headers: { Accept: "application/json" } },
-        this.defaultTimeoutMs,
-        signal
-      );
-      if (!earliest.ok) return null;
-      firstRaw = await earliest.json();
-      const latest = await fetchWithProviderTimeout(
-        params({ limit: "-1" }),
-        { headers: { Accept: "application/json" } },
-        this.defaultTimeoutMs,
-        signal
-      );
-      if (!latest.ok) {
-        lastRaw = null;
-      } else {
-        lastRaw = await latest.json();
+      const [earliestRes, latestRes] = await Promise.allSettled([
+        fetchWithProviderTimeout(
+          params({ limit: "1" }),
+          { headers: { Accept: "application/json" } },
+          this.defaultTimeoutMs,
+          signal
+        ),
+        fetchWithProviderTimeout(
+          params({ limit: "-1" }),
+          { headers: { Accept: "application/json" } },
+          this.defaultTimeoutMs,
+          signal
+        )
+      ]);
+      if (earliestRes.status === "fulfilled" && earliestRes.value.ok) {
+        firstRaw = await earliestRes.value.json();
       }
+      if (latestRes.status === "fulfilled" && latestRes.value.ok) {
+        lastRaw = await latestRes.value.json();
+      }
+      if (!firstRaw && !lastRaw) return null;
     } catch {
       return null;
     }
@@ -122785,7 +122941,6 @@ const schemaValidatorProvider = {
   }
 };
 const SITEMAP_URL_SAMPLE_SIZE = 10;
-const HEAD_POLITENESS_DELAY_MS = 150;
 const HEAD_TIMEOUT_MS = 4e3;
 const SITEMAP_HARD_CAP_URLS = 5e4;
 const LASTMOD_STALE_THRESHOLD_MS = 365 * 24 * 60 * 60 * 1e3;
@@ -122953,6 +123108,7 @@ Missing in /robots.txt: Sitemap directive`,
         }));
       }
       for (const sm of parsedRobots.sitemapUrls) {
+        if (signal.aborted) break;
         if (sitemapUrlUsed && sm === sitemapUrlUsed) continue;
         const head = await headWithStatus(sm, signal);
         if (!head.ok) {
@@ -123046,19 +123202,24 @@ Cap: ${SITEMAP_HARD_CAP_URLS.toLocaleString()}`,
       }
       const sample = pickEvenlySpaced(leaf.urls, SITEMAP_URL_SAMPLE_SIZE);
       const sampleResults = [];
-      for (const u of sample) {
-        sampleResults.push({ url: u, ...await headWithStatus(u, signal) });
-        await sleep(HEAD_POLITENESS_DELAY_MS);
+      for (let i = 0; i < sample.length; i += 4) {
+        if (signal.aborted) break;
+        const batch = sample.slice(i, i + 4);
+        const batchRes = await Promise.all(
+          batch.map(async (u) => ({ url: u, ...await headWithStatus(u, signal) }))
+        );
+        sampleResults.push(...batchRes);
       }
-      const broken = sampleResults.filter((r) => r.status !== null && r.status >= 400);
-      if (broken.length > 0) {
-        const brokenPct = Math.round(broken.length / sample.length * 100);
+      const verified = sampleResults.filter((r) => r.status !== null);
+      const broken = verified.filter((r) => r.status >= 400);
+      if (broken.length > 0 && verified.length > 0) {
+        const brokenPct = Math.round(broken.length / verified.length * 100);
         signals.push(buildSignal({
           id: "sitemap:broken-urls-sampled",
-          title: `${broken.length} of ${sample.length} sampled sitemap URLs return 4xx/5xx`,
-          description: `We HEAD-tested ${sample.length} URLs evenly distributed across the sitemap. ${broken.length} returned error codes (${broken.slice(0, 3).map((b) => `${b.status}`).join(", ")}${broken.length > 3 ? ", ..." : ""}). A sitemap pointing to dead URLs actively hurts rankings — Google interprets it as "site cannot keep its own index up to date". Common cause: posts/products were deleted but the sitemap generator wasn't re-run.
+          title: `${broken.length} of ${verified.length} sampled sitemap URLs return 4xx/5xx`,
+          description: `We HEAD-tested ${verified.length} URLs evenly distributed across the sitemap. ${broken.length} returned error codes (${broken.slice(0, 3).map((b) => `${b.status}`).join(", ")}${broken.length > 3 ? ", ..." : ""}). A sitemap pointing to dead URLs actively hurts rankings — Google interprets it as "site cannot keep its own index up to date". Common cause: posts/products were deleted but the sitemap generator wasn't re-run.
 
-Note: this is a sample of ` + sample.length + " URLs, not an exhaustive check. The actual broken-URL count may be higher or lower across the full sitemap.",
+Note: this is a sample of ` + verified.length + " URLs, not an exhaustive check. The actual broken-URL count may be higher or lower across the full sitemap.",
           // Don't flag a single-URL outlier as Critical; require ≥30% sample failure.
           severity: brokenPct >= 30 ? "High" : "Medium",
           impact: `~${brokenPct}% of indexed pages may be 404s — ranking penalty.`,
@@ -123068,8 +123229,8 @@ Note: this is a sample of ` + sample.length + " URLs, not an exhaustive check. T
         }));
       }
       facts.push({ label: "Sitemap URL count", value: leaf.urls.length, observedAt });
-      facts.push({ label: "Sitemap URLs sampled (HEAD)", value: sample.length, observedAt });
-      facts.push({ label: "Sample reachable", value: `${sample.length - broken.length}/${sample.length}`, observedAt });
+      facts.push({ label: "Sitemap URLs sampled (HEAD)", value: verified.length, observedAt });
+      facts.push({ label: "Sample reachable", value: `${verified.length - broken.length}/${verified.length}`, observedAt });
     }
     if (signals.length === 0 && (parsedRobots || parsedSitemap)) {
       signals.push(buildSignal({
@@ -123136,9 +123297,6 @@ async function fetchTextSafely(url2, signal) {
 }
 function dedupe(items2) {
   return Array.from(new Set(items2));
-}
-function sleep(ms2) {
-  return new Promise((r) => setTimeout(r, ms2));
 }
 function hashShort(s2) {
   let h2 = 5381;
@@ -124365,7 +124523,7 @@ const FIX_LIBRARY = {
 };
 Object.keys(FIX_LIBRARY).length;
 const MAX_SIGNALS_TO_EXPLAIN = 8;
-const EXPLANATION_TIMEOUT_MS = 25e3;
+const EXPLANATION_TIMEOUT_MS = 12e3;
 function buildSignalContext(signal, probe, lhData, detectedTech) {
   const ctx = {
     signal: {
@@ -124421,7 +124579,7 @@ function buildVerifiedFix(signal, probe, detectedTech) {
   };
 }
 function selectSignalsToExplain(signals) {
-  return signals.filter((s2) => s2.severity === "Critical" || s2.severity === "Medium").sort((a, b) => b.scoreDeduction - a.scoreDeduction).slice(0, MAX_SIGNALS_TO_EXPLAIN);
+  return signals.filter((s2) => s2.severity === "Critical" || s2.severity === "High" || s2.severity === "Medium").sort((a, b) => b.scoreDeduction - a.scoreDeduction).slice(0, MAX_SIGNALS_TO_EXPLAIN);
 }
 async function generateAiExplanations(signals, probe, detectedTech) {
   var _a22, _b16;
@@ -124443,39 +124601,14 @@ async function generateAiExplanations(signals, probe, detectedTech) {
     const { getSecret: getSecret2 } = await Promise.resolve().then(() => secrets);
     const geminiKey = getSecret2("GOOGLE_GENERATIVE_AI_API_KEY");
     const openaiKey = getSecret2("OPENAI_API_KEY");
+    let geminiFn = null;
+    let openaiFn = null;
     if (geminiKey) {
       const { createGoogleGenerativeAI: createGoogleGenerativeAI2 } = await Promise.resolve().then(() => index$2);
       const { generateText: generateText2 } = await Promise.resolve().then(() => index$1);
       const google2 = createGoogleGenerativeAI2({ apiKey: geminiKey });
       const model = google2("gemini-2.5-flash");
-      generateFn = async (prompt, systemPrompt) => {
-        try {
-          const ac = new AbortController();
-          const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
-          try {
-            const { text: text2 } = await generateText2({
-              model,
-              system: systemPrompt,
-              prompt,
-              maxOutputTokens: 450,
-              temperature: 0.2,
-              abortSignal: ac.signal
-            });
-            return (text2 == null ? void 0 : text2.trim()) ?? null;
-          } finally {
-            clearTimeout(timer);
-          }
-        } catch {
-          return null;
-        }
-      };
-    } else if (openaiKey) {
-      modelUsed = "gpt-4o-mini";
-      const { createOpenAI: createOpenAI2 } = await Promise.resolve().then(() => index);
-      const { generateText: generateText2 } = await Promise.resolve().then(() => index$1);
-      const openai2 = createOpenAI2({ apiKey: openaiKey });
-      const model = openai2("gpt-4o-mini");
-      generateFn = async (prompt, systemPrompt) => {
+      geminiFn = async (prompt, systemPrompt) => {
         try {
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
@@ -124497,11 +124630,51 @@ async function generateAiExplanations(signals, probe, detectedTech) {
         }
       };
     }
+    if (openaiKey) {
+      const { createOpenAI: createOpenAI2 } = await Promise.resolve().then(() => index);
+      const { generateText: generateText2 } = await Promise.resolve().then(() => index$1);
+      const openai2 = createOpenAI2({ apiKey: openaiKey });
+      const model = openai2("gpt-4o-mini");
+      openaiFn = async (prompt, systemPrompt) => {
+        try {
+          const ac = new AbortController();
+          const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
+          try {
+            const { text: text2 } = await generateText2({
+              model,
+              system: systemPrompt,
+              prompt,
+              maxOutputTokens: 450,
+              temperature: 0.2,
+              abortSignal: ac.signal
+            });
+            return (text2 == null ? void 0 : text2.trim()) ?? null;
+          } finally {
+            clearTimeout(timer);
+          }
+        } catch {
+          return null;
+        }
+      };
+    }
+    if (geminiFn && openaiFn) {
+      generateFn = async (prompt, systemPrompt) => {
+        const primary = await geminiFn(prompt, systemPrompt);
+        if (primary) return primary;
+        modelUsed = "gpt-4o-mini";
+        return openaiFn(prompt, systemPrompt);
+      };
+    } else if (geminiFn) {
+      generateFn = geminiFn;
+    } else if (openaiFn) {
+      modelUsed = "gpt-4o-mini";
+      generateFn = openaiFn;
+    }
   } catch {
     return results;
   }
   if (!generateFn) return results;
-  const CONCURRENCY = 4;
+  const CONCURRENCY = 6;
   for (let i = 0; i < toExplain.length; i += CONCURRENCY) {
     const batch = toExplain.slice(i, i + CONCURRENCY);
     await Promise.all(
@@ -124579,7 +124752,20 @@ async function runProviders(url2, probe, report) {
   const outerAc = new AbortController();
   const outerTimer = setTimeout(() => outerAc.abort(new Error("orchestrator-timeout")), ORCHESTRATOR_TIMEOUT_MS);
   try {
+    const DOM_DEPENDENT_IDS = /* @__PURE__ */ new Set(["content-seo", "schema-validator", "image-audit", "wappalyzer"]);
+    const isJsRendered = (probe == null ? void 0 : probe.jsRendered) === true;
+    let resolveAxe;
+    const axeSettledPromise = new Promise((r) => {
+      resolveAxe = r;
+    });
     const providerPromises = ALL_PROVIDERS.map(async (provider) => {
+      if (isJsRendered && DOM_DEPENDENT_IDS.has(provider.id)) {
+        await Promise.race([
+          axeSettledPromise,
+          new Promise((r) => setTimeout(r, 16e3))
+        ]);
+      }
+      const effectiveProbe = DOM_DEPENDENT_IDS.has(provider.id) && (probe == null ? void 0 : probe.renderedHtml) ? { ...probe, rawHtml: probe.renderedHtml } : probe;
       const providerAc = new AbortController();
       const providerStarted = Date.now();
       const providerTimer = setTimeout(
@@ -124589,7 +124775,21 @@ async function runProviders(url2, probe, report) {
       const onOuterAbort = () => providerAc.abort(outerAc.signal.reason);
       outerAc.signal.addEventListener("abort", onOuterAbort, { once: true });
       try {
-        const result = await provider.run(url2, probe, providerAc.signal);
+        const abortPromise = new Promise((_, reject) => {
+          if (providerAc.signal.aborted) {
+            reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`));
+            return;
+          }
+          providerAc.signal.addEventListener(
+            "abort",
+            () => reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`)),
+            { once: true }
+          );
+        });
+        const result = await Promise.race([
+          provider.run(url2, effectiveProbe, providerAc.signal),
+          abortPromise
+        ]);
         const durationMs = Date.now() - providerStarted;
         const failureReason = result === null ? "no-data" : void 0;
         return { provider, result, durationMs, failureReason, errorMessage: void 0 };
@@ -124599,6 +124799,7 @@ async function runProviders(url2, probe, report) {
         const reason = providerAc.signal.aborted ? "timeout" : "error";
         return { provider, result: null, durationMs, failureReason: reason, errorMessage };
       } finally {
+        if (provider.id === "axe-core") resolveAxe();
         clearTimeout(providerTimer);
         outerAc.signal.removeEventListener("abort", onOuterAbort);
       }
@@ -124686,7 +124887,7 @@ async function runProviders(url2, probe, report) {
       }
     }
     if (report.recommendations) {
-      report.recommendations = report.recommendations.sort((a, b) => b.priority - a.priority);
+      report.recommendations = report.recommendations.sort((a, b) => a.priority - b.priority);
     }
     const availableProviders = thirdPartyResults.filter((r) => r.available);
     report.metadata.signalsAnalyzed += deduped.length;
@@ -124810,23 +125011,26 @@ async function runSinglePageAuditWithProbe(url2, sessionContext) {
     throw new Error(gate.message);
   }
   const processingTimeMs = Date.now() - startTime;
+  const rm = lh == null ? void 0 : lh.renderedMeta;
+  const jsRendered = probe.jsRendered ?? false;
+  const useRendered = jsRendered && rm != null;
   const extendedProbe = {
     reachable: probe.reachable,
     responseTimeMs: probe.responseTimeMs,
     statusCode: probe.statusCode,
-    pageTitle: probe.pageTitle,
-    metaDescription: probe.metaDescription,
+    pageTitle: useRendered && (rm == null ? void 0 : rm.pageTitle) !== void 0 ? rm.pageTitle : probe.pageTitle,
+    metaDescription: useRendered && (rm == null ? void 0 : rm.metaDescription) !== void 0 ? rm.metaDescription : probe.metaDescription,
     hasHttps: probe.hasHttps,
     redirected: probe.redirected,
     finalUrl: probe.finalUrl,
     h1Count: probe.h1Count,
     imageCount: probe.imageCount,
     contentLength: probe.contentLength,
-    hasCanonical: probe.hasCanonical,
-    hasOgTags: probe.hasOgTags,
-    hasSchema: probe.hasSchema,
-    hasViewportMeta: probe.hasViewportMeta,
-    robotsNoindex: probe.robotsNoindex,
+    hasCanonical: useRendered && (rm == null ? void 0 : rm.hasCanonical) !== void 0 ? rm.hasCanonical : probe.hasCanonical,
+    hasOgTags: useRendered && (rm == null ? void 0 : rm.hasOgTags) !== void 0 ? rm.hasOgTags : probe.hasOgTags,
+    hasSchema: useRendered && (rm == null ? void 0 : rm.hasSchema) !== void 0 ? rm.hasSchema : probe.hasSchema,
+    hasViewportMeta: useRendered && (rm == null ? void 0 : rm.hasViewportMeta) !== void 0 ? rm.hasViewportMeta : probe.hasViewportMeta,
+    robotsNoindex: useRendered && (rm == null ? void 0 : rm.robotsNoindex) !== void 0 ? rm.robotsNoindex : probe.robotsNoindex,
     blockedByRobots: probe.blockedByRobots,
     hasRobotsTxt: probe.hasRobotsTxt,
     robotsDisallowsAll: probe.robotsDisallowsAll,
@@ -124846,8 +125050,10 @@ async function runSinglePageAuditWithProbe(url2, sessionContext) {
     externalLinkCount: probe.externalLinkCount,
     ...probe.topInternalPaths !== void 0 ? { topInternalPaths: probe.topInternalPaths } : {},
     sitemapXml: probe.sitemapXml ?? null,
-    hasAltTextOnAllImages: probe.hasAltTextOnAllImages,
+    hasAltTextOnAllImages: useRendered && (rm == null ? void 0 : rm.hasImagesWithoutAlt) !== void 0 ? !rm.hasImagesWithoutAlt : probe.hasAltTextOnAllImages,
     imagesWithoutAlt: probe.imagesWithoutAlt,
+    jsRendered,
+    ...useRendered ? { renderedMeta: rm } : {},
     ...probe.wwwFallbackUsed !== void 0 ? { wwwFallbackUsed: probe.wwwFallbackUsed } : {},
     ...probe.httpFallbackUsed !== void 0 ? { httpFallbackUsed: probe.httpFallbackUsed } : {},
     ...probe.serverSignature !== void 0 ? { serverSignature: probe.serverSignature } : {},
@@ -125067,17 +125273,16 @@ const engineConfig = {
   },
   // ─── Pricing ───────────────────────────────────────────────────────
   prices: {
-    singleReport: 19,
-    agencyPlan: 99,
+    singleReport: 9,
+    agencyPlan: 29,
     siteOptimization: 499,
     fullRebuild: 1499
   }
 };
-const SOURCE_TRUST_STRIP = `${engineConfig.trustStripSources.join(" · ")} · ${engineConfig.signalCount - engineConfig.trustStripSources.length} more`;
 const SOURCE_ENGINE_LABEL = `${engineConfig.signalCount}-source engine`;
 const ISSUE_CATEGORY_LABEL = `${engineConfig.issueCategoryCount}+ issue categories`;
 const SELF_AUDIT_PATH = "/shared-storage/public/assets/self-audit.json";
-async function handler$A(req2, res2) {
+async function handler$C(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   const secret = getSecret("TRANSPARENCY_REFRESH_SECRET");
   if (!secret) {
@@ -125155,7 +125360,7 @@ async function handler$A(req2, res2) {
   }
 }
 const PLACEHOLDER_RE = /^placeholder/i;
-async function handler$z(req2, res2) {
+async function handler$B(req2, res2) {
   var _a22, _b16;
   const webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
   const sigHeader = req2.headers["x-razorpay-signature"];
@@ -125357,7 +125562,7 @@ function decryptField(value) {
     return "[decryption error]";
   }
 }
-async function handler$y(req2, res2) {
+async function handler$A(req2, res2) {
   try {
     const body = req2.body;
     const razorpayOrderId = typeof body.orderId === "string" ? body.orderId : "";
@@ -125450,7 +125655,7 @@ const STATUS_PROGRESS = {
   delivered: 100,
   refunded: 0
 };
-async function handler$x(req2, res2) {
+async function handler$z(req2, res2) {
   const user2 = await requireUser(req2, res2);
   if (!user2) return;
   try {
@@ -125506,7 +125711,7 @@ async function handler$x(req2, res2) {
     res2.status(500).json({ error: "Failed to load your orders." });
   }
 }
-async function handler$w(req2, res2) {
+async function handler$y(req2, res2) {
   var _a22;
   const u = await requireUser(req2, res2);
   if (!u) return;
@@ -125548,7 +125753,7 @@ async function handler$w(req2, res2) {
     res2.status(500).json({ error: "Failed to load your profile." });
   }
 }
-async function handler$v(req2, res2) {
+async function handler$x(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   try {
@@ -125573,7 +125778,7 @@ async function handler$v(req2, res2) {
     res2.status(500).json({ error: "Failed to update your profile." });
   }
 }
-async function handler$u(req2, res2) {
+async function handler$w(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const body = req2.body ?? {};
@@ -125617,7 +125822,7 @@ async function handler$u(req2, res2) {
     res2.status(500).json({ error: "Failed to delete account." });
   }
 }
-async function handler$t(req2, res2) {
+async function handler$v(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const limit2 = Math.min(100, Math.max(1, Number(req2.query.limit) || 20));
@@ -125697,7 +125902,7 @@ async function handler$t(req2, res2) {
     res2.status(500).json({ error: "Failed to load your audit history." });
   }
 }
-async function handler$s(req2, res2) {
+async function handler$u(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   try {
@@ -125725,7 +125930,7 @@ function isValidUrl(url2) {
     return false;
   }
 }
-async function handler$r(req2, res2) {
+async function handler$t(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const { url: url2, frequency } = req2.body;
@@ -125768,7 +125973,7 @@ async function handler$r(req2, res2) {
     res2.status(500).json({ error: "Failed to create schedule." });
   }
 }
-async function handler$q(req2, res2) {
+async function handler$s(req2, res2) {
   const u = await requireUser(req2, res2);
   if (!u) return;
   const id = Number(req2.params.id);
@@ -125805,7 +126010,7 @@ function summariseUA(ua) {
   const device = lower.includes("mobile") || lower.includes("iphone") || lower.includes("android") ? "mobile" : lower.includes("ipad") || lower.includes("tablet") ? "tablet" : "desktop";
   return { browser: browser2, os, device };
 }
-async function handler$p(req2, res2) {
+async function handler$r(req2, res2) {
   var _a22;
   const u = await requireUser(req2, res2);
   if (!u) return;
@@ -125845,7 +126050,7 @@ async function handler$p(req2, res2) {
     res2.status(500).json({ error: "Failed to load sessions." });
   }
 }
-async function handler$o(req2, res2) {
+async function handler$q(req2, res2) {
   var _a22, _b16;
   const u = await requireUser(req2, res2);
   if (!u) return;
@@ -125903,7 +126108,7 @@ async function requireAdmin(req2, res2) {
     return null;
   }
 }
-async function handler$n(req2, res2) {
+async function handler$p(req2, res2) {
   const adminCheck = await requireAdmin(req2, res2);
   if (!adminCheck) return;
   const allOrders = await db.select().from(orders$1).orderBy(orders$1.createdAt);
@@ -125924,7 +126129,7 @@ async function handler$n(req2, res2) {
   });
   res2.json({ orders: result });
 }
-async function handler$m(req2, res2) {
+async function handler$o(req2, res2) {
   var _a22, _b16;
   const adminCheck = await requireAdmin(req2, res2);
   if (!adminCheck) return;
@@ -125990,7 +126195,7 @@ const ALLOWED_FIELDS = /* @__PURE__ */ new Set([
   "staging_urls",
   "*"
 ]);
-async function handler$l(req2, res2) {
+async function handler$n(req2, res2) {
   var _a22, _b16;
   const adminCheck = await requireAdmin(req2, res2);
   if (!adminCheck) return;
@@ -126026,7 +126231,7 @@ async function handler$l(req2, res2) {
   });
   res2.json({ success: true });
 }
-async function handler$k(req2, res2) {
+async function handler$m(req2, res2) {
   const adminCheck = await requireAdmin(req2, res2);
   if (!adminCheck) return;
   const orderId = parseInt(String(req2.params["orderId"] ?? ""), 10);
@@ -126135,7 +126340,7 @@ https://scanoraai.com`,
   }
   res2.json({ success: true, orderId, status: status3 });
 }
-async function handler$j(req2, res2) {
+async function handler$l(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const orderId = parseInt(String(req2.params["orderId"] ?? ""), 10);
@@ -126151,7 +126356,7 @@ async function handler$j(req2, res2) {
   await db.update(orders$1).set({ adminNotes: notes.trim() || null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(orders$1.id, orderId));
   res2.json({ success: true });
 }
-async function handler$i(req2, res2) {
+async function handler$k(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const orderId = parseInt(String(req2.params["orderId"] ?? ""), 10);
@@ -126167,7 +126372,7 @@ async function handler$i(req2, res2) {
   await db.update(orders$1).set({ priority, updatedAt: /* @__PURE__ */ new Date() }).where(eq(orders$1.id, orderId));
   res2.json({ success: true, priority });
 }
-async function handler$h(req2, res2) {
+async function handler$j(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const { orderIds, status: status3 } = req2.body;
@@ -126222,7 +126427,7 @@ Your site rebuild for ${order.siteUrl} is complete!
   }
   res2.json({ success: true, updated: orderIds.length });
 }
-async function handler$g(req2, res2) {
+async function handler$i(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const users = await db.select({
@@ -126236,7 +126441,7 @@ async function handler$g(req2, res2) {
   }).from(user).orderBy(desc(user.createdAt));
   res2.json({ users });
 }
-async function handler$f(req2, res2) {
+async function handler$h(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const { name: name21, email: email2, password, role } = req2.body;
@@ -126270,7 +126475,7 @@ async function handler$f(req2, res2) {
   const [created] = await db.select({ id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin, isStaff: user.isStaff, createdAt: user.createdAt }).from(user).where(eq(user.id, newUser.id));
   res2.status(201).json({ success: true, user: created });
 }
-async function handler$e(req2, res2) {
+async function handler$g(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const { userId } = req2.params;
@@ -126286,7 +126491,7 @@ async function handler$e(req2, res2) {
   await db.update(user).set({ isAdmin: role === "admin", isStaff: role === "staff", updatedAt: /* @__PURE__ */ new Date() }).where(eq(user.id, userId));
   res2.json({ success: true, userId, role });
 }
-async function handler$d(req2, res2) {
+async function handler$f(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   try {
@@ -126415,7 +126620,7 @@ async function readSubscribers() {
     return [];
   }
 }
-async function handler$c(req2, res2) {
+async function handler$e(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   try {
@@ -126429,7 +126634,7 @@ async function handler$c(req2, res2) {
     return res2.status(500).json({ error: "Failed to load subscribers." });
   }
 }
-async function handler$b(req2, res2) {
+async function handler$d(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   try {
@@ -126514,7 +126719,7 @@ function affected(result) {
   }
   return 0;
 }
-async function handler$a(req2, res2) {
+async function handler$c(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const body = req2.body;
@@ -126552,7 +126757,7 @@ async function handler$a(req2, res2) {
     res2.status(500).json({ error: "Cleanup failed." });
   }
 }
-async function handler$9(req2, res2) {
+async function handler$b(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const { userId } = req2.params;
@@ -126563,7 +126768,7 @@ async function handler$9(req2, res2) {
   await db.delete(user).where(eq(user.id, userId));
   res2.json({ success: true });
 }
-async function handler$8(req2, res2) {
+async function handler$a(req2, res2) {
   const admin = await requireAdmin(req2, res2);
   if (!admin) return;
   const orderIdParam = req2.query["orderId"];
@@ -126583,7 +126788,7 @@ async function handler$8(req2, res2) {
   const logs = orderIdParam ? await db.select(select).from(credentialAuditLog).leftJoin(orders$1, eq(credentialAuditLog.orderId, orders$1.id)).where(eq(credentialAuditLog.orderId, parseInt(String(orderIdParam), 10))).orderBy(desc(credentialAuditLog.viewedAt)).limit(limit2) : await db.select(select).from(credentialAuditLog).leftJoin(orders$1, eq(credentialAuditLog.orderId, orders$1.id)).orderBy(desc(credentialAuditLog.viewedAt)).limit(limit2);
   res2.json({ logs });
 }
-async function handler$7(req2, res2) {
+async function handler$9(req2, res2) {
   const user2 = await requireUser(req2, res2);
   if (!user2) return;
   const { currentPassword, newPassword } = req2.body;
@@ -126711,7 +126916,7 @@ const welcomeEmail = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.define
   __proto__: null,
   sendWelcomeEmail
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$6(req2, res2) {
+async function handler$8(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 5, 6e4, "welcome-email");
@@ -126849,7 +127054,7 @@ function buildEmailHtml(report, shareUrl) {
 </body>
 </html>`;
 }
-async function handler$5(req2, res2) {
+async function handler$7(req2, res2) {
   try {
     const body = req2.body ?? {};
     const auditId = typeof body.auditId === "string" ? body.auditId.trim() : "";
@@ -126894,7 +127099,7 @@ View the full report: ${shareUrl}`
 let cachedTotal = null;
 let cacheExpiry = 0;
 const CACHE_TTL_MS = 6e4;
-async function handler$4(_req, res2) {
+async function handler$6(_req, res2) {
   try {
     const now2 = Date.now();
     if (cachedTotal !== null && now2 < cacheExpiry) {
@@ -126954,7 +127159,7 @@ function buildBadge(leftText, rightText, rightColor) {
   </g>
 </svg>`;
 }
-async function handler$3(req2, res2) {
+async function handler$5(req2, res2) {
   const rawUrl = typeof req2.query.url === "string" ? req2.query.url.trim() : "";
   let parsedUrl;
   try {
@@ -127012,7 +127217,7 @@ function scoreColor(score) {
   if (score >= 50) return "#f97316";
   return "#ef4444";
 }
-function handler$2(req2, res2) {
+function handler$4(req2, res2) {
   const rawTitle = String(req2.query.title ?? "AI-Powered Website Audit");
   const rawDescription = String(req2.query.description ?? "Lighthouse + 18 verified sources. AI-ranked fix list. Free, instant, no signup.");
   const rawScore = req2.query.score !== void 0 ? Number(req2.query.score) : null;
@@ -127197,7 +127402,7 @@ const METHODOLOGY = {
   },
   generatedAt: (/* @__PURE__ */ new Date()).toISOString()
 };
-function handler$1(_req, res2) {
+function handler$3(_req, res2) {
   res2.set("Content-Type", "application/json; charset=utf-8").set("Cache-Control", "public, max-age=86400").set("Access-Control-Allow-Origin", "*").json({ ...METHODOLOGY, generatedAt: (/* @__PURE__ */ new Date()).toISOString() });
 }
 let _tableEnsured = false;
@@ -127270,7 +127475,7 @@ const auditEmailPrefs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.def
   isOptedOut,
   optOutByToken
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler(req2, res2) {
+async function handler$2(req2, res2) {
   const token = typeof req2.query.token === "string" ? req2.query.token.trim() : "";
   const html = (title, message, color) => `<!DOCTYPE html>
 <html>
@@ -127328,11 +127533,384 @@ async function POST(req2, res2) {
     return res2.status(500).json({ error: "Internal server error" });
   }
 }
+const ALL_TYPES = ["A", "AAAA", "MX", "TXT", "NS", "CNAME"];
+const RESOLVERS = [
+  { id: "cloudflare", name: "Cloudflare", location: "Global Anycast (1.1.1.1)", endpoint: "https://cloudflare-dns.com/dns-query" },
+  { id: "google", name: "Google DNS", location: "North America / Global (8.8.8.8)", endpoint: "https://dns.google/resolve" },
+  { id: "quad9", name: "Quad9", location: "Zurich / Global (9.9.9.9)", endpoint: "https://dns.quad9.net:5053/dns-query" },
+  { id: "dnssb", name: "DNS.SB", location: "Frankfurt / Asia Anycast", endpoint: "https://doh.dns.sb/dns-query" }
+];
+function sanitizeDomain(input) {
+  let clean2 = input.trim().toLowerCase();
+  clean2 = clean2.replace(/^https?:\/\//, "");
+  clean2 = clean2.split("/")[0] ?? "";
+  clean2 = clean2.split(":")[0] ?? "";
+  clean2 = clean2.replace(/\.+$/, "");
+  if (!clean2 || clean2.length > 253) return null;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(clean2)) {
+    return null;
+  }
+  return clean2;
+}
+async function queryDoh(resolver, domain, type3) {
+  const start = Date.now();
+  try {
+    const url2 = `${resolver.endpoint}?name=${encodeURIComponent(domain)}&type=${type3}`;
+    const res2 = await fetch(url2, {
+      headers: { Accept: "application/dns-json" },
+      signal: AbortSignal.timeout(4500)
+    });
+    const latencyMs = Date.now() - start;
+    if (!res2.ok) {
+      return {
+        resolverId: resolver.id,
+        resolverName: resolver.name,
+        location: resolver.location,
+        status: "error",
+        latencyMs,
+        dnssecValidated: false,
+        records: []
+      };
+    }
+    const json3 = await res2.json();
+    if (json3.Status === 2 || json3.Status === 5) {
+      return {
+        resolverId: resolver.id,
+        resolverName: resolver.name,
+        location: resolver.location,
+        status: "error",
+        latencyMs,
+        dnssecValidated: false,
+        records: []
+      };
+    }
+    const answers = (json3.Answer ?? []).map((a) => ({
+      data: a.data.replace(/^"|"$/g, ""),
+      ttl: a.TTL
+    }));
+    return {
+      resolverId: resolver.id,
+      resolverName: resolver.name,
+      location: resolver.location,
+      status: answers.length > 0 ? "ok" : "empty",
+      latencyMs,
+      dnssecValidated: json3.AD === true,
+      records: answers
+    };
+  } catch {
+    return {
+      resolverId: resolver.id,
+      resolverName: resolver.name,
+      location: resolver.location,
+      status: "error",
+      latencyMs: Date.now() - start,
+      dnssecValidated: false,
+      records: []
+    };
+  }
+}
+async function fetchCertHistory(domain) {
+  var _a22, _b16;
+  try {
+    const res2 = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`, {
+      headers: { Accept: "application/json", "User-Agent": "ScanoraAI-DNS/1.0" },
+      signal: AbortSignal.timeout(6e3)
+    });
+    if (!res2.ok) return [];
+    const rows = await res2.json();
+    if (!Array.isArray(rows)) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const history = [];
+    for (const r of rows) {
+      const notBefore = ((_a22 = r.not_before) == null ? void 0 : _a22.slice(0, 10)) ?? "";
+      const rawIssuer = r.issuer_name ?? "";
+      const orgMatch = rawIssuer.match(/O=([^,]+)/i);
+      const cnMatch = rawIssuer.match(/CN=([^,]+)/i);
+      const issuer = ((orgMatch == null ? void 0 : orgMatch[1]) ?? (cnMatch == null ? void 0 : cnMatch[1]) ?? "Unknown CA").replace(/^"|"$/g, "").trim();
+      const key = `${issuer}|${notBefore}`;
+      if (!notBefore || seen.has(key)) continue;
+      seen.add(key);
+      history.push({
+        issuer,
+        commonName: r.common_name ?? domain,
+        notBefore,
+        notAfter: ((_b16 = r.not_after) == null ? void 0 : _b16.slice(0, 10)) ?? ""
+      });
+      if (history.length >= 10) break;
+    }
+    return history;
+  } catch {
+    return [];
+  }
+}
+async function fetchWaybackDates(domain) {
+  const parseTs = (raw) => {
+    if (!Array.isArray(raw) || raw.length < 2 || !Array.isArray(raw[1])) return null;
+    const ts = String(raw[1][0] ?? "");
+    if (ts.length < 8) return null;
+    return `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}`;
+  };
+  try {
+    const base = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(domain)}&output=json&fl=timestamp&filter=statuscode:200`;
+    const [firstRes, lastRes] = await Promise.allSettled([
+      fetch(`${base}&limit=1`, { signal: AbortSignal.timeout(5e3) }),
+      fetch(`${base}&limit=-1`, { signal: AbortSignal.timeout(5e3) })
+    ]);
+    const firstSeen = firstRes.status === "fulfilled" && firstRes.value.ok ? parseTs(await firstRes.value.json()) : null;
+    const lastSeen = lastRes.status === "fulfilled" && lastRes.value.ok ? parseTs(await lastRes.value.json()) : null;
+    return { firstSeen, lastSeen };
+  } catch {
+    return { firstSeen: null, lastSeen: null };
+  }
+}
+async function handler$1(req2, res2) {
+  var _a22;
+  try {
+    const body = req2.body ?? {};
+    const domain = sanitizeDomain(body.domain ?? "");
+    if (!domain) {
+      res2.status(400).json({ error: "Please enter a valid domain name (e.g. scanoraai.com)." });
+      return;
+    }
+    const reqType = (body.recordType ?? "ALL").toUpperCase();
+    const typesToQuery = reqType === "ALL" ? ALL_TYPES : ["A", "AAAA", "MX", "TXT", "NS", "CNAME", "SOA"].includes(reqType) ? [reqType] : ALL_TYPES;
+    const [propagationEntries, dmarcRes, caaRes, certHistory, wayback] = await Promise.all([
+      Promise.all(
+        typesToQuery.map(async (type3) => {
+          const resolverResults = await Promise.all(RESOLVERS.map((r) => queryDoh(r, domain, type3)));
+          const responding = resolverResults.filter((r) => r.status !== "error");
+          const withRecords = resolverResults.filter((r) => r.records.length > 0);
+          const propagationPct = responding.length > 0 ? Math.round(withRecords.length / RESOLVERS.length * 100) : 0;
+          return {
+            type: type3,
+            propagationPct,
+            resolvers: resolverResults
+          };
+        })
+      ),
+      queryDoh(RESOLVERS[0], `_dmarc.${domain}`, "TXT"),
+      queryDoh(RESOLVERS[0], domain, "SOA"),
+      fetchCertHistory(domain),
+      fetchWaybackDates(domain)
+    ]);
+    const txtEntry = propagationEntries.find((e) => e.type === "TXT");
+    const txtStrings = (txtEntry == null ? void 0 : txtEntry.resolvers.flatMap((r) => r.records.map((rec) => rec.data))) ?? [];
+    const spfRecord = txtStrings.find((s2) => /^v=spf1\b/i.test(s2)) ?? null;
+    const dmarcRecord = ((_a22 = dmarcRes.records.find((r) => /^v=DMARC1\b/i.test(r.data))) == null ? void 0 : _a22.data) ?? null;
+    const dnssecEnabled = propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
+    res2.json({
+      domain,
+      checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      propagation: propagationEntries,
+      securityPosture: {
+        hasSpf: !!spfRecord,
+        spfRecord,
+        hasDmarc: !!dmarcRecord,
+        dmarcRecord,
+        dnssecEnabled,
+        soaPresent: caaRes.records.length > 0
+      },
+      history: {
+        certificates: certHistory,
+        waybackFirstSeen: wayback.firstSeen,
+        waybackLastSeen: wayback.lastSeen
+      }
+    });
+  } catch (err) {
+    console.error("[dns-check.error]", err instanceof Error ? err.message : err);
+    res2.status(500).json({ error: "DNS check failed. Please try again." });
+  }
+}
+function sanitizeHost(input) {
+  let clean2 = input.trim().toLowerCase();
+  clean2 = clean2.replace(/^https?:\/\//, "");
+  clean2 = clean2.split("/")[0] ?? "";
+  clean2 = clean2.split(":")[0] ?? "";
+  clean2 = clean2.replace(/\.+$/, "");
+  if (!clean2 || clean2.length > 253) return null;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(clean2)) {
+    return null;
+  }
+  return clean2;
+}
+function inspectTls(host2) {
+  return new Promise((resolve3) => {
+    let settled = false;
+    const finish = (info) => {
+      if (settled) return;
+      settled = true;
+      resolve3(info);
+    };
+    const timer = setTimeout(() => {
+      socket.destroy();
+      finish({
+        available: false,
+        issuer: null,
+        subject: null,
+        validFrom: null,
+        validTo: null,
+        daysRemaining: null,
+        selfSigned: false,
+        hostnameMatches: false,
+        protocol: null
+      });
+    }, 5e3);
+    const socket = tls__default.connect(
+      {
+        host: host2,
+        port: 443,
+        servername: host2,
+        rejectUnauthorized: false
+      },
+      () => {
+        clearTimeout(timer);
+        try {
+          const cert = socket.getPeerCertificate();
+          if (!cert || Object.keys(cert).length === 0) {
+            finish({
+              available: false,
+              issuer: null,
+              subject: null,
+              validFrom: null,
+              validTo: null,
+              daysRemaining: null,
+              selfSigned: false,
+              hostnameMatches: false,
+              protocol: socket.getProtocol() ?? null
+            });
+            return;
+          }
+          const issuerObj = cert.issuer;
+          const subjectObj = cert.subject;
+          const validTo = cert.valid_to ?? null;
+          const validFrom = cert.valid_from ?? null;
+          const daysRemaining = validTo ? Math.floor((new Date(validTo).getTime() - Date.now()) / (1e3 * 60 * 60 * 24)) : null;
+          const selfSigned = JSON.stringify(cert.subject) === JSON.stringify(cert.issuer);
+          const authError = String(socket.authorizationError ?? "").toUpperCase();
+          const hostnameMatches = socket.authorized || authError !== "ERR_TLS_CERT_ALTNAME_INVALID";
+          finish({
+            available: true,
+            issuer: (issuerObj == null ? void 0 : issuerObj.O) ?? (issuerObj == null ? void 0 : issuerObj.CN) ?? "Unknown",
+            subject: (subjectObj == null ? void 0 : subjectObj.CN) ?? host2,
+            validFrom,
+            validTo,
+            daysRemaining,
+            selfSigned,
+            hostnameMatches,
+            protocol: socket.getProtocol() ?? null
+          });
+        } catch {
+          finish({
+            available: false,
+            issuer: null,
+            subject: null,
+            validFrom: null,
+            validTo: null,
+            daysRemaining: null,
+            selfSigned: false,
+            hostnameMatches: false,
+            protocol: null
+          });
+        } finally {
+          socket.destroy();
+        }
+      }
+    );
+    socket.on("error", () => {
+      clearTimeout(timer);
+      socket.destroy();
+      finish({
+        available: false,
+        issuer: null,
+        subject: null,
+        validFrom: null,
+        validTo: null,
+        daysRemaining: null,
+        selfSigned: false,
+        hostnameMatches: false,
+        protocol: null
+      });
+    });
+  });
+}
+const SECURITY_HEADERS = [
+  { key: "strict-transport-security", label: "Strict-Transport-Security (HSTS)", weight: 20, purpose: "Forces HTTPS and prevents protocol downgrade attacks." },
+  { key: "content-security-policy", label: "Content-Security-Policy (CSP)", weight: 25, purpose: "Mitigates XSS and unauthorized script injection." },
+  { key: "x-frame-options", label: "X-Frame-Options", weight: 15, purpose: "Prevents clickjacking via unauthorized iframe embedding." },
+  { key: "x-content-type-options", label: "X-Content-Type-Options", weight: 15, purpose: "Stops MIME-type sniffing exploits." },
+  { key: "referrer-policy", label: "Referrer-Policy", weight: 10, purpose: "Controls how much referrer URL data leaks on outbound links." },
+  { key: "permissions-policy", label: "Permissions-Policy", weight: 10, purpose: "Restricts browser APIs like camera, mic, and geolocation." },
+  { key: "cross-origin-opener-policy", label: "Cross-Origin-Opener-Policy (COOP)", weight: 5, purpose: "Isolates top-level browsing context against Spectre-style leaks." }
+];
+async function handler(req2, res2) {
+  try {
+    const body = req2.body ?? {};
+    const domain = sanitizeHost(body.domain ?? "");
+    if (!domain) {
+      res2.status(400).json({ error: "Please enter a valid domain name (e.g. scanoraai.com)." });
+      return;
+    }
+    const [tlsInfo, httpHeaders] = await Promise.all([
+      inspectTls(domain),
+      (async () => {
+        try {
+          const r = await fetch(`https://${domain}`, {
+            method: "GET",
+            redirect: "follow",
+            signal: AbortSignal.timeout(6e3),
+            headers: { "User-Agent": "ScanoraAI-Security/1.0" }
+          });
+          const map = {};
+          r.headers.forEach((v, k) => {
+            map[k.toLowerCase()] = v;
+          });
+          return { reachable: true, statusCode: r.status, headers: map };
+        } catch {
+          return { reachable: false, statusCode: null, headers: {} };
+        }
+      })()
+    ]);
+    const headerChecks = SECURITY_HEADERS.map((h2) => {
+      const value = httpHeaders.headers[h2.key] ?? null;
+      return {
+        key: h2.key,
+        label: h2.label,
+        purpose: h2.purpose,
+        present: Boolean(value),
+        value,
+        weight: h2.weight
+      };
+    });
+    let score = headerChecks.reduce((acc, h2) => acc + (h2.present ? h2.weight : 0), 0);
+    if (!tlsInfo.available || tlsInfo.selfSigned || !tlsInfo.hostnameMatches || (tlsInfo.daysRemaining ?? 0) <= 0) {
+      score = Math.min(score, 35);
+    }
+    const grade2 = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : score >= 30 ? "D" : "F";
+    res2.json({
+      domain,
+      checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      score,
+      grade: grade2,
+      tls: tlsInfo,
+      reachable: httpHeaders.reachable,
+      statusCode: httpHeaders.statusCode,
+      headers: headerChecks
+    });
+  } catch (err) {
+    console.error("[ssl-check.error]", err instanceof Error ? err.message : err);
+    res2.status(500).json({ error: "SSL & security check failed. Please try again." });
+  }
+}
 const seoRoutes = [
   { path: "/", changefreq: "weekly", priority: 1, lastmod: "2026-06-18" },
+  { path: "/dns-check", changefreq: "weekly", priority: 0.9, lastmod: "2026-12-03" },
+  { path: "/ssl-check", changefreq: "weekly", priority: 0.9, lastmod: "2026-12-03" },
+  { path: "/audit-compare", changefreq: "weekly", priority: 0.8, lastmod: "2026-12-03" },
   { path: "/pricing", changefreq: "monthly", priority: 0.8, lastmod: "2026-06-18" },
   { path: "/examples", changefreq: "monthly", priority: 0.8, lastmod: "2026-05-22" },
+  { path: "/blog", changefreq: "weekly", priority: 0.8, lastmod: "2026-12-03" },
   { path: "/transparency", changefreq: "weekly", priority: 0.8, lastmod: "2026-05-22" },
+  { path: "/benchmark", changefreq: "weekly", priority: 0.7, lastmod: "2026-12-03" },
   { path: "/reliability", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-26" },
   { path: "/methodology", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-27" },
   { path: "/self-audit", changefreq: "weekly", priority: 0.8, lastmod: "2026-05-29" },
@@ -127427,7 +128005,7 @@ async function runDueScheduledAudits() {
   try {
     const { db: dbInst } = await Promise.resolve().then(() => client);
     const { scheduledAudits: tbl } = await Promise.resolve().then(() => schema);
-    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-BUdrrgAD.js");
+    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-9b0bjbSE.js");
     const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
     const { buildScheduledAuditEmail } = await import("./bin/scheduled-audit-email-ssGJJIqD.js");
     const { user: user2 } = await Promise.resolve().then(() => schema);
@@ -127531,26 +128109,26 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, SEVEN_DAYS_MS).unref();
   }, 3e4).unref();
 }
-app.post("/api/analytics", handler$Y);
-app.get("/api/audit/:id", handler$W);
-app.post("/api/audit", handler$X);
-app.get("/api/audit/:id/raw", handler$V);
-app.post("/api/site-audit", handler$U);
+app.post("/api/analytics", handler$_);
+app.get("/api/audit/:id", handler$Y);
+app.post("/api/audit", handler$Z);
+app.get("/api/audit/:id/raw", handler$X);
+app.post("/api/site-audit", handler$W);
 app.get("/api/site-audit/:jobId", getJobStatus);
-app.get("/api/report/:id", handler$T);
-app.post("/api/report/email", handler$5);
-app.get("/api/stats/audits", handler$4);
-app.get("/api/badge", handler$3);
-app.get("/api/og", handler$2);
-app.get("/api/audit-diff", handler$S);
-app.post("/api/competitor-benchmark", handler$R);
-app.get("/api/auth/:action", handler$Q);
-app.post("/api/auth/:action", handler$P);
-app.get("/api/auth/:action/:detail", handler$O);
-app.post("/api/auth/:action/:detail", handler$N);
-app.post("/api/chat", handler$M);
-app.post("/api/chat/audit", handler$L);
-app.post("/api/contact", handler$K);
+app.get("/api/report/:id", handler$V);
+app.post("/api/report/email", handler$7);
+app.get("/api/stats/audits", handler$6);
+app.get("/api/badge", handler$5);
+app.get("/api/og", handler$4);
+app.get("/api/audit-diff", handler$U);
+app.post("/api/competitor-benchmark", handler$T);
+app.get("/api/auth/:action", handler$S);
+app.post("/api/auth/:action", handler$R);
+app.get("/api/auth/:action/:detail", handler$Q);
+app.post("/api/auth/:action/:detail", handler$P);
+app.post("/api/chat", handler$O);
+app.post("/api/chat/audit", handler$N);
+app.post("/api/contact", handler$M);
 app.get("/dl/deploy.tar.gz", (_req, res2) => {
   const candidates = [
     "/app/scanoraai-deploy.tar.gz",
@@ -127565,48 +128143,50 @@ app.get("/dl/deploy.tar.gz", (_req, res2) => {
   res2.setHeader("Content-Type", "application/gzip");
   res2.sendFile(tarPath);
 });
-app.get("/api/health", handler$J);
-app.get("/api/lighthouse-status", handler$I);
-app.post("/api/newsletter/subscribe", handler$H);
-app.post("/api/notify-when-done", handler$G);
-app.post("/api/rebuild-request", handler$F);
-app.post("/api/scan", handler$E);
-app.post("/api/razorpay/create-order", handler$D);
-app.post("/api/razorpay/verify-payment", handler$C);
-app.get("/api/transparency", handler$B);
-app.post("/api/transparency/refresh", handler$A);
-app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$z);
-app.post("/api/credentials", handler$y);
-app.get("/api/my/orders", handler$x);
-app.get("/api/my/profile", handler$w);
-app.patch("/api/my/profile", handler$v);
-app.delete("/api/my/profile", handler$u);
-app.get("/api/my/audits", handler$t);
-app.get("/api/schedules", handler$s);
-app.post("/api/schedules", handler$r);
-app.delete("/api/schedules/:id", handler$q);
-app.get("/api/my/sessions", handler$p);
-app.delete("/api/my/sessions/:sessionId", handler$o);
-app.get("/api/admin/orders", handler$n);
-app.get("/api/admin/orders/:orderId/credentials", handler$m);
-app.post("/api/admin/orders/:orderId/credentials/audit", handler$l);
-app.patch("/api/admin/orders/:orderId/status", handler$k);
-app.patch("/api/admin/orders/:orderId/notes", handler$j);
-app.patch("/api/admin/orders/:orderId/priority", handler$i);
-app.post("/api/admin/orders/bulk-status", handler$h);
-app.get("/api/admin/users", handler$g);
-app.post("/api/admin/users", handler$f);
-app.patch("/api/admin/users/:userId/role", handler$e);
-app.get("/api/admin/subscribers", handler$c);
-app.get("/api/admin/dashboard", handler$d);
-app.get("/api/admin/database", handler$b);
-app.post("/api/admin/database/cleanup", handler$a);
-app.delete("/api/admin/users/:userId", handler$9);
-app.get("/api/admin/audit-log", handler$8);
-app.post("/api/my/password", handler$7);
-app.post("/api/welcome-email", handler$6);
-app.get("/api/unsubscribe", handler);
+app.get("/api/health", handler$L);
+app.get("/api/lighthouse-status", handler$K);
+app.post("/api/newsletter/subscribe", handler$J);
+app.post("/api/notify-when-done", handler$I);
+app.post("/api/rebuild-request", handler$H);
+app.post("/api/scan", handler$G);
+app.post("/api/razorpay/create-order", handler$F);
+app.post("/api/razorpay/verify-payment", handler$E);
+app.get("/api/transparency", handler$D);
+app.post("/api/transparency/refresh", handler$C);
+app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$B);
+app.post("/api/credentials", handler$A);
+app.get("/api/my/orders", handler$z);
+app.get("/api/my/profile", handler$y);
+app.patch("/api/my/profile", handler$x);
+app.delete("/api/my/profile", handler$w);
+app.get("/api/my/audits", handler$v);
+app.get("/api/schedules", handler$u);
+app.post("/api/schedules", handler$t);
+app.delete("/api/schedules/:id", handler$s);
+app.get("/api/my/sessions", handler$r);
+app.delete("/api/my/sessions/:sessionId", handler$q);
+app.get("/api/admin/orders", handler$p);
+app.get("/api/admin/orders/:orderId/credentials", handler$o);
+app.post("/api/admin/orders/:orderId/credentials/audit", handler$n);
+app.patch("/api/admin/orders/:orderId/status", handler$m);
+app.patch("/api/admin/orders/:orderId/notes", handler$l);
+app.patch("/api/admin/orders/:orderId/priority", handler$k);
+app.post("/api/admin/orders/bulk-status", handler$j);
+app.get("/api/admin/users", handler$i);
+app.post("/api/admin/users", handler$h);
+app.patch("/api/admin/users/:userId/role", handler$g);
+app.get("/api/admin/subscribers", handler$e);
+app.get("/api/admin/dashboard", handler$f);
+app.get("/api/admin/database", handler$d);
+app.post("/api/admin/database/cleanup", handler$c);
+app.delete("/api/admin/users/:userId", handler$b);
+app.get("/api/admin/audit-log", handler$a);
+app.post("/api/my/password", handler$9);
+app.post("/api/welcome-email", handler$8);
+app.get("/api/unsubscribe", handler$2);
 app.post("/api/leads", POST);
+app.post("/api/dns-check", handler$1);
+app.post("/api/ssl-check", handler);
 app.use("/api", (err, req2, res2, _next) => {
   console.error("ssr.api.error", {
     url: req2.url,
@@ -127674,7 +128254,7 @@ ${urls}
 app.get("/sample-report", (_req, res2) => {
   res2.redirect(301, "/self-audit");
 });
-app.get("/.well-known/audit-methodology.json", handler$1);
+app.get("/.well-known/audit-methodology.json", handler$3);
 const SOCIAL_BOT_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|WhatsApp/i;
 app.get("/report/:id", async (req2, res2, next) => {
   var _a22, _b16;
@@ -127741,7 +128321,7 @@ if (shouldServeStatic) {
   });
   let template;
   try {
-    template = readFileSync$1(join$2(clientDir, "index.html"), "utf-8");
+    template = readFileSync(join$2(clientDir, "index.html"), "utf-8");
   } catch (err) {
     console.error("ssr.template.load-failed", {
       path: join$2(clientDir, "index.html"),
@@ -127767,7 +128347,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-UkJjmCYb.js").then((n) => n.a4).then(
+  import("./bin/entry-server-1zsskCwI.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
@@ -127956,13 +128536,12 @@ export {
   getDefaultExportFromCjs as aO,
   getAugmentedNamespace as aP,
   engineConfig as aQ,
-  ISSUE_CATEGORY_LABEL as aR,
-  SOURCE_TRUST_STRIP as aS,
-  SOURCE_ENGINE_LABEL as aT,
-  requireTokenUtil as aU,
-  tokenError as aV,
-  objectType as aW,
-  stringType as aX,
+  SOURCE_ENGINE_LABEL as aR,
+  ISSUE_CATEGORY_LABEL as aS,
+  requireTokenUtil as aT,
+  tokenError as aU,
+  objectType as aV,
+  stringType as aW,
   getViewName as aa,
   getViewSelectedFields as ab,
   gt as ac,

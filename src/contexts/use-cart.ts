@@ -11,6 +11,7 @@ import { CartContext } from './cart-context';
 const NOOP_CART = {
   cart: [] as import('./cart-context').CartItem[],
   addToCart: () => ({ success: false, error: 'CartProvider not mounted' }),
+  addItem: () => ({ success: false, error: 'CartProvider not mounted' }),
   removeFromCart: () => {},
   updateQuantity: () => {},
   clearCart: () => {},

@@ -34,6 +34,7 @@ import { fetchWithProviderTimeout } from './types.js';
 import type { AuditSignal } from '../ai-engine.js';
 
 const DOH_ENDPOINT = 'https://cloudflare-dns.com/dns-query';
+const DOH_FALLBACK_ENDPOINT = 'https://dns.google/resolve';
 
 export interface DnsAnswer {
   name: string;
@@ -68,21 +69,28 @@ export async function dohQuery(
   outerSignal: AbortSignal,
   timeoutMs = 4_000,
 ): Promise<DnsAnswer[] | null> {
-  try {
-    const url = `${DOH_ENDPOINT}?name=${encodeURIComponent(name)}&type=${type}`;
-    const res = await fetchWithProviderTimeout(
-      url,
-      { headers: { Accept: 'application/dns-json' } },
-      timeoutMs,
-      outerSignal,
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as DohResponse;
-    if (json.Status !== 0) return json.Answer ?? []; // NOERROR even with empty answer
-    return json.Answer ?? [];
-  } catch {
-    return null;
+  const endpoints = [DOH_ENDPOINT, DOH_FALLBACK_ENDPOINT];
+  for (const endpoint of endpoints) {
+    if (outerSignal.aborted) return null;
+    try {
+      const url = `${endpoint}?name=${encodeURIComponent(name)}&type=${type}`;
+      const res = await fetchWithProviderTimeout(
+        url,
+        { headers: { Accept: 'application/dns-json' } },
+        timeoutMs,
+        outerSignal,
+      );
+      if (!res.ok) continue;
+      const json = (await res.json()) as DohResponse;
+      // Status 2 (SERVFAIL) or 5 (REFUSED) are resolver errors — try fallback, never treat as empty records
+      if (json.Status === 2 || json.Status === 5) continue;
+      // Status 0 (NOERROR) or 3 (NXDOMAIN) are authoritative
+      return json.Answer ?? [];
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 
 // ────────────────────────────────────────────────────────────────────────

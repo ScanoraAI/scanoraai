@@ -2,8 +2,6 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
 import { ArrowLeft, CheckCircle, AlertTriangle, BarChart2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Header from '@/layouts/parts/Header';
-import Footer from '@/layouts/parts/Footer';
 import benchmarkData from '@/lib/benchmark-data.json';
 
 export default function BenchmarkPage() {
@@ -19,8 +17,6 @@ export default function BenchmarkPage() {
         <title>Calibration Benchmark | ScanoraAI</title>
         <meta name="description" content="Public engine calibration benchmark. We continuously test our engine against Google PageSpeed Insights across a strict corpus to ensure extreme accuracy." />
       </Helmet>
-
-      <Header />
 
       <main className="flex-1 flex flex-col">
         {/* Hero Section */}
@@ -169,11 +165,23 @@ export default function BenchmarkPage() {
                 <em>Last updated: {new Date(updatedAt).toLocaleDateString()}</em>
               </p>
             </div>
+
+            <div className="mt-8 p-6 rounded-xl border border-cyan-500/20 bg-[#080B11] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-white">Test the engine on your own website</h3>
+                <p className="text-xs text-slate-400 mt-1">Run a free 18-signal audit in seconds — no signup required.</p>
+              </div>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shrink-0"
+                style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}
+              >
+                Run Free Audit →
+              </Link>
+            </div>
           </div>
         </section>
       </main>
-
-      <Footer />
     </div>
   );
 }

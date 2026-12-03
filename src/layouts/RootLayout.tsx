@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
-import { type ReactElement } from 'react';
-import { ScrollRestoration } from 'react-router-dom';
+import { type ReactElement, useEffect } from 'react';
+import { ScrollRestoration, useLocation } from 'react-router-dom';
 
 import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
@@ -31,6 +31,14 @@ import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
  */
 interface RootLayoutProps {
   children: ReactElement;
+}
+
+function ScrollToTopOnNavigate() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
@@ -92,6 +100,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
       </Helmet>
       <ScrollRestoration />
+      <ScrollToTopOnNavigate />
 
       {/* Skip-to-content link — visually hidden until focused; critical for keyboard/screen-reader users */}
       <a

@@ -64,10 +64,14 @@ export default function Footer() {
   }
 
   const productLinks = [
-    { label: 'How It Works',  action: (e: React.MouseEvent) => { e.preventDefault(); scrollToSection('how-it-works'); } },
-    { label: 'Live Demo',     action: openDemo },
-    { label: 'Pricing',       href: '/pricing' },
-    { label: 'Examples',      href: '/examples' },
+    { label: 'How It Works',    action: (e: React.MouseEvent) => { e.preventDefault(); scrollToSection('how-it-works'); } },
+    { label: 'DNS Propagation', href: '/dns-check' },
+    { label: 'SSL & Headers',   href: '/ssl-check' },
+    { label: 'Compare Sites',   href: '/audit-compare' },
+    { label: 'Methodology',     href: '/methodology' },
+    { label: 'Pricing',         href: '/pricing' },
+    { label: 'Examples',        href: '/examples' },
+    { label: 'Blog',            href: '/blog' },
   ];
 
   const companyLinks = [

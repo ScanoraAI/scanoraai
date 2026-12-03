@@ -1,12 +1,16 @@
 /**
- * PricingSnapshotSection — two-tier (Free / Managed AI Rebuild) pricing teaser.
+ * PricingSnapshotSection — 4-tier self-serve Razorpay pricing ladder.
  *
- * Premium redesign: glassmorphism cards, neon accents, clear value props,
- * and a guarantee strip. Extracted from src/pages/index.tsx.
+ * Tier 1: Free Audit ($0)
+ * Tier 2: Full Fix Plan + PDF ($9 / ₹699 one-time, POPULAR)
+ * Tier 3: Weekly Shield + Agency White-Label ($29/mo / ₹2,499/mo)
+ * Tier 4: Site Optimization ($499 one-time, Done For You)
  */
 import { motion } from 'motion/react';
-import { CheckCircle2, Shield, Zap, ArrowRight, Star } from 'lucide-react';
-import { siteClaims } from '@/lib/site-claims';
+import { CheckCircle2, Shield, Zap, ArrowRight, Star, FileText, Sparkles, Wrench } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '@/contexts/use-cart';
+import { CART_PRODUCTS } from '@/lib/evidence-labels';
 
 interface PricingSnapshotSectionProps {
   onAuditClick: () => void;
@@ -15,11 +19,29 @@ interface PricingSnapshotSectionProps {
 export default function PricingSnapshotSection({
   onAuditClick,
 }: PricingSnapshotSectionProps) {
+  const navigate = useNavigate();
+  const { clearCart, addItem, addToCart } = useCart();
+
+  const handlePaidTier = (productId: string) => {
+    clearCart();
+    const product = CART_PRODUCTS[productId];
+    if (product) {
+      (addItem || addToCart)({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        currency: product.currency,
+        priceId: product.priceId,
+      });
+    }
+    navigate('/cart?express=1');
+  };
+
   return (
     <section
       aria-labelledby="pricing-snapshot-heading"
       className="relative py-20 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #060818 0%, #03040e 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #080B11 0%, #03040e 100%)' }}
     >
       {/* Grid overlay */}
       <div
@@ -43,18 +65,18 @@ export default function PricingSnapshotSection({
         className="absolute top-0 inset-x-0 h-px"
         style={{
           background:
-            'linear-gradient(90deg, transparent, rgba(99,102,241,0.5), rgba(167,99,241,0.4), transparent)',
+            'linear-gradient(90deg, transparent, rgba(0,242,254,0.5), rgba(99,102,241,0.5), rgba(168,85,247,0.4), transparent)',
         }}
       />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-12"
+          className="text-center mb-14"
         >
           <div
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 text-xs font-bold uppercase tracking-widest"
@@ -65,7 +87,7 @@ export default function PricingSnapshotSection({
               boxShadow: '0 0 20px rgba(99,102,241,0.12)',
             }}
           >
-            <Star size={11} fill="currentColor" /> Simple, Transparent Pricing
+            <Star size={11} fill="currentColor" /> Simple, Self-Serve Pricing
           </div>
           <h2
             id="pricing-snapshot-heading"
@@ -79,51 +101,40 @@ export default function PricingSnapshotSection({
             Start free.{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #6366f1, #a763f1)',
+                background: 'linear-gradient(135deg, #00F2FE, #6366f1, #A855F7)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
               }}
             >
-              Upgrade when ready.
+              Unlock when you need.
             </span>
           </h2>
           <p
             className="text-sm leading-relaxed"
-            style={{ color: 'rgba(148,163,184,0.72)', maxWidth: '46ch', margin: '0 auto' }}
+            style={{ color: 'rgba(148,163,184,0.72)', maxWidth: '52ch', margin: '0 auto' }}
           >
-            The full audit is always free — no card, no account. Pay only if you
-            want us to do the work for you.
+            Free instant audit with 5-run PSI score and Top 3 fixes. Unlock full code fixes and PDF for $9, automate weekly scans, or hire us to optimize everything.
           </p>
         </motion.div>
 
-        {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {/* ── Free tier ── */}
+        {/* 4 Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          {/* ── 1. Free tier ── */}
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.05 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
             whileHover={{ y: -4 }}
-            className="relative flex flex-col gap-6 p-8 rounded-2xl overflow-hidden"
+            className="relative flex flex-col gap-5 p-6 rounded-2xl overflow-hidden"
             style={{
               background: 'rgba(255,255,255,0.025)',
               border: '1px solid rgba(255,255,255,0.1)',
               backdropFilter: 'blur(20px)',
               boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
-              transition: 'transform 0.2s ease',
             }}
           >
-            {/* Top accent */}
-            <div
-              className="absolute top-0 inset-x-0 h-px"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent, rgba(0,229,255,0.5), transparent)',
-              }}
-            />
-
             <div>
               <div
                 className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-3 px-2.5 py-1 rounded-full"
@@ -135,105 +146,143 @@ export default function PricingSnapshotSection({
               >
                 <Zap size={9} fill="currentColor" /> Free Audit
               </div>
-              <div
-                className="text-5xl font-black text-white mb-1"
-                style={{ letterSpacing: '-0.05em' }}
-              >
+              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
                 $0
               </div>
-              <div className="text-sm" style={{ color: 'rgba(148,163,184,0.6)' }}>
+              <div className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
                 No card. No signup. Forever free.
               </div>
             </div>
 
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2.5 flex-1">
               {[
-                { text: 'Full Lighthouse audit (5-run median)', highlight: true },
-                { text: '18 verified signals cross-checked', highlight: true },
-                { text: 'axe-core WCAG 2.1 AA accessibility', highlight: false },
-                { text: 'SSL Labs · Mozilla Observatory · Safe Browsing', highlight: false },
-                { text: 'AI-explained fixes per issue', highlight: false },
-                { text: 'Copy-paste code snippets', highlight: false },
-                { text: 'Shareable report link', highlight: false },
+                { text: '5-run median PSI performance score', highlight: true },
+                { text: '4 category gauges (SEO, Perf, UX, Design)', highlight: true },
+                { text: 'Top 3 Recommended Fixes with AI code', highlight: true },
+                { text: '18 verified signals (10 APIs + 5 parsers + 3 probes)', highlight: false },
+                { text: 'Shareable audit report link', highlight: false },
               ].map((f) => (
                 <li
                   key={f.text}
-                  className="flex items-center gap-3 text-sm"
+                  className="flex items-start gap-2 text-xs"
                   style={{ color: f.highlight ? '#e2e8f0' : 'rgba(148,163,184,0.75)' }}
                 >
-                  <CheckCircle2
-                    size={15}
-                    style={{ color: '#22c55e', flexShrink: 0 }}
-                  />
-                  {f.text}
+                  <CheckCircle2 size={13} style={{ color: '#22c55e', flexShrink: 0, marginTop: 2 }} />
+                  <span>{f.text}</span>
                 </li>
               ))}
             </ul>
 
             <button
               onClick={onAuditClick}
-              className="mt-auto w-full py-4 rounded-xl text-sm font-black flex items-center justify-center gap-2"
+              className="mt-auto w-full py-3.5 rounded-xl text-xs font-black flex items-center justify-center gap-2"
               style={{
                 background: 'rgba(0,229,255,0.08)',
                 border: '1px solid rgba(0,229,255,0.3)',
                 color: '#67e8f9',
-                transition: 'background 0.15s, border-color 0.15s, box-shadow 0.15s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(0,229,255,0.14)';
-                e.currentTarget.style.borderColor = 'rgba(0,229,255,0.55)';
-                e.currentTarget.style.boxShadow = '0 0 28px rgba(0,229,255,0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(0,229,255,0.08)';
-                e.currentTarget.style.borderColor = 'rgba(0,229,255,0.3)';
-                e.currentTarget.style.boxShadow = 'none';
               }}
             >
-              <Zap size={14} fill="currentColor" />
-              Run Free Audit Now
-              <ArrowRight size={14} />
+              <Zap size={13} fill="currentColor" />
+              Run Free Audit
+              <ArrowRight size={13} />
             </button>
           </motion.div>
 
-          {/* ── Managed AI Rebuild ── */}
+          {/* ── 2. Full Fix Plan + PDF ($9) ── */}
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.12 }}
+            transition={{ duration: 0.45, delay: 0.1 }}
             whileHover={{ y: -4 }}
-            className="relative flex flex-col gap-6 p-8 rounded-2xl overflow-hidden"
+            className="relative flex flex-col gap-5 p-6 rounded-2xl overflow-hidden"
             style={{
-              background: 'linear-gradient(145deg, rgba(99,102,241,0.12) 0%, rgba(4,5,16,0.98) 100%)',
-              border: '1px solid rgba(99,102,241,0.4)',
+              background: 'linear-gradient(160deg, rgba(0,229,255,0.12) 0%, rgba(99,102,241,0.08) 60%, rgba(8,11,17,0.98) 100%)',
+              border: '1.5px solid rgba(0,229,255,0.45)',
               backdropFilter: 'blur(20px)',
-              boxShadow: '0 0 60px rgba(99,102,241,0.12), 0 8px 40px rgba(0,0,0,0.5)',
-              transition: 'transform 0.2s ease',
+              boxShadow: '0 0 50px rgba(0,229,255,0.18), 0 8px 40px rgba(0,0,0,0.5)',
             }}
           >
-            {/* Top accent line */}
-            <div
-              className="absolute top-0 inset-x-0 h-[2px] rounded-t-2xl"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent, #6366f1, #a763f1, #00e5ff, transparent)',
-                boxShadow: '0 0 12px rgba(99,102,241,0.5)',
-              }}
-            />
-
             {/* Popular badge */}
             <div
-              className="absolute top-5 right-5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+              className="absolute top-4 right-4 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest text-white"
               style={{
-                background: 'linear-gradient(135deg, #6366f1, #a763f1)',
-                color: '#fff',
-                boxShadow: '0 0 20px rgba(99,102,241,0.5)',
+                background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)',
+                boxShadow: '0 0 20px rgba(0,242,254,0.4)',
               }}
             >
-              Most Popular
+              POPULAR
             </div>
 
+            <div>
+              <div
+                className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-3 px-2.5 py-1 rounded-full"
+                style={{
+                  background: 'rgba(0,229,255,0.1)',
+                  border: '1px solid rgba(0,229,255,0.3)',
+                  color: '#67e8f9',
+                }}
+              >
+                <FileText size={9} /> Full Fix Plan + PDF
+              </div>
+              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
+                $9{' '}
+                <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
+                  one-time · ₹699
+                </span>
+              </div>
+              <div className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                Instant unlock · No password required
+              </div>
+            </div>
+
+            <ul className="flex flex-col gap-2.5 flex-1">
+              {[
+                { text: 'Everything in Free Audit', highlight: false },
+                { text: 'Full 20+ issue action plan with code fixes', highlight: true },
+                { text: 'White-label client-ready PDF report export', highlight: true },
+                { text: 'Raw JSON & PSI diagnostic payloads', highlight: false },
+                { text: 'Copy-paste code fixes with selectors', highlight: false },
+              ].map((f) => (
+                <li
+                  key={f.text}
+                  className="flex items-start gap-2 text-xs"
+                  style={{ color: f.highlight ? '#e2e8f0' : 'rgba(148,163,184,0.75)' }}
+                >
+                  <CheckCircle2 size={13} style={{ color: '#00e5ff', flexShrink: 0, marginTop: 2 }} />
+                  <span>{f.text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <button
+              onClick={() => handlePaidTier('pro-fix-pdf')}
+              className="mt-auto w-full py-3.5 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2"
+              style={{
+                background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
+                boxShadow: '0 0 30px rgba(0,242,254,0.4)',
+              }}
+            >
+              Unlock Fix Plan ($9)
+              <ArrowRight size={13} />
+            </button>
+          </motion.div>
+
+          {/* ── 3. Weekly Agency Shield ($29/mo) ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.45, delay: 0.15 }}
+            whileHover={{ y: -4 }}
+            className="relative flex flex-col gap-5 p-6 rounded-2xl overflow-hidden"
+            style={{
+              background: 'linear-gradient(160deg, rgba(167,99,241,0.12) 0%, rgba(4,5,16,0.98) 100%)',
+              border: '1px solid rgba(167,99,241,0.35)',
+              backdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+            }}
+          >
             <div>
               <div
                 className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-3 px-2.5 py-1 rounded-full"
@@ -243,74 +292,119 @@ export default function PricingSnapshotSection({
                   color: '#c084fc',
                 }}
               >
-                <Star size={9} fill="currentColor" /> Managed AI Rebuild
+                <Sparkles size={9} /> Weekly Shield
               </div>
-              <div
-                className="text-4xl font-black text-white mb-1"
-                style={{ letterSpacing: '-0.04em' }}
-              >
-                From{' '}
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg, #6366f1, #a763f1)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  $499
+              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
+                $29{' '}
+                <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
+                  /mo · ₹2,499/mo
                 </span>
               </div>
-              <div className="text-sm" style={{ color: 'rgba(148,163,184,0.6)' }}>
-                One-time · No subscription · Delivered in days.
+              <div className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                Agency white-label monitoring
               </div>
             </div>
 
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2.5 flex-1">
               {[
-                { text: 'Everything in Free Audit', highlight: false },
-                { text: 'Site Optimization ($499): top 10 issues fixed on your existing site', highlight: true },
-                { text: 'Full Rebuild ($1,499): complete AI-powered rebuild from scratch', highlight: true },
-                { text: 'SEO, speed & accessibility fixed — all CMS/tech stacks', highlight: true },
-                { text: 'Delivered in days, not weeks', highlight: false },
-                { text: 'Dedicated project manager', highlight: false },
-                { text: `+${siteClaims.guarantee.scoreImprovementPoints}pt Lighthouse score lift guaranteed (Managed Rebuild Plans Only)`, highlight: false },
+                { text: 'Everything in Full Fix Plan + PDF', highlight: false },
+                { text: 'Automated weekly audits & regression alerts', highlight: true },
+                { text: 'Unlimited white-label PDF reports with your logo', highlight: true },
+                { text: 'Client audit sharing dashboard', highlight: false },
+                { text: 'Priority email & chat support', highlight: false },
               ].map((f) => (
                 <li
                   key={f.text}
-                  className="flex items-center gap-3 text-sm"
+                  className="flex items-start gap-2 text-xs"
                   style={{ color: f.highlight ? '#e2e8f0' : 'rgba(148,163,184,0.75)' }}
                 >
-                  <CheckCircle2
-                    size={15}
-                    style={{ color: '#a763f1', flexShrink: 0 }}
-                  />
-                  {f.text}
+                  <CheckCircle2 size={13} style={{ color: '#c084fc', flexShrink: 0, marginTop: 2 }} />
+                  <span>{f.text}</span>
                 </li>
               ))}
             </ul>
 
-            <a
-              href="/pricing"
-              className="mt-auto w-full py-4 rounded-xl text-sm font-black text-center text-white flex items-center justify-center gap-2"
+            <button
+              onClick={() => handlePaidTier('weekly-agency-shield')}
+              className="mt-auto w-full py-3.5 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2"
               style={{
-                background: 'linear-gradient(135deg, #6366f1, #a763f1)',
-                boxShadow: '0 0 32px rgba(99,102,241,0.45)',
-                textDecoration: 'none',
-                transition: 'box-shadow 0.15s',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.boxShadow =
-                  '0 0 56px rgba(99,102,241,0.7)';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.boxShadow =
-                  '0 0 32px rgba(99,102,241,0.45)';
+                background: 'rgba(167,99,241,0.2)',
+                border: '1px solid rgba(167,99,241,0.4)',
+                color: '#c084fc',
               }}
             >
-              View Full Pricing
-              <ArrowRight size={14} />
-            </a>
+              Start Weekly Shield ($29)
+              <ArrowRight size={13} />
+            </button>
+          </motion.div>
+
+          {/* ── 4. Site Optimization ($499) ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.45, delay: 0.2 }}
+            whileHover={{ y: -4 }}
+            className="relative flex flex-col gap-5 p-6 rounded-2xl overflow-hidden"
+            style={{
+              background: 'linear-gradient(160deg, rgba(16,185,129,0.12) 0%, rgba(4,5,16,0.98) 100%)',
+              border: '1px solid rgba(16,185,129,0.35)',
+              backdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div>
+              <div
+                className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-3 px-2.5 py-1 rounded-full"
+                style={{
+                  background: 'rgba(16,185,129,0.1)',
+                  border: '1px solid rgba(16,185,129,0.3)',
+                  color: '#6ee7b7',
+                }}
+              >
+                <Wrench size={9} /> Done For You
+              </div>
+              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
+                $499{' '}
+                <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
+                  one-time
+                </span>
+              </div>
+              <div className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                We fix it on your existing site
+              </div>
+            </div>
+
+            <ul className="flex flex-col gap-2.5 flex-1">
+              {[
+                { text: 'Everything in Full Fix Plan + PDF', highlight: false },
+                { text: 'Top 10 issues fixed directly by our team', highlight: true },
+                { text: 'Speed & Core Web Vitals optimization', highlight: false },
+                { text: 'Delivered in 5 business days', highlight: false },
+                { text: '1 round revisions + post-fix audit report', highlight: false },
+              ].map((f) => (
+                <li
+                  key={f.text}
+                  className="flex items-start gap-2 text-xs"
+                  style={{ color: f.highlight ? '#e2e8f0' : 'rgba(148,163,184,0.75)' }}
+                >
+                  <CheckCircle2 size={13} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                  <span>{f.text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <button
+              onClick={() => handlePaidTier('starter-rebuild')}
+              className="mt-auto w-full py-3.5 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2"
+              style={{
+                background: 'linear-gradient(135deg, #10b981, #059669)',
+                boxShadow: '0 0 25px rgba(16,185,129,0.3)',
+              }}
+            >
+              Get Started ($499)
+              <ArrowRight size={13} />
+            </button>
           </motion.div>
         </div>
 
@@ -328,9 +422,9 @@ export default function PricingSnapshotSection({
         >
           {[
             { icon: <Shield size={14} />, text: 'Free audit always available', color: '#10b981' },
-            { icon: <CheckCircle2 size={14} />, text: 'No credit card required', color: '#10b981' },
-            { icon: <Zap size={14} fill="currentColor" />, text: 'Results in 30s to a few minutes', color: '#67e8f9' },
-                { text: '+30pt lift guaranteed on managed rebuilds', color: '#a763f1' },
+            { icon: <CheckCircle2 size={14} />, text: 'No credit card required for $0 audit', color: '#10b981' },
+            { icon: <Zap size={14} fill="currentColor" />, text: 'Self-serve $9 unlock via Razorpay', color: '#00F2FE' },
+            { text: '+30pt lift guaranteed on managed rebuilds', color: '#A855F7' },
           ].map((item) => (
             <div
               key={item.text}

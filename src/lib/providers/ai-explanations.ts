@@ -66,7 +66,7 @@ import {
 import { getFixTemplate, pickFixVariant, fillPlaceholders } from './fix-library.js';
 
 const MAX_SIGNALS_TO_EXPLAIN = 8;
-const EXPLANATION_TIMEOUT_MS = 25_000;
+const EXPLANATION_TIMEOUT_MS = 12_000;
 
 /**
  * The shape attached to each enriched signal.
@@ -175,7 +175,7 @@ export function buildVerifiedFix(
  */
 export function selectSignalsToExplain(signals: AuditSignal[]): AuditSignal[] {
   return signals
-    .filter((s) => s.severity === 'Critical' || s.severity === 'Medium')
+    .filter((s) => s.severity === 'Critical' || s.severity === 'High' || s.severity === 'Medium')
     .sort((a, b) => b.scoreDeduction - a.scoreDeduction)
     .slice(0, MAX_SIGNALS_TO_EXPLAIN);
 }
@@ -246,39 +246,15 @@ export async function generateAiExplanations(
     const geminiKey = getSecret('GOOGLE_GENERATIVE_AI_API_KEY');
     const openaiKey = getSecret('OPENAI_API_KEY');
 
+    let geminiFn: ((prompt: string, systemPrompt: string) => Promise<string | null>) | null = null;
+    let openaiFn: ((prompt: string, systemPrompt: string) => Promise<string | null>) | null = null;
+
     if (geminiKey) {
       const { createGoogleGenerativeAI } = await import('@ai-sdk/google');
       const { generateText } = await import('ai');
       const google = createGoogleGenerativeAI({ apiKey: geminiKey as string });
       const model = google('gemini-2.5-flash');
-      generateFn = async (prompt: string, systemPrompt: string) => {
-        try {
-          const ac = new AbortController();
-          const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
-          try {
-            const { text } = await generateText({
-              model,
-              system: systemPrompt,
-              prompt,
-              maxOutputTokens: 450,
-              temperature: 0.2,
-              abortSignal: ac.signal,
-            });
-            return text?.trim() ?? null;
-          } finally {
-            clearTimeout(timer);
-          }
-        } catch {
-          return null;
-        }
-      };
-    } else if (openaiKey) {
-      modelUsed = 'gpt-4o-mini';
-      const { createOpenAI } = await import('@ai-sdk/openai');
-      const { generateText } = await import('ai');
-      const openai = createOpenAI({ apiKey: openaiKey as string });
-      const model = openai('gpt-4o-mini');
-      generateFn = async (prompt: string, systemPrompt: string) => {
+      geminiFn = async (prompt: string, systemPrompt: string) => {
         try {
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
@@ -300,14 +276,56 @@ export async function generateAiExplanations(
         }
       };
     }
+
+    if (openaiKey) {
+      const { createOpenAI } = await import('@ai-sdk/openai');
+      const { generateText } = await import('ai');
+      const openai = createOpenAI({ apiKey: openaiKey as string });
+      const model = openai('gpt-4o-mini');
+      openaiFn = async (prompt: string, systemPrompt: string) => {
+        try {
+          const ac = new AbortController();
+          const timer = setTimeout(() => ac.abort(), EXPLANATION_TIMEOUT_MS);
+          try {
+            const { text } = await generateText({
+              model,
+              system: systemPrompt,
+              prompt,
+              maxOutputTokens: 450,
+              temperature: 0.2,
+              abortSignal: ac.signal,
+            });
+            return text?.trim() ?? null;
+          } finally {
+            clearTimeout(timer);
+          }
+        } catch {
+          return null;
+        }
+      };
+    }
+
+    if (geminiFn && openaiFn) {
+      generateFn = async (prompt: string, systemPrompt: string) => {
+        const primary = await geminiFn!(prompt, systemPrompt);
+        if (primary) return primary;
+        modelUsed = 'gpt-4o-mini';
+        return openaiFn!(prompt, systemPrompt);
+      };
+    } else if (geminiFn) {
+      generateFn = geminiFn;
+    } else if (openaiFn) {
+      modelUsed = 'gpt-4o-mini';
+      generateFn = openaiFn;
+    }
   } catch {
     return results;
   }
 
   if (!generateFn) return results;
 
-  // Process signals in parallel (up to 4 at a time).
-  const CONCURRENCY = 4;
+  // Process signals in parallel (up to 6 at a time).
+  const CONCURRENCY = 6;
   for (let i = 0; i < toExplain.length; i += CONCURRENCY) {
     const batch = toExplain.slice(i, i + CONCURRENCY);
     await Promise.all(

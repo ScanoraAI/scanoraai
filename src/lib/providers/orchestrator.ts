@@ -126,8 +126,27 @@ export async function runProviders(
   const outerTimer = setTimeout(() => outerAc.abort(new Error('orchestrator-timeout')), ORCHESTRATOR_TIMEOUT_MS);
 
   try {
+    const DOM_DEPENDENT_IDS = new Set(['content-seo', 'schema-validator', 'image-audit', 'wappalyzer']);
+    const isJsRendered = probe?.jsRendered === true;
+    let resolveAxe!: () => void;
+    const axeSettledPromise = new Promise<void>((r) => { resolveAxe = r; });
+
     // ── Run all providers in parallel ─────────────────────────────────
     const providerPromises = ALL_PROVIDERS.map(async (provider) => {
+      // For CSR/SPA sites, wait briefly for axe-core's Playwright render so
+      // in-house HTML parsers inspect the hydrated DOM instead of an empty shell.
+      if (isJsRendered && DOM_DEPENDENT_IDS.has(provider.id)) {
+        await Promise.race([
+          axeSettledPromise,
+          new Promise<void>((r) => setTimeout(r, 16_000)),
+        ]);
+      }
+
+      const effectiveProbe =
+        DOM_DEPENDENT_IDS.has(provider.id) && (probe as { renderedHtml?: string } | undefined)?.renderedHtml
+          ? { ...probe, rawHtml: (probe as { renderedHtml?: string }).renderedHtml }
+          : probe;
+
       const providerAc = new AbortController();
       const providerStarted = Date.now();
       const providerTimer = setTimeout(
@@ -139,7 +158,21 @@ export async function runProviders(
       outerAc.signal.addEventListener('abort', onOuterAbort, { once: true });
 
       try {
-        const result = await provider.run(url, probe, providerAc.signal);
+        const abortPromise = new Promise<never>((_, reject) => {
+          if (providerAc.signal.aborted) {
+            reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`));
+            return;
+          }
+          providerAc.signal.addEventListener(
+            'abort',
+            () => reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`)),
+            { once: true },
+          );
+        });
+        const result = await Promise.race([
+          provider.run(url, effectiveProbe, providerAc.signal),
+          abortPromise,
+        ]);
         // Distinguish between a provider that ran cleanly but had no data
         // to report (graceful null — e.g. low-traffic CrUX, no Wayback
         // snapshots, missing API key) vs a provider that crashed. Both
@@ -155,6 +188,7 @@ export async function runProviders(
         const reason = providerAc.signal.aborted ? 'timeout' as const : 'error' as const;
         return { provider, result: null, durationMs, failureReason: reason, errorMessage };
       } finally {
+        if (provider.id === 'axe-core') resolveAxe();
         clearTimeout(providerTimer);
         outerAc.signal.removeEventListener('abort', onOuterAbort);
       }
@@ -279,7 +313,7 @@ export async function runProviders(
     // reflects the updated priorityScores from provider signals.
     if (report.recommendations) {
       report.recommendations = report.recommendations
-        .sort((a, b) => b.priority - a.priority);
+        .sort((a, b) => a.priority - b.priority);
     }
 
     // ── Update metadata ────────────────────────────────────────────────

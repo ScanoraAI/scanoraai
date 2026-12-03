@@ -228,10 +228,59 @@ export const PSI_COMPARISON = {
 /** Pricing — single source of truth. */
 export const PRICING = {
   freeAudit: { price: 0, label: 'Free', note: 'forever' },
+  proFixPdf: { price: 9, priceINR: 699, currency: 'USD', label: '$9', labelINR: '₹699', note: 'one-time' },
+  weeklyAgencyShield: { price: 29, priceINR: 2499, currency: 'USD', label: '$29', labelINR: '₹2,499', note: 'monthly' },
   siteOptimization: { price: 499, currency: 'USD', label: '$499', note: 'one-time' },
   fullRebuild: { price: 1499, currency: 'USD', label: '$1,499', note: 'one-time' },
   growthPartner: { label: 'Custom', note: 'contact us' },
 } as const;
+
+export interface CartProduct {
+  id: string;
+  name: string;
+  price: number;
+  priceINR?: number;
+  currency: string;
+  priceId: string;
+}
+
+export const CART_PRODUCTS: Record<string, CartProduct> = {
+  'pro-fix-pdf': {
+    id: 'pro-fix-pdf',
+    name: 'Full Fix Plan + White-Label PDF Export',
+    price: 900,
+    priceINR: 69900,
+    currency: 'USD',
+    priceId: 'price_pro_fix_pdf',
+  },
+  'weekly-agency-shield': {
+    id: 'weekly-agency-shield',
+    name: 'Weekly Score Shield + Agency White-Label Pass',
+    price: 2900,
+    priceINR: 249900,
+    currency: 'USD',
+    priceId: 'price_weekly_agency_shield',
+  },
+  'starter-rebuild': {
+    id: 'starter-rebuild',
+    name: 'Site Optimization',
+    price: 49900,
+    currency: 'USD',
+    priceId: 'starter-rebuild',
+  },
+  'full-rebuild': {
+    id: 'full-rebuild',
+    name: 'Full Rebuild',
+    price: 149900,
+    currency: 'USD',
+    priceId: 'full-rebuild',
+  },
+};
+
+export const PRO_FIX_PDF_PRODUCT = CART_PRODUCTS['pro-fix-pdf'];
+export const WEEKLY_AGENCY_SHIELD_PRODUCT = CART_PRODUCTS['weekly-agency-shield'];
+export const STARTER_REBUILD_PRODUCT = CART_PRODUCTS['starter-rebuild'];
+export const FULL_REBUILD_PRODUCT = CART_PRODUCTS['full-rebuild'];
 
 /** Aggregate — convenient for JSON-LD / API responses. */
 export const ENGINE_CONFIG = {
@@ -246,6 +295,7 @@ export const ENGINE_CONFIG = {
   timing: AUDIT_TIMING,
   psi: PSI_COMPARISON,
   pricing: PRICING,
+  cartProducts: CART_PRODUCTS,
   sourceHeadline: SOURCE_COUNT_HEADLINE,
   sourceBreakdown: SOURCE_COUNT_BREAKDOWN,
 } as const;

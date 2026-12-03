@@ -387,6 +387,7 @@ export const robotsSitemapProvider: Provider = {
       // Worth flagging because it's a silent signal — robots.txt looks
       // valid, but every crawler that follows the directive hits a 404.
       for (const sm of parsedRobots.sitemapUrls) {
+        if (signal.aborted) break;
         if (sitemapUrlUsed && sm === sitemapUrlUsed) continue; // we already fetched it OK
         const head = await headWithStatus(sm, signal);
         if (!head.ok) {
@@ -512,26 +513,31 @@ export const robotsSitemapProvider: Provider = {
         }));
       }
 
-      // Sample-and-HEAD up to 10 evenly-spaced URLs from the sitemap.
+      // Sample-and-HEAD up to 10 evenly-spaced URLs from the sitemap (bounded concurrency = 4).
       // Honest disclosure: this is a SAMPLE, not exhaustive.
       const sample = pickEvenlySpaced(leaf.urls, SITEMAP_URL_SAMPLE_SIZE);
       const sampleResults: Array<{ url: string; ok: boolean; status: number | null }> = [];
-      for (const u of sample) {
-        sampleResults.push({ url: u, ...(await headWithStatus(u, signal)) });
-        await sleep(HEAD_POLITENESS_DELAY_MS);
+      for (let i = 0; i < sample.length; i += 4) {
+        if (signal.aborted) break;
+        const batch = sample.slice(i, i + 4);
+        const batchRes = await Promise.all(
+          batch.map(async (u) => ({ url: u, ...(await headWithStatus(u, signal)) })),
+        );
+        sampleResults.push(...batchRes);
       }
-      const broken = sampleResults.filter((r) => r.status !== null && r.status >= 400);
-      if (broken.length > 0) {
-        const brokenPct = Math.round((broken.length / sample.length) * 100);
+      const verified = sampleResults.filter((r) => r.status !== null);
+      const broken = verified.filter((r) => r.status! >= 400);
+      if (broken.length > 0 && verified.length > 0) {
+        const brokenPct = Math.round((broken.length / verified.length) * 100);
         signals.push(buildSignal({
           id: 'sitemap:broken-urls-sampled',
-          title: `${broken.length} of ${sample.length} sampled sitemap URLs return 4xx/5xx`,
+          title: `${broken.length} of ${verified.length} sampled sitemap URLs return 4xx/5xx`,
           description:
-            `We HEAD-tested ${sample.length} URLs evenly distributed across the sitemap. ${broken.length} returned ` +
+            `We HEAD-tested ${verified.length} URLs evenly distributed across the sitemap. ${broken.length} returned ` +
             `error codes (${broken.slice(0, 3).map((b) => `${b.status}`).join(', ')}${broken.length > 3 ? ', ...' : ''}). ` +
             'A sitemap pointing to dead URLs actively hurts rankings — Google interprets it as "site cannot keep its own ' +
             'index up to date". Common cause: posts/products were deleted but the sitemap generator wasn\'t re-run.\n\n' +
-            'Note: this is a sample of ' + sample.length + ' URLs, not an exhaustive check. The actual broken-URL count ' +
+            'Note: this is a sample of ' + verified.length + ' URLs, not an exhaustive check. The actual broken-URL count ' +
             'may be higher or lower across the full sitemap.',
           // Don't flag a single-URL outlier as Critical; require ≥30% sample failure.
           severity: brokenPct >= 30 ? 'High' : 'Medium',
@@ -542,8 +548,8 @@ export const robotsSitemapProvider: Provider = {
         }));
       }
       facts.push({ label: 'Sitemap URL count', value: leaf.urls.length, observedAt });
-      facts.push({ label: 'Sitemap URLs sampled (HEAD)', value: sample.length, observedAt });
-      facts.push({ label: 'Sample reachable', value: `${sample.length - broken.length}/${sample.length}`, observedAt });
+      facts.push({ label: 'Sitemap URLs sampled (HEAD)', value: verified.length, observedAt });
+      facts.push({ label: 'Sample reachable', value: `${verified.length - broken.length}/${verified.length}`, observedAt });
     }
 
     // If both files exist and we found no issues, emit a single Pass

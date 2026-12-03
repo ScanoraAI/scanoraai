@@ -19,6 +19,8 @@ import type { AuditReport, AuditSignal } from '@/lib/ai-engine';
 import { StackHealthSection } from '@/components/audit/StackHealthSection';
 import DifficultyBadge from '@/components/report/DifficultyBadge';
 import { EvidenceLabel } from '@/components/EvidenceLabel';
+import { useCart } from '@/contexts/use-cart';
+import { CART_PRODUCTS } from '@/lib/evidence-labels';
 
 // ─── Lazy-loaded heavy sub-components ────────────────────────────────────────
 // These are code-split so they don't inflate the initial JS parse budget.
@@ -1592,6 +1594,53 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // we're polling. Rendered in place of the "still working" loading copy.
   const [polledError, setPolledError] = useState<string | null>(null);
   const [isLeadCaptureOpen, setLeadCaptureOpen] = useState(false);
+  const { clearCart, addItem, addToCart } = useCart();
+  const effectiveReportId = jobId ?? (persistentReport ? (persistentReport as any)?.id ?? (typeof window !== 'undefined' ? window.location.pathname.split('/').pop() ?? null : null) : null);
+
+  const isUnlocked = (() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('unlocked') === '1') {
+        if (effectiveReportId) {
+          localStorage.setItem('unlocked_report_' + effectiveReportId, 'true');
+        }
+        return true;
+      }
+      if (effectiveReportId && localStorage.getItem('unlocked_report_' + effectiveReportId) === 'true') {
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  })();
+
+  const handleUnlockPro = () => {
+    clearCart();
+    const product = CART_PRODUCTS['pro-fix-pdf'];
+    (addItem || addToCart)({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      currency: product.currency,
+      priceId: product.priceId,
+    });
+    navigate('/cart?express=1' + (effectiveReportId ? '&report=' + encodeURIComponent(effectiveReportId) : ''));
+  };
+
+  const handleHireRebuild = () => {
+    clearCart();
+    const product = CART_PRODUCTS['starter-rebuild'];
+    (addItem || addToCart)({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      currency: product.currency,
+      priceId: product.priceId,
+    });
+    navigate('/cart?express=1' + (effectiveReportId ? '&report=' + encodeURIComponent(effectiveReportId) : ''));
+  };
 
   const result: AuditReport | null = persistentReport
     ?? polledResult?.result
@@ -2072,7 +2121,8 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         <UpgradeModal
           open={upgradeOpen}
           onClose={() => setUpgradeOpen(false)}
-          auditScore={result.scores.overall} />
+          auditScore={result.scores.overall}
+          reportId={effectiveReportId || undefined} />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -2297,7 +2347,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               </button>
               {jobId &&
                 <button
-                  onClick={() => void handleViewRawJson()}
+                  onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
                   disabled={rawJsonLoading}
                   aria-label="View raw Lighthouse JSON"
                   title="Open the verbatim Google PageSpeed Insights API response in a new tab"
@@ -2309,7 +2359,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 </button>
               }
               <button
-                onClick={handleExportJson}
+                onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } handleExportJson(); }}
                 aria-label="Export report as JSON"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
                 style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
@@ -2318,7 +2368,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               </button>
               {jobId &&
                 <button
-                  onClick={() => void handleViewRawJson()}
+                  onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
                   disabled={rawJsonLoading}
                   aria-label="Export raw Lighthouse JSON"
                   title="Download the verbatim Google PageSpeed Insights API response"
@@ -2345,7 +2395,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 <Mail size={11} /> Email
               </button>
               <button
-                onClick={handlePrint}
+                onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } handlePrint(); }}
                 disabled={printLoading || !printPortal}
                 aria-label="Download PDF report"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-emerald-500/10 active:scale-95 disabled:opacity-50"
@@ -2657,8 +2707,8 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </motion.div>
           }
 
-          {/* ── Section tabs (mobile + below-fold) — sticky on scroll ── */}
-          <div className="relative mb-6 sticky top-0 z-20" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+          {/* ── Section tabs (mobile/tablet only — desktop uses inline header tabs) ── */}
+          <div className="relative mb-6 sticky top-0 z-20 lg:hidden" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
             <div role="tablist" aria-label="Audit report sections" className="flex items-center gap-0 border-b overflow-x-auto scrollbar-none" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -3240,26 +3290,35 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     <div className="relative z-10">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+                          style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}>
                           <Zap size={11} className="text-white" fill="white" />
                         </div>
-                        <span className="text-xs font-semibold" style={{ color: '#818cf8' }}>ScanoraAI</span>
+                        <span className="text-xs font-bold" style={{ color: '#00e5ff' }}>ScanoraAI Self-Serve</span>
                       </div>
                       <h2 className="text-sm font-bold text-foreground mb-1.5">
-                        Fix all {result.metrics.issueCount} issues with our team
+                        Unlock all {result.recommendations.length} fixes + PDF export
                       </h2>
                       <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                        Two ways to get it done — $499 to optimize your existing site, or $1,499 for a complete rebuild from scratch. Delivered in 5–15 days.
+                        Instant self-serve unlock for $9 (₹699) with full code fixes, or hire our team for $499 to optimize everything.
                       </p>
-                      <motion.button
-                        onClick={() => setUpgradeOpen(true)}
-                        whileHover={{ scale: 1.02, boxShadow: '0 0 20px rgba(99,102,241,0.4)' }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
-                        style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
-
-                        Get Your Site Rebuilt <ArrowRight size={13} />
-                      </motion.button>
+                      <div className="space-y-2">
+                        <motion.button
+                          onClick={handleUnlockPro}
+                          whileHover={{ scale: 1.02, boxShadow: '0 0 25px rgba(0,229,255,0.4)' }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black text-white"
+                          style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)' }}>
+                          Unlock All Fixes + PDF ($9) →
+                        </motion.button>
+                        <motion.button
+                          onClick={handleHireRebuild}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full flex items-center justify-center gap-1 px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white"
+                          style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                          Or Hire Us to Fix Everything ($499) →
+                        </motion.button>
+                      </div>
                     </div>
                   </div>
 
@@ -3798,43 +3857,39 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         </div>
       </motion.main>
 
-      {/* ── Mobile bottom action bar (sm and below) ── */}
+      {/* ── Mobile bottom action bar (sm and below) — 3 focused actions ── */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-3 pt-2.5 flex items-center gap-2"
         style={{
-          background: 'rgba(13,15,26,0.98)',
-          borderColor: 'rgba(99,102,241,0.2)',
+          background: 'rgba(8,11,17,0.98)',
+          borderColor: 'rgba(255,255,255,0.08)',
           backdropFilter: 'blur(12px)',
           paddingBottom: 'max(10px, env(safe-area-inset-bottom))'
         }}>
-        <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-          aria-label="Re-audit this site"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-          <RefreshCw size={12} /> Re-audit
-        </button>
         <button onClick={() => setShareOpen(true)}
           aria-label="Share this report"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-          <Share2 size={12} /> Share
+          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border justify-center"
+          style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1', background: 'rgba(255,255,255,0.04)' }}>
+          <Share2 size={13} /> Share
         </button>
-        <button onClick={handlePrint} disabled={printLoading || !printPortal}
-          aria-label="Download PDF report"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
-          <Download size={12} /> {printLoading ? '…' : 'PDF'}
-        </button>
-        <button onClick={() => setUpgradeOpen(true)}
-          aria-label="Get a managed rebuild"
-          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
-          <Zap size={12} fill="white" /> Get Rebuilt
-        </button>
+        {isUnlocked ? (
+          <button onClick={handlePrint} disabled={printLoading || !printPortal} aria-label="Download PDF report"
+            className="flex items-center gap-1.5 text-xs font-bold px-3 py-2.5 rounded-xl border flex-1 justify-center"
+            style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.08)' }}>
+            <Download size={13} /> {printLoading ? 'Preparing…' : 'Download PDF'}
+          </button>
+        ) : (
+          <button onClick={handleUnlockPro}
+            aria-label="Unlock All Fixes + PDF"
+            className="flex items-center gap-1.5 text-xs font-black px-3 py-2.5 rounded-xl text-white flex-1 justify-center whitespace-nowrap"
+            style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}>
+            Unlock All + PDF ($9) →
+          </button>
+        )}
         <button onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
           aria-label="Ask AI about this report"
-          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-          style={{ background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)', boxShadow: '0 4px 12px rgba(99,102,241,0.4)' }}>
-          <MessageSquare size={12} fill="white" /> Ask AI
+          className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl text-white justify-center"
+          style={{ background: 'rgba(99,102,241,0.18)', border: '1px solid rgba(99,102,241,0.4)' }}>
+          <MessageSquare size={13} /> Ask AI
         </button>
       </div>
 

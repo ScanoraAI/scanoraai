@@ -237,7 +237,7 @@ function AuditCard({
           >
             <div className="border-t px-4 py-4" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
               {/* Top issues */}
-              {report.signals.slice(0, 3).map((sig: AuditSignal) => (
+              {(report.signals ?? []).slice(0, 3).map((sig: AuditSignal) => (
                 <div key={sig.id} className="flex items-start gap-2 mb-2">
                   <AlertTriangle size={11} className="mt-0.5 flex-shrink-0"
                     style={{ color: sig.severity === 'Critical' ? '#ef4444' : '#f59e0b' }} />
@@ -865,17 +865,27 @@ export default function DashboardPage() {
             backgroundSize: '48px 48px',
           }} />
         <div className="relative z-10 max-w-5xl mx-auto px-4 py-10">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', boxShadow: '0 0 16px rgba(99,102,241,0.3)' }}>
-                <LayoutDashboard size={16} color="white" />
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+                  style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', boxShadow: '0 0 16px rgba(99,102,241,0.3)' }}>
+                  <LayoutDashboard size={16} color="white" />
+                </div>
+                <h1 className="text-2xl font-bold text-white tracking-tight">Dashboard</h1>
               </div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Dashboard</h1>
+              <p className="text-sm" style={{ color: '#94a3b8' }}>
+                Your saved audits, score history, and site comparisons.
+              </p>
             </div>
-            <p className="text-sm" style={{ color: '#94a3b8' }}>
-              Your saved audits, score history, and site comparisons.
-            </p>
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white shrink-0 transition-transform hover:scale-[1.02]"
+              style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}
+            >
+              Run New Audit →
+            </Link>
           </motion.div>
         </div>
       </div>

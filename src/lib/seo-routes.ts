@@ -28,9 +28,14 @@ export interface SeoRoute {
 
 export const seoRoutes: SeoRoute[] = [
 	{ path: '/',             changefreq: 'weekly',  priority: 1.0, lastmod: '2026-06-18' },
+	{ path: '/dns-check',    changefreq: 'weekly',  priority: 0.9, lastmod: '2026-12-03' },
+	{ path: '/ssl-check',    changefreq: 'weekly',  priority: 0.9, lastmod: '2026-12-03' },
+	{ path: '/audit-compare', changefreq: 'weekly', priority: 0.8, lastmod: '2026-12-03' },
 	{ path: '/pricing',      changefreq: 'monthly', priority: 0.8, lastmod: '2026-06-18' },
 	{ path: '/examples',     changefreq: 'monthly', priority: 0.8, lastmod: '2026-05-22' },
+	{ path: '/blog',         changefreq: 'weekly',  priority: 0.8, lastmod: '2026-12-03' },
 	{ path: '/transparency', changefreq: 'weekly',  priority: 0.8, lastmod: '2026-05-22' },
+	{ path: '/benchmark',    changefreq: 'weekly',  priority: 0.7, lastmod: '2026-12-03' },
 	{ path: '/reliability',  changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-26' },
 	{ path: '/methodology',  changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-27' },
 	{ path: '/self-audit',   changefreq: 'weekly',  priority: 0.8, lastmod: '2026-05-29' },

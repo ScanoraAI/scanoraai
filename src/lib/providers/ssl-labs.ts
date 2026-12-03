@@ -223,15 +223,14 @@ export const sslLabsProvider: Provider = {
     const parsed = parseSsl(raw);
     if (!parsed) return null;
 
-    // Status not READY → seed a fresh scan in the background but return null
-    // for this audit. The next audit (within 24h) will get the cached result.
+    // Status not READY → seed a fresh scan in the background if not already in progress/error
     if (parsed.status !== 'READY' || !parsed.bestGrade) {
-      // Fire-and-forget seed request. Note: we use a plain fetch with no await
-      // so the audit doesn't block. Errors are silently swallowed.
-      void fetch(`${SSL_LABS_API}?host=${encodeURIComponent(host)}&startNew=on&all=done`, {
-        method: 'GET',
-        keepalive: true,
-      }).catch(() => {});
+      if (parsed.status !== 'IN_PROGRESS' && parsed.status !== 'DNS' && parsed.status !== 'ERROR') {
+        void fetch(`${SSL_LABS_API}?host=${encodeURIComponent(host)}&startNew=on&all=done`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(5_000),
+        }).catch(() => {});
+      }
       return null;
     }
 

@@ -73,6 +73,8 @@ import og_get from "./api/og/GET";
 import well_known_methodology_get from "./api/well-known/audit-methodology/GET";
 import unsubscribe_get from "./api/unsubscribe/GET";
 import leads_post from "./api/leads/POST";
+import dns_check_post from "./api/dns-check/POST";
+import ssl_check_post from "./api/ssl-check/POST";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
@@ -463,6 +465,8 @@ app.post("/api/my/password", my_password_post);
 app.post("/api/welcome-email", welcome_email_post);
 app.get("/api/unsubscribe", unsubscribe_get);
 app.post("/api/leads", leads_post);
+app.post("/api/dns-check", dns_check_post);
+app.post("/api/ssl-check", ssl_check_post);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express

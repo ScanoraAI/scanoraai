@@ -64,7 +64,7 @@ export default function BlogPostPage() {
 
       <div className="min-h-screen bg-gray-950 text-gray-100">
         {/* Top nav */}
-        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm sticky top-0 z-10">
+        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm sticky top-[76px] md:top-[88px] z-20">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 text-xs text-gray-500">
             <Link to="/" className="hover:text-indigo-400 transition-colors">ScanoraAI</Link>
             <span>/</span>

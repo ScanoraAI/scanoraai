@@ -676,9 +676,9 @@ export default function SelfAuditPage() {
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 96 96">
                     <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="7" />
                     <circle cx="48" cy="48" r="40" fill="none"
-                      stroke={scoreColor(SCORES.overall)} strokeWidth="7"
+                      stroke={scoreColor(scores.overall)} strokeWidth="7"
                       strokeDasharray={2 * Math.PI * 40}
-                      strokeDashoffset={2 * Math.PI * 40 - (SCORES.overall / 100) * 2 * Math.PI * 40}
+                      strokeDashoffset={2 * Math.PI * 40 - (scores.overall / 100) * 2 * Math.PI * 40}
                       strokeLinecap="round"
                       style={{ transition: 'stroke-dashoffset 1.4s ease' }} />
                   </svg>

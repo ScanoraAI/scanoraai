@@ -329,7 +329,7 @@ export default function ContactPage() {
               </div>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <InputField
                     label="Name"
                     value={form.name}
@@ -450,7 +450,7 @@ export default function ContactPage() {
               Questions about the rebuild service? Use the form to ask how ScanoraAI's managed rebuild works and what's included.
             </p>
             <div className="flex flex-col gap-1.5">
-              {['No developer required', 'Hosted & deployed via Airo', 'Custom domain support'].map(f => (
+              {['No developer required', 'Hosted & deployed via ScanoraAI', 'Custom domain support'].map(f => (
                 <span key={f} className="flex items-center gap-1.5 text-xs font-medium" style={{ color: '#10b981' }}>
                   <CheckCircle2 size={11} /> {f}
                 </span>
