@@ -27630,8 +27630,8 @@ function encodeUrl$3(url2) {
  * MIT Licensed
  */
 var matchHtmlRegExp = /["'&<>]/;
-var escapeHtml_1 = escapeHtml$7;
-function escapeHtml$7(string2) {
+var escapeHtml_1 = escapeHtml$8;
+function escapeHtml$8(string2) {
   var str = "" + string2;
   var match3 = matchHtmlRegExp.exec(str);
   if (!match3) {
@@ -27755,13 +27755,13 @@ var parseurlExports = parseurl$1.exports;
  */
 var debug$a = srcExports("finalhandler");
 var encodeUrl$2 = encodeurl;
-var escapeHtml$6 = escapeHtml_1;
+var escapeHtml$7 = escapeHtml_1;
 var onFinished$2 = onFinishedExports;
 var parseUrl$4 = parseurlExports;
 var statuses$2 = statuses$3;
 var isFinished = onFinished$2.isFinished;
 function createHtmlDocument$1(message) {
-  var body = escapeHtml$6(message).replaceAll("\n", "<br>").replaceAll("  ", " &nbsp;");
+  var body = escapeHtml$7(message).replaceAll("\n", "<br>").replaceAll("  ", " &nbsp;");
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>' + body + "</pre>\n</body>\n</html>\n";
 }
 var finalhandler_1 = finalhandler;
@@ -31593,7 +31593,7 @@ function tryDecode(str, decode2) {
 var createError$1 = httpErrorsExports;
 var debug$5 = srcExports("send");
 var encodeUrl$1 = encodeurl;
-var escapeHtml$5 = escapeHtml_1;
+var escapeHtml$6 = escapeHtml_1;
 var etag = etag_1;
 var fresh = fresh_1;
 var fs$1 = fs$3;
@@ -31646,7 +31646,7 @@ SendStream.prototype.error = function error(status3, err) {
   }
   var res2 = this.res;
   var msg = statuses$1.message[status3] || String(status3);
-  var doc = createHtmlDocument("Error", escapeHtml$5(msg));
+  var doc = createHtmlDocument("Error", escapeHtml$6(msg));
   clearHeaders(res2);
   if (err && err.headers) {
     setHeaders(res2, err.headers);
@@ -31746,7 +31746,7 @@ SendStream.prototype.redirect = function redirect(path3) {
     return;
   }
   var loc = encodeUrl$1(collapseLeadingSlashes(this.path + "/"));
-  var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml$5(loc));
+  var doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml$6(loc));
   res2.statusCode = 301;
   res2.setHeader("Content-Type", "text/html; charset=UTF-8");
   res2.setHeader("Content-Length", Buffer.byteLength(doc));
@@ -32149,7 +32149,7 @@ var contentDisposition = contentDispositionExports;
 var createError = httpErrorsExports;
 var deprecate = depd_1("express");
 var encodeUrl = encodeurl;
-var escapeHtml$4 = escapeHtml_1;
+var escapeHtml$5 = escapeHtml_1;
 var http$3 = require$$2$2;
 var onFinished = onFinishedExports;
 var mime$1 = mimeTypes$1;
@@ -32487,7 +32487,7 @@ res.redirect = function redirect2(url2) {
       body = statuses.message[status3] + ". Redirecting to " + address;
     },
     html: function() {
-      var u = escapeHtml$4(address);
+      var u = escapeHtml$5(address);
       body = "<p>" + statuses.message[status3] + ". Redirecting to " + u + "</p>";
     },
     default: function() {
@@ -99215,13 +99215,13 @@ function buildUserConfirmation(args) {
       </div>
       <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0 0 16px;">We got your message</h1>
       <p style="font-size:15px;line-height:1.65;color:#334155;margin:0 0 16px;">
-        Hi ${escapeHtml$3(name21)} — thanks for reaching out. We'll get back to you within 24 hours (usually faster).
+        Hi ${escapeHtml$4(name21)} — thanks for reaching out. We'll get back to you within 24 hours (usually faster).
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
         <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;margin:0 0 8px;">Reason</p>
-        <p style="font-size:14px;color:#0f172a;margin:0 0 12px;">${escapeHtml$3(reasonLabel)}</p>
+        <p style="font-size:14px;color:#0f172a;margin:0 0 12px;">${escapeHtml$4(reasonLabel)}</p>
         <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;margin:0 0 8px;">Your message</p>
-        <p style="font-size:14px;line-height:1.6;color:#334155;margin:0;white-space:pre-wrap;">${escapeHtml$3(message)}</p>
+        <p style="font-size:14px;line-height:1.6;color:#334155;margin:0;white-space:pre-wrap;">${escapeHtml$4(message)}</p>
       </div>
       <p style="font-size:14px;line-height:1.6;color:#64748b;margin:0 0 0;">
         Need to add something? Just reply to this email.
@@ -99233,7 +99233,7 @@ function buildUserConfirmation(args) {
   `;
   return { subject, text: text2, html };
 }
-function escapeHtml$3(s2) {
+function escapeHtml$4(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 async function handler$M(req2, res2) {
@@ -99453,7 +99453,7 @@ async function handler$I(req2, res2) {
 }
 const ADMIN_EMAIL = "admin@scanoraai.com";
 const SITE_URL$1 = "https://scanoraai.com";
-function escapeHtml$2(s2) {
+function escapeHtml$3(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 async function handler$H(req2, res2) {
@@ -99520,7 +99520,7 @@ async function handler$H(req2, res2) {
       </div>
       <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0 0 16px;">Rebuild request received</h1>
       <p style="font-size:15px;line-height:1.65;color:#334155;margin:0 0 16px;">
-        Hi ${escapeHtml$2(safeName)} — we got your request for <strong>${escapeHtml$2(safeWebsite)}</strong>. Thanks for trusting us with it.
+        Hi ${escapeHtml$3(safeName)} — we got your request for <strong>${escapeHtml$3(safeWebsite)}</strong>. Thanks for trusting us with it.
       </p>
       <h2 style="font-size:14px;font-weight:700;color:#0f172a;margin:24px 0 12px;">What happens next</h2>
       <ol style="font-size:14px;line-height:1.7;color:#334155;padding-left:20px;margin:0 0 24px;">
@@ -99529,8 +99529,8 @@ async function handler$H(req2, res2) {
         <li>If you say yes, we start work and ship within <strong>7–14 days</strong>.</li>
       </ol>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
-        <p style="font-size:13px;color:#64748b;margin:0 0 6px;"><strong style="color:#0f172a;">Plan requested:</strong> ${escapeHtml$2(safePlan)}</p>
-        <p style="font-size:13px;color:#64748b;margin:0;"><strong style="color:#0f172a;">Audit score:</strong> ${escapeHtml$2(safeScore2)}</p>
+        <p style="font-size:13px;color:#64748b;margin:0 0 6px;"><strong style="color:#0f172a;">Plan requested:</strong> ${escapeHtml$3(safePlan)}</p>
+        <p style="font-size:13px;color:#64748b;margin:0;"><strong style="color:#0f172a;">Audit score:</strong> ${escapeHtml$3(safeScore2)}</p>
       </div>
       <p style="font-size:13px;line-height:1.6;color:#64748b;margin:24px 0 0;border-top:1px solid #e2e8f0;padding-top:16px;">
         Need to add something? Just reply to this email — it goes straight to the founder.
@@ -118686,7 +118686,7 @@ async function handler$F(req2, res2) {
 }
 const SITE_URL = "https://scanoraai.com";
 const ADMIN_REPLY_TO = "admin@scanoraai.com";
-function escapeHtml$1(s2) {
+function escapeHtml$2(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function formatAmount(input) {
@@ -118737,10 +118737,10 @@ async function sendCustomerOrderConfirmation(input) {
     `If you didn't make this purchase, please reply immediately so we can investigate.`
   ].join("\n");
   const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${escapeHtml$1(subject)}</title></head>
+<html><head><meta charset="utf-8"><title>${escapeHtml$2(subject)}</title></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#ffffff;color:#1f2937;margin:0;padding:0;line-height:1.55">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-  <p style="margin:0 0 16px;font-size:16px">Hi ${escapeHtml$1(firstName)},</p>
+  <p style="margin:0 0 16px;font-size:16px">Hi ${escapeHtml$2(firstName)},</p>
 
   <p style="margin:0 0 16px;font-size:15px">
     Thanks for your order — your payment has been received and your ScanoraAI rebuild is now in our queue.
@@ -118750,23 +118750,23 @@ async function sendCustomerOrderConfirmation(input) {
   <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 16px">
     <tr>
       <td style="padding:6px 0;font-size:14px;color:#64748b;width:130px">Package</td>
-      <td style="padding:6px 0;font-size:14px;color:#0f172a;font-weight:600">${escapeHtml$1(tierLabel)}</td>
+      <td style="padding:6px 0;font-size:14px;color:#0f172a;font-weight:600">${escapeHtml$2(tierLabel)}</td>
     </tr>
     <tr>
       <td style="padding:6px 0;font-size:14px;color:#64748b">Site URL</td>
-      <td style="padding:6px 0;font-size:14px;color:#0f172a">${escapeHtml$1(input.siteUrl)}</td>
+      <td style="padding:6px 0;font-size:14px;color:#0f172a">${escapeHtml$2(input.siteUrl)}</td>
     </tr>
     <tr>
       <td style="padding:6px 0;font-size:14px;color:#64748b">Amount paid</td>
-      <td style="padding:6px 0;font-size:14px;color:#0f172a;font-weight:600">${escapeHtml$1(formattedAmount)}</td>
+      <td style="padding:6px 0;font-size:14px;color:#0f172a;font-weight:600">${escapeHtml$2(formattedAmount)}</td>
     </tr>
     <tr>
       <td style="padding:6px 0;font-size:14px;color:#64748b">Order ID</td>
-      <td style="padding:6px 0;font-size:13px;color:#475569;font-family:'SFMono-Regular',Menlo,Consolas,monospace">${escapeHtml$1(input.razorpayOrderId)}</td>
+      <td style="padding:6px 0;font-size:13px;color:#475569;font-family:'SFMono-Regular',Menlo,Consolas,monospace">${escapeHtml$2(input.razorpayOrderId)}</td>
     </tr>
     <tr>
       <td style="padding:6px 0;font-size:14px;color:#64748b">Payment ID</td>
-      <td style="padding:6px 0;font-size:13px;color:#475569;font-family:'SFMono-Regular',Menlo,Consolas,monospace">${escapeHtml$1(input.razorpayPaymentId)}</td>
+      <td style="padding:6px 0;font-size:13px;color:#475569;font-family:'SFMono-Regular',Menlo,Consolas,monospace">${escapeHtml$2(input.razorpayPaymentId)}</td>
     </tr>
   </table>
 
@@ -118780,11 +118780,11 @@ async function sendCustomerOrderConfirmation(input) {
   <p style="margin:0 0 16px;font-size:15px">
     Need to share credentials right now? Use this link:
     <br>
-    <a href="${escapeHtml$1(credentialsUrl)}" style="color:#4f46e5;text-decoration:underline;word-break:break-all">${escapeHtml$1(credentialsUrl)}</a>
+    <a href="${escapeHtml$2(credentialsUrl)}" style="color:#4f46e5;text-decoration:underline;word-break:break-all">${escapeHtml$2(credentialsUrl)}</a>
   </p>
 
   <p style="margin:0 0 16px;font-size:15px">
-    Track this order anytime at <a href="${escapeHtml$1(myOrdersUrl)}" style="color:#4f46e5;text-decoration:underline">${escapeHtml$1(myOrdersUrl)}</a>.
+    Track this order anytime at <a href="${escapeHtml$2(myOrdersUrl)}" style="color:#4f46e5;text-decoration:underline">${escapeHtml$2(myOrdersUrl)}</a>.
   </p>
 
   <p style="margin:0 0 8px;font-size:15px">Questions or changes? Just reply to this email — a real person reads every reply.</p>
@@ -126854,7 +126854,7 @@ async function sendWelcomeEmail(input) {
 <html><head><meta charset="utf-8"><title>Welcome to ScanoraAI</title></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#ffffff;color:#1f2937;margin:0;padding:0;line-height:1.55">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-  <p style="margin:0 0 16px;font-size:16px">Hi ${escapeHtml(firstName)},</p>
+  <p style="margin:0 0 16px;font-size:16px">Hi ${escapeHtml$1(firstName)},</p>
 
   <p style="margin:0 0 16px;font-size:15px">
     Thanks for creating your ScanoraAI account. You can now run unlimited audits and order site rebuilds whenever you need them.
@@ -126909,7 +126909,7 @@ async function sendWelcomeEmail(input) {
   console.log(JSON.stringify({ event: "welcome_email.sent", userId, email: email2 }));
   return { sent: true };
 }
-function escapeHtml(s2) {
+function escapeHtml$1(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const welcomeEmail = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
@@ -127517,16 +127517,71 @@ async function handler$2(req2, res2) {
     res2.status(500).send(html("Something went wrong", "Please try again or contact support@scanoraai.com.", "#ef4444"));
   }
 }
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 async function POST(req2, res2) {
   try {
-    const { email: email2, url: url2, optInTips, source } = req2.body;
-    if (!email2 || !email2.includes("@")) {
+    const { email: email2, url: url2, optInTips, source, jobId } = req2.body ?? {};
+    const cleanEmail = typeof email2 === "string" ? email2.trim().toLowerCase() : "";
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res2.status(400).json({ error: "Valid email required" });
     }
-    console.log(`[Lead Capture] New lead captured from ${source || "unknown"}:`);
-    console.log(`  - Email: ${email2}`);
-    console.log(`  - URL: ${url2}`);
-    console.log(`  - Opted in for weekly tips: ${optInTips ? "YES" : "NO"}`);
+    const cleanUrl = typeof url2 === "string" && url2.trim() ? url2.trim() : "https://scanoraai.com";
+    const cleanSource = typeof source === "string" && source.trim() ? source.trim() : "website";
+    const domain = (() => {
+      try {
+        return new URL(cleanUrl.startsWith("http") ? cleanUrl : `https://${cleanUrl}`).hostname;
+      } catch {
+        return cleanUrl;
+      }
+    })();
+    const reportLink = jobId ? `https://scanoraai.com/audit-results?id=${encodeURIComponent(jobId)}&url=${encodeURIComponent(cleanUrl)}` : `https://scanoraai.com/audit-results?url=${encodeURIComponent(cleanUrl)}`;
+    console.log(`[Lead Capture] New lead from ${cleanSource}: ${cleanEmail} (${domain})`);
+    const safeDomain = escapeHtml(domain);
+    const safeReportLink = escapeHtml(reportLink);
+    void sendEmail({
+      to: cleanEmail,
+      replyTo: "admin@scanoraai.com",
+      subject: `Your ScanoraAI Report & Fix Plan for ${domain}`,
+      html: `
+        <div style="font-family:system-ui,-apple-system,sans-serif;background:#080B11;color:#f1f5f9;padding:32px 24px;border-radius:12px;max-width:560px;margin:0 auto;">
+          <h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">Your domain snapshot for ${safeDomain}</h2>
+          <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#94a3b8;">
+            Thanks for using ScanoraAI (${escapeHtml(cleanSource)}). You can inspect your live 18-signal SEO, Core Web Vitals (INP, LCP, CLS), accessibility, and security results anytime below.
+          </p>
+          <div style="margin:24px 0;">
+            <a href="${safeReportLink}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:linear-gradient(135deg,#00F2FE,#6366F1,#A855F7);color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">
+              View Report &amp; Unlock Full Fix Plan ($9) →
+            </a>
+          </div>
+          <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">
+            Want weekly automated monitoring &amp; white-label PDF reports? <a href="https://scanoraai.com/pricing" style="color:#00F2FE;">See Weekly Score Shield ($29/mo)</a>.
+          </p>
+          <p style="margin:24px 0 0;font-size:11px;color:#64748b;">
+            ScanoraAI · <a href="https://scanoraai.com" style="color:#818cf8;text-decoration:none;">scanoraai.com</a>
+          </p>
+        </div>
+      `,
+      text: `Your ScanoraAI report for ${domain} is ready:
+${reportLink}
+
+Unlock all fixes + PDF ($9) or start Weekly Score Shield ($29/mo): https://scanoraai.com/pricing`
+    }).catch((err) => {
+      console.warn("[Lead Follow-up Email Error]", err instanceof Error ? err.message : err);
+    });
+    const operatorEmail = String(getSecret("OPERATOR_EMAIL") ?? "admin@scanoraai.com");
+    void sendEmail({
+      to: operatorEmail,
+      subject: `[New Lead] ${cleanEmail} — ${domain} (${cleanSource})`,
+      html: `<p><strong>Email:</strong> ${escapeHtml(cleanEmail)}<br/><strong>Domain:</strong> ${safeDomain}<br/><strong>Source:</strong> ${escapeHtml(cleanSource)}<br/><strong>Weekly tips opt-in:</strong> ${optInTips ? "Yes" : "No"}</p>`,
+      text: `New Lead
+Email: ${cleanEmail}
+Domain: ${domain}
+Source: ${cleanSource}
+Opt-in: ${optInTips ? "Yes" : "No"}`
+    }).catch(() => {
+    });
     return res2.status(200).json({ success: true });
   } catch (err) {
     console.error("[Lead Capture Error]", err);
