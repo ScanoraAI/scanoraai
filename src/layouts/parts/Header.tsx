@@ -417,17 +417,6 @@ export default function Header() {
 
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-3">
-              {/* Social proof micro-badge */}
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-default"
-                style={{
-                  background: 'rgba(16,185,129,0.07)',
-                  border: '1px solid rgba(16,185,129,0.22)',
-                  color: '#6ee7b7',
-                }}>
-                <span className="inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981' }} />
-                Free audit · 100% free
-              </div>
               <a
                 href="#hero-input"
                 onClick={handleAuditClick}

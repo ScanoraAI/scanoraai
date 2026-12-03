@@ -74,6 +74,17 @@ interface DnsCheckResponse {
 
 const RECORD_TYPES = ['ALL', 'A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'] as const;
 
+const RECORD_HINTS: Record<string, string> = {
+  A: 'Main website IPv4 address (where visitors go)',
+  AAAA: 'IPv6 address for modern networks',
+  MX: 'Mail servers that receive your domain’s email',
+  TXT: 'Verification & anti-spam rules (SPF, Google, etc.)',
+  NS: 'Nameservers (the company managing your DNS)',
+  CNAME: 'Alias pointing one domain name to another',
+  SOA: 'Primary DNS zone authority & refresh timers',
+  CAA: 'Certificate authorities allowed to issue SSL for you',
+};
+
 export default function DnsCheckPage() {
   const navigate = useNavigate();
   const { clearCart, addItem } = useCart();
@@ -253,6 +264,34 @@ export default function DnsCheckPage() {
 
           {data && (
             <div className="space-y-8">
+              {/* Plain-English Beginner Summary */}
+              {(() => {
+                const aEntry = data.propagation.find((p) => p.type === 'A') ?? data.propagation[0];
+                const pct = aEntry?.propagationPct ?? 0;
+                const spfOk = data.securityPosture.hasSpf;
+                const dmarcOk = data.securityPosture.hasDmarc;
+                return (
+                  <div className="rounded-2xl border border-cyan-500/20 bg-[#0D121F] p-5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
+                      Plain-English Summary
+                    </div>
+                    <p className="text-sm text-slate-200 leading-relaxed">
+                      {pct >= 80 ? (
+                        <><strong>{data.domain}</strong> is live and reachable across <strong>{pct}%</strong> of global DNS servers.</>
+                      ) : pct > 0 ? (
+                        <><strong>{data.domain}</strong> is partially propagated (<strong>{pct}%</strong> of global servers) — recent DNS changes may still be rolling out.</>
+                      ) : (
+                        <>No active <strong>{aEntry?.type ?? 'DNS'}</strong> records were found for <strong>{data.domain}</strong> on global resolvers.</>
+                      )}{' '}
+                      {spfOk && dmarcOk
+                        ? 'Your email anti-spoofing protection (SPF & DMARC) is active.'
+                        : 'Adding missing SPF or DMARC records will help keep your emails out of spam folders.'}
+                      {data.history.rdap?.registrar ? ` Registered with ${data.history.rdap.registrar}.` : ''}
+                    </p>
+                  </div>
+                );
+              })()}
+
               {/* Security Posture + Full Audit CTA */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="lg:col-span-2 bg-[#0D121F] border border-white/10 rounded-2xl p-5">
@@ -265,12 +304,12 @@ export default function DnsCheckPage() {
                       {new Date(data.checkedAt).toLocaleTimeString()}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {[
-                      { label: 'SPF Record', ok: data.securityPosture.hasSpf },
-                      { label: 'DMARC Policy', ok: data.securityPosture.hasDmarc },
-                      { label: 'DNSSEC', ok: data.securityPosture.dnssecEnabled },
-                      { label: 'SOA Authority', ok: data.securityPosture.soaPresent },
+                      { label: 'SPF Record', hint: 'Stops spammers faking your email', ok: data.securityPosture.hasSpf },
+                      { label: 'DMARC Policy', hint: 'Protects your brand from phishing', ok: data.securityPosture.hasDmarc },
+                      { label: 'DNSSEC', hint: 'Prevents DNS record tampering', ok: data.securityPosture.dnssecEnabled },
+                      { label: 'SOA Authority', hint: 'Primary DNS zone record', ok: data.securityPosture.soaPresent },
                     ].map((item) => (
                       <div
                         key={item.label}
@@ -286,10 +325,11 @@ export default function DnsCheckPage() {
                             <AlertTriangle size={13} className="text-amber-400" />
                           )}
                           <span className={item.ok ? 'text-emerald-300' : 'text-amber-300'}>
-                            {item.ok ? 'Active' : 'Missing'}
+                            {item.ok ? 'Healthy' : 'Missing'}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-400">{item.label}</div>
+                        <div className="text-xs font-semibold text-white">{item.label}</div>
+                        <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{item.hint}</div>
                       </div>
                     ))}
                   </div>
@@ -332,13 +372,16 @@ export default function DnsCheckPage() {
                       key={entry.type}
                       className="bg-[#0D121F] border border-white/10 rounded-2xl overflow-hidden"
                     >
-                      <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
+                      <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <span className="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-mono text-xs font-bold">
                             {entry.type}
                           </span>
-                          <span className="text-xs text-slate-400">
-                            {entry.propagationPct}% propagated across {entry.resolvers.length} global resolvers
+                          <span className="text-xs text-slate-300 font-medium">
+                            {RECORD_HINTS[entry.type] ?? `${entry.type} DNS records`}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            · {entry.propagationPct}% propagated ({entry.resolvers.length} resolvers)
                           </span>
                         </div>
                         <div className="w-24 h-2 rounded-full bg-white/10 overflow-hidden">

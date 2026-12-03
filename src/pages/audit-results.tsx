@@ -2433,35 +2433,6 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
           </div>
         </div>
 
-        {/* ── Engine metadata bar ── */}
-        <div className="border-b px-4 py-2.5"
-          style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {[
-              { icon: Activity, text: `Engine v${result.metadata.engineVersion}` },
-              { icon: FileSearch, text: `${result.metadata.signalsAnalyzed} checks` },
-              { icon: Globe, text: `${result.metadata.pagesScanned} page audited` },
-              { icon: Timer, text: `${(result.metadata.processingTimeMs / 1000).toFixed(1)}s scan` },
-              ...(result.responseTimeMs > 0 ? [{
-                icon: Activity,
-                text: `${result.responseTimeMs}ms server`,
-                color: result.responseTimeMs < 800 ? '#10b981' : result.responseTimeMs < 2000 ? '#f59e0b' : '#ef4444'
-              }] : [])].
-              map((item, i) =>
-                <div key={i} className="flex items-center gap-1.5">
-                  <item.icon size={10} style={{ color: item.color ?? '#6366F1' }} />
-                  <span className="text-xs font-mono" style={{ color: '#6b7280' }}>{item.text}</span>
-                </div>
-              )}
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10b981' }} />
-              <span className="text-xs font-mono" style={{ color: '#10b981' }}>
-                Scan complete · {new Date(result.scannedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* ── Structural-only mode banner ──
             When Lighthouse couldn't run (PSI unreachable, key exhausted,
             site blocks Google's crawler, etc.) we still produce a useful
