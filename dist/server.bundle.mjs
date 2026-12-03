@@ -26059,12 +26059,12 @@ function requireFunctionApply() {
   return functionApply;
 }
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
-var bind$4 = functionBind;
+var bind$3 = functionBind;
 var $apply$1 = requireFunctionApply();
 var $call$2 = functionCall;
 var $reflectApply = reflectApply;
-var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
-var bind$3 = functionBind;
+var actualApply = $reflectApply || bind$3.call($call$2, $apply$1);
+var bind$2 = functionBind;
 var $TypeError$5 = type;
 var $call$1 = functionCall;
 var $actualApply = actualApply;
@@ -26072,7 +26072,7 @@ var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
     throw new $TypeError$5("a function is required");
   }
-  return $actualApply(bind$3, $call$1, args);
+  return $actualApply(bind$2, $call$1, args);
 };
 var get;
 var hasRequiredGet;
@@ -26125,10 +26125,17 @@ function requireGetProto() {
   } : null;
   return getProto$1;
 }
-var call = Function.prototype.call;
-var $hasOwn = Object.prototype.hasOwnProperty;
-var bind$2 = functionBind;
-var hasown = bind$2.call(call, $hasOwn);
+var hasown;
+var hasRequiredHasown;
+function requireHasown() {
+  if (hasRequiredHasown) return hasown;
+  hasRequiredHasown = 1;
+  var call = Function.prototype.call;
+  var $hasOwn = Object.prototype.hasOwnProperty;
+  var bind3 = functionBind;
+  hasown = bind3.call(call, $hasOwn);
+  return hasown;
+}
 var undefined$1;
 var $Object = esObjectAtoms;
 var $Error = esErrors;
@@ -26346,7 +26353,7 @@ var LEGACY_ALIASES = {
   "%WeakSetPrototype%": ["WeakSet", "prototype"]
 };
 var bind$1 = functionBind;
-var hasOwn$2 = hasown;
+var hasOwn$2 = requireHasown();
 var $concat = bind$1.call($call, Array.prototype.concat);
 var $spliceApply = bind$1.call($apply, Array.prototype.splice);
 var $replace = bind$1.call($call, String.prototype.replace);
@@ -74927,14 +74934,14 @@ function parseGoogleInteractionsOutputs({
       }
       case "function_call": {
         hasFunctionCall = true;
-        const call2 = step;
+        const call = step;
         content.push({
           type: "tool-call",
-          toolCallId: call2.id,
-          toolName: call2.name,
-          input: JSON.stringify((_e2 = call2.arguments) != null ? _e2 : {}),
+          toolCallId: call.id,
+          toolName: call.name,
+          input: JSON.stringify((_e2 = call.arguments) != null ? _e2 : {}),
           ...googleProviderMetadata({
-            signature: call2.signature,
+            signature: call.signature,
             interactionId
           })
         });
@@ -74942,12 +74949,12 @@ function parseGoogleInteractionsOutputs({
       }
       default: {
         if (BUILTIN_TOOL_CALL_TYPES2.has(type3)) {
-          const call2 = step;
-          const toolName = type3 === "mcp_server_tool_call" ? (_f2 = call2.name) != null ? _f2 : "mcp_server_tool" : builtinToolNameFromCallType2(type3);
-          const input = JSON.stringify((_g2 = call2.arguments) != null ? _g2 : {});
+          const call = step;
+          const toolName = type3 === "mcp_server_tool_call" ? (_f2 = call.name) != null ? _f2 : "mcp_server_tool" : builtinToolNameFromCallType2(type3);
+          const input = JSON.stringify((_g2 = call.arguments) != null ? _g2 : {});
           content.push({
             type: "tool-call",
-            toolCallId: (_h2 = call2.id) != null ? _h2 : generateId3(),
+            toolCallId: (_h2 = call.id) != null ? _h2 : generateId3(),
             toolName,
             input,
             providerExecuted: true
@@ -110941,7 +110948,7 @@ function requireShams() {
 var GetIntrinsic2 = getIntrinsic;
 var $defineProperty = GetIntrinsic2("%Object.defineProperty%", true);
 var hasToStringTag = requireShams()();
-var hasOwn$1 = hasown;
+var hasOwn$1 = requireHasown();
 var $TypeError = type;
 var toStringTag$1 = hasToStringTag ? Symbol.toStringTag : null;
 var esSetTostringtag = function setToStringTag(object2, value) {
@@ -110981,7 +110988,7 @@ var crypto$2 = require$$0$8;
 var mime = mimeTypes;
 var asynckit = asynckit$1;
 var setToStringTag2 = esSetTostringtag;
-var hasOwn = hasown;
+var hasOwn = requireHasown();
 var populate = populate$1;
 function FormData$2(options) {
   if (!(this instanceof FormData$2)) {
@@ -119036,9 +119043,9 @@ function handler$D(req2, res2) {
     if (fs$3.existsSync(FULL_AUDIT_PATH)) {
       const data = JSON.parse(fs$3.readFileSync(FULL_AUDIT_PATH, "utf-8"));
       res2.json(data);
-    } else {
-      res2.status(404).json({ error: "Full self-audit data not found" });
+      return;
     }
+    handler$E(req2, res2);
   } catch (err) {
     console.error("transparency.full.read-error", err);
     res2.status(500).json({ error: "Internal server error" });
