@@ -1595,6 +1595,32 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   const [polledError, setPolledError] = useState<string | null>(null);
   const [isLeadCaptureOpen, setLeadCaptureOpen] = useState(false);
   const { clearCart, addItem, addToCart } = useCart();
+
+  const result: AuditReport | null = persistentReport
+    ?? polledResult?.result
+    ?? location.state?.result
+    ?? null;
+  const scannedAt: string | null = result?.scannedAt
+    ?? polledResult?.scannedAt
+    ?? location.state?.scannedAt
+    ?? null;
+  const serverLocation: string = result?.scanLocation
+    ?? polledResult?.serverLocation
+    ?? location.state?.serverLocation
+    ?? 'Unknown location';
+  // jobId only exists for fresh audits (in-memory). For persistent reports we
+  // use the auditId for the raw-JSON link instead. The two are disambiguated
+  // by route: /audit-results uses jobId, /report/:id uses auditId.
+  // Query-string fallback (`?id=...`) supports the <noscript> form path,
+  // where the server 303-redirects from POST /api/audit and React Router's
+  // location.state isn't populated on a fresh page load.
+  const jobId: string | null = persistentReport
+    ? null
+    : (location.state?.jobId
+      ?? (typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('id')
+        : null));
+
   const effectiveReportId = jobId ?? (persistentReport ? (persistentReport as any)?.id ?? (typeof window !== 'undefined' ? window.location.pathname.split('/').pop() ?? null : null) : null);
 
   const isUnlocked = (() => {
@@ -1641,31 +1667,6 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
     });
     navigate('/cart?express=1' + (effectiveReportId ? '&report=' + encodeURIComponent(effectiveReportId) : ''));
   };
-
-  const result: AuditReport | null = persistentReport
-    ?? polledResult?.result
-    ?? location.state?.result
-    ?? null;
-  const scannedAt: string | null = result?.scannedAt
-    ?? polledResult?.scannedAt
-    ?? location.state?.scannedAt
-    ?? null;
-  const serverLocation: string = result?.scanLocation
-    ?? polledResult?.serverLocation
-    ?? location.state?.serverLocation
-    ?? 'Unknown location';
-  // jobId only exists for fresh audits (in-memory). For persistent reports we
-  // use the auditId for the raw-JSON link instead. The two are disambiguated
-  // by route: /audit-results uses jobId, /report/:id uses auditId.
-  // Query-string fallback (`?id=...`) supports the <noscript> form path,
-  // where the server 303-redirects from POST /api/audit and React Router's
-  // location.state isn't populated on a fresh page load.
-  const jobId: string | null = persistentReport
-    ? null
-    : (location.state?.jobId
-      ?? (typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('id')
-        : null));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [emailReportOpen, setEmailReportOpen] = useState(false);
