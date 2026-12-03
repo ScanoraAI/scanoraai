@@ -121,6 +121,17 @@ export default function SslCheckPage() {
           name="description"
           content="Inspect TLS certificate expiry, issuer, protocol, and 7 critical HTTP security headers (HSTS, CSP, X-Frame-Options) in seconds — free, no signup."
         />
+        <link rel="canonical" href="https://scanoraai.com/ssl-check" />
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'ScanoraAI SSL & Security Header Checker',
+          url: 'https://scanoraai.com/ssl-check',
+          applicationCategory: 'SecurityApplication',
+          operatingSystem: 'All',
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          description: 'Free live TLS certificate chain and HTTP security header grader (HSTS, CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy).',
+        })}</script>
       </Helmet>
 
       <main className="min-h-screen bg-[#080B11] text-white pt-10 pb-20 px-4 sm:px-6">

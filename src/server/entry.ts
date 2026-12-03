@@ -499,11 +499,7 @@ function escapeXml(s: string): string {
 
 app.get("/robots.txt", (req, res) => {
 	const base = baseUrl(req);
-	const body = [
-		"User-agent: *",
-		"Allow: /",
-		"",
-		"# Block user-specific, internal, and API routes",
+	const disallowBlock = [
 		"Disallow: /audit-results",
 		"Disallow: /dashboard",
 		"Disallow: /report/",
@@ -516,11 +512,65 @@ app.get("/robots.txt", (req, res) => {
 		"Disallow: /my-orders",
 		"Disallow: /profile",
 		"Disallow: /admin/",
+	];
+	const aiBots = [
+		"OAI-SearchBot",
+		"ChatGPT-User",
+		"PerplexityBot",
+		"ClaudeBot",
+		"Google-Extended",
+		"Applebot-Extended",
+	];
+	const body = [
+		"User-agent: *",
+		"Allow: /",
+		"",
+		"# Allow AI search & citation engines for public pages",
+		...aiBots.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", ...disallowBlock, ""]),
+		"# Block user-specific, internal, and API routes",
+		...disallowBlock,
 		"",
 		`Sitemap: ${base}/sitemap.xml`,
+		`# LLMs context: ${base}/llms.txt`,
 		"",
 	].join("\n");
 	res.type("text/plain").set("Cache-Control", "public, max-age=86400").send(body);
+});
+
+app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
+	const base = baseUrl(req);
+	const content = [
+		"# ScanoraAI — AI Website Audit, Core Web Vitals & Infrastructure Intelligence",
+		"",
+		`> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
+		"",
+		"## Core Engine & Honesty Contract",
+		"- 18 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+		"- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
+		"- Uses Interaction to Next Paint (INP) for responsiveness.",
+		"",
+		"## Free Public Tools",
+		`- Website Audit & Fix Plan: ${base}/`,
+		`- Global DNS Propagation & DNS History Checker (7 resolvers + RDAP/WHOIS + Subdomains + SSL Cert History): ${base}/dns-check`,
+		`- SSL Certificate & HTTP Security Header Grader: ${base}/ssl-check`,
+		`- Side-by-Side Website Comparison: ${base}/audit-compare`,
+		"",
+		"## Pricing (Self-Serve Razorpay Ladder)",
+		"- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
+		"- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all 20+ ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
+		"- Weekly Score Shield + Agency White-Label Pass ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited white-label client PDFs.",
+		"- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
+		"",
+		"## Documentation & Transparency",
+		`- Methodology: ${base}/methodology`,
+		`- Live Self-Audit & Transparency: ${base}/transparency`,
+		`- Engine Calibration Benchmark: ${base}/benchmark`,
+		`- Reliability & Quotas: ${base}/reliability`,
+		`- Pricing: ${base}/pricing`,
+		`- Blog: ${base}/blog`,
+		"",
+	].join("\n");
+	res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(content);
 });
 
 app.get("/sitemap.xml", (req, res) => {

@@ -166,6 +166,17 @@ export default function DnsCheckPage() {
           name="description"
           content="Check global DNS propagation across 7 regional resolvers (North America, Europe, Asia) plus WHOIS/RDAP, subdomains, and SSL certificate history."
         />
+        <link rel="canonical" href="https://scanoraai.com/dns-check" />
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'ScanoraAI DNS Propagation & History Checker',
+          url: 'https://scanoraai.com/dns-check',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'All',
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          description: 'Free global DNS propagation checker (A, AAAA, MX, TXT, NS, CNAME, SOA, CAA) with WHOIS/RDAP, subdomain discovery, and SSL certificate history.',
+        })}</script>
       </Helmet>
 
       <main className="min-h-screen bg-[#080B11] text-white pt-10 pb-20 px-4 sm:px-6">

@@ -411,7 +411,7 @@ export default async function handler(req: Request, res: Response): Promise<void
           const withRecords = resolverResults.filter((r) => r.records.length > 0);
           const propagationPct =
             responding.length > 0
-              ? Math.round((withRecords.length / RESOLVERS.length) * 100)
+              ? Math.round((withRecords.length / responding.length) * 100)
               : 0;
           return {
             type,

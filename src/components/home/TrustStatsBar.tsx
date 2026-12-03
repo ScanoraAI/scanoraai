@@ -23,7 +23,7 @@ export function TrustStatsBar() {
           <div className="flex items-center gap-2 mb-3">
             <HelpCircle size={14} style={{ color: '#6366F1' }} />
             <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: '#6366F1' }}>
-              Why {engineConfig.signalCount} Sources?
+              Why {engineConfig.verifiedDataSources} Sources?
             </p>
           </div>
           <p className="text-[12px] leading-[1.5] mb-3" style={{ color: 'rgba(148,163,184,0.7)' }}>
@@ -52,7 +52,7 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#a3e635' }}>
-              {engineConfig.signalCount}
+              {engineConfig.verifiedDataSources}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(163,230,53,0.7)' }}>
               Sources
