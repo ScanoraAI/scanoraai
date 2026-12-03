@@ -129,9 +129,13 @@ export const routes: RouteObject[] = [
     element: withSuspense(<TransparencyPage />),      
     errorElement: <RouteError />,
     loader: async () => {
-      const res = await fetch('/api/transparency');
-      if (!res.ok) throw new Error('Failed to load transparency data');
-      return res.json();
+      try {
+        const res = await fetch('/api/transparency');
+        if (!res.ok) return null;
+        return res.json();
+      } catch {
+        return null;
+      }
     }
   },
   { path: '/methodology',         element: withSuspense(<MethodologyPage />),     errorElement: <RouteError /> },

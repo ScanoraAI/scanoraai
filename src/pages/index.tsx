@@ -747,55 +747,11 @@ export default function HomePage() {
         <div className="absolute top-0 right-0 w-[2px] h-full pointer-events-none"
           style={{ background: 'linear-gradient(180deg, transparent, rgba(192,132,252,0.18), rgba(167,99,241,0.22), transparent)' }} />
 
-        {/* Ambient orbs — animated on desktop, static on mobile to reduce TBT */}
-        {isMobile ?
-          <>
-            <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, #6366F1 0%, transparent 70%)', filter: 'blur(90px)', opacity: 0.16 }} />
-            <div className="absolute bottom-1/3 right-1/4 w-96 h-96 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, #00ffff 0%, transparent 70%)', filter: 'blur(100px)', opacity: 0.05 }} />
-          </> :
-
-          <>
-            {/* Primary indigo orb */}
-            <motion.div
-              animate={{ scale: [1, 1.25, 1], opacity: [0.18, 0.28, 0.18] }}
-              transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-1/4 left-1/4 w-[750px] h-[750px] rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #6366F1 0%, transparent 70%)', filter: 'blur(95px)' }} />
-            
-            {/* Cyan orb — right side */}
-            <motion.div
-              animate={{ scale: [1, 1.3, 1], opacity: [0.08, 0.14, 0.08] }}
-              transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 2.5 }}
-              className="absolute bottom-1/3 right-1/4 w-[650px] h-[650px] rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #00e5ff 0%, transparent 70%)', filter: 'blur(105px)' }} />
-            
-            {/* Magenta accent — center-right */}
-            <motion.div
-              animate={{ scale: [1, 1.38, 1], opacity: [0.07, 0.13, 0.07] }}
-              transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 5 }}
-              className="absolute top-1/2 right-1/3 w-96 h-96 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #ff00ff 0%, transparent 70%)', filter: 'blur(75px)' }} />
-            
-            {/* Purple accent — bottom-left */}
-            <motion.div
-              animate={{ scale: [1, 1.2, 1], opacity: [0.08, 0.15, 0.08] }}
-              transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 7 }}
-              className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #a763f1 0%, transparent 70%)', filter: 'blur(65px)' }} />
-            
-            {/* Extra cyan accent — top-right */}
-            <motion.div
-              animate={{ scale: [1, 1.45, 1], opacity: [0.04, 0.09, 0.04] }}
-              transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
-              className="absolute top-1/6 right-1/6 w-64 h-64 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #00e5ff 0%, transparent 70%)', filter: 'blur(55px)' }} />
-            
-            {/* Scan line */}
-            <div className="scan-line" style={{ opacity: 0.4 }} />
-          </>
-          }
+        {/* Subtle static ambient radial glow */}
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(0,242,254,0.06) 0%, rgba(168,85,247,0.05) 45%, transparent 72%)' }}
+        />
 
         {/* On mobile: single fade-in wrapper instead of 5 staggered motion.divs */}
         {isMobile ?
@@ -926,19 +882,16 @@ export default function HomePage() {
                     className="w-full pl-11 pr-4 py-4 rounded-xl text-base font-medium text-foreground outline-none bg-transparent"
                     style={{ caretColor: '#00e5ff' }} />
                   </div>
-                  <motion.button whileHover={{ scale: 1.03, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.4)' }} whileTap={{ scale: 0.97 }}
+                  <button
                   type="submit" disabled={auditState === 'scanning' || auditState === 'complete'}
-                  className="relative overflow-hidden px-8 py-4 rounded-xl text-base font-black text-white flex items-center justify-center gap-2.5 whitespace-nowrap disabled:opacity-70 flex-shrink-0 btn-shimmer btn-glow-pulse btn-shimmer-sweep shine cta-glow-cyan"
+                  className="relative overflow-hidden px-8 py-4 rounded-xl text-base font-bold text-white flex items-center justify-center gap-2.5 whitespace-nowrap disabled:opacity-70 flex-shrink-0 transition-opacity hover:opacity-90"
                   style={{
-                    background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 55%, #a763f1 100%)',
-                    boxShadow: '0 0 28px rgba(0,180,216,0.45), 0 0 14px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.2)',
+                    background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 55%, #A855F7 100%)',
                     minWidth: 210,
                     letterSpacing: '-0.01em',
                   }}>
-                    <span className="absolute inset-0 pointer-events-none"
-                    style={{ background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%)', backgroundSize: '200% 100%' }} />
                     {auditState === 'scanning' ? <><Loader2 size={16} className="animate-spin" /> Scanning…</> : <><Zap size={16} fill="white" /> Analyze My Site Free →</>}
-                  </motion.button>
+                  </button>
                   </form>
                 </div>
                 {/* Site-audit mode toggle */}
@@ -1187,13 +1140,10 @@ export default function HomePage() {
               transition={{ duration: 0.5 }}
               className="flex items-center justify-center gap-3 mb-12 flex-wrap">
               
-            {/* Live pulse */}
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase"
-              style={{ background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.3)', color: '#00e5ff', boxShadow: '0 0 24px rgba(0,229,255,0.12)' }}>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#00e5ff' }} />
-                <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: '#00e5ff', boxShadow: '0 0 12px #00e5ff, 0 0 24px rgba(0,229,255,0.4)' }} />
-              </span>
+            {/* Live status */}
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase"
+              style={{ background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.25)', color: '#00e5ff' }}>
+              <span className="inline-flex rounded-full h-2 w-2" style={{ background: '#00e5ff' }} />
               AI Engine Online
             </span>
             <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
@@ -1234,10 +1184,7 @@ export default function HomePage() {
                     border: '1px solid rgba(99,102,241,0.3)',
                     color: '#a5b4fc'
                   }}>
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style={{ background: '#6366F1' }} />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#6366F1' }} />
-                  </span>
+                  <span className="inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#6366F1' }} />
                   AI-Powered Audit · SEO · Perf · A11y · Security · TLS · Carbon
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>
@@ -1428,33 +1375,23 @@ export default function HomePage() {
                           style={{ caretColor: '#00e5ff', minWidth: 0, letterSpacing: '-0.035em' }} />
 
 
-                      {/* CTA button — solid, premium */}
-                      <motion.button
+                      {/* CTA button — clean, solid */}
+                      <button
                           type="submit"
-                          whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.6), 0 0 32px rgba(167,99,241,0.5), 0 8px 40px rgba(0,0,0,0.5)' }}
-                          whileTap={{ scale: 0.97 }}
                           disabled={auditState === 'scanning' || auditState === 'complete'}
-                          className="relative overflow-hidden flex-shrink-0 flex items-center justify-center gap-3 px-10 py-7 rounded-2xl text-[1.1rem] font-black text-white whitespace-nowrap disabled:opacity-60 btn-shimmer-sweep cta-glow-cyan"
+                          className="relative overflow-hidden flex-shrink-0 flex items-center justify-center gap-3 px-10 py-7 rounded-2xl text-[1.1rem] font-bold text-white whitespace-nowrap disabled:opacity-60 transition-opacity hover:opacity-90"
                           style={{
-                            background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                            boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(167,99,241,0.4), inset 0 2px 0 rgba(255,255,255,0.25)',
+                            background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
                             minWidth: 280,
                             letterSpacing: '-0.02em'
                           }}>
-
-                        {/* Shimmer sweep overlay */}
-                        <motion.span
-                            className="absolute inset-0 pointer-events-none"
-                            style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%)', backgroundSize: '200% 100%' }}
-                            animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                            transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 2 }} />
 
                         {auditState === 'scanning' ?
                           <><Loader2 size={24} className="animate-spin relative z-10" /><span className="relative z-10">Scanning…</span></> :
 
                           <><Zap size={24} fill="white" className="relative z-10" /><span className="relative z-10">Analyze My Site Free →</span></>
                           }
-                      </motion.button>
+                      </button>
                     </form>
                   </div>
                 </div>
@@ -1823,44 +1760,25 @@ export default function HomePage() {
               <div className="absolute top-0 left-0 right-0 h-[1px] pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.8), rgba(192,132,252,1), rgba(255,0,255,0.8), transparent)', boxShadow: '0 0 12px rgba(192,132,252,0.6)' }} />
 
-              {/* Animated neon dot */}
-              <div className="relative flex-shrink-0">
-                <motion.div
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ background: '#10b981', boxShadow: '0 0 12px #10b981' }}
-                animate={{ opacity: [1, 0.3, 1], scale: [1, 1.5, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity }} />
-              
-                <motion.div
-                className="absolute inset-0 rounded-full"
-                style={{ background: '#10b981' }}
-                animate={{ scale: [1, 2.5], opacity: [0.4, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity }} />
-              
-              </div>
+              <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
               <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-black" style={{ color: '#f1f5f9' }}>
+                <span className="text-sm font-bold" style={{ color: '#f1f5f9' }}>
                   Real Lighthouse data. AI-ranked fixes.
                 </span>
-                <span className="text-xs" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  Free · real Lighthouse data · AI fix plan · 30s to a few min · no card · no signup
+                <span className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                  Free · real Lighthouse data · AI fix plan · no card · no signup
                 </span>
               </div>
-              <motion.button
-              whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45), 0 8px 40px rgba(0,0,0,0.5)' }}
-              whileTap={{ scale: 0.97 }}
+              <button
               onClick={() => { scrollTo('hero-input'); trackCTAClick('sticky_cta_bar'); }}
-              className="btn-shimmer-sweep relative overflow-hidden flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-black whitespace-nowrap"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-opacity hover:opacity-90"
               style={{
-                background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
+                background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
                 color: '#fff',
-                boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
               }}>
-                <span className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%)', backgroundSize: '200% 100%', animation: 'btn-shimmer 3.5s linear infinite' }} />
-                <Zap size={13} fill="white" className="relative z-10" />
-                <span className="relative z-10">Analyze My Site Free →</span>
-              </motion.button>
+                <Zap size={13} fill="white" />
+                <span>Analyze My Site Free →</span>
+              </button>
               <button
               onClick={() => setShowStickyBar(false)}
               className="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0"

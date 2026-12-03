@@ -12,6 +12,8 @@ import {
   Mail,
   Zap,
   Lock,
+  Server,
+  Calendar,
 } from 'lucide-react';
 import { useCart } from '@/contexts/use-cart';
 import { WEEKLY_AGENCY_SHIELD_PRODUCT } from '@/lib/evidence-labels';
@@ -20,6 +22,7 @@ interface ResolverResult {
   resolverId: string;
   resolverName: string;
   location: string;
+  region: string;
   status: 'ok' | 'empty' | 'error';
   latencyMs: number;
   dnssecValidated: boolean;
@@ -30,6 +33,16 @@ interface PropagationEntry {
   type: string;
   propagationPct: number;
   resolvers: ResolverResult[];
+}
+
+interface RdapSummary {
+  registrar: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  expiresAt: string | null;
+  nameservers: string[];
+  statuses: string[];
+  dnssecSigned: boolean;
 }
 
 interface DnsCheckResponse {
@@ -45,18 +58,21 @@ interface DnsCheckResponse {
     soaPresent: boolean;
   };
   history: {
+    rdap: RdapSummary | null;
+    subdomains: Array<{ host: string; ip: string }>;
     certificates: Array<{
       issuer: string;
       commonName: string;
       notBefore: string;
       notAfter: string;
+      dnsNames?: string[];
     }>;
     waybackFirstSeen: string | null;
     waybackLastSeen: string | null;
   };
 }
 
-const RECORD_TYPES = ['ALL', 'A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA'] as const;
+const RECORD_TYPES = ['ALL', 'A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'] as const;
 
 export default function DnsCheckPage() {
   const navigate = useNavigate();
@@ -68,7 +84,6 @@ export default function DnsCheckPage() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DnsCheckResponse | null>(null);
 
-  // Lead-gen alert signup state
   const [watchEmail, setWatchEmail] = useState('');
   const [watchSubmitted, setWatchSubmitted] = useState(false);
   const [watchLoading, setWatchLoading] = useState(false);
@@ -138,7 +153,7 @@ export default function DnsCheckPage() {
         <title>DNS Propagation &amp; DNS History Checker | ScanoraAI</title>
         <meta
           name="description"
-          content="Check global DNS propagation across Cloudflare, Google, Quad9, and DNS.SB plus real SSL certificate and domain history — free, instant, no signup."
+          content="Check global DNS propagation across 7 regional resolvers (North America, Europe, Asia) plus WHOIS/RDAP, subdomains, and SSL certificate history."
         />
       </Helmet>
 
@@ -148,7 +163,7 @@ export default function DnsCheckPage() {
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-4 border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
               <Globe size={13} />
-              Live Global DNS &amp; Infrastructure History
+              7 Global Resolvers · WHOIS/RDAP · Subdomain &amp; Cert History
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-3">
               DNS Propagation &amp;{' '}
@@ -163,7 +178,7 @@ export default function DnsCheckPage() {
               </span>
             </h1>
             <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto">
-              Verify A, AAAA, MX, TXT, NS, and CNAME propagation across 4 global resolvers, inspect SPF/DMARC/DNSSEC security, and trace historical SSL &amp; domain records.
+              Verify A, AAAA, MX, TXT, NS, CNAME, SOA, and CAA propagation across North America, Europe, and Asia — plus inspect WHOIS history, subdomains, and SSL issuances.
             </p>
           </div>
 
@@ -211,7 +226,6 @@ export default function DnsCheckPage() {
               </button>
             </div>
 
-            {/* Quick sample chips */}
             <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-slate-400">
               <span>Try:</span>
               {['scanoraai.com', 'stripe.com', 'vercel.com'].map((sample) => (
@@ -237,7 +251,6 @@ export default function DnsCheckPage() {
             )}
           </form>
 
-          {/* Results */}
           {data && (
             <div className="space-y-8">
               {/* Security Posture + Full Audit CTA */}
@@ -256,7 +269,7 @@ export default function DnsCheckPage() {
                     {[
                       { label: 'SPF Record', ok: data.securityPosture.hasSpf },
                       { label: 'DMARC Policy', ok: data.securityPosture.hasDmarc },
-                      { label: 'DNSSEC (AD)', ok: data.securityPosture.dnssecEnabled },
+                      { label: 'DNSSEC', ok: data.securityPosture.dnssecEnabled },
                       { label: 'SOA Authority', ok: data.securityPosture.soaPresent },
                     ].map((item) => (
                       <div
@@ -282,7 +295,6 @@ export default function DnsCheckPage() {
                   </div>
                 </div>
 
-                {/* High-intent CTA Card */}
                 <div className="bg-[#0D121F] border border-cyan-500/25 rounded-2xl p-5 flex flex-col justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1">
@@ -311,7 +323,7 @@ export default function DnsCheckPage() {
               <div className="space-y-4">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <Globe size={17} className="text-cyan-400" />
-                  Global DNS Propagation
+                  Global DNS Propagation (7 Resolvers)
                 </h2>
 
                 <div className="space-y-4">
@@ -326,7 +338,7 @@ export default function DnsCheckPage() {
                             {entry.type}
                           </span>
                           <span className="text-xs text-slate-400">
-                            {entry.propagationPct}% propagated across 4 global resolvers
+                            {entry.propagationPct}% propagated across {entry.resolvers.length} global resolvers
                           </span>
                         </div>
                         <div className="w-24 h-2 rounded-full bg-white/10 overflow-hidden">
@@ -342,13 +354,16 @@ export default function DnsCheckPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
                         {entry.resolvers.map((res) => (
-                          <div key={res.resolverId} className="p-4 flex flex-col gap-1.5">
-                            <div className="flex items-center justify-between">
-                              <div>
+                          <div key={res.resolverId} className="p-4 flex flex-col gap-1.5 border-b border-white/5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
                                 <span className="text-xs font-bold text-white">{res.resolverName}</span>
                                 <span className="text-[11px] text-slate-500 ml-2">{res.location}</span>
                               </div>
-                              <span className="text-[11px] font-mono text-slate-400">{res.latencyMs}ms</span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400">{res.region}</span>
+                                <span className="text-[11px] font-mono text-slate-400">{res.latencyMs}ms</span>
+                              </div>
                             </div>
 
                             {res.records.length > 0 ? (
@@ -365,7 +380,7 @@ export default function DnsCheckPage() {
                               </div>
                             ) : (
                               <div className="text-xs text-slate-500 italic mt-1">
-                                {res.status === 'error' ? 'Resolver timeout / error' : 'No records found'}
+                                {res.status === 'error' ? 'Resolver timeout / unreachable' : 'No records found'}
                               </div>
                             )}
                           </div>
@@ -376,12 +391,71 @@ export default function DnsCheckPage() {
                 </div>
               </div>
 
-              {/* DNS & Infrastructure History */}
+              {/* WHOIS / RDAP Registration & Nameservers */}
+              {data.history.rdap && (
+                <div className="bg-[#0D121F] border border-white/10 rounded-2xl p-5 sm:p-6">
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                    <Calendar size={17} className="text-cyan-400" />
+                    Domain Registration &amp; Nameserver History (RDAP)
+                  </h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-xs">
+                    <div className="p-3 rounded-xl bg-[#080B11] border border-white/5">
+                      <div className="text-slate-500 mb-1">Registrar</div>
+                      <div className="font-semibold text-white truncate">{data.history.rdap.registrar ?? 'Registry Protected'}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#080B11] border border-white/5">
+                      <div className="text-slate-500 mb-1">Registered</div>
+                      <div className="font-mono font-semibold text-cyan-300">{data.history.rdap.createdAt ?? '—'}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#080B11] border border-white/5">
+                      <div className="text-slate-500 mb-1">Last Updated</div>
+                      <div className="font-mono font-semibold text-white">{data.history.rdap.updatedAt ?? '—'}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#080B11] border border-white/5">
+                      <div className="text-slate-500 mb-1">Expires</div>
+                      <div className="font-mono font-semibold text-emerald-300">{data.history.rdap.expiresAt ?? '—'}</div>
+                    </div>
+                  </div>
+                  {data.history.rdap.nameservers.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-slate-400 font-semibold">Authoritative Nameservers:</span>
+                      {data.history.rdap.nameservers.map((ns) => (
+                        <span key={ns} className="px-2.5 py-1 rounded-lg bg-[#080B11] border border-white/10 font-mono text-slate-300">
+                          {ns}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Subdomains & Historical IP Map */}
+              {data.history.subdomains.length > 0 && (
+                <div className="bg-[#0D121F] border border-white/10 rounded-2xl p-5 sm:p-6">
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                    <Server size={17} className="text-cyan-400" />
+                    Discovered Subdomains &amp; IP Mapping ({data.history.subdomains.length})
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {data.history.subdomains.map((sub) => (
+                      <div
+                        key={`${sub.host}-${sub.ip}`}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#080B11] border border-white/5 text-xs font-mono"
+                      >
+                        <span className="text-slate-200 truncate">{sub.host}</span>
+                        <span className="text-cyan-300 shrink-0">{sub.ip}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Certificate Transparency & Wayback History */}
               <div className="bg-[#0D121F] border border-white/10 rounded-2xl p-5 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
                   <h2 className="text-lg font-bold text-white flex items-center gap-2">
                     <Clock size={17} className="text-purple-400" />
-                    DNS &amp; Infrastructure History
+                    SSL Certificate &amp; Archive History
                   </h2>
                   {data.history.waybackFirstSeen && (
                     <span className="text-xs font-mono text-slate-400">

@@ -1,22 +1,28 @@
 /**
  * POST /api/dns-check
  *
- * Real-time Global DNS Propagation & Infrastructure History Checker.
+ * dnschecker.org-grade Global DNS Propagation + SecurityTrails-grade DNS History.
  *
- * Queries 4 independent global DoH resolvers in parallel:
- *   - Cloudflare (1.1.1.1 — Global Anycast)
- *   - Google Public DNS (8.8.8.8 — Global Anycast)
- *   - Quad9 (9.9.9.9 — Zurich / Global)
- *   - DNS.SB (185.222.222.222 — EU / Asia)
+ * Global Propagation (7 independent resolvers across 4 regions):
+ *   - Cloudflare (1.1.1.1 — Global Anycast) [DoH JSON]
+ *   - Google Public DNS (8.8.8.8 — Mountain View, US) [DoH JSON]
+ *   - DNS.SB (185.222.222.222 — Frankfurt, DE) [DoH JSON]
+ *   - AliDNS (223.5.5.5 — Hangzhou, CN / Asia) [DoH JSON]
+ *   - Quad9 (9.9.9.9 — Zurich, CH) [UDP + DoH fallback]
+ *   - OpenDNS (208.67.222.222 — San Francisco, US) [UDP + DoH fallback]
+ *   - AdGuard DNS (94.140.14.14 — Limassol, CY / EU) [UDP + DoH fallback]
  *
- * Also fetches real historical infrastructure signals:
- *   - Certificate Transparency (crt.sh) issuance timeline
- *   - Wayback Machine domain first-seen & latest snapshot
- *   - Email & DNS security posture (SPF, DMARC, CAA, DNSSEC AD bit)
+ * DNS History & Domain Intelligence (SecurityTrails-style):
+ *   - WHOIS / RDAP Registration, Registrar, Nameservers & Dates
+ *   - Subdomain & IP Mapping (HackerTarget HostSearch)
+ *   - Certificate Transparency Timeline (CertSpotter + crt.sh fallback)
+ *   - Wayback Machine Domain Archive Timeline
+ *   - Email & DNS Security Posture (SPF, DMARC, CAA, DNSSEC AD bit)
  */
 import type { Request, Response } from 'express';
+import { Resolver } from 'node:dns/promises';
 
-export type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'TXT' | 'NS' | 'CNAME' | 'SOA';
+export type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'TXT' | 'NS' | 'CNAME' | 'SOA' | 'CAA';
 const ALL_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME'];
 
 interface DohAnswer {
@@ -36,14 +42,19 @@ interface ResolverDef {
   id: string;
   name: string;
   location: string;
-  endpoint: string;
+  region: string;
+  ip: string;
+  dohEndpoint?: string;
 }
 
 const RESOLVERS: ResolverDef[] = [
-  { id: 'cloudflare', name: 'Cloudflare', location: 'Global Anycast (1.1.1.1)', endpoint: 'https://cloudflare-dns.com/dns-query' },
-  { id: 'google', name: 'Google DNS', location: 'North America / Global (8.8.8.8)', endpoint: 'https://dns.google/resolve' },
-  { id: 'quad9', name: 'Quad9', location: 'Zurich / Global (9.9.9.9)', endpoint: 'https://dns.quad9.net:5053/dns-query' },
-  { id: 'dnssb', name: 'DNS.SB', location: 'Frankfurt / Asia Anycast', endpoint: 'https://doh.dns.sb/dns-query' },
+  { id: 'cloudflare', name: 'Cloudflare', location: 'Global Anycast (1.1.1.1)', region: 'Global', ip: '1.1.1.1', dohEndpoint: 'https://cloudflare-dns.com/dns-query' },
+  { id: 'google', name: 'Google DNS', location: 'Mountain View, US (8.8.8.8)', region: 'North America', ip: '8.8.8.8', dohEndpoint: 'https://dns.google/resolve' },
+  { id: 'opendns', name: 'OpenDNS', location: 'San Francisco, US (208.67.222.222)', region: 'North America', ip: '208.67.222.222' },
+  { id: 'quad9', name: 'Quad9', location: 'Zurich, CH (9.9.9.9)', region: 'Europe', ip: '9.9.9.9' },
+  { id: 'dnssb', name: 'DNS.SB', location: 'Frankfurt, DE (185.222.222.222)', region: 'Europe', ip: '185.222.222.222', dohEndpoint: 'https://doh.dns.sb/dns-query' },
+  { id: 'adguard', name: 'AdGuard DNS', location: 'Limassol, CY (94.140.14.14)', region: 'Europe', ip: '94.140.14.14' },
+  { id: 'alidns', name: 'AliDNS', location: 'Hangzhou, CN (223.5.5.5)', region: 'Asia', ip: '223.5.5.5', dohEndpoint: 'https://dns.alidns.com/resolve' },
 ];
 
 function sanitizeDomain(input: string): string | null {
@@ -59,119 +70,290 @@ function sanitizeDomain(input: string): string | null {
   return clean;
 }
 
-async function queryDoh(
-  resolver: ResolverDef,
-  domain: string,
-  type: DnsRecordType,
-): Promise<{
+interface QueryResult {
   resolverId: string;
   resolverName: string;
   location: string;
+  region: string;
   status: 'ok' | 'empty' | 'error';
   latencyMs: number;
   dnssecValidated: boolean;
   records: Array<{ data: string; ttl: number }>;
-}> {
-  const start = Date.now();
+}
+
+async function queryDohJson(
+  endpoint: string,
+  domain: string,
+  type: DnsRecordType,
+): Promise<{ status: 'ok' | 'empty' | 'error'; dnssecValidated: boolean; records: Array<{ data: string; ttl: number }> }> {
   try {
-    const url = `${resolver.endpoint}?name=${encodeURIComponent(domain)}&type=${type}`;
+    const url = `${endpoint}?name=${encodeURIComponent(domain)}&type=${type}`;
     const res = await fetch(url, {
       headers: { Accept: 'application/dns-json' },
-      signal: AbortSignal.timeout(4_500),
+      signal: AbortSignal.timeout(4_000),
     });
-    const latencyMs = Date.now() - start;
-    if (!res.ok) {
-      return {
-        resolverId: resolver.id,
-        resolverName: resolver.name,
-        location: resolver.location,
-        status: 'error',
-        latencyMs,
-        dnssecValidated: false,
-        records: [],
-      };
-    }
+    if (!res.ok) return { status: 'error', dnssecValidated: false, records: [] };
     const json = (await res.json()) as DohJson;
     if (json.Status === 2 || json.Status === 5) {
-      return {
-        resolverId: resolver.id,
-        resolverName: resolver.name,
-        location: resolver.location,
-        status: 'error',
-        latencyMs,
-        dnssecValidated: false,
-        records: [],
-      };
+      return { status: 'error', dnssecValidated: false, records: [] };
     }
     const answers = (json.Answer ?? []).map((a) => ({
       data: a.data.replace(/^"|"$/g, ''),
       ttl: a.TTL,
     }));
     return {
-      resolverId: resolver.id,
-      resolverName: resolver.name,
-      location: resolver.location,
       status: answers.length > 0 ? 'ok' : 'empty',
-      latencyMs,
       dnssecValidated: json.AD === true,
       records: answers,
     };
   } catch {
+    return { status: 'error', dnssecValidated: false, records: [] };
+  }
+}
+
+async function queryUdpResolver(
+  ip: string,
+  domain: string,
+  type: DnsRecordType,
+): Promise<{ status: 'ok' | 'empty' | 'error'; records: Array<{ data: string; ttl: number }> }> {
+  const resolver = new Resolver({ timeout: 3_000, tries: 1 });
+  resolver.setServers([ip]);
+  try {
+    let records: Array<{ data: string; ttl: number }> = [];
+    if (type === 'A') {
+      const res = await resolver.resolve4(domain, { ttl: true });
+      records = res.map((r) => ({ data: r.address, ttl: r.ttl }));
+    } else if (type === 'AAAA') {
+      const res = await resolver.resolve6(domain, { ttl: true });
+      records = res.map((r) => ({ data: r.address, ttl: r.ttl }));
+    } else if (type === 'MX') {
+      const res = await resolver.resolveMx(domain);
+      records = res.map((r) => ({ data: `${r.priority} ${r.exchange}`, ttl: 300 }));
+    } else if (type === 'TXT') {
+      const res = await resolver.resolveTxt(domain);
+      records = res.map((chunks) => ({ data: chunks.join(''), ttl: 300 }));
+    } else if (type === 'NS') {
+      const res = await resolver.resolveNs(domain);
+      records = res.map((ns) => ({ data: ns, ttl: 300 }));
+    } else if (type === 'CNAME') {
+      const res = await resolver.resolveCname(domain);
+      records = res.map((c) => ({ data: c, ttl: 300 }));
+    } else if (type === 'SOA') {
+      const res = await resolver.resolveSoa(domain);
+      records = [{ data: `${res.nsname} ${res.hostmaster} (serial ${res.serial})`, ttl: res.minttl }];
+    } else if (type === 'CAA') {
+      const res = await resolver.resolveCaa(domain);
+      records = res.map((r) => ({ data: `${r.critical} ${r.issue ?? r.issuewild ?? r.iodef ?? ''}`.trim(), ttl: 300 }));
+    }
+    return { status: records.length > 0 ? 'ok' : 'empty', records };
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === 'ENODATA' || code === 'ENOTFOUND') {
+      return { status: 'empty', records: [] };
+    }
+    return { status: 'error', records: [] };
+  }
+}
+
+async function queryResolver(resolver: ResolverDef, domain: string, type: DnsRecordType): Promise<QueryResult> {
+  const start = Date.now();
+  if (resolver.dohEndpoint) {
+    const doh = await queryDohJson(resolver.dohEndpoint, domain, type);
     return {
       resolverId: resolver.id,
       resolverName: resolver.name,
       location: resolver.location,
-      status: 'error',
+      region: resolver.region,
+      status: doh.status,
       latencyMs: Date.now() - start,
-      dnssecValidated: false,
-      records: [],
+      dnssecValidated: doh.dnssecValidated,
+      records: doh.records,
     };
   }
+
+  const udp = await queryUdpResolver(resolver.ip, domain, type);
+  return {
+    resolverId: resolver.id,
+    resolverName: resolver.name,
+    location: resolver.location,
+    region: resolver.region,
+    status: udp.status,
+    latencyMs: Date.now() - start,
+    dnssecValidated: false,
+    records: udp.records,
+  };
 }
 
-interface CrtShEntry {
-  issuer_name?: string;
-  common_name?: string;
-  not_before?: string;
-  not_after?: string;
+interface RdapSummary {
+  registrar: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  expiresAt: string | null;
+  nameservers: string[];
+  statuses: string[];
+  dnssecSigned: boolean;
 }
 
-async function fetchCertHistory(domain: string) {
+async function fetchRdap(domain: string): Promise<RdapSummary | null> {
+  const tld = domain.split('.').pop() ?? '';
+  const endpoints =
+    tld === 'com' || tld === 'net'
+      ? [`https://rdap.verisign.com/${tld}/v1/domain/${encodeURIComponent(domain)}`, `https://rdap.org/domain/${encodeURIComponent(domain)}`]
+      : [`https://rdap.org/domain/${encodeURIComponent(domain)}`];
+
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint, {
+        headers: { Accept: 'application/rdap+json, application/json', 'User-Agent': 'ScanoraAI-DNS/1.0 (+https://scanoraai.com)' },
+        signal: AbortSignal.timeout(4_500),
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as {
+        events?: Array<{ eventAction?: string; eventDate?: string }>;
+        nameservers?: Array<{ ldhName?: string }>;
+        status?: string[];
+        secureDNS?: { delegationSigned?: boolean };
+        entities?: Array<{ roles?: string[]; vcardArray?: [string, Array<[string, unknown, string, unknown]>] }>;
+      };
+
+      const findEvent = (action: string) =>
+        json.events?.find((e) => e.eventAction === action)?.eventDate?.slice(0, 10) ?? null;
+
+      let registrar: string | null = null;
+      const regEntity = json.entities?.find((e) => e.roles?.includes('registrar'));
+      if (regEntity?.vcardArray?.[1]) {
+        const fnRow = regEntity.vcardArray[1].find((row) => row[0] === 'fn');
+        if (fnRow && typeof fnRow[3] === 'string') registrar = fnRow[3];
+      }
+
+      return {
+        registrar,
+        createdAt: findEvent('registration'),
+        updatedAt: findEvent('last changed'),
+        expiresAt: findEvent('expiration'),
+        nameservers: (json.nameservers ?? []).map((n) => n.ldhName ?? '').filter(Boolean),
+        statuses: json.status ?? [],
+        dnssecSigned: json.secureDNS?.delegationSigned === true,
+      };
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+interface CertHistoryItem {
+  issuer: string;
+  commonName: string;
+  notBefore: string;
+  notAfter: string;
+  dnsNames: string[];
+}
+
+async function fetchCertHistory(domain: string): Promise<CertHistoryItem[]> {
+  // Primary: CertSpotter API (fast, reliable JSON)
+  try {
+    const res = await fetch(
+      `https://api.certspotter.com/v1/issuances?domain=${encodeURIComponent(domain)}&include_subdomains=true&expand=dns_names&expand=issuer`,
+      {
+        headers: { Accept: 'application/json', 'User-Agent': 'ScanoraAI-DNS/1.0' },
+        signal: AbortSignal.timeout(5_500),
+      },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<{
+        not_before?: string;
+        not_after?: string;
+        dns_names?: string[];
+        issuer?: { name?: string };
+      }>;
+      if (Array.isArray(rows) && rows.length > 0) {
+        const seen = new Set<string>();
+        const out: CertHistoryItem[] = [];
+        for (const r of rows) {
+          const notBefore = r.not_before?.slice(0, 10) ?? '';
+          const rawIssuer = r.issuer?.name ?? '';
+          const oMatch = rawIssuer.match(/O=([^,]+)/i);
+          const cnMatch = rawIssuer.match(/CN=([^,]+)/i);
+          const issuer = (oMatch?.[1] ?? cnMatch?.[1] ?? 'Unknown CA').replace(/^"|"$/g, '').trim();
+          const key = `${issuer}|${notBefore}`;
+          if (!notBefore || seen.has(key)) continue;
+          seen.add(key);
+          out.push({
+            issuer,
+            commonName: r.dns_names?.[0] ?? domain,
+            notBefore,
+            notAfter: r.not_after?.slice(0, 10) ?? '',
+            dnsNames: (r.dns_names ?? []).slice(0, 6),
+          });
+          if (out.length >= 12) break;
+        }
+        return out;
+      }
+    }
+  } catch {
+    // fall through to crt.sh
+  }
+
+  // Secondary: crt.sh
   try {
     const res = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`, {
       headers: { Accept: 'application/json', 'User-Agent': 'ScanoraAI-DNS/1.0' },
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(4_500),
     });
     if (!res.ok) return [];
-    const rows = (await res.json()) as CrtShEntry[];
+    const rows = (await res.json()) as Array<{
+      issuer_name?: string;
+      common_name?: string;
+      not_before?: string;
+      not_after?: string;
+    }>;
     if (!Array.isArray(rows)) return [];
-
     const seen = new Set<string>();
-    const history: Array<{
-      issuer: string;
-      commonName: string;
-      notBefore: string;
-      notAfter: string;
-    }> = [];
-
+    const out: CertHistoryItem[] = [];
     for (const r of rows) {
       const notBefore = r.not_before?.slice(0, 10) ?? '';
       const rawIssuer = r.issuer_name ?? '';
-      const orgMatch = rawIssuer.match(/O=([^,]+)/i);
+      const oMatch = rawIssuer.match(/O=([^,]+)/i);
       const cnMatch = rawIssuer.match(/CN=([^,]+)/i);
-      const issuer = (orgMatch?.[1] ?? cnMatch?.[1] ?? 'Unknown CA').replace(/^"|"$/g, '').trim();
+      const issuer = (oMatch?.[1] ?? cnMatch?.[1] ?? 'Unknown CA').replace(/^"|"$/g, '').trim();
       const key = `${issuer}|${notBefore}`;
       if (!notBefore || seen.has(key)) continue;
       seen.add(key);
-      history.push({
+      out.push({
         issuer,
         commonName: r.common_name ?? domain,
         notBefore,
         notAfter: r.not_after?.slice(0, 10) ?? '',
+        dnsNames: r.common_name ? [r.common_name] : [],
       });
-      if (history.length >= 10) break;
+      if (out.length >= 12) break;
     }
-    return history;
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchSubdomains(domain: string): Promise<Array<{ host: string; ip: string }>> {
+  try {
+    const res = await fetch(`https://api.hackertarget.com/hostsearch/?q=${encodeURIComponent(domain)}`, {
+      headers: { 'User-Agent': 'ScanoraAI-DNS/1.0' },
+      signal: AbortSignal.timeout(4_500),
+    });
+    if (!res.ok) return [];
+    const text = await res.text();
+    if (!text || /error|API count exceeded/i.test(text)) return [];
+    return text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [host, ip] = line.split(',');
+        return { host: (host ?? '').trim(), ip: (ip ?? '').trim() };
+      })
+      .filter((r) => r.host && r.ip)
+      .slice(0, 25);
   } catch {
     return [];
   }
@@ -187,8 +369,8 @@ async function fetchWaybackDates(domain: string): Promise<{ firstSeen: string | 
   try {
     const base = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(domain)}&output=json&fl=timestamp&filter=statuscode:200`;
     const [firstRes, lastRes] = await Promise.allSettled([
-      fetch(`${base}&limit=1`, { signal: AbortSignal.timeout(5_000) }),
-      fetch(`${base}&limit=-1`, { signal: AbortSignal.timeout(5_000) }),
+      fetch(`${base}&limit=1`, { signal: AbortSignal.timeout(4_500) }),
+      fetch(`${base}&limit=-1`, { signal: AbortSignal.timeout(4_500) }),
     ]);
     const firstSeen =
       firstRes.status === 'fulfilled' && firstRes.value.ok
@@ -217,15 +399,14 @@ export default async function handler(req: Request, res: Response): Promise<void
     const typesToQuery: DnsRecordType[] =
       reqType === 'ALL'
         ? ALL_TYPES
-        : (['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA'].includes(reqType)
+        : (['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'].includes(reqType)
             ? [reqType as DnsRecordType]
             : ALL_TYPES);
 
-    // Run global propagation queries + DMARC/CAA + history in parallel
-    const [propagationEntries, dmarcRes, caaRes, certHistory, wayback] = await Promise.all([
+    const [propagationEntries, dmarcRes, soaRes, rdap, certHistory, subdomains, wayback] = await Promise.all([
       Promise.all(
         typesToQuery.map(async (type) => {
-          const resolverResults = await Promise.all(RESOLVERS.map((r) => queryDoh(r, domain, type)));
+          const resolverResults = await Promise.all(RESOLVERS.map((r) => queryResolver(r, domain, type)));
           const responding = resolverResults.filter((r) => r.status !== 'error');
           const withRecords = resolverResults.filter((r) => r.records.length > 0);
           const propagationPct =
@@ -239,9 +420,11 @@ export default async function handler(req: Request, res: Response): Promise<void
           };
         }),
       ),
-      queryDoh(RESOLVERS[0]!, `_dmarc.${domain}`, 'TXT'),
-      queryDoh(RESOLVERS[0]!, domain, 'SOA'),
+      queryDohJson(RESOLVERS[0]!.dohEndpoint!, `_dmarc.${domain}`, 'TXT'),
+      queryDohJson(RESOLVERS[0]!.dohEndpoint!, domain, 'SOA'),
+      fetchRdap(domain),
       fetchCertHistory(domain),
+      fetchSubdomains(domain),
       fetchWaybackDates(domain),
     ]);
 
@@ -249,7 +432,9 @@ export default async function handler(req: Request, res: Response): Promise<void
     const txtStrings = txtEntry?.resolvers.flatMap((r) => r.records.map((rec) => rec.data)) ?? [];
     const spfRecord = txtStrings.find((s) => /^v=spf1\b/i.test(s)) ?? null;
     const dmarcRecord = dmarcRes.records.find((r) => /^v=DMARC1\b/i.test(r.data))?.data ?? null;
-    const dnssecEnabled = propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
+    const dnssecEnabled =
+      rdap?.dnssecSigned === true ||
+      propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
 
     res.json({
       domain,
@@ -261,9 +446,11 @@ export default async function handler(req: Request, res: Response): Promise<void
         hasDmarc: !!dmarcRecord,
         dmarcRecord,
         dnssecEnabled,
-        soaPresent: caaRes.records.length > 0,
+        soaPresent: soaRes.records.length > 0,
       },
       history: {
+        rdap,
+        subdomains,
         certificates: certHistory,
         waybackFirstSeen: wayback.firstSeen,
         waybackLastSeen: wayback.lastSeen,

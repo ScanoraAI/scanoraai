@@ -378,10 +378,7 @@ export default function Header() {
                 onClick={handleDemoClick}
                 className="nav-link flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold rounded-xl"
               >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
-                  <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,0.9)' }} />
-                </span>
+                <span className="inline-flex rounded-full h-2 w-2" style={{ background: '#10b981' }} />
                 Live Demo
               </button>
 
@@ -421,41 +418,27 @@ export default function Header() {
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-3">
               {/* Social proof micro-badge */}
-              <motion.div
-                whileHover={{ scale: 1.04, y: -1 }}
+              <div
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-default"
                 style={{
                   background: 'rgba(16,185,129,0.07)',
-                  border: '1px solid rgba(16,185,129,0.25)',
+                  border: '1px solid rgba(16,185,129,0.22)',
                   color: '#6ee7b7',
-                  boxShadow: '0 0 20px rgba(16,185,129,0.08)',
                 }}>
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,1)' }} />
-                </span>
-                Free audit · 100% free · 30s–5 min
-              </motion.div>
-              <motion.a
+                <span className="inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981' }} />
+                Free audit · 100% free
+              </div>
+              <a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45), 0 8px 40px rgba(0,0,0,0.5)' }}
-                whileTap={{ scale: 0.97 }}
-                className="btn-shimmer-sweep header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
+                className="header-cta inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-bold rounded-xl text-white transition-opacity hover:opacity-90"
                 style={{
-                  background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                  boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
-                  letterSpacing: '-0.02em',
+                  background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
                 }}
               >
-                <motion.span
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%)', backgroundSize: '200% 100%' }}
-                  animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 2 }} />
-                <Zap size={14} fill="white" className="relative z-10" />
-                <span className="relative z-10">Analyze My Site Free →</span>
-              </motion.a>
+                <Zap size={14} fill="white" />
+                <span>Analyze My Site Free →</span>
+              </a>
 
               {/* Cart Icon (Desktop) */}
               <Link

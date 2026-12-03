@@ -370,22 +370,10 @@ body {
     background-clip: text;
   }
 
-  /* Shimmer sweep for primary CTAs — subtle, premium */
+  /* Clean button utility — no distracting infinite shimmer */
   .btn-shimmer {
     position: relative;
     overflow: hidden;
-  }
-  .btn-shimmer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
-    transform: translateX(-100%);
-    transition: transform 0s;
-  }
-  .btn-shimmer:hover::after {
-    transform: translateX(100%);
-    transition: transform 0.55s ease;
   }
 
   /* Gradient border utility */
@@ -627,18 +615,7 @@ html { scroll-behavior: smooth; }
   100% { background-position: -200% center; }
 }
 .btn-shimmer-sweep::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(255,255,255,0.10) 50%,
-    transparent 65%
-  );
-  background-size: 200% 100%;
-  animation: btnShimmerSweep 3.2s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
 }
 
 /* ── Card neon hover ── */
