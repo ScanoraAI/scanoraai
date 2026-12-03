@@ -146,8 +146,8 @@ export default function PricingSnapshotSection({
               >
                 <Zap size={9} fill="currentColor" /> Free Audit
               </div>
-              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
-                $0
+              <div className="text-4xl font-black text-white mb-1 flex items-baseline gap-1.5">
+                <span style={{ letterSpacing: '-0.05em' }}>$0</span>
               </div>
               <div className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
                 No card. No signup. Forever free.
@@ -225,8 +225,8 @@ export default function PricingSnapshotSection({
               >
                 <FileText size={9} /> Full Fix Plan + PDF
               </div>
-              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
-                $9{' '}
+              <div className="text-4xl font-black text-white mb-1 flex items-baseline gap-1.5">
+                <span style={{ letterSpacing: '-0.05em' }}>$9</span>
                 <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
                   one-time · ₹699
                 </span>
@@ -294,8 +294,8 @@ export default function PricingSnapshotSection({
               >
                 <Sparkles size={9} /> Weekly Shield
               </div>
-              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
-                $29{' '}
+              <div className="text-4xl font-black text-white mb-1 flex items-baseline gap-1.5">
+                <span style={{ letterSpacing: '-0.05em' }}>$29</span>
                 <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
                   /mo · ₹2,499/mo
                 </span>
@@ -364,8 +364,8 @@ export default function PricingSnapshotSection({
               >
                 <Wrench size={9} /> Done For You
               </div>
-              <div className="text-4xl font-black text-white mb-1" style={{ letterSpacing: '-0.05em' }}>
-                $499{' '}
+              <div className="text-4xl font-black text-white mb-1 flex items-baseline gap-1.5">
+                <span style={{ letterSpacing: '-0.05em' }}>$499</span>
                 <span className="text-xs font-normal" style={{ color: '#94a3b8' }}>
                   one-time
                 </span>

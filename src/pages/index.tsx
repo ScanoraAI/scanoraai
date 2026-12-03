@@ -83,9 +83,12 @@ export default function HomePage() {
     }
   }, []);
 
-  // Show sticky bar after scrolling past hero
+  // Show sticky bar after scrolling past hero, hide near footer/bottom strips
   useEffect(() => {
-    const onScroll = () => setShowStickyBar(window.scrollY > 350);
+    const onScroll = () => {
+      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 520;
+      setShowStickyBar(window.scrollY > 350 && !nearBottom);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -778,7 +781,7 @@ export default function HomePage() {
             </div>
 
             {/* Headline */}
-            <h1 className="font-black leading-[0.92] mb-5"
+            <h1 className="font-black leading-[1.04] mb-5"
             style={{ fontSize: 'clamp(2.8rem, 10vw, 4.4rem)', letterSpacing: '-0.05em' }}>
               <span style={{
                 background: 'linear-gradient(160deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
@@ -1202,7 +1205,7 @@ export default function HomePage() {
                   
                 <h1
                     className="font-black text-left"
-                    style={{ fontSize: 'clamp(3.0rem, 4.8vw, 5.6rem)', letterSpacing: '-0.055em', lineHeight: 0.92 }}>
+                    style={{ fontSize: 'clamp(3.0rem, 4.8vw, 5.6rem)', letterSpacing: '-0.055em', lineHeight: 1.04 }}>
                     
                   {/* Line 1: "Fix Your Website" — crisp white */}
                   <span style={{
@@ -1633,7 +1636,7 @@ export default function HomePage() {
                           source: 'audit-scan-overlay', 
                           optInTips 
                         };
-                        const stored = sessionStorage.getItem('scanora.activeAudit');
+                        const stored = sessionStorage.getItem('scanora_active_job') || sessionStorage.getItem('scanora.activeAudit');
                         if (stored) {
                           try {
                             const parsed = JSON.parse(stored) as { jobId?: string };
@@ -1782,9 +1785,9 @@ export default function HomePage() {
               <button
               onClick={() => setShowStickyBar(false)}
               className="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0"
-              style={{ color: 'rgba(148,163,184,0.35)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', transition: 'all 0.15s ease' }}
-              onMouseEnter={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.08)';e.currentTarget.style.color = 'rgba(148,163,184,0.7)';}}
-              onMouseLeave={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.04)';e.currentTarget.style.color = 'rgba(148,163,184,0.35)';}}
+              style={{ color: 'rgba(148,163,184,0.75)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', transition: 'all 0.15s ease' }}
+              onMouseEnter={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.08)';e.currentTarget.style.color = '#e2e8f0';}}
+              onMouseLeave={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.04)';e.currentTarget.style.color = 'rgba(148,163,184,0.75)';}}
               aria-label="Dismiss">
               
                 ✕

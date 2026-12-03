@@ -59,7 +59,8 @@ export default function CartPage() {
   const hasExpressParam = searchParams.get('express') === '1';
   const reportParam = searchParams.get('report') || (typeof window !== 'undefined' ? sessionStorage.getItem('current_report_id') : null);
   const hasSelfServeItem = cart.some((i) => i.id === 'pro-fix-pdf' || i.id === 'weekly-agency-shield');
-  const isExpress = hasExpressParam || hasSelfServeItem;
+  const hasManagedItem = cart.some((i) => i.id === 'starter-rebuild' || i.id === 'growth-rebuild' || i.id === 'agency-rebuild');
+  const isExpress = (hasExpressParam || hasSelfServeItem) && !hasManagedItem;
 
   const [step, setStep] = useState<Step>('cart');
   const [error, setError] = useState<string | null>(null);

@@ -1575,7 +1575,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Using behavior: 'instant' overrides any global scroll-behavior: smooth.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   // Persistent report takes precedence over location.state. This lets a saved
   // audit (loaded from /api/report/:id) render with all the same UI as a fresh
@@ -1593,6 +1593,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Set by NoscriptPoller if the audit job errors out or expires/404s while
   // we're polling. Rendered in place of the "still working" loading copy.
   const [polledError, setPolledError] = useState<string | null>(null);
+  const [autoStartedJobId, setAutoStartedJobId] = useState<string | null>(null);
   const [isLeadCaptureOpen, setLeadCaptureOpen] = useState(false);
   const { clearCart, addItem, addToCart } = useCart();
 
@@ -1614,12 +1615,36 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Query-string fallback (`?id=...`) supports the <noscript> form path,
   // where the server 303-redirects from POST /api/audit and React Router's
   // location.state isn't populated on a fresh page load.
+  const searchJobId = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('id')
+    : null;
+  const searchUrl = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('url')
+    : null;
   const jobId: string | null = persistentReport
     ? null
-    : (location.state?.jobId
-      ?? (typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('id')
-        : null));
+    : (location.state?.jobId ?? autoStartedJobId ?? searchJobId);
+
+  // Support /audit-results?url=https://example.com links by auto-starting an audit
+  useEffect(() => {
+    if (persistentReport || location.state?.result || location.state?.jobId || searchJobId || autoStartedJobId || !searchUrl) return;
+    let cancelled = false;
+    fetch('/api/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: searchUrl }),
+    })
+      .then((r) => r.json())
+      .then((d: { jobId?: string; error?: string }) => {
+        if (cancelled) return;
+        if (d.jobId) setAutoStartedJobId(d.jobId);
+        else setPolledError(d.error ?? 'Could not start audit for this URL.');
+      })
+      .catch(() => {
+        if (!cancelled) setPolledError('Network error starting audit.');
+      });
+    return () => { cancelled = true; };
+  }, [persistentReport, location.state?.result, location.state?.jobId, searchJobId, autoStartedJobId, searchUrl]);
 
   const effectiveReportId = jobId ?? (persistentReport ? (persistentReport as any)?.id ?? (typeof window !== 'undefined' ? window.location.pathname.split('/').pop() ?? null : null) : null);
 
@@ -1748,7 +1773,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
       if (res.ok || res.status === 409) {
         setScheduleActive(true);
       } else if (res.status === 401) {
-        window.location.href = '/auth/sign-in?redirect=' + encodeURIComponent(window.location.pathname);
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
       } else {
         const d = await res.json() as { error?: string };
         alert(d.error ?? 'Could not create schedule.');
@@ -2255,7 +2280,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        style={{ background: '#0d0f1a', minHeight: '100vh', overflowX: 'hidden' }}
+        style={{ background: '#0d0f1a', minHeight: '100vh', overflowX: 'clip' }}
         className="pb-24 sm:pb-0"
       >
 
@@ -2677,7 +2702,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
           }
 
           {/* ── Section tabs (mobile/tablet only — desktop uses inline header tabs) ── */}
-          <div className="relative mb-6 sticky top-0 z-20 lg:hidden" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+          <div className="relative mb-6 sticky top-[76px] md:top-[88px] z-20 lg:hidden" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
             <div role="tablist" aria-label="Audit report sections" className="flex items-center gap-0 border-b overflow-x-auto scrollbar-none" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;

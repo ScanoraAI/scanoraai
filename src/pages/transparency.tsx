@@ -850,9 +850,9 @@ Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 {
   "scannedAt": "${data?.scannedAt ?? '2026-05-27T03:01:20.020Z'}",
-  "scores": { "overall": ${data?.scores.overall ?? 25}, "performance": ${data?.scores.performance ?? 71}, "seo": ${data?.scores.seo ?? 0}, "ux": ${data?.scores.ux ?? 0}, "design": ${data?.scores.design ?? 0} },
+  "scores": { "overall": ${data?.scores?.overall ?? 25}, "performance": ${data?.scores?.performance ?? 71}, "seo": ${data?.scores?.seo ?? 0}, "ux": ${data?.scores?.ux ?? 0}, "design": ${data?.scores?.design ?? 0} },
   "unfixedIssues": [ ... ],
-  "metadata": { "runCount": ${data?.metadata.runCount ?? 1}, "scoreRange": "${data?.metadata.scoreRange ?? '25'}" }
+  "metadata": { "runCount": ${data?.metadata?.runCount ?? 1}, "scoreRange": "${data?.metadata?.scoreRange ?? '25'}" }
 }`}
                   </pre>
                 </div>

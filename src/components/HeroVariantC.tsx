@@ -51,14 +51,11 @@ const fadeUp: Variants = {
 // ─── Live audit ticker data ───────────────────────────────────────────────────
 
 const TICKER_ITEMS = [
-  { domain: 'shopify-store.com',   before: 34, after: 81, issue: 'LCP 8.2s → 1.4s', time: '2m ago',  color: '#10b981' },
-  { domain: 'lawfirm-nyc.com',     before: 41, after: 88, issue: 'Missing meta tags', time: '5m ago', color: '#6366F1' },
-  { domain: 'fitness-studio.io',   before: 28, after: 79, issue: 'No HTTPS redirect', time: '8m ago', color: '#00e5ff' },
-  { domain: 'restaurant-sf.com',   before: 52, after: 91, issue: 'Render-blocking JS', time: '11m ago', color: '#a763f1' },
-  { domain: 'saas-startup.co',     before: 39, after: 84, issue: 'CLS 0.42 → 0.02',  time: '14m ago', color: '#f59e0b' },
-  { domain: 'ecommerce-uk.com',    before: 31, after: 77, issue: 'Images unoptimised', time: '17m ago', color: '#10b981' },
-  { domain: 'consulting-firm.com', before: 45, after: 86, issue: 'Slow TTFB 3.1s',   time: '21m ago', color: '#6366F1' },
-  { domain: 'portfolio-dev.io',    before: 58, after: 94, issue: 'No structured data', time: '24m ago', color: '#00e5ff' },
+  { domain: 'sample-store.example',   before: 34, after: 81, issue: 'LCP 8.2s → 1.4s', time: 'Example',  color: '#10b981' },
+  { domain: 'sample-firm.example',    before: 41, after: 88, issue: 'Missing meta tags', time: 'Example', color: '#6366F1' },
+  { domain: 'sample-studio.example',  before: 28, after: 79, issue: 'No HTTPS redirect', time: 'Example', color: '#00e5ff' },
+  { domain: 'sample-bistro.example',  before: 52, after: 91, issue: 'Render-blocking JS', time: 'Example', color: '#a763f1' },
+  { domain: 'sample-saas.example',    before: 39, after: 84, issue: 'CLS 0.42 → 0.02',  time: 'Example', color: '#f59e0b' },
 ];
 
 function LiveAuditFeed() {
@@ -242,7 +239,7 @@ export default function HeroVariantC({
 
           {/* Headline */}
           <motion.div custom={0.1} variants={fadeUp} initial="hidden" animate="visible">
-            <h1 className="font-black leading-none"
+            <h1 className="font-black leading-[1.04]"
               style={{ fontSize: 'clamp(3rem, 5.5vw, 5.2rem)', letterSpacing: '-0.06em' }}>
               <span style={{
                 background: 'linear-gradient(135deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
@@ -358,7 +355,7 @@ export default function HeroVariantC({
           className="flex flex-col gap-5">
 
           {/* URL input card */}
-          <div className="relative rounded-2xl p-6"
+          <div id="hero-input" className="relative rounded-2xl p-6"
             style={{
               background: 'rgba(8,10,24,0.85)',
               border: '1px solid rgba(99,102,241,0.3)',
@@ -460,8 +457,8 @@ export default function HeroVariantC({
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981' }} />
               </span>
-              <span className="text-[11px] font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                Live audits — updating every few seconds
+              <span className="text-[11px] font-semibold" style={{ color: 'rgba(148,163,184,0.7)' }}>
+                Illustrative before / after benchmarks
               </span>
             </div>
             <LiveAuditFeed />
@@ -470,8 +467,8 @@ export default function HeroVariantC({
           {/* Aggregate stats row */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { value: '+47 pts', label: 'Avg score lift', color: '#10b981' },
-              { value: '94%',     label: 'Found critical issues', color: '#ef4444' },
+              { value: '18', label: 'Verified signals', color: '#10b981' },
+              { value: '15', label: 'Data sources', color: '#6366F1' },
               { value: '30s–5m', label: 'Time to results', color: '#00e5ff' },
             ].map(s => (
               <div key={s.label} className="flex flex-col items-center text-center py-3 px-2 rounded-xl"

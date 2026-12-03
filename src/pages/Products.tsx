@@ -187,7 +187,7 @@ export default function Products() {
         {ENABLE_CART && (
           <Link
             to="/cart"
-            className="fixed top-20 right-4 z-40 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition-colors"
+            className="fixed top-24 right-4 z-40 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -230,9 +230,9 @@ export default function Products() {
                       className="w-full h-48 object-cover hover:opacity-90 transition-opacity"
                     />
                   ) : (
-                    <div className="w-full h-48 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                    <div className="w-full h-48 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
                       <svg
-                        className="w-16 h-16 text-gray-300"
+                        className="w-16 h-16 text-slate-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -250,19 +250,19 @@ export default function Products() {
 
                 {/* Product Details */}
                 <div className="p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{product.name}</h3>
+                  <h3 className="text-lg font-semibold text-white mb-2">{product.name}</h3>
 
                   {product.description && (
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{product.description}</p>
+                    <p className="text-slate-300 text-sm mb-4 line-clamp-2">{product.description}</p>
                   )}
 
                   {/* Price */}
                   <div className="flex items-baseline mb-4">
-                    <span className="text-2xl font-bold text-gray-900">
+                    <span className="text-2xl font-bold text-white">
                       {formatPrice(product.amount, product.currency)}
                     </span>
                     {product.recurring && (
-                      <span className="ml-1 text-gray-500">/{product.recurring.interval}</span>
+                      <span className="ml-1 text-slate-400">/{product.recurring.interval}</span>
                     )}
                   </div>
 
@@ -270,7 +270,7 @@ export default function Products() {
                   <div className="space-y-2">
                     <button
                       onClick={() => openProductDialog(product)}
-                      className="w-full py-2 px-4 rounded-lg font-medium border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                      className="w-full py-2 px-4 rounded-lg font-medium border border-white/15 text-slate-200 hover:bg-white/10 transition-colors"
                     >
                       {t('stripe.btn_view_details')}
                     </button>

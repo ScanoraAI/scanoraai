@@ -136,14 +136,14 @@ export default function CheckoutSuccess() {
           <p className="text-slate-400 mb-6">{errorMessage}</p>
           <div className="space-y-3">
             <Link
-              to="/"
+              to="/pricing"
               className="block w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors"
             >
-              {t('stripe.btn_try_again')}
+              View Pricing &amp; Try Again
             </Link>
             <Link
               to="/"
-              className="block w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+              className="block w-full bg-white/10 text-slate-200 py-3 px-4 rounded-lg font-medium hover:bg-white/15 transition-colors"
             >
               {t('stripe.btn_return_home')}
             </Link>

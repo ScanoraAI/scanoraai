@@ -42873,21 +42873,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42951,7 +42957,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45779,7 +45785,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45968,7 +45974,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -54024,7 +54030,7 @@ async function cleanupExpiredAudits() {
     return 0;
   }
 }
-async function handler$_(req2, res2) {
+async function handler$$(req2, res2) {
   try {
     const payload = req2.body;
     const safe = {
@@ -58013,7 +58019,7 @@ const _recentReportCache = globalThis.__scanoraRecentReports ?? /* @__PURE__ */ 
 globalThis.__scanoraRecentReports = _recentReportCache;
 const DEDUP_WINDOW_MS = 2e3;
 const REPORT_CACHE_TTL_MS = 5 * 6e4;
-async function handler$Z(req2, res2) {
+async function handler$_(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const accept = String(req2.headers.accept ?? "");
   const isFormFallback = !accept.includes("application/json") && accept.includes("text/html") && String(req2.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
@@ -58145,7 +58151,7 @@ async function handler$Z(req2, res2) {
     respondError(500, "Audit failed unexpectedly. Please try again.");
   }
 }
-async function handler$Y(req2, res2) {
+async function handler$Z(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -58180,7 +58186,7 @@ async function handler$Y(req2, res2) {
     serverLocation: job.serverLocation
   });
 }
-function handler$X(req2, res2) {
+function handler$Y(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -58764,7 +58770,7 @@ async function runSiteAudit(job) {
     console.error("[site-audit.job.error]", { jobId: job.id, error: job.error });
   }
 }
-async function handler$W(req2, res2) {
+async function handler$X(req2, res2) {
   var _a22, _b16, _c2;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip2, 2, 10 * 60 * 1e3, "site-audit-post");
@@ -58846,7 +58852,7 @@ function getJobStatus(req2, res2) {
     completedAt: job.completedAt
   });
 }
-async function handler$V(req2, res2) {
+async function handler$W(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "report-get");
@@ -59035,7 +59041,7 @@ function buildSummary(resolvedCount, introducedCount, severityChangeCount, overa
   return parts.join(" · ");
 }
 const ID_RE = /^[A-Za-z0-9]{16}$/;
-async function handler$U(req2, res2) {
+async function handler$V(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "audit-diff");
@@ -59212,7 +59218,7 @@ function normaliseUrl(input) {
     return null;
   }
 }
-async function handler$T(req2, res2) {
+async function handler$U(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 1, 10 * 6e4, "competitor-benchmark");
@@ -59529,10 +59535,10 @@ async function authHandler(req2, res2) {
     res2.status(500).json({ error: "Authentication request failed" });
   }
 }
-async function handler$S(req2, res2) {
+async function handler$T(req2, res2) {
   await authHandler(req2, res2);
 }
-async function handler$R(req2, res2) {
+async function handler$S(req2, res2) {
   var _a22, _b16, _c2;
   const action = req2.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
@@ -59597,11 +59603,11 @@ ${resetUrl}`
   }
   await authHandler(req2, res2);
 }
-async function handler$Q(req2, res2) {
+async function handler$R(req2, res2) {
   await authHandler(req2, res2);
 }
 const RATE_LIMITED_ACTIONS = /* @__PURE__ */ new Set(["reset-password", "verify-email", "forget-password"]);
-async function handler$P(req2, res2) {
+async function handler$Q(req2, res2) {
   var _a22, _b16;
   const action = req2.params.action ?? "unknown";
   if (RATE_LIMITED_ACTIONS.has(action)) {
@@ -92207,7 +92213,7 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   zodSchema
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
-async function handler$O(req2, res2) {
+async function handler$P(req2, res2) {
   var _a22;
   const messages = (_a22 = req2.body) == null ? void 0 : _a22.messages;
   if (!Array.isArray(messages)) {
@@ -98974,7 +98980,7 @@ function extractMessages(input) {
     content: typeof m2.content === "string" ? m2.content : String(m2.content ?? "")
   })).filter((m2) => ALLOWED_ROLES.has(m2.role) && m2.content.trim().length > 0);
 }
-async function handler$N(req2, res2) {
+async function handler$O(req2, res2) {
   var _a22, _b16;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -99237,7 +99243,7 @@ function buildUserConfirmation(args) {
 function escapeHtml$4(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$M(req2, res2) {
+async function handler$N(req2, res2) {
   const { name: name21, email: email2, website, message, reason, type: type3 } = req2.body;
   const isWaitlist = type3 === "waitlist";
   if (!(email2 == null ? void 0 : email2.trim())) {
@@ -99304,7 +99310,7 @@ function withTimeout(promise2, ms2, fallback) {
     new Promise((resolve3) => setTimeout(() => resolve3(fallback), ms2))
   ]);
 }
-async function handler$L(_req, res2) {
+async function handler$M(_req, res2) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
   const dbStart = Date.now();
   const dbOk = await withTimeout(testConnection(), 3e3, false);
@@ -99324,7 +99330,7 @@ async function handler$L(_req, res2) {
     }
   });
 }
-function handler$K(_req, res2) {
+function handler$L(_req, res2) {
   let hasKey = false;
   try {
     const raw = getSecret("PAGESPEED_API_KEY");
@@ -99338,7 +99344,7 @@ function handler$K(_req, res2) {
     message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
   });
 }
-async function handler$J(req2, res2) {
+async function handler$K(req2, res2) {
   const { email: email2 } = req2.body;
   if (!email2 || typeof email2 !== "string") {
     return res2.status(400).json({ error: "A valid email address is required." });
@@ -99427,7 +99433,7 @@ View list: https://scanoraai.com/admin/subscribers`
 const STORE_DIR = "/private/scanora";
 const STORE_FILE = require$$8.join(STORE_DIR, "notify-queue.jsonl");
 const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$I(req2, res2) {
+async function handler$J(req2, res2) {
   var _a22, _b16;
   try {
     const body = req2.body ?? {};
@@ -99457,7 +99463,7 @@ const SITE_URL$1 = "https://scanoraai.com";
 function escapeHtml$3(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$H(req2, res2) {
+async function handler$I(req2, res2) {
   const { name: name21, email: email2, company, website, message, plan, auditScore } = req2.body;
   if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
     return res2.status(400).json({ error: "Missing required fields: name, email, website." });
@@ -99630,7 +99636,7 @@ function auditToSignal(id, audit) {
   const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
   return { id, title, severity, category, description };
 }
-async function handler$G(req2, res2) {
+async function handler$H(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -118632,7 +118638,7 @@ function verifyWebhookSignature(rawBody2, signature) {
   if (a.length !== b.length) return false;
   return crypto$6.timingSafeEqual(a, b);
 }
-async function handler$F(req2, res2) {
+async function handler$G(req2, res2) {
   var _a22;
   try {
     const body = req2.body ?? {};
@@ -118831,7 +118837,7 @@ const userSession = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineP
   getCurrentUser,
   requireUser
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$E(req2, res2) {
+async function handler$F(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const body = req2.body ?? {};
   const orderId = String(body.razorpay_order_id ?? "");
@@ -119002,7 +119008,7 @@ function getDefaultData() {
     history: []
   };
 }
-function handler$D(_req, res2) {
+function handler$E(_req, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   res2.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   try {
@@ -119022,6 +119028,20 @@ function handler$D(_req, res2) {
     }
   } catch {
     res2.json({ ...getDefaultData(), generated_at: (/* @__PURE__ */ new Date()).toISOString() });
+  }
+}
+const FULL_AUDIT_PATH = "/shared-storage/public/assets/self-audit-full.json";
+function handler$D(req2, res2) {
+  try {
+    if (fs$3.existsSync(FULL_AUDIT_PATH)) {
+      const data = JSON.parse(fs$3.readFileSync(FULL_AUDIT_PATH, "utf-8"));
+      res2.json(data);
+    } else {
+      res2.status(404).json({ error: "Full self-audit data not found" });
+    }
+  } catch (err) {
+    console.error("transparency.full.read-error", err);
+    res2.status(500).json({ error: "Internal server error" });
   }
 }
 async function fetchWithProviderTimeout(input, init, timeoutMs, outerSignal) {
@@ -125352,8 +125372,8 @@ async function handler$C(req2, res2) {
     }
     fs$3.mkdirSync(path$5.dirname(SELF_AUDIT_PATH), { recursive: true });
     fs$3.writeFileSync(SELF_AUDIT_PATH, JSON.stringify(data, null, 2), "utf-8");
-    const FULL_AUDIT_PATH = "/shared-storage/public/assets/self-audit-full.json";
-    fs$3.writeFileSync(FULL_AUDIT_PATH, JSON.stringify(report, null, 2), "utf-8");
+    const FULL_AUDIT_PATH2 = "/shared-storage/public/assets/self-audit-full.json";
+    fs$3.writeFileSync(FULL_AUDIT_PATH2, JSON.stringify(report, null, 2), "utf-8");
     res2.json({ ok: true, scores, scannedAt: data.scannedAt });
   } catch (err) {
     console.error("transparency.refresh.error", err);
@@ -128300,26 +128320,26 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, SEVEN_DAYS_MS).unref();
   }, 3e4).unref();
 }
-app.post("/api/analytics", handler$_);
-app.get("/api/audit/:id", handler$Y);
-app.post("/api/audit", handler$Z);
-app.get("/api/audit/:id/raw", handler$X);
-app.post("/api/site-audit", handler$W);
+app.post("/api/analytics", handler$$);
+app.get("/api/audit/:id", handler$Z);
+app.post("/api/audit", handler$_);
+app.get("/api/audit/:id/raw", handler$Y);
+app.post("/api/site-audit", handler$X);
 app.get("/api/site-audit/:jobId", getJobStatus);
-app.get("/api/report/:id", handler$V);
+app.get("/api/report/:id", handler$W);
 app.post("/api/report/email", handler$7);
 app.get("/api/stats/audits", handler$6);
 app.get("/api/badge", handler$5);
 app.get("/api/og", handler$4);
-app.get("/api/audit-diff", handler$U);
-app.post("/api/competitor-benchmark", handler$T);
-app.get("/api/auth/:action", handler$S);
-app.post("/api/auth/:action", handler$R);
-app.get("/api/auth/:action/:detail", handler$Q);
-app.post("/api/auth/:action/:detail", handler$P);
-app.post("/api/chat", handler$O);
-app.post("/api/chat/audit", handler$N);
-app.post("/api/contact", handler$M);
+app.get("/api/audit-diff", handler$V);
+app.post("/api/competitor-benchmark", handler$U);
+app.get("/api/auth/:action", handler$T);
+app.post("/api/auth/:action", handler$S);
+app.get("/api/auth/:action/:detail", handler$R);
+app.post("/api/auth/:action/:detail", handler$Q);
+app.post("/api/chat", handler$P);
+app.post("/api/chat/audit", handler$O);
+app.post("/api/contact", handler$N);
 app.get("/dl/deploy.tar.gz", (_req, res2) => {
   const candidates = [
     "/app/scanoraai-deploy.tar.gz",
@@ -128334,15 +128354,16 @@ app.get("/dl/deploy.tar.gz", (_req, res2) => {
   res2.setHeader("Content-Type", "application/gzip");
   res2.sendFile(tarPath);
 });
-app.get("/api/health", handler$L);
-app.get("/api/lighthouse-status", handler$K);
-app.post("/api/newsletter/subscribe", handler$J);
-app.post("/api/notify-when-done", handler$I);
-app.post("/api/rebuild-request", handler$H);
-app.post("/api/scan", handler$G);
-app.post("/api/razorpay/create-order", handler$F);
-app.post("/api/razorpay/verify-payment", handler$E);
-app.get("/api/transparency", handler$D);
+app.get("/api/health", handler$M);
+app.get("/api/lighthouse-status", handler$L);
+app.post("/api/newsletter/subscribe", handler$K);
+app.post("/api/notify-when-done", handler$J);
+app.post("/api/rebuild-request", handler$I);
+app.post("/api/scan", handler$H);
+app.post("/api/razorpay/create-order", handler$G);
+app.post("/api/razorpay/verify-payment", handler$F);
+app.get("/api/transparency", handler$E);
+app.get("/api/transparency/full", handler$D);
 app.post("/api/transparency/refresh", handler$C);
 app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$B);
 app.post("/api/credentials", handler$A);
@@ -128587,7 +128608,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-CZbOOE3o.js").then((n) => n.a5).then(
+  import("./bin/entry-server-DtwIEntC.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

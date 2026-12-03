@@ -34,6 +34,7 @@ import razorpay_create_order_post from "./api/razorpay/create-order/POST";
 import razorpay_verify_payment_post from "./api/razorpay/verify-payment/POST";
 
 import transparency_get_21 from "./api/transparency/GET";
+import transparency_full_get from "./api/transparency/full/GET";
 import transparency_refresh_post_22 from "./api/transparency/refresh/POST";
 // Fulfillment workflow
 import razorpay_webhook_post from "./api/webhooks/razorpay/POST";
@@ -428,6 +429,7 @@ app.post("/api/scan", scan_post_17);
 app.post("/api/razorpay/create-order", razorpay_create_order_post);
 app.post("/api/razorpay/verify-payment", razorpay_verify_payment_post);
 app.get("/api/transparency", transparency_get_21);
+app.get("/api/transparency/full", transparency_full_get);
 app.post("/api/transparency/refresh", transparency_refresh_post_22);
 // Fulfillment workflow
 // Razorpay webhook — raw body required for signature verification.

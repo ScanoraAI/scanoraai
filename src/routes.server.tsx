@@ -37,6 +37,8 @@ import ProfilePage         from './pages/profile';
 import AdminIndexPage      from './pages/admin/index';
 import BlogIndexPage       from './pages/blog/index';
 import BlogPostPage        from './pages/blog/post';
+import DnsCheckPage        from './pages/dns-check';
+import SslCheckPage        from './pages/ssl-check';
 
 import AdminOrdersPage     from './pages/admin/orders';
 import AdminUsersPage      from './pages/admin/users';
@@ -166,6 +168,8 @@ export const routes: RouteObject[] = [
       }
     }
   },
+  { path: '/dns-check',           element: <DnsCheckPage />,          errorElement: <RouteError /> },
+  { path: '/ssl-check',           element: <SslCheckPage />,          errorElement: <RouteError /> },
   { path: '/blog',           element: <BlogIndexPage />,         errorElement: <RouteError /> },
   { path: '/blog/:slug',     element: <BlogPostPage />,          errorElement: <RouteError /> },
   { path: '*',                    element: <NotFoundPage />,          errorElement: <RouteError /> },
