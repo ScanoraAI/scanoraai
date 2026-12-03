@@ -32,6 +32,10 @@ export const { signIn, signUp, signOut } = _authClient;
 export function useSession() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // Always call _authClient.useSession() unconditionally to satisfy React's Rules of Hooks.
+  // useSyncExternalStore inside nanostores is SSR-safe; we still gate the returned data on
+  // `mounted` so SSR HTML and initial client hydration match without mismatch.
+  const raw = _authClient.useSession();
 
   if (!mounted) {
     return {
@@ -42,9 +46,6 @@ export function useSession() {
       isAuthenticated: false,
     };
   }
-
-  // Only call the hook when mounted to avoid SSR suspense/fetch
-  const raw = _authClient.useSession();
 
   const session = raw.data ?? null;
   return {

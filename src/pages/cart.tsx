@@ -431,7 +431,7 @@ export default function CartPage() {
             </div>
 
             <h1 className="text-2xl font-black text-white mb-2">
-              {items[0]?.name || 'Unlock Full Fix Plan + White-Label PDF Export'}
+              {cart[0]?.name || 'Unlock Full Fix Plan + White-Label PDF Export'}
             </h1>
             <p className="text-xs text-gray-400 mb-6 leading-relaxed">
               No password or account creation required. Simply provide your email to receive your receipt and instant access.
