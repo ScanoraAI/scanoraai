@@ -1669,6 +1669,18 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   };
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const actionsMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!actionsMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (actionsMenuRef.current && !actionsMenuRef.current.contains(e.target as Node)) {
+        setActionsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [actionsMenuOpen]);
   const [emailReportOpen, setEmailReportOpen] = useState(false);
   const [emailReportAddr, setEmailReportAddr] = useState('');
   const [emailReportSending, setEmailReportSending] = useState(false);
@@ -2338,85 +2350,71 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               )}
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap min-w-0">
-              <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-                aria-label="Re-audit this site"
-                className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8' }}>
-                <RefreshCw size={11} /> Re-run
-              </button>
-              {jobId &&
-                <button
-                  onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
-                  disabled={rawJsonLoading}
-                  aria-label="View raw Lighthouse JSON"
-                  title="Open the verbatim Google PageSpeed Insights API response in a new tab"
-                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                  style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-
-                  <BookOpen size={11} />
-                  {rawJsonLoading ? 'Loading…' : 'Raw JSON'}
-                </button>
-              }
-              <button
-                onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } handleExportJson(); }}
-                aria-label="Export report as JSON"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-
-                <Download size={11} /> Export
-              </button>
-              {jobId &&
-                <button
-                  onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
-                  disabled={rawJsonLoading}
-                  aria-label="Export raw Lighthouse JSON"
-                  title="Download the verbatim Google PageSpeed Insights API response"
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                  style={{ borderColor: 'rgba(99,102,241,0.2)', color: '#6366F1', background: 'rgba(99,102,241,0.03)' }}>
-
-                  <Download size={11} />
-                  {rawJsonLoading ? 'Loading…' : 'Raw PSI'}
-                </button>
-              }
-              <button
-                onClick={() => setShareOpen(true)}
-                aria-label="Share this report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-
-                <Share2 size={11} /> Share
-              </button>
-              <button
-                onClick={() => { setEmailReportOpen(true); setEmailReportSent(false); setEmailReportError(null); }}
-                aria-label="Email this report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-                <Mail size={11} /> Email
-              </button>
+            {/* Actions — compact primary buttons + Actions dropdown to prevent right-edge overflow */}
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } handlePrint(); }}
                 disabled={printLoading || !printPortal}
                 aria-label="Download PDF report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-emerald-500/10 active:scale-95 disabled:opacity-50"
+                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors hover:bg-emerald-500/10 disabled:opacity-50"
                 style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
-
                 <Download size={11} />
                 {printLoading ? 'Preparing…' : 'PDF'}
               </button>
-              <button
-                onClick={handleSchedule}
-                disabled={scheduleLoading || scheduleActive}
-                aria-label="Schedule weekly re-audit"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
-                <Clock size={11} />
-                {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
-              </button>
+
+              <div className="relative hidden sm:block" ref={actionsMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setActionsMenuOpen((v) => !v)}
+                  aria-expanded={actionsMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors hover:bg-white/5"
+                  style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1', background: 'rgba(255,255,255,0.03)' }}
+                >
+                  Actions <ChevronDown size={11} />
+                </button>
+                {actionsMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-48 rounded-xl border p-1.5 shadow-2xl z-50"
+                    style={{ background: '#0D121F', borderColor: 'rgba(255,255,255,0.12)' }}
+                  >
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); navigate('/', { state: { prefillUrl: result.url } }); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <RefreshCw size={12} className="text-indigo-400" /> Re-run Audit
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); setShareOpen(true); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Share2 size={12} className="text-indigo-400" /> Share Report
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); setEmailReportOpen(true); setEmailReportSent(false); setEmailReportError(null); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Mail size={12} className="text-indigo-400" /> Email Report
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); if (!isUnlocked) { setUpgradeOpen(true); return; } handleExportJson(); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Download size={12} className="text-cyan-400" /> Export JSON {!isUnlocked && <Lock size={10} className="ml-auto text-slate-500" />}
+                    </button>
+                    {jobId && (
+                      <button role="menuitem" onClick={() => { setActionsMenuOpen(false); if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
+                        disabled={rawJsonLoading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left disabled:opacity-50">
+                        <BookOpen size={12} className="text-cyan-400" /> {rawJsonLoading ? 'Loading…' : 'Raw PSI JSON'} {!isUnlocked && <Lock size={10} className="ml-auto text-slate-500" />}
+                      </button>
+                    )}
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); handleSchedule(); }}
+                      disabled={scheduleLoading || scheduleActive}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left disabled:opacity-50">
+                      <Clock size={12} className={scheduleActive ? 'text-emerald-400' : 'text-purple-400'} />
+                      {scheduleActive ? 'Weekly Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule Weekly'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <button onClick={() => setUpgradeOpen(true)}
                 aria-label="Get a managed AI rebuild"
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white"
+                className="hidden md:flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white whitespace-nowrap"
                 style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
                 <Zap size={11} fill="white" /> Get Rebuilt
               </button>
@@ -2424,10 +2422,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               <button
                 onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
                 aria-label="Ask AI about this report"
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white transition-all duration-200 hover:scale-[1.03]"
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white whitespace-nowrap transition-opacity hover:opacity-90"
                 style={{
-                  background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)',
-                  boxShadow: '0 4px 16px rgba(99,102,241,0.45)'
+                  background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)',
                 }}>
                 <MessageSquare size={11} fill="white" />
                 Ask AI
