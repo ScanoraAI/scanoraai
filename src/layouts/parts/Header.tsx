@@ -320,6 +320,29 @@ export default function Header() {
     }
   }
 
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = progressRef.current;
+      if (!el) return;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.setProperty('--sc-progress', p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [location.pathname]);
+
   return (
     <>
       <header
@@ -329,6 +352,7 @@ export default function Header() {
           borderColor: 'var(--color-rule)',
         }}
       >
+        <div ref={progressRef} className="sc-progress-bar" aria-hidden="true" />
         <div className="container mx-auto px-4 sm:px-6 max-w-[1440px]">
           <div className="flex h-[76px] md:h-[84px] items-center justify-between">
 

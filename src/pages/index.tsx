@@ -1048,7 +1048,15 @@ export default function HomePage() {
                   ══════════════════════════════════════════════════════════ */}
               <div id="hero-input" className="mb-5">
                 <div className="relative">
-                  <div className="relative border" style={{ borderColor: inputFocused ? 'var(--color-accent)' : 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
+                  <div
+                    className="sc-spotlight relative border"
+                    style={{ borderColor: inputFocused ? 'var(--color-accent)' : 'var(--color-rule)', background: 'var(--color-paper-2)' }}
+                    onMouseMove={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--sc-mx', ((e.clientX - r.left) / r.width).toFixed(3));
+                      e.currentTarget.style.setProperty('--sc-my', ((e.clientY - r.top) / r.height).toFixed(3));
+                    }}
+                  >
 
                     <form
                       role="search"
@@ -1115,7 +1123,7 @@ export default function HomePage() {
                           autoComplete="url"
                           spellCheck={false}
                           className="flex-1 py-2 text-[1.75rem] text-foreground outline-none bg-transparent font-semibold placeholder:text-slate-500"
-                          style={{ caretColor: '#00e5ff', minWidth: 0, letterSpacing: '-0.035em' }} />
+                          style={{ caretColor: 'var(--color-accent)', minWidth: 0, letterSpacing: '-0.035em' }} />
 
 
                       {/* CTA button — Hallmark Darkroom safelight primary */}
