@@ -1,6 +1,109 @@
+/* Hallmark · shape: Marquee Hero · genre: atmospheric · theme: Darkroom (deal 1/3, seed audit-core-web-vitals-eba0·dd0fc91b·2026-12-04·r0) · redesign: full
+ * hero: Settled · nav: search-led bar · footer: index columns · imagery: the product · signature: live 18-signal diagnostic bench · darkroom: amber
+ * axes: dark/display-condensed/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P8 H8 E8 S8 R8 V8 · weakest: R, dropped glowing purple-cyan gradients for warm print-black + hairline condensed type + one amber safelight */
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ── Hallmark Darkroom Surface & Control Primitives ── */
+.hm-display {
+  font-family: var(--font-display);
+  font-weight: 200;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.hm-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+.hm-body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+.hm-muted {
+  font-family: var(--font-body);
+  color: var(--color-muted);
+}
+.hm-well {
+  background: var(--color-paper-2);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.hm-sheet {
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+.hm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.hm-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.hm-btn:focus-visible,
+.hm-input:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.hm-btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.hm-btn-primary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-accent-ink);
+}
+.hm-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: border-color 150ms ease;
+}
+.hm-input::placeholder {
+  color: var(--color-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 @layer utilities {
   .scrollbar-none {

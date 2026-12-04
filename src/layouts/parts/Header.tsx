@@ -323,62 +323,32 @@ export default function Header() {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b"
+        className="sticky top-0 z-50 border-b transition-colors duration-200"
         style={{
-          background: scrolled ? 'rgba(1,2,8,0.99)' : 'rgba(1,2,8,0.55)',
-          backdropFilter: 'blur(48px) saturate(240%)',
-          WebkitBackdropFilter: 'blur(48px) saturate(240%)',
-          borderColor: scrolled ? 'rgba(99,102,241,0.28)' : 'rgba(99,102,241,0.12)',
-          boxShadow: scrolled
-            ? '0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px rgba(99,102,241,0.08), 0 8px 40px rgba(0,0,0,0.6)'
-            : 'none',
-          transition: 'background 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease',
+          background: 'var(--color-paper)',
+          borderColor: 'var(--color-rule)',
         }}
       >
-        {/* Neon top accent line — always visible, brighter when scrolled */}
-        <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-          style={{
-            background: scrolled
-              ? 'linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.45) 20%, rgba(99,102,241,0.6) 50%, rgba(255,0,240,0.38) 80%, transparent 100%)'
-              : 'linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.15) 30%, rgba(99,102,241,0.22) 50%, rgba(192,132,252,0.12) 70%, transparent 100%)',
-            boxShadow: scrolled ? '0 0 10px rgba(99,102,241,0.18)' : 'none',
-            transition: 'background 0.4s ease, box-shadow 0.4s ease',
-          }} />
-        {/* Subtle glow bloom under the top line */}
-        {scrolled && (
-          <div className="absolute top-0 left-0 right-0 h-10 pointer-events-none"
-            style={{ background: 'linear-gradient(180deg, rgba(99,102,241,0.09) 0%, transparent 100%)' }} />
-        )}
-
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="flex h-[76px] md:h-[88px] items-center justify-between">
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px]">
+          <div className="flex h-[76px] md:h-[84px] items-center justify-between">
 
             {/* Logo */}
             <Link
               to="/"
-              className="flex items-center group"
+              className="flex items-center group transition-opacity hover:opacity-85"
               aria-label="ScanoraAI — Home"
-              style={{ transition: 'transform 0.3s cubic-bezier(0.23,1,0.32,1), filter 0.3s ease' }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = 'scale(1.04) translateY(-1px)';
-                e.currentTarget.style.filter = 'drop-shadow(0 0 16px rgba(0,229,255,0.4))';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = 'scale(1) translateY(0)';
-                e.currentTarget.style.filter = 'none';
-              }}
             >
               <Logo size="md" className="text-foreground" />
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-0.5" role="navigation" aria-label="Main navigation">
+            <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Main navigation">
               {/* Live Demo */}
               <button
                 onClick={handleDemoClick}
-                className="nav-link flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold rounded-xl"
+                className="px-3.5 py-2 text-[14px] font-normal transition-colors"
+                style={{ color: 'var(--color-ink-2)' }}
               >
-                <span className="inline-flex rounded-full h-2 w-2" style={{ background: '#10b981' }} />
                 Live Demo
               </button>
 
@@ -389,7 +359,8 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl`}
+                      className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
+                      style={{ color: 'var(--color-ink-2)' }}
                     >
                       {item.label}
                     </button>
@@ -399,15 +370,14 @@ export default function Header() {
                   <Link
                     key={item.to}
                     to={item.to!}
-                    className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl${isActive ? ' nav-link-active' : ''}`}
+                    className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
+                    style={{ color: isActive ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
                   >
                     {item.label}
                     {isActive && (
-                      <motion.span
-                        layoutId="nav-active-indicator"
-                        className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                        style={{ background: 'linear-gradient(90deg, #00e5ff, #6366F1, #c084fc)' }}
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      <span
+                        className="absolute bottom-0 left-3.5 right-3.5 h-[2px]"
+                        style={{ background: 'var(--color-accent)' }}
                       />
                     )}
                   </Link>
@@ -420,35 +390,28 @@ export default function Header() {
               <a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                className="header-cta inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-bold rounded-xl text-white transition-opacity hover:opacity-90"
-                style={{
-                  background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
-                }}
+                className="hm-btn hm-btn-primary text-base px-5"
               >
-                <Zap size={14} fill="white" />
-                <span>Analyze My Site Free →</span>
+                <Zap size={14} />
+                <span>Analyze My Site Free</span>
               </a>
 
               {/* Cart Icon (Desktop) */}
               <Link
                 to="/cart"
-                className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                className="relative p-2.5 transition-colors border"
+                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
                 aria-label={`Cart with ${cartCount} items`}
               >
-                <ShoppingCart size={20} />
-                <AnimatePresence>
-                  {cartCount > 0 && (
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
-                      style={{ boxShadow: '0 0 10px rgba(99,102,241,0.5)' }}
-                    >
-                      {cartCount}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ShoppingCart size={18} />
+                {cartCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
+                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
               <UserMenu />
@@ -459,62 +422,34 @@ export default function Header() {
               {/* Cart Icon (Mobile) */}
               <Link
                 to="/cart"
-                className="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                className="relative p-2.5 transition-colors border"
+                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
                 aria-label={`Cart with ${cartCount} items`}
               >
-                <ShoppingCart size={20} />
-                <AnimatePresence>
-                  {cartCount > 0 && (
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      className="absolute top-1 right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-                    >
-                      {cartCount}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ShoppingCart size={18} />
+                {cartCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
+                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
               <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2.5 rounded-xl"
-              style={{
-                color: isMobileMenuOpen ? '#00e5ff' : '#94a3b8',
-                background: isMobileMenuOpen ? 'rgba(0,229,255,0.08)' : 'rgba(255,255,255,0.04)',
-                border: '1px solid',
-                borderColor: isMobileMenuOpen ? 'rgba(0,229,255,0.3)' : 'rgba(255,255,255,0.07)',
-                boxShadow: isMobileMenuOpen ? '0 0 16px rgba(0,229,255,0.2)' : 'none',
-                transition: 'all 0.2s ease',
-              }}
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMobileMenuOpen}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {isMobileMenuOpen ? (
-                  <motion.span key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                    style={{ display: 'flex' }}
-                  >
-                    <X size={18} />
-                  </motion.span>
-                ) : (
-                  <motion.span key="open"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                    style={{ display: 'flex' }}
-                  >
-                    <Menu size={18} />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="md:hidden p-2.5 border transition-colors"
+                style={{
+                  color: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-ink-2)',
+                  background: 'var(--color-paper-2)',
+                  borderColor: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-rule)',
+                }}
+                aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
             </div>
           </div>
         </div>

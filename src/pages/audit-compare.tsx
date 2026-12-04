@@ -171,7 +171,7 @@ export default function AuditComparePage() {
   }, [prevId, currId]);
 
   return (
-    <main className="min-h-screen" style={{ background: '#0f0f1a', color: '#e2e8f0' }}>
+    <main className="min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
       <Helmet>
         <title>Audit comparison — ScanoraAI</title>
         <meta
@@ -191,10 +191,10 @@ export default function AuditComparePage() {
           Back to profile
         </Link>
 
-        <h1 className="text-3xl md:text-4xl font-bold mb-2" style={{ color: '#f1f5f9' }}>
+        <h1 className="hm-display text-5xl sm:text-6xl mb-2" style={{ color: 'var(--color-ink)' }}>
           Audit comparison
         </h1>
-        <p className="text-sm mb-6" style={{ color: '#94a3b8' }}>
+        <p className="text-base mb-6" style={{ color: 'var(--color-ink-2)' }}>
           Compare any two 16-character ScanoraAI report IDs side-by-side to see resolved issues, regressions, and score changes.
         </p>
 
@@ -208,12 +208,12 @@ export default function AuditComparePage() {
               };
               setParams({ prev: extractId(prevInput), curr: extractId(currInput) });
             }}
-            className="mt-4 p-6 rounded-2xl border space-y-4"
-            style={{ background: 'rgba(13,18,31,0.9)', borderColor: 'rgba(99,102,241,0.25)' }}
+            className="mt-4 p-6 border space-y-4"
+            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="prev-report-id" className="block text-xs font-semibold mb-1.5" style={{ color: '#cbd5e1' }}>
+                <label htmlFor="prev-report-id" className="block text-sm mb-1.5" style={{ color: 'var(--color-ink-2)' }}>
                   Baseline Report ID (or /report/ URL)
                 </label>
                 <input
@@ -222,11 +222,11 @@ export default function AuditComparePage() {
                   value={prevInput}
                   onChange={(e) => setPrevInput(e.target.value)}
                   placeholder="e.g. CVPxHPQXT6cGFUuK"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+                  className="hm-input"
                 />
               </div>
               <div>
-                <label htmlFor="curr-report-id" className="block text-xs font-semibold mb-1.5" style={{ color: '#cbd5e1' }}>
+                <label htmlFor="curr-report-id" className="block text-sm mb-1.5" style={{ color: 'var(--color-ink-2)' }}>
                   Newer Report ID (or /report/ URL)
                 </label>
                 <input
@@ -235,20 +235,19 @@ export default function AuditComparePage() {
                   value={currInput}
                   onChange={(e) => setCurrInput(e.target.value)}
                   placeholder="e.g. 2d98e4eb4bdbad26"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+                  className="hm-input"
                 />
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl text-sm font-bold text-white"
-                style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}
+                className="hm-btn hm-btn-primary px-6"
               >
-                Compare Reports →
+                Compare Reports
               </button>
-              <Link to="/" className="text-xs font-semibold hover:underline" style={{ color: '#00F2FE' }}>
-                Need a report ID? Run a free audit first →
+              <Link to="/" className="text-sm hover:underline" style={{ color: 'var(--color-accent)' }}>
+                Need a report ID? Run a free audit first
               </Link>
             </div>
           </form>

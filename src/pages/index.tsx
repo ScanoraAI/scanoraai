@@ -715,131 +715,32 @@ export default function HomePage() {
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
-          className="relative flex flex-col items-center justify-start overflow-x-hidden px-6 pt-12 pb-0"
-          style={{ background: 'linear-gradient(180deg, #000002 0%, #010108 30%, #020512 65%, #050816 100%)' }}>
-          
-        {/* Deep space base — subtle radial vignette */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
-          style={{ background: 'radial-gradient(ellipse 120% 80% at 50% 0%, rgba(6,8,28,0) 0%, rgba(0,0,4,0.75) 100%)' }} />
+          className="relative flex flex-col items-center justify-start px-6 pt-12 pb-8 border-b"
+          style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
 
-        {/* Neon cyan/magenta grid overlay — two layers for depth */}
-        {/* Grid removed */}
-
-        {/* Dot grid — denser, brighter */}
-        <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
-
-        {/* Animated mesh background */}
-        <div className="absolute inset-0 mesh-bg opacity-60 pointer-events-none" />
-
-        {/* Cyan neon top glow — brighter, wider */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1800px] h-[6px] pointer-events-none"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.7), rgba(99,102,241,1), rgba(192,132,252,1), rgba(255,0,240,0.7), rgba(0,229,255,0.7), transparent)', filter: 'blur(1px)', boxShadow: '0 0 40px rgba(99,102,241,0.6), 0 0 80px rgba(0,229,255,0.3)' }} />
-        {/* Top glow bloom */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[320px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.14) 0%, rgba(0,229,255,0.05) 40%, transparent 70%)', filter: 'blur(20px)' }} />
-        {/* Secondary cyan bloom */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[180px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.08) 0%, transparent 70%)', filter: 'blur(12px)' }} />
-        {/* Magenta bottom accent */}
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[3px] pointer-events-none"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(192,132,252,0.35), rgba(255,0,255,0.25), rgba(192,132,252,0.35), transparent)', boxShadow: '0 0 12px rgba(192,132,252,0.18)' }} />
-        {/* Left edge accent */}
-        <div className="absolute top-0 left-0 w-[2px] h-full pointer-events-none"
-          style={{ background: 'linear-gradient(180deg, transparent, rgba(0,229,255,0.18), rgba(99,102,241,0.22), transparent)' }} />
-        {/* Right edge accent */}
-        <div className="absolute top-0 right-0 w-[2px] h-full pointer-events-none"
-          style={{ background: 'linear-gradient(180deg, transparent, rgba(192,132,252,0.18), rgba(167,99,241,0.22), transparent)' }} />
-
-        {/* Subtle static ambient radial glow */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(0,242,254,0.06) 0%, rgba(168,85,247,0.05) 45%, transparent 72%)' }}
-        />
-
-        {/* On mobile: single fade-in wrapper instead of 5 staggered motion.divs */}
+        {/* On mobile: single fade-in wrapper */}
         {isMobile ?
-          <div className="relative z-10 max-w-3xl mx-auto text-center" style={{ animation: 'fadeInUp 0.3s ease-out both' }}>
-
-            {/* Top badge row */}
-            <div className="flex items-center justify-center gap-3 mb-7 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono" style={{ color: '#00e5ff' }}>
-                <span className="w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ background: '#00e5ff', boxShadow: '0 0 8px rgba(0,229,255,0.9)' }} />
-                Live engine
-              </span>
-              <span style={{ color: 'rgba(255,255,255,0.12)' }}>·</span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold shine"
-              style={{
-                borderColor: 'rgba(16,185,129,0.3)',
-                background: 'rgba(16,185,129,0.07)',
-                color: '#6ee7b7',
-                backdropFilter: 'blur(8px)'
-              }}>
-                <Shield size={10} />
-                100% free · no card
-              </span>
-            </div>
+          <div className="relative z-10 max-w-3xl mx-auto text-left">
 
             {/* Headline */}
-            <h1 className="font-black leading-[1.04] mb-5"
-            style={{ fontSize: 'clamp(2.8rem, 10vw, 4.4rem)', letterSpacing: '-0.05em' }}>
-              <span style={{
-                background: 'linear-gradient(160deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                display: 'block', marginBottom: '0.04em'
-              }}>Fix Your Website</span>{' '}
-              <span className="headline-shimmer hero-headline-glow" style={{
-                background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 50%, #c084fc 80%, #ff00ff 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                display: 'block', marginBottom: '0.04em'
-              }}>in Seconds</span>{' '}
-              <span style={{
-                background: 'linear-gradient(135deg, #818cf8 0%, #c084fc 60%, #e879f9 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                display: 'block', fontSize: '0.72em', letterSpacing: '-0.04em'
-              }}>with AI.</span>
+            <h1 className="hm-display mb-4"
+            style={{ fontSize: 'clamp(3rem, 11vw, 4.75rem)', color: 'var(--color-ink)' }}>
+              Fix Your Website in Seconds
             </h1>
 
-            {/* Subheadline — clear, specific, explains the AI */}
-            <p className="mb-3 max-w-sm mx-auto leading-relaxed text-base"
-            style={{ color: 'rgba(148,163,184,0.88)' }}>
-              Paste any URL. Get a{' '}
-              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>real Google Lighthouse audit + AI-ranked fix list</span>
-              {' '}in ~{siteClaims.speed.auditDeliveryTime} for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
+            {/* Subheadline */}
+            <p className="mb-6 max-w-md leading-relaxed text-base"
+            style={{ color: 'var(--color-ink-2)' }}>
+              Paste any URL for a real Google Lighthouse audit and ranked fix plan. Free, no signup, no card.
             </p>
-
-            {/* Inline social proof — honest, specific, falsifiable */}
-            <div className="flex items-center justify-center gap-2 mb-7 flex-wrap">
-              <div className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.22)', color: 'rgba(199,210,254,0.8)' }}>
-                <span style={{ color: '#818cf8' }}>Open methodology</span> · audit our engine yourself
-              </div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.18)', color: 'rgba(103,232,249,0.8)' }}>
-                <span style={{ color: '#22d3ee' }}>30s–5 min</span> avg audit time
-              </div>
-              <Link to="/methodology"
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition-opacity hover:opacity-80"
-                style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.22)', color: 'rgba(110,231,183,0.85)' }}>
-                <span style={{ color: '#10b981' }}>Open methodology</span> · see how it works
-              </Link>
-            </div>
 
             {/* URL Input */}
             <div id="hero-input" className="max-w-xl mx-auto mb-4">
               <div className="relative">
-                <div className="absolute -inset-1.5 rounded-2xl pointer-events-none transition-opacity duration-500"
-                style={{ background: 'linear-gradient(135deg, rgba(0,229,255,0.15), rgba(99,102,241,0.22))', filter: 'blur(20px)', opacity: inputFocused ? 0.7 : 0.2 }} />
-                <div className="relative flex flex-col sm:flex-row gap-2 p-2.5 rounded-2xl shine"
+                <div className="relative flex flex-col sm:flex-row gap-2 p-2.5 border"
                 style={{
-                  background: 'rgba(4,5,14,0.95)',
-                  backdropFilter: 'blur(20px)',
-                  WebkitBackdropFilter: 'blur(20px)',
-                  border: `2px solid ${auditError ? 'rgba(239,68,68,0.5)' : inputFocused ? 'rgba(0,229,255,0.6)' : 'rgba(0,229,255,0.2)'}`,
-                  boxShadow: inputFocused ?
-                  '0 0 0 4px rgba(0,229,255,0.08), 0 12px 48px rgba(0,229,255,0.15), inset 0 1px 0 rgba(255,255,255,0.06)' :
-                  '0 4px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03)',
-                  transition: 'border-color 0.2s, box-shadow 0.2s'
+                  background: 'var(--color-paper-2)',
+                  borderColor: auditError ? 'var(--color-error)' : inputFocused ? 'var(--color-accent)' : 'var(--color-rule)',
                 }}>
                   {/* Wrap input + submit in a form so Enter submits exactly
                       once, screen readers announce search semantics, and we
@@ -887,13 +788,9 @@ export default function HomePage() {
                   </div>
                   <button
                   type="submit" disabled={auditState === 'scanning' || auditState === 'complete'}
-                  className="relative overflow-hidden px-8 py-4 rounded-xl text-base font-bold text-white flex items-center justify-center gap-2.5 whitespace-nowrap disabled:opacity-70 flex-shrink-0 transition-opacity hover:opacity-90"
-                  style={{
-                    background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 55%, #A855F7 100%)',
-                    minWidth: 210,
-                    letterSpacing: '-0.01em',
-                  }}>
-                    {auditState === 'scanning' ? <><Loader2 size={16} className="animate-spin" /> Scanning…</> : <><Zap size={16} fill="white" /> Analyze My Site Free →</>}
+                  className="hm-btn hm-btn-primary px-6 whitespace-nowrap disabled:opacity-70 flex-shrink-0"
+                  style={{ minWidth: 200 }}>
+                    {auditState === 'scanning' ? <><Loader2 size={16} className="motion-safe:animate-spin" /> Scanning…</> : <><Zap size={16} /> Analyze My Site Free</>}
                   </button>
                   </form>
                 </div>
@@ -906,7 +803,7 @@ export default function HomePage() {
                     style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
                     <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
                     style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
-                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-all"
+                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-transform"
                       style={{
                         left: siteAuditMode ? '14px' : '2px',
                         background: siteAuditMode ? '#818cf8' : '#475569',
@@ -972,22 +869,11 @@ export default function HomePage() {
                     key={example}
                     type="button"
                     onClick={() => { setUrl(example); setAuditError(null); }}
-                    className="text-xs font-mono px-2.5 py-1 rounded-lg transition-all"
+                    className="text-xs px-2.5 py-1 border transition-colors"
                     style={{
-                      background: 'rgba(99,102,241,0.07)',
-                      border: '1px solid rgba(99,102,241,0.2)',
-                      color: 'rgba(165,180,252,0.7)',
-                      transition: 'background 0.15s, border-color 0.15s, color 0.15s',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(99,102,241,0.14)';
-                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)';
-                      e.currentTarget.style.color = '#a5b4fc';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(99,102,241,0.07)';
-                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.2)';
-                      e.currentTarget.style.color = 'rgba(165,180,252,0.7)';
+                      background: 'var(--color-paper-2)',
+                      borderColor: 'var(--color-rule)',
+                      color: 'var(--color-ink-2)',
                     }}
                   >
                     {label}
@@ -1137,34 +1023,14 @@ export default function HomePage() {
               must be visible at SSR time even if JS hydration is slow.
               We keep a small y-offset entrance via animate-only for polish,
               but the SSR'd HTML always shows the content at opacity:1. */}
-          <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex items-center justify-center gap-3 mb-12 flex-wrap">
-              
-            {/* Live status */}
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase"
-              style={{ background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.25)', color: '#00e5ff' }}>
-              <span className="inline-flex rounded-full h-2 w-2" style={{ background: '#00e5ff' }} />
-              AI Engine Online
-            </span>
-            <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-              style={{ border: '1px solid rgba(0,229,255,0.22)', background: 'rgba(0,229,255,0.05)', color: '#67e8f9' }}>
-              <Zap size={9} fill="currentColor" /> Lighthouse + 18 verified signals · 5-run median
-            </span>
-            <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-              style={{ border: '1px solid rgba(16,185,129,0.28)', background: 'rgba(16,185,129,0.06)', color: '#6ee7b7' }}>
-              <Shield size={9} /> 100% Free · No Card · No Signup · Fast Results
-            </span>
-            <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-              style={{ border: '1px solid rgba(245,158,11,0.28)', background: 'rgba(245,158,11,0.06)', color: '#fbbf24' }}>
-              <TrendingUp size={9} /> Open Methodology · Audit Our Engine Yourself
-            </span>
-          </motion.div>
+          {/* ── Top status bar (Darkroom hairline strip) ── */}
+          <div className="flex items-center justify-between gap-4 mb-10 pb-3 border-b flex-wrap text-sm" style={{ borderColor: 'var(--color-rule)', color: 'var(--color-muted)' }}>
+            <span>Lighthouse plus 18 verified signals (5-run median)</span>
+            <span>100% free, no card, no signup</span>
+            <Link to="/methodology" className="underline underline-offset-4 transition-colors hover:text-[var(--color-accent)]" style={{ color: 'var(--color-ink-2)' }}>
+              Open methodology
+            </Link>
+          </div>
 
           {/* ── Main two-column grid ── */}
           <div className="grid grid-cols-[1fr_0.88fr] gap-8 items-start pb-4">
@@ -1174,150 +1040,41 @@ export default function HomePage() {
                 ══════════════════════════════════════════════════════════════ */}
             <div className="flex flex-col pt-2">
 
-              {/* ── Eyebrow ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.04, ease: 'easeOut' as const }}
-                  className="flex items-center gap-2.5 mb-6">
-                  
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide"
-                  style={{
-                    background: 'rgba(99,102,241,0.1)',
-                    border: '1px solid rgba(99,102,241,0.3)',
-                    color: '#a5b4fc'
-                  }}>
-                  <span className="inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#6366F1' }} />
-                  AI-Powered Audit · SEO · Perf · A11y · Security · TLS · Carbon
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>
-                  <Shield size={10} style={{ color: '#10b981' }} />
-                  Free · No signup
-                </span>
-              </motion.div>
-
               {/* ── Headline ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                  className="mb-7">
-                  
+              <div className="mb-6">
                 <h1
-                    className="font-black text-left"
-                    style={{ fontSize: 'clamp(3.0rem, 4.8vw, 5.6rem)', letterSpacing: '-0.055em', lineHeight: 1.04 }}>
-                    
-                  {/* Line 1: "Fix Your Website" — crisp white */}
-                  <span style={{
-                      background: 'linear-gradient(160deg, #ffffff 0%, #e8ecff 100%)',
-                      WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                      display: 'block', marginBottom: '0.06em'
-                    }}>Fix Your Website</span>
-
-                  {/* Line 2: "in Seconds with AI" — cyan→indigo→purple shimmer, same size */}
-                  <span
-                      className="headline-shimmer hero-headline-glow"
-                      style={{
-                        background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 45%, #a763f1 75%, #c084fc 100%)',
-                        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                        display: 'block'
-                      }}>
-                      in Seconds with AI</span>
+                  className="hm-display text-left"
+                  style={{ fontSize: 'clamp(3.25rem, 5.5vw, 5.75rem)', color: 'var(--color-ink)' }}
+                >
+                  Fix Your Website in Seconds
                 </h1>
-              </motion.div>
+              </div>
 
               {/* ── Subheadline ── */}
-              <motion.div
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.2, ease: 'easeOut' as const }}
-                  className="mb-8 text-left">
-                  
-                <p className="leading-relaxed"
-                  style={{ fontSize: '1.12rem', color: 'rgba(148,163,184,0.82)', maxWidth: 500, lineHeight: 1.7 }}>
-                  Paste any URL. Get a{' '}
-                  <strong style={{ color: '#e2e8f0', fontWeight: 600 }}>real Google Lighthouse audit + AI-ranked fix list</strong>
-                  {' '}in ~{siteClaims.speed.auditDeliveryTime} for simple sites, up to 5 minutes for complex sites. Free, no signup, no card — ever.
+              <div className="mb-8 text-left">
+                <p
+                  className="leading-relaxed text-lg"
+                  style={{ color: 'var(--color-ink-2)', maxWidth: 500 }}
+                >
+                  Paste any URL for a real Google Lighthouse audit and ranked fix plan. Free, no signup, no card.
                 </p>
-              </motion.div>
+              </div>
 
               {/* ══════════════════════════════════════════════════════════
-                     GIANT URL INPUT — the hero's primary conversion element
+                     URL INPUT — the hero's primary conversion element
                   ══════════════════════════════════════════════════════════ */}
-              <motion.div
-                  id="hero-input"
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.3, ease: 'easeOut' as const }}
-                  className="mb-5">
-                  
-                {/* ── Outer breathing halo — pulses on idle, blazes on focus ── */}
+              <div id="hero-input" className="mb-5">
                 <div className="relative">
-                  {/* Idle breathing pulse ring */}
-                  {!inputFocused &&
-                    <motion.div
-                      className="absolute -inset-3 rounded-[28px] pointer-events-none"
-                      animate={{ opacity: [0.15, 0.3, 0.15], scale: [1, 1.015, 1] }}
-                      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' as const }}
-                      style={{
-                        background: 'radial-gradient(ellipse at 50% 60%, rgba(0,229,255,0.1) 0%, rgba(99,102,241,0.12) 40%, transparent 70%)',
-                        filter: 'blur(28px)'
-                      }} />
+                  <div className="relative border" style={{ borderColor: inputFocused ? 'var(--color-accent)' : 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
 
-                    }
-                  {/* Focus blaze */}
-                  {inputFocused &&
-                    <motion.div
-                      className="absolute -inset-6 rounded-[32px] pointer-events-none"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      style={{
-                        background: 'radial-gradient(ellipse at 50% 60%, rgba(0,229,255,0.18) 0%, rgba(99,102,241,0.22) 35%, rgba(255,0,240,0.07) 60%, transparent 75%)',
-                        filter: 'blur(44px)'
-                      }} />
-
-                    }
-
-                  {/* Magenta corner accent */}
-                  <div className="absolute -bottom-8 -right-8 w-56 h-56 pointer-events-none rounded-full"
-                    style={{
-                      background: inputFocused ?
-                      'radial-gradient(circle, rgba(167,99,241,0.18) 0%, transparent 70%)' :
-                      'radial-gradient(circle, rgba(167,99,241,0.06) 0%, transparent 70%)',
-                      filter: 'blur(40px)',
-                      transition: 'background 0.45s ease'
-                    }} />
-
-                  {/* Cyan corner accent */}
-                  <div className="absolute -top-8 -left-8 w-48 h-48 pointer-events-none rounded-full"
-                    style={{
-                      background: inputFocused ?
-                      'radial-gradient(circle, rgba(0,229,255,0.18) 0%, transparent 70%)' :
-                      'radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%)',
-                      filter: 'blur(40px)',
-                      transition: 'background 0.45s ease'
-                    }} />
-
-                  {/* Animated border sweep wrapper */}
-                  <div className={`relative border-sweep-wrap rounded-[26px] ${inputFocused ? 'active' : ''}`}>
-
-                    {/* Input body — taller, more spacious. Rendered as a <form>
-                        so Enter submits, screen readers announce form semantics,
-                        and the CTA button gets implicit type="submit". */}
                     <form
                       role="search"
                       aria-label="Audit URL"
                       action="/api/audit"
                       method="POST"
                       onSubmit={(e) => { e.preventDefault(); handleRunAudit(); }}
-                      className="relative flex flex-col md:flex-row items-stretch md:items-center gap-4 px-4 py-4 md:px-6 md:py-6 rounded-[24px]"
-                      style={{
-                        background: 'linear-gradient(135deg, rgba(8,10,28,0.99) 0%, rgba(2,3,12,0.99) 100%)',
-                        boxShadow: inputFocused ?
-                        '0 0 0 2px rgba(99,102,241,0.4), 0 24px 80px rgba(99,102,241,0.25), 0 8px 40px rgba(0,229,255,0.12), inset 0 1px 0 rgba(255,255,255,0.1)' :
-                        '0 20px 100px rgba(0,0,0,0.95), 0 0 0 1px rgba(99,102,241,0.18), inset 0 1px 0 rgba(255,255,255,0.06)',
-                        transition: 'box-shadow 0.4s ease'
-                      }}>
+                      className="relative flex flex-col md:flex-row items-stretch md:items-center gap-3 p-3 md:p-4"
+                      style={{ background: 'var(--color-paper-2)' }}>
 
                       {/* Globe icon — animated, glowing */}
                       <motion.div
@@ -1378,21 +1135,17 @@ export default function HomePage() {
                           style={{ caretColor: '#00e5ff', minWidth: 0, letterSpacing: '-0.035em' }} />
 
 
-                      {/* CTA button — clean, solid */}
+                      {/* CTA button — Hallmark Darkroom safelight primary */}
                       <button
                           type="submit"
                           disabled={auditState === 'scanning' || auditState === 'complete'}
-                          className="relative overflow-hidden flex-shrink-0 flex items-center justify-center gap-3 px-10 py-7 rounded-2xl text-[1.1rem] font-bold text-white whitespace-nowrap disabled:opacity-60 transition-opacity hover:opacity-90"
-                          style={{
-                            background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
-                            minWidth: 280,
-                            letterSpacing: '-0.02em'
-                          }}>
+                          className="hm-btn hm-btn-primary flex-shrink-0 px-8 py-5 text-xl whitespace-nowrap disabled:opacity-60"
+                          style={{ minWidth: 240 }}>
 
                         {auditState === 'scanning' ?
-                          <><Loader2 size={24} className="animate-spin relative z-10" /><span className="relative z-10">Scanning…</span></> :
+                          <><Loader2 size={20} className="animate-spin" /><span>Scanning…</span></> :
 
-                          <><Zap size={24} fill="white" className="relative z-10" /><span className="relative z-10">Analyze My Site Free →</span></>
+                          <><Zap size={18} /><span>Analyze My Site Free</span></>
                           }
                       </button>
                     </form>
@@ -1451,7 +1204,7 @@ export default function HomePage() {
                     style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
                     <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
                       style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
-                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-all"
+                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-transform"
                         style={{
                           left: siteAuditMode ? '14px' : '2px',
                           background: siteAuditMode ? '#818cf8' : '#475569',
@@ -1467,7 +1220,7 @@ export default function HomePage() {
 
                 {/* ── Example URL chips ── */}
                 <div className="mt-3 flex items-center gap-2 flex-wrap pl-1">
-                  <span className="text-xs font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
+                  <span className="text-xs" style={{ color: 'var(--color-muted)' }}>Try:</span>
                   {[
                     { label: 'google.com', url: 'https://google.com' },
                     { label: 'nytimes.com', url: 'https://nytimes.com' },
@@ -1478,22 +1231,11 @@ export default function HomePage() {
                       key={example}
                       type="button"
                       onClick={() => { setUrl(example); setAuditError(null); }}
-                      className="text-xs font-mono px-2.5 py-1 rounded-lg"
+                      className="text-xs px-2.5 py-1 border transition-colors"
                       style={{
-                        background: 'rgba(99,102,241,0.07)',
-                        border: '1px solid rgba(99,102,241,0.2)',
-                        color: 'rgba(165,180,252,0.7)',
-                        transition: 'background 0.15s, border-color 0.15s, color 0.15s',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'rgba(99,102,241,0.14)';
-                        e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)';
-                        e.currentTarget.style.color = '#a5b4fc';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'rgba(99,102,241,0.07)';
-                        e.currentTarget.style.borderColor = 'rgba(99,102,241,0.2)';
-                        e.currentTarget.style.color = 'rgba(165,180,252,0.7)';
+                        background: 'var(--color-paper-2)',
+                        borderColor: 'var(--color-rule)',
+                        color: 'var(--color-ink-2)',
                       }}
                     >
                       {label}
@@ -1501,36 +1243,21 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                {/* ── Trust bar — exact copy ── */}
-                <motion.div
-                    initial={false}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.5, delay: 0.55 }}
-                    className="mt-5 flex items-center gap-2.5 flex-wrap">
-                    
+                {/* ── Trust bar — Darkroom hairline strip ── */}
+                <div className="mt-5 flex items-center gap-5 flex-wrap text-xs" style={{ color: 'var(--color-muted)' }}>
                   {[
-                    { icon: <CheckCircle2 size={13} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
-                    { icon: <Shield size={13} />, text: 'No Card Required', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                    { icon: <Zap size={13} fill="currentColor" />, text: `${siteClaims.engine.sourcesCount} Verified Signals`, color: '#67e8f9', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
-                    { icon: <TrendingUp size={13} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
-                    { icon: <Clock size={13} />, text: 'Fast results', color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.25)' }].
-                    map((item) =>
-                    <motion.span
-                      key={item.text}
-                      whileHover={{ scale: 1.04, y: -1 }}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-default"
-                      style={{
-                        color: item.color,
-                        background: item.bg,
-                        border: `1px solid ${item.border}`,
-                        transition: 'transform 0.15s ease'
-                      }}>
-                      
+                    { icon: <CheckCircle2 size={13} style={{ color: 'var(--color-accent)' }} />, text: '100% Free' },
+                    { icon: <Shield size={13} style={{ color: 'var(--color-accent)' }} />, text: 'No Card Required' },
+                    { icon: <Zap size={13} style={{ color: 'var(--color-accent)' }} />, text: `${siteClaims.engine.sourcesCount} Verified Signals` },
+                    { icon: <TrendingUp size={13} style={{ color: 'var(--color-accent)' }} />, text: 'Open Methodology' },
+                    { icon: <Clock size={13} style={{ color: 'var(--color-accent)' }} />, text: 'Fast results' },
+                  ].map((item) => (
+                    <span key={item.text} className="inline-flex items-center gap-1.5">
                       {item.icon}{item.text}
-                    </motion.span>
-                    )}
-                </motion.div>
-              </motion.div>
+                    </span>
+                  ))}
+                </div>
+              </div>
 
               {/* ── Secondary CTA row ── */}
               <motion.div
@@ -1749,47 +1476,31 @@ export default function HomePage() {
           style={{ pointerEvents: 'none' }}>
           
             <div
-            className="relative flex items-center gap-4 px-5 py-3.5 rounded-2xl overflow-hidden"
+            className="relative flex items-center gap-4 px-5 py-3 border"
             style={{
-              background: 'rgba(2,2,10,0.99)',
-              border: '1px solid rgba(192,132,252,0.45)',
-              boxShadow: '0 8px 60px rgba(0,0,0,0.9), 0 0 120px rgba(192,132,252,0.18), 0 0 60px rgba(0,229,255,0.1), 0 0 0 1px rgba(255,255,255,0.04)',
-              backdropFilter: 'blur(8px) saturate(160%)',
-              WebkitBackdropFilter: 'blur(8px) saturate(160%)',
+              background: 'var(--color-paper-2)',
+              borderColor: 'var(--color-rule)',
               pointerEvents: 'auto'
             }}>
-            
-              {/* Animated top border */}
-              <div className="absolute top-0 left-0 right-0 h-[1px] pointer-events-none"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.8), rgba(192,132,252,1), rgba(255,0,255,0.8), transparent)', boxShadow: '0 0 12px rgba(192,132,252,0.6)' }} />
-
-              <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
               <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-bold" style={{ color: '#f1f5f9' }}>
-                  Real Lighthouse data. AI-ranked fixes.
+                <span className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
+                  Real Lighthouse data and ranked fixes
                 </span>
-                <span className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
-                  Free · real Lighthouse data · AI fix plan · no card · no signup
+                <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                  Free audit, no card, no signup
                 </span>
               </div>
               <button
               onClick={() => { scrollTo('hero-input'); trackCTAClick('sticky_cta_bar'); }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-opacity hover:opacity-90"
-              style={{
-                background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)',
-                color: '#fff',
-              }}>
-                <Zap size={13} fill="white" />
-                <span>Analyze My Site Free →</span>
+              className="hm-btn hm-btn-primary px-5 whitespace-nowrap">
+                <Zap size={13} />
+                <span>Analyze My Site Free</span>
               </button>
               <button
               onClick={() => setShowStickyBar(false)}
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0"
-              style={{ color: 'rgba(148,163,184,0.75)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', transition: 'all 0.15s ease' }}
-              onMouseEnter={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.08)';e.currentTarget.style.color = '#e2e8f0';}}
-              onMouseLeave={(e) => {e.currentTarget.style.background = 'rgba(255,255,255,0.04)';e.currentTarget.style.color = 'rgba(148,163,184,0.75)';}}
+              className="w-8 h-8 border flex items-center justify-center text-xs shrink-0 transition-colors"
+              style={{ color: 'var(--color-muted)', background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}
               aria-label="Dismiss">
-              
                 ✕
               </button>
             </div>

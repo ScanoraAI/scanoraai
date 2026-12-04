@@ -273,102 +273,80 @@ export default function PricingPage() {
         })}</script>
       </Helmet>
 
-      {/* Background glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
-        <div style={{ position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)', width: 900, height: 600, background: 'radial-gradient(ellipse, rgba(99,102,241,0.12) 0%, transparent 70%)', filter: 'blur(60px)' }} />
-        <div style={{ position: 'absolute', top: '60%', right: '-10%', width: 500, height: 500, background: 'radial-gradient(circle, rgba(167,99,241,0.08) 0%, transparent 70%)', filter: 'blur(50px)' }} />
-      </div>
-
-      <div className="relative" style={{ zIndex: 1 }}>
+      <div className="relative min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
 
         {/* ── Hero ── */}
-        <section className="pt-20 pb-16 text-center px-4">
-          <motion.div variants={stagger} initial="hidden" animate="visible" className="max-w-3xl mx-auto">
-            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6"
-              style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8' }}>
-              <Globe size={12} />
+        <section className="pt-16 pb-12 px-4 sm:px-6 border-b" style={{ borderColor: 'var(--color-rule)' }}>
+          <div className="max-w-7xl mx-auto">
+            <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
               Simple, transparent self-serve pricing
-            </motion.div>
-            <motion.h1 variants={fadeUp} className="text-4xl md:text-6xl font-black mb-5 leading-tight" style={{ letterSpacing: '-0.04em' }}>
-              Audit free.{' '}
-              <span style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                Fix at your own pace.
-              </span>
-            </motion.h1>
-            <motion.p variants={fadeUp} className="text-lg md:text-xl mb-8 max-w-2xl mx-auto leading-relaxed" style={{ color: '#94a3b8' }}>
+            </p>
+            <h1 className="hm-display text-5xl sm:text-7xl mb-4" style={{ color: 'var(--color-ink)' }}>
+              Audit free. Fix at your own pace.
+            </h1>
+            <p className="text-base sm:text-lg mb-6 max-w-2xl leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>
               From a free instant diagnosis to our self-serve $9 fix plan and done-for-you optimization. No hidden fees.
-            </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4 text-sm" style={{ color: '#64748b' }}>
+            </p>
+            <div className="flex flex-wrap items-center gap-6 text-sm" style={{ color: 'var(--color-muted)' }}>
               {['Instant Razorpay checkout', 'No password required for $9 unlock', '18 verified signals', 'Guaranteed score lift'].map(t => (
                 <span key={t} className="flex items-center gap-1.5">
-                  <CheckCircle2 size={13} style={{ color: '#10b981' }} />
+                  <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />
                   {t}
                 </span>
               ))}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </section>
 
         {/* ── Plans grid (4-tier ladder) ── */}
-        <section className="px-4 pb-20">
+        <section className="px-4 sm:px-6 py-16">
           <div className="max-w-7xl mx-auto">
-            <motion.div
-              variants={stagger}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-60px' }}
-              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"
-            >
-              {plans.map((plan) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 border" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
+              {plans.map((plan, idx) => {
                 const Icon = plan.icon;
                 return (
-                  <motion.div
+                  <div
                     key={plan.name}
-                    variants={fadeUp}
-                    className="relative rounded-2xl flex flex-col overflow-hidden"
+                    className={`relative flex flex-col ${idx < 3 ? 'border-b xl:border-b-0 xl:border-r' : ''}`}
                     style={{
-                      background: plan.cardBg,
-                      border: `1px solid ${plan.border}`,
-                      boxShadow: plan.highlight ? `0 0 40px ${plan.border}` : undefined,
+                      background: plan.highlight ? 'var(--color-paper-3)' : 'var(--color-paper)',
+                      borderColor: 'var(--color-rule)',
+                      borderTop: plan.highlight ? '2px solid var(--color-accent)' : undefined,
                     }}
                   >
-                    {plan.badge && (
-                      <div
-                        className="absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
-                        style={{
-                          background: plan.highlight ? 'linear-gradient(135deg, #00F2FE, #A855F7)' : 'rgba(99,102,241,0.2)',
-                          color: '#fff',
-                        }}
-                      >
-                        {plan.badge}
-                      </div>
-                    )}
-
                     <div className="p-6 flex-1 flex flex-col">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div
-                          className="w-8 h-8 rounded-xl flex items-center justify-center"
-                          style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${plan.border}` }}
-                        >
-                          <Icon size={16} style={{ color: plan.color }} />
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2">
+                          <Icon size={15} style={{ color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)' }} />
+                          <h2 className="hm-title text-xl" style={{ color: 'var(--color-ink)' }}>{plan.name}</h2>
                         </div>
-                        <h2 className="text-base font-bold text-white">{plan.name}</h2>
+                        {plan.badge && (
+                          <span
+                            className="px-2 py-0.5 text-xs border"
+                            style={{
+                              borderColor: plan.highlight ? 'var(--color-accent)' : 'var(--color-rule)',
+                              color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)',
+                            }}
+                          >
+                            {plan.badge}
+                          </span>
+                        )}
                       </div>
 
                       <div className="mb-4">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-3xl font-black text-white" style={{ letterSpacing: '-0.04em' }}>{plan.price}</span>
-                          <span className="text-xs" style={{ color: '#94a3b8' }}>{plan.priceNote}</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="hm-display text-5xl" style={{ color: 'var(--color-ink)' }}>{plan.price}</span>
+                          <span className="text-sm" style={{ color: 'var(--color-muted)' }}>{plan.priceNote}</span>
                         </div>
-                        <p className="text-xs mt-2 leading-relaxed" style={{ color: '#94a3b8' }}>{plan.description}</p>
+                        <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>{plan.description}</p>
                       </div>
 
-                      <div className="h-px w-full my-4" style={{ background: 'rgba(255,255,255,0.08)' }} />
+                      <div className="h-px w-full my-4" style={{ background: 'var(--color-rule)' }} />
 
                       <ul className="space-y-2.5 mb-6 flex-1">
                         {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2 text-xs" style={{ color: '#cbd5e1' }}>
-                            <CheckCircle2 size={13} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                          <li key={feat} className="flex items-start gap-2 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+                            <CheckCircle2 size={14} style={{ color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)', flexShrink: 0, marginTop: 3 }} />
                             <span>{feat}</span>
                           </li>
                         ))}
@@ -376,23 +354,15 @@ export default function PricingPage() {
 
                       <button
                         onClick={() => handleCta(plan)}
-                        className="w-full py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
-                        style={{
-                          background: plan.highlight
-                            ? 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)'
-                            : 'rgba(255,255,255,0.06)',
-                          border: plan.highlight ? 'none' : '1px solid rgba(255,255,255,0.15)',
-                          color: '#ffffff',
-                          boxShadow: plan.highlight ? '0 0 20px rgba(0,242,254,0.3)' : 'none',
-                        }}
+                        className={`hm-btn w-full ${plan.highlight ? 'hm-btn-primary' : ''}`}
                       >
-                        {plan.cta} <ArrowRight size={13} />
+                        {plan.cta}
                       </button>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         </section>
 

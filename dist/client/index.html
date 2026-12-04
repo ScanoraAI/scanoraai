@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Theme -->
-    <meta name="theme-color" content="#0b0f1a" />
+    <meta name="theme-color" content="#141210" />
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
@@ -47,16 +47,18 @@
     <link rel="dns-prefetch" href="https://pagespeedonline.googleapis.com" />
     <link rel="dns-prefetch" href="https://www.googleapis.com" />
 
-    <!-- Fonts: Inter — Self-hosted via @fontsource-variable/inter in main.tsx -->
-    <!-- Critical CSS: prevent FOUC on dark background + reduce CLS -->
+    <!-- Hallmark Darkroom fonts: Sofia Sans Extra Condensed + Barlow -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400;500;600&display=swap" />
+    <!-- Critical CSS: prevent FOUC on darkroom ground + reduce CLS -->
     <style>
       html, body, #app {
-        background: #080a14;
-        color: #f1f5f9;
+        background: #141210;
+        color: #ebe7df;
         scrollbar-gutter: stable;
+        overflow-x: clip;
       }
       * { box-sizing: border-box; }
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { font-family: "Barlow", ui-sans-serif, sans-serif; }
       #app:empty::before {
         content: '';
         display: block;
@@ -104,12 +106,12 @@
 
     <!-- App Head — managed by react-helmet at render time -->
     <!--app-head-->
-    <script type="module" crossorigin src="/assets/index-eunJvKd_.js"></script>
+    <script type="module" crossorigin src="/assets/index-CUAT-V57.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/query-BndHVbfl.js">
     <link rel="modulepreload" crossorigin href="/assets/radix-ui-fXsFNdgl.js">
+    <link rel="modulepreload" crossorigin href="/assets/lucide-DM0uymXU.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-DB49z7rW.js">
-    <link rel="modulepreload" crossorigin href="/assets/lucide-CiIlOY7t.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-qYnMoUlf.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-wDEGHlVs.css">
   </head>
 
   <body>

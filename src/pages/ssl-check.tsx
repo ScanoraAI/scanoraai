@@ -134,26 +134,16 @@ export default function SslCheckPage() {
         })}</script>
       </Helmet>
 
-      <main className="min-h-screen bg-[#080B11] text-white pt-10 pb-20 px-4 sm:px-6">
+      <main className="min-h-screen pt-12 pb-20 px-4 sm:px-6" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-4 border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
-              <Lock size={13} />
-              Live TLS &amp; HTTP Security Grader
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-3">
-              SSL &amp; Security{' '}
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #00F2FE 0%, #A855F7 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                Headers
-              </span>
+          <div className="mb-10 border-b pb-8" style={{ borderColor: 'var(--color-rule)' }}>
+            <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
+              Live TLS certificate and HTTP security grader
+            </p>
+            <h1 className="hm-display text-5xl sm:text-7xl mb-3" style={{ color: 'var(--color-ink)' }}>
+              SSL and Security Headers
             </h1>
-            <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto">
+            <p className="text-base max-w-2xl" style={{ color: 'var(--color-ink-2)' }}>
               Verify TLS certificate validity, expiry countdown, and 7 browser security headers (HSTS, CSP, X-Frame-Options, Referrer-Policy) in real time.
             </p>
           </div>
@@ -163,27 +153,27 @@ export default function SslCheckPage() {
               e.preventDefault();
               void runCheck();
             }}
-            className="bg-[#0D121F] border border-white/10 rounded-2xl p-4 sm:p-5 mb-8"
+            className="border p-4 sm:p-5 mb-8"
+            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
           >
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-muted)' }} />
                 <input
                   type="text"
                   value={domainInput}
                   onChange={(e) => setDomainInput(e.target.value)}
                   placeholder="Enter domain (e.g. scanoraai.com)"
                   aria-label="Domain name"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#080B11] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                  className="hm-input pl-10"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-3 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)' }}
+                className="hm-btn hm-btn-primary px-6 whitespace-nowrap disabled:opacity-60"
               >
-                {loading ? 'Scanning…' : 'Check SSL & Headers →'}
+                {loading ? 'Scanning…' : 'Check SSL and Headers'}
               </button>
             </div>
 
