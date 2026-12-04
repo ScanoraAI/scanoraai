@@ -158,14 +158,14 @@ export default function SslCheckPage() {
           >
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-muted)' }} />
+                <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-muted)' }} />
                 <input
                   type="text"
                   value={domainInput}
                   onChange={(e) => setDomainInput(e.target.value)}
                   placeholder="Enter domain (e.g. scanoraai.com)"
                   aria-label="Domain name"
-                  className="hm-input pl-10"
+                  className="hm-input pl-11"
                 />
               </div>
               <button

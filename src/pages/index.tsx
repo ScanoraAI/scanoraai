@@ -96,6 +96,40 @@ export default function HomePage() {
   // Track page view on mount
   useEffect(() => { trackPageView('/'); }, []);
 
+  // Apple-style scroll-craft chapter reveal
+  useEffect(() => {
+    const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-sc-chapter]'));
+    if (!chapters.length) return;
+    if (
+      typeof window === 'undefined' ||
+      !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      chapters.forEach((el) => el.setAttribute('data-sc-chapter', 'visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-sc-chapter', 'visible');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -4% 0px' },
+    );
+    chapters.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.setAttribute('data-sc-chapter', 'visible');
+      } else {
+        io.observe(el);
+      }
+    });
+    return () => io.disconnect();
+  }, []);
+
 
   // Ref-guard prevents double-submit from rapid clicks or Enter key spam
   // Declared early so the location.key reset effect can read it safely
@@ -1405,51 +1439,50 @@ export default function HomePage() {
       </div>
 
       {/* ── HOW IT WORKS (4-step) ────────────────────────────────────────── */}
-      <div className="section-offscreen">
+      <div className="section-offscreen" data-sc-chapter="pending">
         <HowItWorksSection />
       </div>
 
       {/* ── PRICING SNAPSHOT — surfaces clarity early ────────────────────── */}
-      <div className="section-offscreen">
+      <div className="section-offscreen" data-sc-chapter="pending">
         <PricingSnapshotSection onAuditClick={() => scrollTo('hero-input')} />
       </div>
 
       {/* ── INSTANT AI FIXES YOU CAN APPLY TODAY ─────────────────────────── */}
-      <div className="section-offscreen">
+      <div className="section-offscreen" data-sc-chapter="pending">
         <InstantFixesSection onScrollToHero={() => scrollTo('hero-input')} />
       </div>
 
       {/* ── BEFORE / AFTER ────────────────────────────────────────────────── */}
-      <div className="section-offscreen">
+      <div className="section-offscreen" data-sc-chapter="pending">
         <BeforeAfterSection />
       </div>
 
       {/* ── DNS PROPAGATION & HISTORY TOOL ────────────────────────────────── */}
-      <section className="section-offscreen py-14 px-4 sm:px-6" aria-label="DNS Propagation and DNS History Checker">
-        <div className="max-w-5xl mx-auto rounded-2xl border border-white/10 bg-[#0D121F] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <section className="section-offscreen py-16 px-4 sm:px-6 border-t border-b" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }} data-sc-chapter="pending" aria-label="DNS Propagation and DNS History Checker">
+        <div className="max-w-5xl mx-auto p-6 sm:p-8 border flex flex-col md:flex-row items-start md:items-center justify-between gap-6" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper)' }}>
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
-              <Globe size={12} /> Free Infrastructure Tool
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-2">
-              Check Global DNS Propagation &amp; DNS History
+            <p className="text-sm mb-2 flex items-center gap-2" style={{ color: 'var(--color-accent)' }}>
+              <Globe size={14} /> Free infrastructure tool
+            </p>
+            <h2 className="hm-display text-4xl sm:text-5xl mb-2" style={{ color: 'var(--color-ink)' }}>
+              Check Global DNS Propagation and History
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Verify A, AAAA, MX, TXT, NS, and CNAME propagation across Cloudflare, Google, Quad9, and DNS.SB — plus trace SSL certificate history, SPF/DMARC, and DNSSEC posture.
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>
+              Verify A, AAAA, MX, TXT, NS, and CNAME propagation across Cloudflare, Google, Quad9, and DNS.SB, plus trace SSL certificate history, SPF/DMARC, and DNSSEC posture.
             </p>
           </div>
           <Link
             to="/dns-check"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white shrink-0 transition-opacity hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)' }}
+            className="hm-btn hm-btn-primary px-6 shrink-0"
           >
-            Check DNS Propagation <ArrowRight size={15} />
+            Check DNS Propagation
           </Link>
         </div>
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-      <div className="section-offscreen">
+      <div className="section-offscreen" data-sc-chapter="pending">
         <FaqSection faqRef={faqRef} fadeUp={fadeUp} stagger={stagger} />
       </div>
 
