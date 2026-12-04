@@ -516,9 +516,11 @@ app.get("/robots.txt", (req, res) => {
 		"Disallow: /admin/",
 	];
 	const aiBots = [
+		"GPTBot",
 		"OAI-SearchBot",
 		"ChatGPT-User",
 		"PerplexityBot",
+		"Claude-SearchBot",
 		"ClaudeBot",
 		"Google-Extended",
 		"Applebot-Extended",
@@ -570,6 +572,10 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		`- Reliability & Quotas: ${base}/reliability`,
 		`- Pricing: ${base}/pricing`,
 		`- Blog: ${base}/blog`,
+		`- Guide — What Are Core Web Vitals (2026): ${base}/blog/what-is-core-web-vitals`,
+		`- Guide — How to Improve LCP Score: ${base}/blog/improve-lcp-score`,
+		`- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
+		`- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
 		"",
 	].join("\n");
 	res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(content);
@@ -583,9 +589,6 @@ app.get("/sitemap.xml", (req, res) => {
 			const loc = `${base}${r.path}`;
 			const parts = [`    <loc>${escapeXml(loc)}</loc>`];
 			if (r.lastmod) parts.push(`    <lastmod>${escapeXml(r.lastmod)}</lastmod>`);
-			if (r.changefreq) parts.push(`    <changefreq>${r.changefreq}</changefreq>`);
-			if (r.priority !== undefined)
-				parts.push(`    <priority>${r.priority.toFixed(1)}</priority>`);
 			return `  <url>\n${parts.join("\n")}\n  </url>`;
 		})
 		.join("\n");

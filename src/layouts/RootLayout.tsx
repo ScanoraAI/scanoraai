@@ -43,7 +43,9 @@ function ScrollToTopOnNavigate() {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
+  const { pathname } = useLocation();
   const noindex = isPreviewHostname(host);
+  const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
 
   const ogImage = ogImageUrl();
   const defaultTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';
@@ -80,8 +82,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
             Without this, Google may treat regional variants as missing and rank competitors
             higher in non-US results. x-default catches every other locale. */}
         <meta httpEquiv="content-language" content="en" />
-        <link rel="alternate" hrefLang="en" href="https://scanoraai.com/" />
-        <link rel="alternate" hrefLang="x-default" href="https://scanoraai.com/" />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+        <link rel="alternate" hrefLang="en" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
         {/* Robots directive — host-aware. RootLayout is the single source of
             truth for the indexing policy of public pages: on production hosts

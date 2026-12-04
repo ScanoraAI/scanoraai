@@ -13,12 +13,16 @@ export default function BlogPostPage() {
 
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "headline": post.title,
     "description": post.description,
     "datePublished": post.date,
     "dateModified": post.date,
     "url": canonical,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": canonical
+    },
     "author": {
       "@type": "Organization",
       "name": "ScanoraAI",
@@ -30,7 +34,7 @@ export default function BlogPostPage() {
       "url": "https://scanoraai.com",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://scanoraai.com/logo.png"
+        "url": "https://scanoraai.com/icons/icon-512.svg"
       }
     },
     "keywords": post.tags.join(', ')

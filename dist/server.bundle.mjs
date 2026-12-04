@@ -26049,7 +26049,14 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall = Function.prototype.call;
+var functionCall;
+var hasRequiredFunctionCall;
+function requireFunctionCall() {
+  if (hasRequiredFunctionCall) return functionCall;
+  hasRequiredFunctionCall = 1;
+  functionCall = Function.prototype.call;
+  return functionCall;
+}
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26061,12 +26068,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = functionCall;
+var $call$2 = requireFunctionCall();
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = functionCall;
+var $call$1 = requireFunctionCall();
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26174,7 +26181,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = functionCall;
+var $call = requireFunctionCall();
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -42873,21 +42880,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42951,7 +42964,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45779,7 +45792,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45968,7 +45981,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -128107,23 +128120,26 @@ async function handler(req2, res2) {
   }
 }
 const seoRoutes = [
-  { path: "/", changefreq: "weekly", priority: 1, lastmod: "2026-06-18" },
-  { path: "/dns-check", changefreq: "weekly", priority: 0.9, lastmod: "2026-12-03" },
-  { path: "/ssl-check", changefreq: "weekly", priority: 0.9, lastmod: "2026-12-03" },
-  { path: "/audit-compare", changefreq: "weekly", priority: 0.8, lastmod: "2026-12-03" },
-  { path: "/pricing", changefreq: "monthly", priority: 0.8, lastmod: "2026-06-18" },
-  { path: "/examples", changefreq: "monthly", priority: 0.8, lastmod: "2026-05-22" },
-  { path: "/blog", changefreq: "weekly", priority: 0.8, lastmod: "2026-12-03" },
-  { path: "/transparency", changefreq: "weekly", priority: 0.8, lastmod: "2026-05-22" },
-  { path: "/benchmark", changefreq: "weekly", priority: 0.7, lastmod: "2026-12-03" },
-  { path: "/reliability", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-26" },
-  { path: "/methodology", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-27" },
-  { path: "/self-audit", changefreq: "weekly", priority: 0.8, lastmod: "2026-05-29" },
-  { path: "/guarantee", changefreq: "monthly", priority: 0.7, lastmod: "2026-05-27" },
-  { path: "/about", changefreq: "monthly", priority: 0.6, lastmod: "2026-05-22" },
-  { path: "/contact", changefreq: "monthly", priority: 0.6, lastmod: "2026-05-22" }
+  { path: "/", lastmod: "2026-12-04" },
+  { path: "/dns-check", lastmod: "2026-12-03" },
+  { path: "/ssl-check", lastmod: "2026-12-03" },
+  { path: "/pricing", lastmod: "2026-06-18" },
+  { path: "/examples", lastmod: "2026-05-22" },
+  { path: "/blog", lastmod: "2026-12-03" },
+  { path: "/blog/what-is-core-web-vitals", lastmod: "2026-05-12" },
+  { path: "/blog/improve-lcp-score", lastmod: "2026-05-20" },
+  { path: "/blog/seo-audit-checklist", lastmod: "2026-06-01" },
+  { path: "/blog/page-speed-affects-conversion", lastmod: "2026-06-05" },
+  { path: "/transparency", lastmod: "2026-05-22" },
+  { path: "/benchmark", lastmod: "2026-12-03" },
+  { path: "/reliability", lastmod: "2026-05-26" },
+  { path: "/methodology", lastmod: "2026-05-27" },
+  { path: "/self-audit", lastmod: "2026-05-29" },
+  { path: "/guarantee", lastmod: "2026-05-27" },
+  { path: "/about", lastmod: "2026-05-22" },
+  { path: "/contact", lastmod: "2026-05-22" }
   // Excluded from sitemap:
-  // - /privacy, /terms — set to <meta name="robots" content="noindex, follow">.
+  // - /privacy, /terms, /audit-compare — set to <meta name="robots" content="noindex, follow">.
   //   Listing noindex'd pages in the sitemap sends mixed signals to crawlers.
   // - /audit-results, /dashboard, /report/:token — user-specific content.
   // - /checkout/* — transactional, also noindex.
@@ -128429,9 +128445,11 @@ app.get("/robots.txt", (req2, res2) => {
     "Disallow: /admin/"
   ];
   const aiBots = [
+    "GPTBot",
     "OAI-SearchBot",
     "ChatGPT-User",
     "PerplexityBot",
+    "Claude-SearchBot",
     "ClaudeBot",
     "Google-Extended",
     "Applebot-Extended"
@@ -128482,6 +128500,10 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     `- Reliability & Quotas: ${base}/reliability`,
     `- Pricing: ${base}/pricing`,
     `- Blog: ${base}/blog`,
+    `- Guide — What Are Core Web Vitals (2026): ${base}/blog/what-is-core-web-vitals`,
+    `- Guide — How to Improve LCP Score: ${base}/blog/improve-lcp-score`,
+    `- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
+    `- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
     ""
   ].join("\n");
   res2.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(content);
@@ -128492,9 +128514,6 @@ app.get("/sitemap.xml", (req2, res2) => {
     const loc = `${base}${r.path}`;
     const parts = [`    <loc>${escapeXml(loc)}</loc>`];
     if (r.lastmod) parts.push(`    <lastmod>${escapeXml(r.lastmod)}</lastmod>`);
-    if (r.changefreq) parts.push(`    <changefreq>${r.changefreq}</changefreq>`);
-    if (r.priority !== void 0)
-      parts.push(`    <priority>${r.priority.toFixed(1)}</priority>`);
     return `  <url>
 ${parts.join("\n")}
   </url>`;
@@ -128602,7 +128621,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-jtLbnMxx.js").then((n) => n.a5).then(
+  import("./bin/entry-server-B0AX2XVa.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

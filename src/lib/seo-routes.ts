@@ -27,23 +27,26 @@ export interface SeoRoute {
 }
 
 export const seoRoutes: SeoRoute[] = [
-	{ path: '/',             changefreq: 'weekly',  priority: 1.0, lastmod: '2026-06-18' },
-	{ path: '/dns-check',    changefreq: 'weekly',  priority: 0.9, lastmod: '2026-12-03' },
-	{ path: '/ssl-check',    changefreq: 'weekly',  priority: 0.9, lastmod: '2026-12-03' },
-	{ path: '/audit-compare', changefreq: 'weekly', priority: 0.8, lastmod: '2026-12-03' },
-	{ path: '/pricing',      changefreq: 'monthly', priority: 0.8, lastmod: '2026-06-18' },
-	{ path: '/examples',     changefreq: 'monthly', priority: 0.8, lastmod: '2026-05-22' },
-	{ path: '/blog',         changefreq: 'weekly',  priority: 0.8, lastmod: '2026-12-03' },
-	{ path: '/transparency', changefreq: 'weekly',  priority: 0.8, lastmod: '2026-05-22' },
-	{ path: '/benchmark',    changefreq: 'weekly',  priority: 0.7, lastmod: '2026-12-03' },
-	{ path: '/reliability',  changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-26' },
-	{ path: '/methodology',  changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-27' },
-	{ path: '/self-audit',   changefreq: 'weekly',  priority: 0.8, lastmod: '2026-05-29' },
-	{ path: '/guarantee',    changefreq: 'monthly', priority: 0.7, lastmod: '2026-05-27' },
-	{ path: '/about',        changefreq: 'monthly', priority: 0.6, lastmod: '2026-05-22' },
-	{ path: '/contact',      changefreq: 'monthly', priority: 0.6, lastmod: '2026-05-22' },
+	{ path: '/',                                   lastmod: '2026-12-04' },
+	{ path: '/dns-check',                          lastmod: '2026-12-03' },
+	{ path: '/ssl-check',                          lastmod: '2026-12-03' },
+	{ path: '/pricing',                            lastmod: '2026-06-18' },
+	{ path: '/examples',                           lastmod: '2026-05-22' },
+	{ path: '/blog',                               lastmod: '2026-12-03' },
+	{ path: '/blog/what-is-core-web-vitals',       lastmod: '2026-05-12' },
+	{ path: '/blog/improve-lcp-score',             lastmod: '2026-05-20' },
+	{ path: '/blog/seo-audit-checklist',           lastmod: '2026-06-01' },
+	{ path: '/blog/page-speed-affects-conversion', lastmod: '2026-06-05' },
+	{ path: '/transparency',                       lastmod: '2026-05-22' },
+	{ path: '/benchmark',                          lastmod: '2026-12-03' },
+	{ path: '/reliability',                        lastmod: '2026-05-26' },
+	{ path: '/methodology',                        lastmod: '2026-05-27' },
+	{ path: '/self-audit',                         lastmod: '2026-05-29' },
+	{ path: '/guarantee',                          lastmod: '2026-05-27' },
+	{ path: '/about',                              lastmod: '2026-05-22' },
+	{ path: '/contact',                            lastmod: '2026-05-22' },
 	// Excluded from sitemap:
-	// - /privacy, /terms — set to <meta name="robots" content="noindex, follow">.
+	// - /privacy, /terms, /audit-compare — set to <meta name="robots" content="noindex, follow">.
 	//   Listing noindex'd pages in the sitemap sends mixed signals to crawlers.
 	// - /audit-results, /dashboard, /report/:token — user-specific content.
 	// - /checkout/* — transactional, also noindex.

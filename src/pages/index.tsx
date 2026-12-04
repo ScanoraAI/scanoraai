@@ -566,37 +566,20 @@ export default function HomePage() {
             Google's index. */}
         <link rel="canonical" href="https://scanoraai.com/" />
 
-        {/* JSON-LD: HowTo — enables rich snippets for "how to audit a website" queries.
-            Single canonical HowTo block. Previously had two competing HowTo schemas,
-            which Search Console flags as ambiguous structured data. */}
+        {/* JSON-LD: Organization — establishes ScanoraAI entity identity */}
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "HowTo",
-          "name": "How to audit your website with ScanoraAI",
-          "description": `Get a free AI-powered website audit using Google PageSpeed Insights and CrUX field data. Core Web Vitals and page experience can influence search performance — Lighthouse scores themselves are diagnostic, not direct ranking signals. Simple sites complete in ~${siteClaims.speed.auditDeliveryTime}; complex or large sites may take up to 5 minutes.`,
-          "totalTime": "PT5M",
-          "estimatedCost": { "@type": "MonetaryAmount", "currency": "USD", "value": "0" },
-          "step": [
-            {
-              "@type": "HowToStep",
-              "position": 1,
-              "name": "Paste your URL",
-              "text": "Enter your website URL in the audit input field. Scanora automatically adds https:// if missing.",
-              "url": "https://scanoraai.com/#hero-input"
-            },
-            {
-              "@type": "HowToStep",
-              "position": 2,
-              "name": "Engine runs the scan",
-              "text": `Scanora fires 5 independent PageSpeed Insights audits per device and takes the median, runs a live HTTP probe for security headers and DOM signals, and pulls CrUX field data when available — measuring SEO, performance, Core Web Vitals, accessibility, and UX. Simple sites complete in ~${siteClaims.speed.auditDeliveryTime}; large or complex sites may take up to 5 minutes.`
-            },
-            {
-              "@type": "HowToStep",
-              "position": 3,
-              "name": "Get your ranked fix list",
-              "text": "Receive a prioritised list of every issue found, ranked deterministically by penalty × severity × confidence ÷ effort, with copy-paste code snippets for each fix. No signup required."
-            }
-          ]
+          "@type": "Organization",
+          "name": "ScanoraAI",
+          "url": "https://scanoraai.com/",
+          "logo": "https://scanoraai.com/icons/icon-512.svg",
+          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 18 verified signals across 15 independent data sources.",
+          "founder": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "url": "https://scanoraai.com/contact"
+          }
         })}</script>
 
         {/* JSON-LD: WebApplication */}
@@ -691,7 +674,7 @@ export default function HomePage() {
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://scanoraai.com/?url={search_term_string}"
+              "urlTemplate": "https://scanoraai.com/audit-results?url={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
