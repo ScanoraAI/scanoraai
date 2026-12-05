@@ -61,9 +61,9 @@ rmSync("dist", { recursive: true, force: true });
 ensureEsbuildExecutable();
 
 console.log("[build] Building client bundle -> dist/client ...");
-run("vite build");
+run("npm run build:client");
 
 console.log("[build] Building server bundle -> dist/server.bundle.mjs ...");
-run("vite build --ssr src/server/entry.ts");
+run("npm run build:server");
 
 console.log("[build] Build complete. Entry point: dist/server.bundle.mjs");

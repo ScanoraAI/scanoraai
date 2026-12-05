@@ -136,6 +136,13 @@ export default defineConfig((env) => {
 				: { configFile: false, babelrc: false },
 		}),
 		apiDevPlugin(),
+		{
+			name: 'trace-transform',
+			transform(code, id) {
+				console.log('Transforming:', id);
+				return null;
+			}
+		},
 		...devPlugins,
 	],
 
@@ -200,6 +207,7 @@ export default defineConfig((env) => {
 				'@babel/generator',
 				'@babel/types',
 				'playwright',
+				'playwright-core',
 				'@playwright/browser-chromium',
 				'@playwright/test',
 				'better-auth',
