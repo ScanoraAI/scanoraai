@@ -21,6 +21,9 @@ function sanitizeHost(input: string): string | null {
   return clean;
 }
 
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 interface TlsInfo {
   available: boolean;
   issuer: string | null;
@@ -30,6 +33,8 @@ interface TlsInfo {
   daysRemaining: number | null;
   selfSigned: boolean;
   hostnameMatches: boolean;
+  chainTrusted: boolean;
+  chainLength: number;
   protocol: string | null;
   cipher: string | null;
   sans: string[];
@@ -46,6 +51,8 @@ function emptyTlsInfo(protocol: string | null = null): TlsInfo {
     daysRemaining: null,
     selfSigned: false,
     hostnameMatches: false,
+    chainTrusted: false,
+    chainLength: 0,
     protocol,
     cipher: null,
     sans: [],
@@ -53,7 +60,7 @@ function emptyTlsInfo(protocol: string | null = null): TlsInfo {
   };
 }
 
-function inspectTls(host: string): Promise<TlsInfo> {
+function inspectTlsHost(host: string): Promise<TlsInfo> {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (info: TlsInfo) => {
@@ -77,10 +84,18 @@ function inspectTls(host: string): Promise<TlsInfo> {
       () => {
         clearTimeout(timer);
         try {
-          const cert = socket.getPeerCertificate();
+          const cert = socket.getPeerCertificate(true);
           if (!cert || Object.keys(cert).length === 0) {
             finish(emptyTlsInfo(socket.getProtocol() ?? null));
             return;
+          }
+          let chainLength = 0;
+          let cur: tls.DetailedPeerCertificate | undefined = cert;
+          const seenFp = new Set<string>();
+          while (cur && cur.fingerprint256 && !seenFp.has(cur.fingerprint256) && chainLength < 8) {
+            seenFp.add(cur.fingerprint256);
+            chainLength += 1;
+            cur = cur.issuerCertificate as tls.DetailedPeerCertificate | undefined;
           }
           const issuerObj = cert.issuer as { O?: string; CN?: string } | undefined;
           const subjectObj = cert.subject as { CN?: string } | undefined;
@@ -108,6 +123,8 @@ function inspectTls(host: string): Promise<TlsInfo> {
             daysRemaining,
             selfSigned,
             hostnameMatches,
+            chainTrusted: socket.authorized === true,
+            chainLength,
             protocol: socket.getProtocol() ?? null,
             cipher: cipherInfo?.name ?? null,
             sans,
@@ -129,32 +146,70 @@ function inspectTls(host: string): Promise<TlsInfo> {
   });
 }
 
+async function inspectTls(domain: string): Promise<TlsInfo> {
+  const primary = await inspectTlsHost(domain);
+  if (primary.available || domain.startsWith('www.')) return primary;
+  return inspectTlsHost(`www.${domain}`);
+}
+
 async function checkHttpRedirect(domain: string): Promise<{ redirectsToHttps: boolean; statusCode: number | null; location: string | null }> {
-  try {
-    const r = await fetch(`http://${domain}`, {
-      method: 'HEAD',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(4_000),
-      headers: { 'User-Agent': 'ScanoraAI-Security/1.0' },
-    });
-    const loc = r.headers.get('location');
-    const redirectsToHttps =
-      r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith('https://'));
-    return { redirectsToHttps, statusCode: r.status, location: loc };
-  } catch {
-    return { redirectsToHttps: false, statusCode: null, location: null };
+  const targets = domain.startsWith('www.') ? [domain] : [domain, `www.${domain}`];
+  for (const host of targets) {
+    try {
+      const r = await fetch(`http://${host}`, {
+        method: 'HEAD',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(4_000),
+        headers: { 'User-Agent': BROWSER_UA },
+      });
+      const loc = r.headers.get('location');
+      const redirectsToHttps =
+        r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith('https://'));
+      if (redirectsToHttps || r.status > 0) {
+        return { redirectsToHttps, statusCode: r.status, location: loc };
+      }
+    } catch {
+      continue;
+    }
   }
+  return { redirectsToHttps: false, statusCode: null, location: null };
 }
 
 const SECURITY_HEADERS = [
-  { key: 'strict-transport-security', label: 'Strict-Transport-Security (HSTS)', weight: 20, purpose: 'Forces HTTPS and prevents protocol downgrade attacks.' },
-  { key: 'content-security-policy', label: 'Content-Security-Policy (CSP)', weight: 25, purpose: 'Mitigates XSS and unauthorized script injection.' },
-  { key: 'x-frame-options', label: 'X-Frame-Options', weight: 15, purpose: 'Prevents clickjacking via unauthorized iframe embedding.' },
-  { key: 'x-content-type-options', label: 'X-Content-Type-Options', weight: 15, purpose: 'Stops MIME-type sniffing exploits.' },
-  { key: 'referrer-policy', label: 'Referrer-Policy', weight: 10, purpose: 'Controls how much referrer URL data leaks on outbound links.' },
-  { key: 'permissions-policy', label: 'Permissions-Policy', weight: 10, purpose: 'Restricts browser APIs like camera, mic, and geolocation.' },
-  { key: 'cross-origin-opener-policy', label: 'Cross-Origin-Opener-Policy (COOP)', weight: 5, purpose: 'Isolates top-level browsing context against Spectre-style leaks.' },
+  { key: 'strict-transport-security', label: 'Strict-Transport-Security (HSTS)', weight: 10, purpose: 'Forces HTTPS and prevents protocol downgrade attacks.' },
+  { key: 'content-security-policy', label: 'Content-Security-Policy (CSP)', weight: 8, purpose: 'Mitigates XSS and unauthorized script injection.' },
+  { key: 'x-frame-options', label: 'X-Frame-Options', weight: 7, purpose: 'Prevents clickjacking via unauthorized iframe embedding (or via CSP frame-ancestors).' },
+  { key: 'x-content-type-options', label: 'X-Content-Type-Options', weight: 6, purpose: 'Stops MIME-type sniffing exploits.' },
+  { key: 'referrer-policy', label: 'Referrer-Policy', weight: 4, purpose: 'Controls how much referrer URL data leaks on outbound links.' },
+  { key: 'permissions-policy', label: 'Permissions-Policy', weight: 3, purpose: 'Restricts browser APIs like camera, mic, and geolocation.' },
+  { key: 'cross-origin-opener-policy', label: 'Cross-Origin-Opener-Policy (COOP)', weight: 2, purpose: 'Isolates top-level browsing context against Spectre-style leaks.' },
 ] as const;
+
+async function fetchSecurityHeaders(domain: string): Promise<{ reachable: boolean; statusCode: number | null; headers: Record<string, string> }> {
+  const candidates = domain.startsWith('www.') ? [`https://${domain}`] : [`https://${domain}`, `https://www.${domain}`];
+  for (const url of candidates) {
+    try {
+      const r = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow',
+        signal: AbortSignal.timeout(6_000),
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      });
+      const map: Record<string, string> = {};
+      r.headers.forEach((v, k) => {
+        map[k.toLowerCase()] = v;
+      });
+      return { reachable: true, statusCode: r.status, headers: map };
+    } catch {
+      continue;
+    }
+  }
+  return { reachable: false, statusCode: null, headers: {} };
+}
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
@@ -167,33 +222,25 @@ export default async function handler(req: Request, res: Response): Promise<void
 
     const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
-      (async () => {
-        try {
-          const r = await fetch(`https://${domain}`, {
-            method: 'GET',
-            redirect: 'follow',
-            signal: AbortSignal.timeout(6_000),
-            headers: { 'User-Agent': 'ScanoraAI-Security/1.0' },
-          });
-          const map: Record<string, string> = {};
-          r.headers.forEach((v, k) => {
-            map[k.toLowerCase()] = v;
-          });
-          return { reachable: true, statusCode: r.status, headers: map };
-        } catch {
-          return { reachable: false, statusCode: null, headers: {} as Record<string, string> };
-        }
-      })(),
+      fetchSecurityHeaders(domain),
       checkHttpRedirect(domain),
     ]);
 
+    const cspRaw = httpHeaders.headers['content-security-policy'] ?? '';
+    const hasCspFrameAncestors = /\bframe-ancestors\b/i.test(cspRaw);
+
     const headerChecks = SECURITY_HEADERS.map((h) => {
-      const value = httpHeaders.headers[h.key] ?? null;
+      let value = httpHeaders.headers[h.key] ?? null;
+      let present = Boolean(value);
+      if (h.key === 'x-frame-options' && !present && hasCspFrameAncestors) {
+        present = true;
+        value = 'Covered by CSP frame-ancestors';
+      }
       return {
         key: h.key,
         label: h.label,
         purpose: h.purpose,
-        present: Boolean(value),
+        present,
         value,
         weight: h.weight,
       };
@@ -210,9 +257,23 @@ export default async function handler(req: Request, res: Response): Promise<void
       strong: hstsMaxAge >= 31536000,
     };
 
-    let score = headerChecks.reduce((acc, h) => acc + (h.present ? h.weight : 0), 0);
-    if (!tlsInfo.available || tlsInfo.selfSigned || !tlsInfo.hostnameMatches || (tlsInfo.daysRemaining ?? 0) <= 0) {
-      score = Math.min(score, 35);
+    // SSL-Labs-aligned 100-pt model: 60 pts TLS/Transport + 40 pts Security Headers
+    const certValid =
+      tlsInfo.available &&
+      !tlsInfo.selfSigned &&
+      tlsInfo.hostnameMatches &&
+      (tlsInfo.daysRemaining ?? 0) > 0;
+
+    let tlsScore = 0;
+    if (certValid) tlsScore += 35;
+    if (tlsInfo.protocol === 'TLSv1.3') tlsScore += 15;
+    else if (tlsInfo.protocol === 'TLSv1.2') tlsScore += 10;
+    if (httpRedirect.redirectsToHttps) tlsScore += 10;
+
+    const headerScore = headerChecks.reduce((acc, h) => acc + (h.present ? h.weight : 0), 0);
+    let score = tlsScore + headerScore;
+    if (!certValid) {
+      score = Math.min(score, 30);
     }
 
     const grade =
@@ -220,12 +281,14 @@ export default async function handler(req: Request, res: Response): Promise<void
       score >= 80 ? 'A' :
       score >= 65 ? 'B' :
       score >= 50 ? 'C' :
-      score >= 30 ? 'D' : 'F';
+      score >= 35 ? 'D' : 'F';
 
     res.json({
       domain,
       checkedAt: new Date().toISOString(),
       score,
+      tlsScore,
+      headerScore,
       grade,
       tls: tlsInfo,
       httpRedirect,

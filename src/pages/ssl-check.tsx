@@ -20,6 +20,8 @@ interface SslCheckResponse {
   domain: string;
   checkedAt: string;
   score: number;
+  tlsScore?: number;
+  headerScore?: number;
   grade: string;
   reachable: boolean;
   statusCode: number | null;
@@ -32,6 +34,8 @@ interface SslCheckResponse {
     daysRemaining: number | null;
     selfSigned: boolean;
     hostnameMatches: boolean;
+    chainTrusted?: boolean;
+    chainLength?: number;
     protocol: string | null;
     cipher?: string | null;
     sans?: string[];
@@ -251,6 +255,11 @@ export default function SslCheckPage() {
                     <div className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--color-muted)' }}>Security Score</div>
                     <div className="text-2xl font-bold num" style={{ color: 'var(--color-ink)' }}>{data.score}/100</div>
                     <div className="text-xs mt-0.5 truncate" style={{ color: 'var(--color-ink-2)' }}>{data.domain}</div>
+                    {data.tlsScore != null && data.headerScore != null && (
+                      <div className="text-[11px] font-mono num mt-1.5" style={{ color: 'var(--color-muted)' }}>
+                        TLS {data.tlsScore}/60 · Headers {data.headerScore}/40
+                      </div>
+                    )}
                   </div>
                 </div>
 

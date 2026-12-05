@@ -312,11 +312,11 @@ async function fetchCertHistory(domain: string): Promise<CertHistoryItem[]> {
     // fall through to crt.sh
   }
 
-  // Secondary: crt.sh
+  // Secondary: crt.sh (with deduplicate=Y for faster response on large domains like cloudflare.com)
   try {
-    const res = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`, {
+    const res = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&deduplicate=Y&output=json`, {
       headers: { Accept: 'application/json', 'User-Agent': 'ScanoraAI-DNS/1.0' },
-      signal: AbortSignal.timeout(4_500),
+      signal: AbortSignal.timeout(6_500),
     });
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<{
@@ -461,19 +461,20 @@ async function probeDkimSelectors(domain: string, customSelector?: string): Prom
   };
 }
 
-function computePropagationConsensus(resolverResults: QueryResult[]): {
+function computePropagationConsensus(type: DnsRecordType, resolverResults: QueryResult[]): {
   propagationPct: number;
   consensusPct: number;
   hasConflict: boolean;
+  isGeoRouted: boolean;
 } {
   const responding = resolverResults.filter((r) => r.status !== 'error');
   const withRecords = resolverResults.filter((r) => r.records.length > 0);
   if (responding.length === 0) {
-    return { propagationPct: 0, consensusPct: 0, hasConflict: false };
+    return { propagationPct: 0, consensusPct: 0, hasConflict: false, isGeoRouted: false };
   }
   const propagationPct = Math.round((withRecords.length / responding.length) * 100);
   if (withRecords.length === 0) {
-    return { propagationPct: 0, consensusPct: 100, hasConflict: false };
+    return { propagationPct: 0, consensusPct: 100, hasConflict: false, isGeoRouted: false };
   }
   const freq = new Map<string, number>();
   for (const r of withRecords) {
@@ -485,10 +486,13 @@ function computePropagationConsensus(resolverResults: QueryResult[]): {
   }
   const maxAgree = Math.max(...freq.values());
   const consensusPct = Math.round((maxAgree / responding.length) * 100);
+  const differs = freq.size > 1;
+  const isGeoRouted = (type === 'A' || type === 'AAAA') && propagationPct === 100 && differs;
   return {
     propagationPct,
     consensusPct,
-    hasConflict: freq.size > 1,
+    hasConflict: differs && !isGeoRouted,
+    isGeoRouted,
   };
 }
 
@@ -528,12 +532,13 @@ export default async function handler(req: Request, res: Response): Promise<void
       Promise.all(
         typesToQuery.map(async (type) => {
           const resolverResults = await Promise.all(RESOLVERS.map((r) => queryResolver(r, domain, type)));
-          const { propagationPct, consensusPct, hasConflict } = computePropagationConsensus(resolverResults);
+          const { propagationPct, consensusPct, hasConflict, isGeoRouted } = computePropagationConsensus(type, resolverResults);
           return {
             type,
             propagationPct,
             consensusPct,
             hasConflict,
+            isGeoRouted,
             resolvers: resolverResults,
           };
         }),
@@ -563,13 +568,21 @@ export default async function handler(req: Request, res: Response): Promise<void
     const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
 
     const nsEntry = propagationEntries.find((e) => e.type === 'NS');
-    const nsRecords = nsEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const nsRecords =
+      nsEntry?.resolvers.find((r) => r.records.length > 0)?.records ??
+      (await queryDohJson(primaryDoh, domain, 'NS')).records;
     const mxEntry = propagationEntries.find((e) => e.type === 'MX');
-    const mxRecords = mxEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const mxRecords =
+      mxEntry?.resolvers.find((r) => r.records.length > 0)?.records ??
+      (await queryDohJson(primaryDoh, domain, 'MX')).records;
     const caaEntry = propagationEntries.find((e) => e.type === 'CAA');
-    const caaRecords = caaEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const caaRecords =
+      caaEntry?.resolvers.find((r) => r.records.length > 0)?.records ??
+      (await queryDohJson(primaryDoh, domain, 'CAA')).records;
     const aaaaEntry = propagationEntries.find((e) => e.type === 'AAAA');
-    const aaaaRecords = aaaaEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const aaaaRecords =
+      aaaaEntry?.resolvers.find((r) => r.records.length > 0)?.records ??
+      (await queryDohJson(primaryDoh, domain, 'AAAA')).records;
 
     const dnssecEnabled =
       rdap?.dnssecSigned === true ||
@@ -580,9 +593,39 @@ export default async function handler(req: Request, res: Response): Promise<void
     const tlsRptRecord = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))?.data ?? null;
     const bimiRecord = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))?.data ?? null;
 
+    const aEntry = propagationEntries.find((e) => e.type === 'A');
+    const aPresent = Boolean(aEntry?.resolvers.some((r) => r.records.length > 0));
+    const spfValid =
+      spfAnalysis.present &&
+      !spfAnalysis.multipleRecords &&
+      spfAnalysis.lookupCount <= 10 &&
+      spfAnalysis.policy !== 'pass';
+
+    let healthScore = 0;
+    if (aPresent) healthScore += 15;
+    if (nsRecords.length >= 2) healthScore += 10;
+    if (soaRes.records.length > 0) healthScore += 5;
+    if (aaaaRecords.length > 0) healthScore += 5;
+    if (spfValid) healthScore += 15;
+    if (dmarcAnalysis.present) healthScore += 10;
+    if (dmarcAnalysis.policy === 'quarantine' || dmarcAnalysis.policy === 'reject') healthScore += 10;
+    if (dmarcAnalysis.hasRua) healthScore += 5;
+    if (dkimProbe.found.length > 0 || Boolean(mtaStsRecord)) healthScore += 5;
+    if (dnssecEnabled) healthScore += 10;
+    if (caaRecords.length > 0) healthScore += 10;
+
+    const healthGrade =
+      healthScore >= 90 ? 'A+' :
+      healthScore >= 80 ? 'A' :
+      healthScore >= 65 ? 'B' :
+      healthScore >= 50 ? 'C' :
+      healthScore >= 35 ? 'D' : 'F';
+
     res.json({
       domain,
       checkedAt: new Date().toISOString(),
+      healthScore,
+      healthGrade,
       propagation: propagationEntries,
       securityPosture: {
         hasSpf: spfAnalysis.present,

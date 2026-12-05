@@ -38,6 +38,7 @@ interface PropagationEntry {
   propagationPct: number;
   consensusPct?: number;
   hasConflict?: boolean;
+  isGeoRouted?: boolean;
   resolvers: ResolverResult[];
 }
 
@@ -61,6 +62,8 @@ interface DkimFinding {
 interface DnsCheckResponse {
   domain: string;
   checkedAt: string;
+  healthScore?: number;
+  healthGrade?: string;
   propagation: PropagationEntry[];
   securityPosture: {
     hasSpf: boolean;
@@ -365,36 +368,54 @@ export default function DnsCheckPage() {
 
           {data && (
             <div className="space-y-8">
-              {/* Plain-English Summary */}
+              {/* Plain-English Summary + Health Grade */}
               {(() => {
                 const aEntry = data.propagation.find((p) => p.type === 'A') ?? data.propagation[0];
-                const pct = aEntry?.consensusPct ?? aEntry?.propagationPct ?? 0;
+                const pct = aEntry?.isGeoRouted ? aEntry.propagationPct : (aEntry?.consensusPct ?? aEntry?.propagationPct ?? 0);
                 const spfOk = data.securityPosture.hasSpf && !data.securityPosture.spfMultipleRecords && (data.securityPosture.spfLookupCount ?? 0) <= 10;
                 const dmarcOk = data.securityPosture.hasDmarc;
                 const dkimCount = data.securityPosture.dkim?.found.length ?? 0;
+                const score = data.healthScore;
+                const grade = data.healthGrade;
                 return (
-                  <div className="border p-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)' }}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-accent)' }}>
-                        Executive DNS Summary · {data.domain}
+                  <div className="border p-5 flex flex-col sm:flex-row sm:items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)' }}>
+                    {score != null && grade && (
+                      <div
+                        className="w-16 h-16 shrink-0 border flex flex-col items-center justify-center"
+                        style={{
+                          background: 'var(--color-paper)',
+                          borderColor: score >= 80 ? 'var(--color-success)' : score >= 50 ? 'var(--color-accent)' : 'var(--color-error)',
+                        }}
+                      >
+                        <span className="hm-display text-2xl leading-none" style={{ color: score >= 80 ? 'var(--color-success)' : score >= 50 ? 'var(--color-accent)' : 'var(--color-error)' }}>
+                          {grade}
+                        </span>
+                        <span className="text-[10px] font-mono num mt-0.5" style={{ color: 'var(--color-muted)' }}>{score}/100</span>
                       </div>
-                      <span className="text-[11px] font-mono num" style={{ color: 'var(--color-muted)' }}>
-                        Checked {new Date(data.checkedAt).toLocaleTimeString()}
-                      </span>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-accent)' }}>
+                          Executive DNS Summary · {data.domain}
+                        </div>
+                        <span className="text-[11px] font-mono num" style={{ color: 'var(--color-muted)' }}>
+                          Checked {new Date(data.checkedAt).toLocaleTimeString()}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+                        {pct >= 80 ? (
+                          <><strong>{data.domain}</strong> is live across <strong className="num">{pct}%</strong> of global DNS resolvers{aEntry?.isGeoRouted ? ' (Geo-routed / Anycast IPs)' : ''}.</>
+                        ) : pct > 0 ? (
+                          <><strong>{data.domain}</strong> is partially propagated (<strong className="num">{pct}%</strong>) — recent DNS changes may still be rolling out.</>
+                        ) : (
+                          <>No active <strong>{aEntry?.type ?? 'DNS'}</strong> records were found for <strong>{data.domain}</strong> on global resolvers.</>
+                        )}{' '}
+                        {spfOk && dmarcOk
+                          ? `Email authentication is active (SPF${dkimCount > 0 ? `, ${dkimCount} DKIM key${dkimCount > 1 ? 's' : ''}` : ''}, DMARC p=${data.securityPosture.dmarcPolicy ?? 'set'}).`
+                          : 'Addressing missing or misconfigured SPF/DMARC records will protect brand reputation and inbox placement.'}
+                        {data.history.rdap?.registrar ? ` Registered with ${data.history.rdap.registrar}.` : ''}
+                      </p>
                     </div>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>
-                      {pct >= 80 ? (
-                        <><strong>{data.domain}</strong> has reached <strong>{pct}%</strong> global resolver consensus.</>
-                      ) : pct > 0 ? (
-                        <><strong>{data.domain}</strong> is partially propagated (<strong className="num">{pct}%</strong> consensus) — recent DNS changes may still be rolling out.</>
-                      ) : (
-                        <>No active <strong>{aEntry?.type ?? 'DNS'}</strong> records were found for <strong>{data.domain}</strong> on global resolvers.</>
-                      )}{' '}
-                      {spfOk && dmarcOk
-                        ? `Email authentication is active (SPF${dkimCount > 0 ? `, ${dkimCount} DKIM key${dkimCount > 1 ? 's' : ''}` : ''}, DMARC p=${data.securityPosture.dmarcPolicy ?? 'set'}).`
-                        : 'Addressing missing or misconfigured SPF/DMARC records will protect brand reputation and inbox placement.'}
-                      {data.history.rdap?.registrar ? ` Registered with ${data.history.rdap.registrar}.` : ''}
-                    </p>
                   </div>
                 );
               })()}
@@ -554,7 +575,7 @@ export default function DnsCheckPage() {
 
                 <div className="space-y-4">
                   {data.propagation.map((entry) => {
-                    const pct = entry.consensusPct ?? entry.propagationPct;
+                    const pct = entry.isGeoRouted ? entry.propagationPct : (entry.consensusPct ?? entry.propagationPct);
                     return (
                       <div
                         key={entry.type}
@@ -573,8 +594,16 @@ export default function DnsCheckPage() {
                               {RECORD_HINTS[entry.type] ?? `${entry.type} DNS records`}
                             </span>
                             <span className="text-xs num" style={{ color: 'var(--color-muted)' }}>
-                              · {pct}% consensus ({entry.resolvers.length} resolvers)
+                              · {pct}% {entry.isGeoRouted ? 'propagated' : 'consensus'} ({entry.resolvers.length} resolvers)
                             </span>
+                            {entry.isGeoRouted && (
+                              <span
+                                className="text-[11px] px-2 py-0.5 border font-semibold"
+                                style={{ borderColor: 'var(--color-success)', color: 'var(--color-success)' }}
+                              >
+                                Geo-routed / Anycast
+                              </span>
+                            )}
                             {entry.hasConflict && (
                               <span
                                 className="text-[11px] px-2 py-0.5 border font-semibold"

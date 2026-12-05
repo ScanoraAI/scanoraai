@@ -26049,14 +26049,7 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall;
-var hasRequiredFunctionCall;
-function requireFunctionCall() {
-  if (hasRequiredFunctionCall) return functionCall;
-  hasRequiredFunctionCall = 1;
-  functionCall = Function.prototype.call;
-  return functionCall;
-}
+var functionCall = Function.prototype.call;
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26068,12 +26061,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = requireFunctionCall();
+var $call$2 = functionCall;
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = requireFunctionCall();
+var $call$1 = functionCall;
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26181,7 +26174,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = requireFunctionCall();
+var $call = functionCall;
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -42880,21 +42873,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42958,7 +42957,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45786,7 +45785,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45975,7 +45974,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -127925,9 +127924,9 @@ async function fetchCertHistory(domain) {
   } catch {
   }
   try {
-    const res2 = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`, {
+    const res2 = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&deduplicate=Y&output=json`, {
       headers: { Accept: "application/json", "User-Agent": "ScanoraAI-DNS/1.0" },
-      signal: AbortSignal.timeout(4500)
+      signal: AbortSignal.timeout(6500)
     });
     if (!res2.ok) return [];
     const rows = await res2.json();
@@ -128042,15 +128041,15 @@ async function probeDkimSelectors(domain, customSelector) {
     found: results.filter((r) => r !== null)
   };
 }
-function computePropagationConsensus(resolverResults) {
+function computePropagationConsensus(type3, resolverResults) {
   const responding = resolverResults.filter((r) => r.status !== "error");
   const withRecords = resolverResults.filter((r) => r.records.length > 0);
   if (responding.length === 0) {
-    return { propagationPct: 0, consensusPct: 0, hasConflict: false };
+    return { propagationPct: 0, consensusPct: 0, hasConflict: false, isGeoRouted: false };
   }
   const propagationPct = Math.round(withRecords.length / responding.length * 100);
   if (withRecords.length === 0) {
-    return { propagationPct: 0, consensusPct: 100, hasConflict: false };
+    return { propagationPct: 0, consensusPct: 100, hasConflict: false, isGeoRouted: false };
   }
   const freq = /* @__PURE__ */ new Map();
   for (const r of withRecords) {
@@ -128059,10 +128058,13 @@ function computePropagationConsensus(resolverResults) {
   }
   const maxAgree = Math.max(...freq.values());
   const consensusPct = Math.round(maxAgree / responding.length * 100);
+  const differs = freq.size > 1;
+  const isGeoRouted = (type3 === "A" || type3 === "AAAA") && propagationPct === 100 && differs;
   return {
     propagationPct,
     consensusPct,
-    hasConflict: freq.size > 1
+    hasConflict: differs && !isGeoRouted,
+    isGeoRouted
   };
 }
 async function handler$1(req2, res2) {
@@ -128094,12 +128096,13 @@ async function handler$1(req2, res2) {
       Promise.all(
         typesToQuery.map(async (type3) => {
           const resolverResults = await Promise.all(RESOLVERS.map((r) => queryResolver(r, domain, type3)));
-          const { propagationPct, consensusPct, hasConflict } = computePropagationConsensus(resolverResults);
+          const { propagationPct, consensusPct, hasConflict, isGeoRouted } = computePropagationConsensus(type3, resolverResults);
           return {
             type: type3,
             propagationPct,
             consensusPct,
             hasConflict,
+            isGeoRouted,
             resolvers: resolverResults
           };
         })
@@ -128123,20 +128126,38 @@ async function handler$1(req2, res2) {
     const dmarcAnswers = dmarcRes.records.map((r) => ({ name: `_dmarc.${domain}`, type: 16, TTL: r.ttl, data: r.data }));
     const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
     const nsEntry = propagationEntries.find((e) => e.type === "NS");
-    const nsRecords = ((_b16 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _b16.records) ?? [];
+    const nsRecords = ((_b16 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _b16.records) ?? (await queryDohJson(primaryDoh, domain, "NS")).records;
     const mxEntry = propagationEntries.find((e) => e.type === "MX");
-    const mxRecords = ((_c2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _c2.records) ?? [];
+    const mxRecords = ((_c2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _c2.records) ?? (await queryDohJson(primaryDoh, domain, "MX")).records;
     const caaEntry = propagationEntries.find((e) => e.type === "CAA");
-    const caaRecords = ((_d2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? [];
+    const caaRecords = ((_d2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? (await queryDohJson(primaryDoh, domain, "CAA")).records;
     const aaaaEntry = propagationEntries.find((e) => e.type === "AAAA");
-    const aaaaRecords = ((_e2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? [];
+    const aaaaRecords = ((_e2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? (await queryDohJson(primaryDoh, domain, "AAAA")).records;
     const dnssecEnabled = (rdap == null ? void 0 : rdap.dnssecSigned) === true || dsRes.records.length > 0 || propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
     const mtaStsRecord = ((_f2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _f2.data) ?? null;
     const tlsRptRecord = ((_g2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _g2.data) ?? null;
     const bimiRecord = ((_h2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _h2.data) ?? null;
+    const aEntry = propagationEntries.find((e) => e.type === "A");
+    const aPresent = Boolean(aEntry == null ? void 0 : aEntry.resolvers.some((r) => r.records.length > 0));
+    const spfValid = spfAnalysis.present && !spfAnalysis.multipleRecords && spfAnalysis.lookupCount <= 10 && spfAnalysis.policy !== "pass";
+    let healthScore = 0;
+    if (aPresent) healthScore += 15;
+    if (nsRecords.length >= 2) healthScore += 10;
+    if (soaRes.records.length > 0) healthScore += 5;
+    if (aaaaRecords.length > 0) healthScore += 5;
+    if (spfValid) healthScore += 15;
+    if (dmarcAnalysis.present) healthScore += 10;
+    if (dmarcAnalysis.policy === "quarantine" || dmarcAnalysis.policy === "reject") healthScore += 10;
+    if (dmarcAnalysis.hasRua) healthScore += 5;
+    if (dkimProbe.found.length > 0 || Boolean(mtaStsRecord)) healthScore += 5;
+    if (dnssecEnabled) healthScore += 10;
+    if (caaRecords.length > 0) healthScore += 10;
+    const healthGrade = healthScore >= 90 ? "A+" : healthScore >= 80 ? "A" : healthScore >= 65 ? "B" : healthScore >= 50 ? "C" : healthScore >= 35 ? "D" : "F";
     res2.json({
       domain,
       checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      healthScore,
+      healthGrade,
       propagation: propagationEntries,
       securityPosture: {
         hasSpf: spfAnalysis.present,
@@ -128192,6 +128213,7 @@ function sanitizeHost(input) {
   }
   return clean2;
 }
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 function emptyTlsInfo(protocol2 = null) {
   return {
     available: false,
@@ -128202,13 +128224,15 @@ function emptyTlsInfo(protocol2 = null) {
     daysRemaining: null,
     selfSigned: false,
     hostnameMatches: false,
+    chainTrusted: false,
+    chainLength: 0,
     protocol: protocol2,
     cipher: null,
     sans: [],
     fingerprint256: null
   };
 }
-function inspectTls(host2) {
+function inspectTlsHost(host2) {
   return new Promise((resolve3) => {
     let settled = false;
     const finish = (info) => {
@@ -128230,10 +128254,18 @@ function inspectTls(host2) {
       () => {
         clearTimeout(timer);
         try {
-          const cert = socket.getPeerCertificate();
+          const cert = socket.getPeerCertificate(true);
           if (!cert || Object.keys(cert).length === 0) {
             finish(emptyTlsInfo(socket.getProtocol() ?? null));
             return;
+          }
+          let chainLength = 0;
+          let cur = cert;
+          const seenFp = /* @__PURE__ */ new Set();
+          while (cur && cur.fingerprint256 && !seenFp.has(cur.fingerprint256) && chainLength < 8) {
+            seenFp.add(cur.fingerprint256);
+            chainLength += 1;
+            cur = cur.issuerCertificate;
           }
           const issuerObj = cert.issuer;
           const subjectObj = cert.subject;
@@ -128254,6 +128286,8 @@ function inspectTls(host2) {
             daysRemaining,
             selfSigned,
             hostnameMatches,
+            chainTrusted: socket.authorized === true,
+            chainLength,
             protocol: socket.getProtocol() ?? null,
             cipher: (cipherInfo == null ? void 0 : cipherInfo.name) ?? null,
             sans,
@@ -128273,30 +128307,66 @@ function inspectTls(host2) {
     });
   });
 }
+async function inspectTls(domain) {
+  const primary = await inspectTlsHost(domain);
+  if (primary.available || domain.startsWith("www.")) return primary;
+  return inspectTlsHost(`www.${domain}`);
+}
 async function checkHttpRedirect(domain) {
-  try {
-    const r = await fetch(`http://${domain}`, {
-      method: "HEAD",
-      redirect: "manual",
-      signal: AbortSignal.timeout(4e3),
-      headers: { "User-Agent": "ScanoraAI-Security/1.0" }
-    });
-    const loc = r.headers.get("location");
-    const redirectsToHttps = r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith("https://"));
-    return { redirectsToHttps, statusCode: r.status, location: loc };
-  } catch {
-    return { redirectsToHttps: false, statusCode: null, location: null };
+  const targets = domain.startsWith("www.") ? [domain] : [domain, `www.${domain}`];
+  for (const host2 of targets) {
+    try {
+      const r = await fetch(`http://${host2}`, {
+        method: "HEAD",
+        redirect: "manual",
+        signal: AbortSignal.timeout(4e3),
+        headers: { "User-Agent": BROWSER_UA }
+      });
+      const loc = r.headers.get("location");
+      const redirectsToHttps = r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith("https://"));
+      if (redirectsToHttps || r.status > 0) {
+        return { redirectsToHttps, statusCode: r.status, location: loc };
+      }
+    } catch {
+      continue;
+    }
   }
+  return { redirectsToHttps: false, statusCode: null, location: null };
 }
 const SECURITY_HEADERS = [
-  { key: "strict-transport-security", label: "Strict-Transport-Security (HSTS)", weight: 20, purpose: "Forces HTTPS and prevents protocol downgrade attacks." },
-  { key: "content-security-policy", label: "Content-Security-Policy (CSP)", weight: 25, purpose: "Mitigates XSS and unauthorized script injection." },
-  { key: "x-frame-options", label: "X-Frame-Options", weight: 15, purpose: "Prevents clickjacking via unauthorized iframe embedding." },
-  { key: "x-content-type-options", label: "X-Content-Type-Options", weight: 15, purpose: "Stops MIME-type sniffing exploits." },
-  { key: "referrer-policy", label: "Referrer-Policy", weight: 10, purpose: "Controls how much referrer URL data leaks on outbound links." },
-  { key: "permissions-policy", label: "Permissions-Policy", weight: 10, purpose: "Restricts browser APIs like camera, mic, and geolocation." },
-  { key: "cross-origin-opener-policy", label: "Cross-Origin-Opener-Policy (COOP)", weight: 5, purpose: "Isolates top-level browsing context against Spectre-style leaks." }
+  { key: "strict-transport-security", label: "Strict-Transport-Security (HSTS)", weight: 10, purpose: "Forces HTTPS and prevents protocol downgrade attacks." },
+  { key: "content-security-policy", label: "Content-Security-Policy (CSP)", weight: 8, purpose: "Mitigates XSS and unauthorized script injection." },
+  { key: "x-frame-options", label: "X-Frame-Options", weight: 7, purpose: "Prevents clickjacking via unauthorized iframe embedding (or via CSP frame-ancestors)." },
+  { key: "x-content-type-options", label: "X-Content-Type-Options", weight: 6, purpose: "Stops MIME-type sniffing exploits." },
+  { key: "referrer-policy", label: "Referrer-Policy", weight: 4, purpose: "Controls how much referrer URL data leaks on outbound links." },
+  { key: "permissions-policy", label: "Permissions-Policy", weight: 3, purpose: "Restricts browser APIs like camera, mic, and geolocation." },
+  { key: "cross-origin-opener-policy", label: "Cross-Origin-Opener-Policy (COOP)", weight: 2, purpose: "Isolates top-level browsing context against Spectre-style leaks." }
 ];
+async function fetchSecurityHeaders(domain) {
+  const candidates = domain.startsWith("www.") ? [`https://${domain}`] : [`https://${domain}`, `https://www.${domain}`];
+  for (const url2 of candidates) {
+    try {
+      const r = await fetch(url2, {
+        method: "GET",
+        redirect: "follow",
+        signal: AbortSignal.timeout(6e3),
+        headers: {
+          "User-Agent": BROWSER_UA,
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
+      });
+      const map = {};
+      r.headers.forEach((v, k) => {
+        map[k.toLowerCase()] = v;
+      });
+      return { reachable: true, statusCode: r.status, headers: map };
+    } catch {
+      continue;
+    }
+  }
+  return { reachable: false, statusCode: null, headers: {} };
+}
 async function handler(req2, res2) {
   try {
     const body = req2.body ?? {};
@@ -128307,32 +128377,23 @@ async function handler(req2, res2) {
     }
     const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
-      (async () => {
-        try {
-          const r = await fetch(`https://${domain}`, {
-            method: "GET",
-            redirect: "follow",
-            signal: AbortSignal.timeout(6e3),
-            headers: { "User-Agent": "ScanoraAI-Security/1.0" }
-          });
-          const map = {};
-          r.headers.forEach((v, k) => {
-            map[k.toLowerCase()] = v;
-          });
-          return { reachable: true, statusCode: r.status, headers: map };
-        } catch {
-          return { reachable: false, statusCode: null, headers: {} };
-        }
-      })(),
+      fetchSecurityHeaders(domain),
       checkHttpRedirect(domain)
     ]);
+    const cspRaw = httpHeaders.headers["content-security-policy"] ?? "";
+    const hasCspFrameAncestors = /\bframe-ancestors\b/i.test(cspRaw);
     const headerChecks = SECURITY_HEADERS.map((h2) => {
-      const value = httpHeaders.headers[h2.key] ?? null;
+      let value = httpHeaders.headers[h2.key] ?? null;
+      let present = Boolean(value);
+      if (h2.key === "x-frame-options" && !present && hasCspFrameAncestors) {
+        present = true;
+        value = "Covered by CSP frame-ancestors";
+      }
       return {
         key: h2.key,
         label: h2.label,
         purpose: h2.purpose,
-        present: Boolean(value),
+        present,
         value,
         weight: h2.weight
       };
@@ -128347,15 +128408,24 @@ async function handler(req2, res2) {
       preload: /\bpreload\b/i.test(hstsValue),
       strong: hstsMaxAge >= 31536e3
     };
-    let score = headerChecks.reduce((acc, h2) => acc + (h2.present ? h2.weight : 0), 0);
-    if (!tlsInfo.available || tlsInfo.selfSigned || !tlsInfo.hostnameMatches || (tlsInfo.daysRemaining ?? 0) <= 0) {
-      score = Math.min(score, 35);
+    const certValid = tlsInfo.available && !tlsInfo.selfSigned && tlsInfo.hostnameMatches && (tlsInfo.daysRemaining ?? 0) > 0;
+    let tlsScore = 0;
+    if (certValid) tlsScore += 35;
+    if (tlsInfo.protocol === "TLSv1.3") tlsScore += 15;
+    else if (tlsInfo.protocol === "TLSv1.2") tlsScore += 10;
+    if (httpRedirect.redirectsToHttps) tlsScore += 10;
+    const headerScore = headerChecks.reduce((acc, h2) => acc + (h2.present ? h2.weight : 0), 0);
+    let score = tlsScore + headerScore;
+    if (!certValid) {
+      score = Math.min(score, 30);
     }
-    const grade2 = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : score >= 30 ? "D" : "F";
+    const grade2 = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : score >= 35 ? "D" : "F";
     res2.json({
       domain,
       checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
       score,
+      tlsScore,
+      headerScore,
       grade: grade2,
       tls: tlsInfo,
       httpRedirect,
@@ -128871,7 +128941,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-rg9zyFz8.js").then((n) => n.a5).then(
+  import("./bin/entry-server-DoGHNkb2.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
