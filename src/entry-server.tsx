@@ -1,4 +1,5 @@
 import { StrictMode, Suspense } from 'react';
+import { appendFileSync } from 'node:fs';
 import { PassThrough } from 'node:stream';
 import { renderToPipeableStream } from 'react-dom/server';
 import { HelmetProvider } from 'react-helmet-async';
@@ -136,6 +137,10 @@ export async function render(url: string, host: string | null = null): Promise<R
         },
         onError(err) {
           console.error('[entry-server.render]', err);
+          try {
+            const msg = err instanceof Error ? (err.stack || err.message) : String(err);
+            appendFileSync('/tmp/scanoraai-ssr-err.log', `[${url}] ${msg}\n`);
+          } catch {}
         },
       }
     );
