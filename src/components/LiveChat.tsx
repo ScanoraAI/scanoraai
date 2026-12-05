@@ -528,7 +528,7 @@ export default function LiveChat() {
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
             onClick={handleOpen}
             aria-label="Open support chat"
-            className="fixed bottom-36 sm:bottom-5 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
+            className="fixed bottom-44 sm:bottom-5 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
             style={{
               background: 'linear-gradient(135deg, #6366F1, #a763f1)',
               boxShadow: '0 8px 32px rgba(99,102,241,0.45)',
