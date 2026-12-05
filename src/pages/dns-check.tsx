@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/contexts/use-cart';
 import { WEEKLY_AGENCY_SHIELD_PRODUCT } from '@/lib/evidence-labels';
+import DomainToolsBar from '@/components/DomainToolsBar';
 
 interface ResolverResult {
   resolverId: string;
@@ -368,6 +369,8 @@ export default function DnsCheckPage() {
 
           {data && (
             <div className="space-y-8">
+              <DomainToolsBar domain={data.domain} activeTool="dns" />
+
               {/* Plain-English Summary + Health Grade */}
               {(() => {
                 const aEntry = data.propagation.find((p) => p.type === 'A') ?? data.propagation[0];
@@ -528,6 +531,39 @@ export default function DnsCheckPage() {
                           <span className="truncate"><strong style={{ color: 'var(--color-accent)' }}>DMARC:</strong> {data.securityPosture.dmarcRecord}</span>
                           <button type="button" onClick={() => copyValue('dmarc', data.securityPosture.dmarcRecord!)} className="shrink-0 p-1 hover:text-[var(--color-accent)]" aria-label="Copy DMARC record">
                             {copiedKey === 'dmarc' ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Copy-Ready DNS Fix Snippets for missing/weak records */}
+                  {(!data.securityPosture.hasSpf || !data.securityPosture.hasDmarc || data.securityPosture.dmarcPolicy === 'none' || !data.securityPosture.caaPresent) && (
+                    <div className="mt-4 pt-4 border-t space-y-2 text-xs" style={{ borderColor: 'var(--color-rule)' }}>
+                      <div className="font-semibold uppercase tracking-wider text-[11px]" style={{ color: 'var(--color-accent)' }}>
+                        Copy-Ready DNS Fix Snippets
+                      </div>
+                      {!data.securityPosture.hasSpf && (
+                        <div className="flex items-center justify-between gap-2 p-2.5 border font-mono" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
+                          <span className="truncate"><strong>TXT @</strong> v=spf1 -all</span>
+                          <button type="button" onClick={() => copyValue('fix-spf', 'v=spf1 -all')} className="shrink-0 p-1 hover:text-[var(--color-accent)]" aria-label="Copy SPF fix">
+                            {copiedKey === 'fix-spf' ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
+                          </button>
+                        </div>
+                      )}
+                      {(!data.securityPosture.hasDmarc || data.securityPosture.dmarcPolicy === 'none') && (
+                        <div className="flex items-center justify-between gap-2 p-2.5 border font-mono" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
+                          <span className="truncate"><strong>TXT _dmarc</strong> v=DMARC1; p=quarantine; rua=mailto:dmarc@{data.domain}; pct=100</span>
+                          <button type="button" onClick={() => copyValue('fix-dmarc', `v=DMARC1; p=quarantine; rua=mailto:dmarc@${data.domain}; pct=100`)} className="shrink-0 p-1 hover:text-[var(--color-accent)]" aria-label="Copy DMARC fix">
+                            {copiedKey === 'fix-dmarc' ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
+                          </button>
+                        </div>
+                      )}
+                      {!data.securityPosture.caaPresent && (
+                        <div className="flex items-center justify-between gap-2 p-2.5 border font-mono" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
+                          <span className="truncate"><strong>CAA @</strong> 0 issue &quot;letsencrypt.org&quot;</span>
+                          <button type="button" onClick={() => copyValue('fix-caa', '0 issue "letsencrypt.org"')} className="shrink-0 p-1 hover:text-[var(--color-accent)]" aria-label="Copy CAA fix">
+                            {copiedKey === 'fix-caa' ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
                           </button>
                         </div>
                       )}
