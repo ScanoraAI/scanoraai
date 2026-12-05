@@ -27,9 +27,10 @@ export interface SeoRoute {
 }
 
 export const seoRoutes: SeoRoute[] = [
-	{ path: '/',                                   lastmod: '2026-12-04' },
-	{ path: '/dns-check',                          lastmod: '2026-12-03' },
-	{ path: '/ssl-check',                          lastmod: '2026-12-03' },
+	{ path: '/',                                   lastmod: '2026-12-05' },
+	{ path: '/site-audit',                         lastmod: '2026-12-05' },
+	{ path: '/dns-check',                          lastmod: '2026-12-05' },
+	{ path: '/ssl-check',                          lastmod: '2026-12-05' },
 	{ path: '/pricing',                            lastmod: '2026-06-18' },
 	{ path: '/examples',                           lastmod: '2026-05-22' },
 	{ path: '/blog',                               lastmod: '2026-12-03' },

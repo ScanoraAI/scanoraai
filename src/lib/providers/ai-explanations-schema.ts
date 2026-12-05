@@ -184,7 +184,8 @@ RULES (strictly enforced; output is rejected if violated):
 4. citation MUST be a key path that appears in the input JSON.
 5. Do NOT include code, commands, or fix instructions in any field — those are owned by a separate verified-fix library.
 6. Each field MUST be under 500 characters.
-7. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
+7. Write in plain, direct engineering prose. Never use AI filler ("It is important to note", "In today's digital landscape", "Not just X, but Y", "crucial", "elevate", "seamless").
+8. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
 
 /**
  * Extended system prompt for signals WITHOUT a verified fix library entry.
@@ -210,4 +211,5 @@ RULES (strictly enforced; output is rejected if violated):
 4. citation MUST be a key path that appears in the input JSON.
 5. codeSnippet: ONLY include if you can write a concrete, correct, paste-ready snippet. If in doubt, omit it entirely. Never write vague pseudo-code.
 6. Each text field MUST be under 500 characters. codeSnippet must be under 400 characters.
-7. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
+7. Write in plain, direct engineering prose. Never use AI filler ("It is important to note", "In today's digital landscape", "Not just X, but Y", "crucial", "elevate", "seamless").
+8. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;

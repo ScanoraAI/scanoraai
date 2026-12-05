@@ -240,7 +240,7 @@ export default function SslCheckPage() {
             <div className="space-y-8">
               {/* Grade + TLS Summary */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="border p-6 flex items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}>
+                <div className="sc-spotlight border p-6 flex items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}>
                   <div
                     className="w-20 h-20 flex items-center justify-center hm-display text-4xl shrink-0 border"
                     style={{

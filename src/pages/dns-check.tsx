@@ -378,7 +378,7 @@ export default function DnsCheckPage() {
                 const score = data.healthScore;
                 const grade = data.healthGrade;
                 return (
-                  <div className="border p-5 flex flex-col sm:flex-row sm:items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)' }}>
+                  <div className="sc-spotlight border p-5 flex flex-col sm:flex-row sm:items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)' }}>
                     {score != null && grade && (
                       <div
                         className="w-16 h-16 shrink-0 border flex flex-col items-center justify-center"

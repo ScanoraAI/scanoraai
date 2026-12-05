@@ -123516,7 +123516,8 @@ RULES (strictly enforced; output is rejected if violated):
 4. citation MUST be a key path that appears in the input JSON.
 5. Do NOT include code, commands, or fix instructions in any field — those are owned by a separate verified-fix library.
 6. Each field MUST be under 500 characters.
-7. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
+7. Write in plain, direct engineering prose. Never use AI filler ("It is important to note", "In today's digital landscape", "Not just X, but Y", "crucial", "elevate", "seamless").
+8. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
 const CONSTRAINED_SYSTEM_PROMPT_WITH_SNIPPET = `You are a technical web performance and SEO expert.
 You will receive a JSON object with audit data and one specific finding.
 Return ONLY a JSON object — no prose, no markdown, no code fences — with this exact shape:
@@ -123536,7 +123537,8 @@ RULES (strictly enforced; output is rejected if violated):
 4. citation MUST be a key path that appears in the input JSON.
 5. codeSnippet: ONLY include if you can write a concrete, correct, paste-ready snippet. If in doubt, omit it entirely. Never write vague pseudo-code.
 6. Each text field MUST be under 500 characters. codeSnippet must be under 400 characters.
-7. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
+7. Write in plain, direct engineering prose. Never use AI filler ("It is important to note", "In today's digital landscape", "Not just X, but Y", "crucial", "elevate", "seamless").
+8. Return ONLY the JSON object. No preamble, no commentary, no markdown.`;
 const STACK_KEY_MAP = {
   "wordpress": "wordpress",
   "shopify": "shopify",
@@ -128440,9 +128442,10 @@ async function handler(req2, res2) {
   }
 }
 const seoRoutes = [
-  { path: "/", lastmod: "2026-12-04" },
-  { path: "/dns-check", lastmod: "2026-12-03" },
-  { path: "/ssl-check", lastmod: "2026-12-03" },
+  { path: "/", lastmod: "2026-12-05" },
+  { path: "/site-audit", lastmod: "2026-12-05" },
+  { path: "/dns-check", lastmod: "2026-12-05" },
+  { path: "/ssl-check", lastmod: "2026-12-05" },
   { path: "/pricing", lastmod: "2026-06-18" },
   { path: "/examples", lastmod: "2026-05-22" },
   { path: "/blog", lastmod: "2026-12-03" },
@@ -128941,7 +128944,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-DoGHNkb2.js").then((n) => n.a5).then(
+  import("./bin/entry-server-38bHzRih.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
