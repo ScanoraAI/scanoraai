@@ -21,9 +21,10 @@
  */
 import type { Request, Response } from 'express';
 import { Resolver } from 'node:dns/promises';
+import { analyzeSpf, analyzeDmarc, type DnsAnswer } from '../../../lib/providers/dns-health.js';
 
-export type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'TXT' | 'NS' | 'CNAME' | 'SOA' | 'CAA';
-const ALL_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME'];
+export type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'TXT' | 'NS' | 'CNAME' | 'SOA' | 'CAA' | 'DS';
+const ALL_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'];
 
 interface DohAnswer {
   name: string;
@@ -50,10 +51,10 @@ interface ResolverDef {
 const RESOLVERS: ResolverDef[] = [
   { id: 'cloudflare', name: 'Cloudflare', location: 'Global Anycast (1.1.1.1)', region: 'Global', ip: '1.1.1.1', dohEndpoint: 'https://cloudflare-dns.com/dns-query' },
   { id: 'google', name: 'Google DNS', location: 'Mountain View, US (8.8.8.8)', region: 'North America', ip: '8.8.8.8', dohEndpoint: 'https://dns.google/resolve' },
-  { id: 'opendns', name: 'OpenDNS', location: 'San Francisco, US (208.67.222.222)', region: 'North America', ip: '208.67.222.222' },
-  { id: 'quad9', name: 'Quad9', location: 'Zurich, CH (9.9.9.9)', region: 'Europe', ip: '9.9.9.9' },
+  { id: 'opendns', name: 'OpenDNS', location: 'San Francisco, US (208.67.222.222)', region: 'North America', ip: '208.67.222.222', dohEndpoint: 'https://doh.opendns.com/dns-query' },
+  { id: 'quad9', name: 'Quad9', location: 'Zurich, CH (9.9.9.9)', region: 'Europe', ip: '9.9.9.9', dohEndpoint: 'https://dns.quad9.net:5053/dns-query' },
   { id: 'dnssb', name: 'DNS.SB', location: 'Frankfurt, DE (185.222.222.222)', region: 'Europe', ip: '185.222.222.222', dohEndpoint: 'https://doh.dns.sb/dns-query' },
-  { id: 'adguard', name: 'AdGuard DNS', location: 'Limassol, CY (94.140.14.14)', region: 'Europe', ip: '94.140.14.14' },
+  { id: 'adguard', name: 'AdGuard DNS', location: 'Limassol, CY (94.140.14.14)', region: 'Europe', ip: '94.140.14.14', dohEndpoint: 'https://dns.adguard-dns.com/resolve' },
   { id: 'alidns', name: 'AliDNS', location: 'Hangzhou, CN (223.5.5.5)', region: 'Asia', ip: '223.5.5.5', dohEndpoint: 'https://dns.alidns.com/resolve' },
 ];
 
@@ -159,28 +160,44 @@ async function queryResolver(resolver: ResolverDef, domain: string, type: DnsRec
   const start = Date.now();
   if (resolver.dohEndpoint) {
     const doh = await queryDohJson(resolver.dohEndpoint, domain, type);
+    if (doh.status !== 'error') {
+      return {
+        resolverId: resolver.id,
+        resolverName: resolver.name,
+        location: resolver.location,
+        region: resolver.region,
+        status: doh.status,
+        latencyMs: Date.now() - start,
+        dnssecValidated: doh.dnssecValidated,
+        records: doh.records,
+      };
+    }
+  }
+
+  // Fallback to direct UDP DNS when DoH endpoint is absent or unreachable (skip DS which node:dns lacks)
+  if (type !== 'DS') {
+    const udp = await queryUdpResolver(resolver.ip, domain, type);
     return {
       resolverId: resolver.id,
       resolverName: resolver.name,
       location: resolver.location,
       region: resolver.region,
-      status: doh.status,
+      status: udp.status,
       latencyMs: Date.now() - start,
-      dnssecValidated: doh.dnssecValidated,
-      records: doh.records,
+      dnssecValidated: false,
+      records: udp.records,
     };
   }
 
-  const udp = await queryUdpResolver(resolver.ip, domain, type);
   return {
     resolverId: resolver.id,
     resolverName: resolver.name,
     location: resolver.location,
     region: resolver.region,
-    status: udp.status,
+    status: 'error',
     latencyMs: Date.now() - start,
     dnssecValidated: false,
-    records: udp.records,
+    records: [],
   };
 }
 
@@ -386,9 +403,98 @@ async function fetchWaybackDates(domain: string): Promise<{ firstSeen: string | 
   }
 }
 
+const COMMON_DKIM_SELECTORS = [
+  'google',
+  'selector1',
+  'selector2',
+  'default',
+  'k1',
+  's1',
+  's2',
+  'dkim',
+  'mail',
+  'resend',
+  'protonmail',
+] as const;
+
+interface DkimFinding {
+  selector: string;
+  record: string;
+  keyType: string;
+  keyLengthBits: number | null;
+}
+
+async function probeDkimSelectors(domain: string, customSelector?: string): Promise<{ checkedSelectors: string[]; found: DkimFinding[] }> {
+  const selectors = Array.from(
+    new Set([
+      ...(customSelector && /^[a-z0-9._-]{1,63}$/i.test(customSelector.trim()) ? [customSelector.trim()] : []),
+      ...COMMON_DKIM_SELECTORS,
+    ]),
+  );
+  const endpoint = RESOLVERS[0]!.dohEndpoint!;
+  const results = await Promise.all(
+    selectors.map(async (selector) => {
+      const res = await queryDohJson(endpoint, `${selector}._domainkey.${domain}`, 'TXT');
+      const rec = res.records.find((r) => /v=DKIM1|k=rsa|k=ed25519|p=/i.test(r.data));
+      if (!rec) return null;
+      const kMatch = rec.data.match(/\bk=([a-z0-9]+)/i);
+      const pMatch = rec.data.match(/\bp=([A-Za-z0-9+/=]+)/);
+      let keyLengthBits: number | null = null;
+      if (pMatch?.[1]) {
+        const keyBytes = Math.floor((pMatch[1].replace(/=+$/, '').length * 3) / 4);
+        // Approximate RSA modulus bits from DER SubjectPublicKeyInfo length
+        if (keyBytes >= 250) keyLengthBits = 2048;
+        else if (keyBytes >= 140) keyLengthBits = 1024;
+        else if (keyBytes >= 40) keyLengthBits = 256;
+      }
+      return {
+        selector,
+        record: rec.data,
+        keyType: (kMatch?.[1] ?? 'rsa').toLowerCase(),
+        keyLengthBits,
+      } satisfies DkimFinding;
+    }),
+  );
+  return {
+    checkedSelectors: selectors,
+    found: results.filter((r): r is DkimFinding => r !== null),
+  };
+}
+
+function computePropagationConsensus(resolverResults: QueryResult[]): {
+  propagationPct: number;
+  consensusPct: number;
+  hasConflict: boolean;
+} {
+  const responding = resolverResults.filter((r) => r.status !== 'error');
+  const withRecords = resolverResults.filter((r) => r.records.length > 0);
+  if (responding.length === 0) {
+    return { propagationPct: 0, consensusPct: 0, hasConflict: false };
+  }
+  const propagationPct = Math.round((withRecords.length / responding.length) * 100);
+  if (withRecords.length === 0) {
+    return { propagationPct: 0, consensusPct: 100, hasConflict: false };
+  }
+  const freq = new Map<string, number>();
+  for (const r of withRecords) {
+    const sig = r.records
+      .map((rec) => rec.data.trim().toLowerCase())
+      .sort()
+      .join('|');
+    freq.set(sig, (freq.get(sig) ?? 0) + 1);
+  }
+  const maxAgree = Math.max(...freq.values());
+  const consensusPct = Math.round((maxAgree / responding.length) * 100);
+  return {
+    propagationPct,
+    consensusPct,
+    hasConflict: freq.size > 1,
+  };
+}
+
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
-    const body = (req.body ?? {}) as { domain?: string; recordType?: string };
+    const body = (req.body ?? {}) as { domain?: string; recordType?: string; dkimSelector?: string };
     const domain = sanitizeDomain(body.domain ?? '');
     if (!domain) {
       res.status(400).json({ error: 'Please enter a valid domain name (e.g. scanoraai.com).' });
@@ -399,54 +505,113 @@ export default async function handler(req: Request, res: Response): Promise<void
     const typesToQuery: DnsRecordType[] =
       reqType === 'ALL'
         ? ALL_TYPES
-        : (['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'].includes(reqType)
+        : (['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA', 'DS'].includes(reqType)
             ? [reqType as DnsRecordType]
             : ALL_TYPES);
 
-    const [propagationEntries, dmarcRes, soaRes, rdap, certHistory, subdomains, wayback] = await Promise.all([
+    const primaryDoh = RESOLVERS[0]!.dohEndpoint!;
+
+    const [
+      propagationEntries,
+      dmarcRes,
+      soaRes,
+      dsRes,
+      mtaStsRes,
+      tlsRptRes,
+      bimiRes,
+      dkimProbe,
+      rdap,
+      certHistory,
+      subdomains,
+      wayback,
+    ] = await Promise.all([
       Promise.all(
         typesToQuery.map(async (type) => {
           const resolverResults = await Promise.all(RESOLVERS.map((r) => queryResolver(r, domain, type)));
-          const responding = resolverResults.filter((r) => r.status !== 'error');
-          const withRecords = resolverResults.filter((r) => r.records.length > 0);
-          const propagationPct =
-            responding.length > 0
-              ? Math.round((withRecords.length / responding.length) * 100)
-              : 0;
+          const { propagationPct, consensusPct, hasConflict } = computePropagationConsensus(resolverResults);
           return {
             type,
             propagationPct,
+            consensusPct,
+            hasConflict,
             resolvers: resolverResults,
           };
         }),
       ),
-      queryDohJson(RESOLVERS[0]!.dohEndpoint!, `_dmarc.${domain}`, 'TXT'),
-      queryDohJson(RESOLVERS[0]!.dohEndpoint!, domain, 'SOA'),
+      queryDohJson(primaryDoh, `_dmarc.${domain}`, 'TXT'),
+      queryDohJson(primaryDoh, domain, 'SOA'),
+      queryDohJson(primaryDoh, domain, 'DS'),
+      queryDohJson(primaryDoh, `_mta-sts.${domain}`, 'TXT'),
+      queryDohJson(primaryDoh, `_smtp._tls.${domain}`, 'TXT'),
+      queryDohJson(primaryDoh, `default._bimi.${domain}`, 'TXT'),
+      probeDkimSelectors(domain, body.dkimSelector),
       fetchRdap(domain),
       fetchCertHistory(domain),
       fetchSubdomains(domain),
       fetchWaybackDates(domain),
     ]);
 
+    // Analyze SPF & DMARC via shared helpers from dns-health.ts
     const txtEntry = propagationEntries.find((e) => e.type === 'TXT');
-    const txtStrings = txtEntry?.resolvers.flatMap((r) => r.records.map((rec) => rec.data)) ?? [];
-    const spfRecord = txtStrings.find((s) => /^v=spf1\b/i.test(s)) ?? null;
-    const dmarcRecord = dmarcRes.records.find((r) => /^v=DMARC1\b/i.test(r.data))?.data ?? null;
+    const primaryTxt =
+      txtEntry?.resolvers.find((r) => r.records.length > 0)?.records ??
+      (await queryDohJson(primaryDoh, domain, 'TXT')).records;
+    const spfAnswers: DnsAnswer[] = primaryTxt.map((r) => ({ name: domain, type: 16, TTL: r.ttl, data: r.data }));
+    const spfAnalysis = analyzeSpf(spfAnswers);
+
+    const dmarcAnswers: DnsAnswer[] = dmarcRes.records.map((r) => ({ name: `_dmarc.${domain}`, type: 16, TTL: r.ttl, data: r.data }));
+    const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
+
+    const nsEntry = propagationEntries.find((e) => e.type === 'NS');
+    const nsRecords = nsEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const mxEntry = propagationEntries.find((e) => e.type === 'MX');
+    const mxRecords = mxEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const caaEntry = propagationEntries.find((e) => e.type === 'CAA');
+    const caaRecords = caaEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+    const aaaaEntry = propagationEntries.find((e) => e.type === 'AAAA');
+    const aaaaRecords = aaaaEntry?.resolvers.find((r) => r.records.length > 0)?.records ?? [];
+
     const dnssecEnabled =
       rdap?.dnssecSigned === true ||
+      dsRes.records.length > 0 ||
       propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
+
+    const mtaStsRecord = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))?.data ?? null;
+    const tlsRptRecord = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))?.data ?? null;
+    const bimiRecord = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))?.data ?? null;
 
     res.json({
       domain,
       checkedAt: new Date().toISOString(),
       propagation: propagationEntries,
       securityPosture: {
-        hasSpf: !!spfRecord,
-        spfRecord,
-        hasDmarc: !!dmarcRecord,
-        dmarcRecord,
+        hasSpf: spfAnalysis.present,
+        spfRecord: spfAnalysis.rawRecord,
+        spfPolicy: spfAnalysis.policy,
+        spfLookupCount: spfAnalysis.lookupCount,
+        spfMultipleRecords: spfAnalysis.multipleRecords,
+        spfUsesPtr: spfAnalysis.usesPtr,
+        hasDmarc: dmarcAnalysis.present,
+        dmarcRecord: dmarcAnalysis.rawRecord,
+        dmarcPolicy: dmarcAnalysis.policy,
+        dmarcSubdomainPolicy: dmarcAnalysis.subdomainPolicy,
+        dmarcPct: dmarcAnalysis.pct,
+        dmarcRua: dmarcAnalysis.rua,
+        dkim: dkimProbe,
+        hasMtaSts: Boolean(mtaStsRecord),
+        mtaStsRecord,
+        hasTlsRpt: Boolean(tlsRptRecord),
+        tlsRptRecord,
+        hasBimi: Boolean(bimiRecord),
+        bimiRecord,
         dnssecEnabled,
+        dsPresent: dsRes.records.length > 0,
         soaPresent: soaRes.records.length > 0,
+        caaPresent: caaRecords.length > 0,
+        nsCount: nsRecords.length,
+        nsRedundant: nsRecords.length >= 2,
+        mxCount: mxRecords.length,
+        ipv6Ready: aaaaRecords.length > 0,
       },
       history: {
         rdap,

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart, Globe } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart, Globe, Shield, Layers } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
@@ -293,11 +293,12 @@ export default function Header() {
 
   const pageLinks = [
     { to: null,              label: 'How It Works',   Icon: Cpu,         desc: '18-signal audit engine',          anchor: 'how-it-works' },
-    { to: '/dns-check',      label: 'DNS Check',      Icon: Globe,       desc: 'Propagation & DNS history',       anchor: null },
+    { to: '/site-audit',     label: 'Site Audit',     Icon: Layers,      desc: 'Multi-page site crawler',         anchor: null },
+    { to: '/dns-check',      label: 'DNS Check',      Icon: Globe,       desc: 'Propagation, SPF/DKIM & history', anchor: null },
+    { to: '/ssl-check',      label: 'SSL Check',      Icon: Shield,      desc: 'TLS cert & security headers',     anchor: null },
     { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Plans from $9 · DFY $499',        anchor: null },
     { to: '/examples',       label: 'Examples',       Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
     { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
-    { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
   ];
 
   function handleDemoClick(e: React.MouseEvent) {

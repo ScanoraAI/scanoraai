@@ -31,6 +31,26 @@ interface TlsInfo {
   selfSigned: boolean;
   hostnameMatches: boolean;
   protocol: string | null;
+  cipher: string | null;
+  sans: string[];
+  fingerprint256: string | null;
+}
+
+function emptyTlsInfo(protocol: string | null = null): TlsInfo {
+  return {
+    available: false,
+    issuer: null,
+    subject: null,
+    validFrom: null,
+    validTo: null,
+    daysRemaining: null,
+    selfSigned: false,
+    hostnameMatches: false,
+    protocol,
+    cipher: null,
+    sans: [],
+    fingerprint256: null,
+  };
 }
 
 function inspectTls(host: string): Promise<TlsInfo> {
@@ -44,17 +64,7 @@ function inspectTls(host: string): Promise<TlsInfo> {
 
     const timer = setTimeout(() => {
       socket.destroy();
-      finish({
-        available: false,
-        issuer: null,
-        subject: null,
-        validFrom: null,
-        validTo: null,
-        daysRemaining: null,
-        selfSigned: false,
-        hostnameMatches: false,
-        protocol: null,
-      });
+      finish(emptyTlsInfo());
     }, 5_000);
 
     const socket = tls.connect(
@@ -69,17 +79,7 @@ function inspectTls(host: string): Promise<TlsInfo> {
         try {
           const cert = socket.getPeerCertificate();
           if (!cert || Object.keys(cert).length === 0) {
-            finish({
-              available: false,
-              issuer: null,
-              subject: null,
-              validFrom: null,
-              validTo: null,
-              daysRemaining: null,
-              selfSigned: false,
-              hostnameMatches: false,
-              protocol: socket.getProtocol() ?? null,
-            });
+            finish(emptyTlsInfo(socket.getProtocol() ?? null));
             return;
           }
           const issuerObj = cert.issuer as { O?: string; CN?: string } | undefined;
@@ -92,6 +92,12 @@ function inspectTls(host: string): Promise<TlsInfo> {
           const selfSigned = JSON.stringify(cert.subject) === JSON.stringify(cert.issuer);
           const authError = String(socket.authorizationError ?? '').toUpperCase();
           const hostnameMatches = socket.authorized || authError !== 'ERR_TLS_CERT_ALTNAME_INVALID';
+          const cipherInfo = socket.getCipher();
+          const sans = (cert.subjectaltname ?? '')
+            .split(',')
+            .map((s) => s.trim().replace(/^DNS:/i, ''))
+            .filter(Boolean)
+            .slice(0, 12);
 
           finish({
             available: true,
@@ -103,19 +109,12 @@ function inspectTls(host: string): Promise<TlsInfo> {
             selfSigned,
             hostnameMatches,
             protocol: socket.getProtocol() ?? null,
+            cipher: cipherInfo?.name ?? null,
+            sans,
+            fingerprint256: cert.fingerprint256 ?? null,
           });
         } catch {
-          finish({
-            available: false,
-            issuer: null,
-            subject: null,
-            validFrom: null,
-            validTo: null,
-            daysRemaining: null,
-            selfSigned: false,
-            hostnameMatches: false,
-            protocol: null,
-          });
+          finish(emptyTlsInfo());
         } finally {
           socket.destroy();
         }
@@ -125,19 +124,26 @@ function inspectTls(host: string): Promise<TlsInfo> {
     socket.on('error', () => {
       clearTimeout(timer);
       socket.destroy();
-      finish({
-        available: false,
-        issuer: null,
-        subject: null,
-        validFrom: null,
-        validTo: null,
-        daysRemaining: null,
-        selfSigned: false,
-        hostnameMatches: false,
-        protocol: null,
-      });
+      finish(emptyTlsInfo());
     });
   });
+}
+
+async function checkHttpRedirect(domain: string): Promise<{ redirectsToHttps: boolean; statusCode: number | null; location: string | null }> {
+  try {
+    const r = await fetch(`http://${domain}`, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(4_000),
+      headers: { 'User-Agent': 'ScanoraAI-Security/1.0' },
+    });
+    const loc = r.headers.get('location');
+    const redirectsToHttps =
+      r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith('https://'));
+    return { redirectsToHttps, statusCode: r.status, location: loc };
+  } catch {
+    return { redirectsToHttps: false, statusCode: null, location: null };
+  }
 }
 
 const SECURITY_HEADERS = [
@@ -159,7 +165,7 @@ export default async function handler(req: Request, res: Response): Promise<void
       return;
     }
 
-    const [tlsInfo, httpHeaders] = await Promise.all([
+    const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
       (async () => {
         try {
@@ -178,6 +184,7 @@ export default async function handler(req: Request, res: Response): Promise<void
           return { reachable: false, statusCode: null, headers: {} as Record<string, string> };
         }
       })(),
+      checkHttpRedirect(domain),
     ]);
 
     const headerChecks = SECURITY_HEADERS.map((h) => {
@@ -191,6 +198,17 @@ export default async function handler(req: Request, res: Response): Promise<void
         weight: h.weight,
       };
     });
+
+    const hstsValue = httpHeaders.headers['strict-transport-security'] ?? '';
+    const hstsMaxAgeMatch = hstsValue.match(/max-age=(\d+)/i);
+    const hstsMaxAge = hstsMaxAgeMatch ? Number(hstsMaxAgeMatch[1]) : 0;
+    const hstsQuality = {
+      present: Boolean(hstsValue),
+      maxAgeSeconds: hstsMaxAge,
+      includeSubDomains: /includeSubDomains/i.test(hstsValue),
+      preload: /\bpreload\b/i.test(hstsValue),
+      strong: hstsMaxAge >= 31536000,
+    };
 
     let score = headerChecks.reduce((acc, h) => acc + (h.present ? h.weight : 0), 0);
     if (!tlsInfo.available || tlsInfo.selfSigned || !tlsInfo.hostnameMatches || (tlsInfo.daysRemaining ?? 0) <= 0) {
@@ -210,6 +228,8 @@ export default async function handler(req: Request, res: Response): Promise<void
       score,
       grade,
       tls: tlsInfo,
+      httpRedirect,
+      hstsQuality,
       reachable: httpHeaders.reachable,
       statusCode: httpHeaders.statusCode,
       headers: headerChecks,

@@ -26049,14 +26049,7 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall;
-var hasRequiredFunctionCall;
-function requireFunctionCall() {
-  if (hasRequiredFunctionCall) return functionCall;
-  hasRequiredFunctionCall = 1;
-  functionCall = Function.prototype.call;
-  return functionCall;
-}
+var functionCall = Function.prototype.call;
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26068,12 +26061,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = requireFunctionCall();
+var $call$2 = functionCall;
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = requireFunctionCall();
+var $call$1 = functionCall;
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26181,7 +26174,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = requireFunctionCall();
+var $call = functionCall;
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -42880,21 +42873,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42958,7 +42957,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45786,7 +45785,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45975,7 +45974,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -121595,27 +121594,55 @@ async function dohQuery(name21, type3, outerSignal, timeoutMs = 4e3) {
   }
   return null;
 }
+function countSpfLookups(spfRecord) {
+  const tokens2 = spfRecord.trim().split(/\s+/).slice(1);
+  let count = 0;
+  for (const raw of tokens2) {
+    const token = raw.replace(/^[+\-~?]/, "").toLowerCase();
+    if (token === "a" || token.startsWith("a:") || token.startsWith("a/") || token === "mx" || token.startsWith("mx:") || token.startsWith("mx/") || token === "ptr" || token.startsWith("ptr:") || token.startsWith("include:") || token.startsWith("exists:") || token.startsWith("redirect=")) {
+      count += 1;
+    }
+  }
+  return count;
+}
 function analyzeSpf(txtRecords) {
   const stripped = txtRecords.map((r) => r.data.replace(/^"|"$/g, "").replace(/""/g, ""));
-  const spfLine = stripped.find((s2) => /^v=spf1\b/i.test(s2));
-  if (!spfLine) return { present: false, policy: "unknown", rawRecord: null };
+  const spfLines = stripped.filter((s2) => /^v=spf1\b/i.test(s2));
+  const spfLine = spfLines[0];
+  if (!spfLine) {
+    return { present: false, policy: "unknown", rawRecord: null, multipleRecords: false, lookupCount: 0, usesPtr: false };
+  }
   let policy = "unknown";
   if (/-all\b/.test(spfLine)) policy = "fail";
   else if (/~all\b/.test(spfLine)) policy = "softfail";
   else if (/\?all\b/.test(spfLine)) policy = "neutral";
   else if (/\+all\b/.test(spfLine)) policy = "pass";
-  return { present: true, policy, rawRecord: spfLine };
+  return {
+    present: true,
+    policy,
+    rawRecord: spfLine,
+    multipleRecords: spfLines.length > 1,
+    lookupCount: countSpfLookups(spfLine),
+    usesPtr: /\b([+\-~?]?ptr)(:|\b)/i.test(spfLine)
+  };
 }
 function analyzeDmarc(txtRecords) {
   const stripped = txtRecords.map((r) => r.data.replace(/^"|"$/g, "").replace(/""/g, ""));
   const dmarcLine = stripped.find((s2) => /^v=DMARC1\b/i.test(s2));
-  if (!dmarcLine) return { present: false, policy: "unknown", pct: 0, rawRecord: null };
+  if (!dmarcLine) {
+    return { present: false, policy: "unknown", subdomainPolicy: null, pct: 0, hasRua: false, rua: null, rawRecord: null };
+  }
   const pMatch = dmarcLine.match(/\bp=(none|quarantine|reject)\b/i);
+  const spMatch = dmarcLine.match(/\bsp=(none|quarantine|reject)\b/i);
   const pctMatch = dmarcLine.match(/\bpct=(\d{1,3})\b/i);
+  const ruaMatch = dmarcLine.match(/\brua=([^;\s]+)/i);
   return {
     present: true,
     policy: ((pMatch == null ? void 0 : pMatch[1]) ?? "unknown").toLowerCase(),
+    subdomainPolicy: spMatch ? spMatch[1].toLowerCase() : null,
     pct: pctMatch ? Math.min(100, Number(pctMatch[1])) : 100,
+    hasRua: Boolean(ruaMatch == null ? void 0 : ruaMatch[1]),
+    rua: (ruaMatch == null ? void 0 : ruaMatch[1]) ?? null,
     rawRecord: dmarcLine
   };
 }
@@ -121662,6 +121689,48 @@ function bundleToSignals(b) {
       sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=spf%3a${encodeURIComponent(b.hostname)}`
     });
   }
+  if (b.spf.present && b.spf.multipleRecords) {
+    signals.push({
+      id: "dns:spf-multiple-records",
+      category: "seo",
+      title: "Multiple SPF records detected (RFC 7208 PermError)",
+      description: "A domain must have at most one `v=spf1` TXT record. Having multiple SPF records causes receiving mail servers to fail SPF authentication with a PermError. Merge them into a single `v=spf1` TXT record.",
+      severity: "Critical",
+      impact: "Emails may be rejected or quarantined due to SPF PermError.",
+      detail: `Multiple TXT records starting with "v=spf1" found at ${b.hostname}.`,
+      fixTime: "10 min",
+      scoreDeduction: 8,
+      confidence: "verified",
+      confidenceLabel: "VERIFIED",
+      confidenceReason: "TXT lookup returned more than one v=spf1 record.",
+      impactScore: 8,
+      effortScore: 2,
+      priorityScore: 9,
+      sourceLabel: "Cloudflare DoH",
+      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=spf%3a${encodeURIComponent(b.hostname)}`
+    });
+  }
+  if (b.spf.present && b.spf.lookupCount > 10) {
+    signals.push({
+      id: "dns:spf-lookup-limit",
+      category: "seo",
+      title: `SPF exceeds 10-DNS-lookup limit (${b.spf.lookupCount} mechanisms)`,
+      description: "RFC 7208 caps SPF evaluation at 10 DNS-querying mechanisms (`include`, `a`, `mx`, `ptr`, `exists`, `redirect`). Exceeding 10 causes an automatic PermError. Flatten unused includes or replace `a`/`mx` with explicit `ip4:`/`ip6:` CIDRs.",
+      severity: "Warning",
+      impact: "Intermittent email deliverability failures (SPF PermError).",
+      detail: b.spf.rawRecord ?? "",
+      fixTime: "15 min",
+      scoreDeduction: 4,
+      confidence: "verified",
+      confidenceLabel: "VERIFIED",
+      confidenceReason: `Static mechanism count in v=spf1 record is ${b.spf.lookupCount} (> 10).`,
+      impactScore: 7,
+      effortScore: 3,
+      priorityScore: 7,
+      sourceLabel: "Cloudflare DoH",
+      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=spf%3a${encodeURIComponent(b.hostname)}`
+    });
+  }
   if (!b.dmarc.present) {
     signals.push({
       id: "dns:dmarc-missing",
@@ -121682,26 +121751,49 @@ function bundleToSignals(b) {
       sourceLabel: "Cloudflare DoH",
       sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`
     });
-  } else if (b.dmarc.policy === "none" && b.hasMx) {
-    signals.push({
-      id: "dns:dmarc-monitor-only",
-      category: "seo",
-      title: "DMARC policy is `p=none` — monitoring only, no enforcement",
-      description: "You have a DMARC record but it doesn't reject or quarantine spoofed mail. Once you've reviewed your aggregate reports for legitimate senders, escalate to `p=quarantine` then `p=reject`.",
-      severity: "Warning",
-      impact: "Spoofed mail is not actually being blocked.",
-      detail: b.dmarc.rawRecord ?? "",
-      fixTime: "10 min (after report review)",
-      scoreDeduction: 2,
-      confidence: "verified",
-      confidenceLabel: "VERIFIED",
-      confidenceReason: 'DMARC policy tag p= literally reads "none".',
-      impactScore: 4,
-      effortScore: 3,
-      priorityScore: 4,
-      sourceLabel: "Cloudflare DoH",
-      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`
-    });
+  } else {
+    if (b.dmarc.policy === "none" && b.hasMx) {
+      signals.push({
+        id: "dns:dmarc-monitor-only",
+        category: "seo",
+        title: "DMARC policy is `p=none` — monitoring only, no enforcement",
+        description: "You have a DMARC record but it doesn't reject or quarantine spoofed mail. Once you've reviewed your aggregate reports for legitimate senders, escalate to `p=quarantine` then `p=reject`.",
+        severity: "Warning",
+        impact: "Spoofed mail is not actually being blocked.",
+        detail: b.dmarc.rawRecord ?? "",
+        fixTime: "10 min (after report review)",
+        scoreDeduction: 2,
+        confidence: "verified",
+        confidenceLabel: "VERIFIED",
+        confidenceReason: 'DMARC policy tag p= literally reads "none".',
+        impactScore: 4,
+        effortScore: 3,
+        priorityScore: 4,
+        sourceLabel: "Cloudflare DoH",
+        sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`
+      });
+    }
+    if (!b.dmarc.hasRua && b.hasMx) {
+      signals.push({
+        id: "dns:dmarc-no-rua",
+        category: "seo",
+        title: "DMARC record has no `rua=` aggregate reporting address",
+        description: "Without a `rua=mailto:...` tag in your DMARC record, mailbox providers cannot send you visibility reports on who is sending email as your domain.",
+        severity: "Warning",
+        impact: "Zero visibility into spoofing attempts or misconfigured senders.",
+        detail: b.dmarc.rawRecord ?? "",
+        fixTime: "5 min",
+        scoreDeduction: 1,
+        confidence: "verified",
+        confidenceLabel: "VERIFIED",
+        confidenceReason: "DMARC TXT record lacks an rua= tag.",
+        impactScore: 3,
+        effortScore: 1,
+        priorityScore: 4,
+        sourceLabel: "Cloudflare DoH",
+        sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`
+      });
+    }
   }
   if (!b.hasCaa) {
     signals.push({
@@ -124897,8 +124989,14 @@ async function runProviders(url2, probe, report) {
     const existingIds = new Set(report.signals.map((s2) => s2.id));
     const deduped = allNewSignals.filter((s2) => !existingIds.has(s2.id));
     report.signals = [...report.signals, ...deduped];
+    if (report.metrics) {
+      report.metrics.issueCount = report.signals.filter((s2) => s2.severity !== "Pass").length;
+      report.metrics.criticalCount = report.signals.filter((s2) => s2.severity === "Critical").length;
+      report.metrics.passCount = report.signals.filter((s2) => s2.severity === "Pass").length;
+    }
     const lh = probe == null ? void 0 : probe.lighthouse;
-    if (lh && lh.strategy === "mobile") {
+    const hasMobilePerf = Boolean(probe == null ? void 0 : probe.lighthouseMobile) || (lh == null ? void 0 : lh.strategy) === "mobile";
+    if (lh && hasMobilePerf) {
       const { seo, design, ux, performance } = report.scores;
       const weightedOverall = Math.round(
         (seo + design + ux + performance * 1.6) / 4.6
@@ -124908,8 +125006,18 @@ async function runProviders(url2, probe, report) {
         report.grades.overall = gradeFromScore(report.scores.overall);
       }
     }
-    if (report.recommendations) {
-      report.recommendations = report.recommendations.sort((a, b) => a.priority - b.priority);
+    if (report.recommendations && deduped.length > 0) {
+      const existingTitles = new Set(report.recommendations.map((r) => r.title.toLowerCase()));
+      const providerRecs = deduped.filter((s2) => s2.severity !== "Pass" && !existingTitles.has(s2.title.toLowerCase())).sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0)).slice(0, 6).map((s2, idx) => ({
+        priority: Math.max(1, Math.round(10 - (s2.priorityScore ?? 5))) + idx * 0.01,
+        title: s2.title,
+        description: s2.description,
+        estimatedImpact: s2.impact,
+        effort: s2.effortScore <= 3 ? "Low" : s2.effortScore <= 6 ? "Medium" : "High",
+        ...s2.sourceUrl ? { sourceUrl: s2.sourceUrl } : {},
+        ...s2.sourceLabel ? { sourceLabel: s2.sourceLabel } : {}
+      }));
+      report.recommendations = [...report.recommendations, ...providerRecs].sort((a, b) => a.priority - b.priority).map((rec, idx) => ({ ...rec, priority: idx + 1 }));
     }
     const availableProviders = thirdPartyResults.filter((r) => r.available);
     report.metadata.signalsAnalyzed += deduped.length;
@@ -127610,14 +127718,14 @@ Opt-in: ${optInTips ? "Yes" : "No"}`
     return res2.status(500).json({ error: "Internal server error" });
   }
 }
-const ALL_TYPES = ["A", "AAAA", "MX", "TXT", "NS", "CNAME"];
+const ALL_TYPES = ["A", "AAAA", "MX", "TXT", "NS", "CNAME", "SOA", "CAA"];
 const RESOLVERS = [
   { id: "cloudflare", name: "Cloudflare", location: "Global Anycast (1.1.1.1)", region: "Global", ip: "1.1.1.1", dohEndpoint: "https://cloudflare-dns.com/dns-query" },
   { id: "google", name: "Google DNS", location: "Mountain View, US (8.8.8.8)", region: "North America", ip: "8.8.8.8", dohEndpoint: "https://dns.google/resolve" },
-  { id: "opendns", name: "OpenDNS", location: "San Francisco, US (208.67.222.222)", region: "North America", ip: "208.67.222.222" },
-  { id: "quad9", name: "Quad9", location: "Zurich, CH (9.9.9.9)", region: "Europe", ip: "9.9.9.9" },
+  { id: "opendns", name: "OpenDNS", location: "San Francisco, US (208.67.222.222)", region: "North America", ip: "208.67.222.222", dohEndpoint: "https://doh.opendns.com/dns-query" },
+  { id: "quad9", name: "Quad9", location: "Zurich, CH (9.9.9.9)", region: "Europe", ip: "9.9.9.9", dohEndpoint: "https://dns.quad9.net:5053/dns-query" },
   { id: "dnssb", name: "DNS.SB", location: "Frankfurt, DE (185.222.222.222)", region: "Europe", ip: "185.222.222.222", dohEndpoint: "https://doh.dns.sb/dns-query" },
-  { id: "adguard", name: "AdGuard DNS", location: "Limassol, CY (94.140.14.14)", region: "Europe", ip: "94.140.14.14" },
+  { id: "adguard", name: "AdGuard DNS", location: "Limassol, CY (94.140.14.14)", region: "Europe", ip: "94.140.14.14", dohEndpoint: "https://dns.adguard-dns.com/resolve" },
   { id: "alidns", name: "AliDNS", location: "Hangzhou, CN (223.5.5.5)", region: "Asia", ip: "223.5.5.5", dohEndpoint: "https://dns.alidns.com/resolve" }
 ];
 function sanitizeDomain(input) {
@@ -127700,27 +127808,41 @@ async function queryResolver(resolver, domain, type3) {
   const start = Date.now();
   if (resolver.dohEndpoint) {
     const doh = await queryDohJson(resolver.dohEndpoint, domain, type3);
+    if (doh.status !== "error") {
+      return {
+        resolverId: resolver.id,
+        resolverName: resolver.name,
+        location: resolver.location,
+        region: resolver.region,
+        status: doh.status,
+        latencyMs: Date.now() - start,
+        dnssecValidated: doh.dnssecValidated,
+        records: doh.records
+      };
+    }
+  }
+  if (type3 !== "DS") {
+    const udp = await queryUdpResolver(resolver.ip, domain, type3);
     return {
       resolverId: resolver.id,
       resolverName: resolver.name,
       location: resolver.location,
       region: resolver.region,
-      status: doh.status,
+      status: udp.status,
       latencyMs: Date.now() - start,
-      dnssecValidated: doh.dnssecValidated,
-      records: doh.records
+      dnssecValidated: false,
+      records: udp.records
     };
   }
-  const udp = await queryUdpResolver(resolver.ip, domain, type3);
   return {
     resolverId: resolver.id,
     resolverName: resolver.name,
     location: resolver.location,
     region: resolver.region,
-    status: udp.status,
+    status: "error",
     latencyMs: Date.now() - start,
     dnssecValidated: false,
-    records: udp.records
+    records: []
   };
 }
 async function fetchRdap(domain) {
@@ -127871,8 +127993,79 @@ async function fetchWaybackDates(domain) {
     return { firstSeen: null, lastSeen: null };
   }
 }
+const COMMON_DKIM_SELECTORS = [
+  "google",
+  "selector1",
+  "selector2",
+  "default",
+  "k1",
+  "s1",
+  "s2",
+  "dkim",
+  "mail",
+  "resend",
+  "protonmail"
+];
+async function probeDkimSelectors(domain, customSelector) {
+  const selectors = Array.from(
+    /* @__PURE__ */ new Set([
+      ...customSelector && /^[a-z0-9._-]{1,63}$/i.test(customSelector.trim()) ? [customSelector.trim()] : [],
+      ...COMMON_DKIM_SELECTORS
+    ])
+  );
+  const endpoint = RESOLVERS[0].dohEndpoint;
+  const results = await Promise.all(
+    selectors.map(async (selector) => {
+      const res2 = await queryDohJson(endpoint, `${selector}._domainkey.${domain}`, "TXT");
+      const rec = res2.records.find((r) => /v=DKIM1|k=rsa|k=ed25519|p=/i.test(r.data));
+      if (!rec) return null;
+      const kMatch = rec.data.match(/\bk=([a-z0-9]+)/i);
+      const pMatch = rec.data.match(/\bp=([A-Za-z0-9+/=]+)/);
+      let keyLengthBits = null;
+      if (pMatch == null ? void 0 : pMatch[1]) {
+        const keyBytes = Math.floor(pMatch[1].replace(/=+$/, "").length * 3 / 4);
+        if (keyBytes >= 250) keyLengthBits = 2048;
+        else if (keyBytes >= 140) keyLengthBits = 1024;
+        else if (keyBytes >= 40) keyLengthBits = 256;
+      }
+      return {
+        selector,
+        record: rec.data,
+        keyType: ((kMatch == null ? void 0 : kMatch[1]) ?? "rsa").toLowerCase(),
+        keyLengthBits
+      };
+    })
+  );
+  return {
+    checkedSelectors: selectors,
+    found: results.filter((r) => r !== null)
+  };
+}
+function computePropagationConsensus(resolverResults) {
+  const responding = resolverResults.filter((r) => r.status !== "error");
+  const withRecords = resolverResults.filter((r) => r.records.length > 0);
+  if (responding.length === 0) {
+    return { propagationPct: 0, consensusPct: 0, hasConflict: false };
+  }
+  const propagationPct = Math.round(withRecords.length / responding.length * 100);
+  if (withRecords.length === 0) {
+    return { propagationPct: 0, consensusPct: 100, hasConflict: false };
+  }
+  const freq = /* @__PURE__ */ new Map();
+  for (const r of withRecords) {
+    const sig = r.records.map((rec) => rec.data.trim().toLowerCase()).sort().join("|");
+    freq.set(sig, (freq.get(sig) ?? 0) + 1);
+  }
+  const maxAgree = Math.max(...freq.values());
+  const consensusPct = Math.round(maxAgree / responding.length * 100);
+  return {
+    propagationPct,
+    consensusPct,
+    hasConflict: freq.size > 1
+  };
+}
 async function handler$1(req2, res2) {
-  var _a22;
+  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   try {
     const body = req2.body ?? {};
     const domain = sanitizeDomain(body.domain ?? "");
@@ -127881,44 +128074,97 @@ async function handler$1(req2, res2) {
       return;
     }
     const reqType = (body.recordType ?? "ALL").toUpperCase();
-    const typesToQuery = reqType === "ALL" ? ALL_TYPES : ["A", "AAAA", "MX", "TXT", "NS", "CNAME", "SOA", "CAA"].includes(reqType) ? [reqType] : ALL_TYPES;
-    const [propagationEntries, dmarcRes, soaRes, rdap, certHistory, subdomains2, wayback] = await Promise.all([
+    const typesToQuery = reqType === "ALL" ? ALL_TYPES : ["A", "AAAA", "MX", "TXT", "NS", "CNAME", "SOA", "CAA", "DS"].includes(reqType) ? [reqType] : ALL_TYPES;
+    const primaryDoh = RESOLVERS[0].dohEndpoint;
+    const [
+      propagationEntries,
+      dmarcRes,
+      soaRes,
+      dsRes,
+      mtaStsRes,
+      tlsRptRes,
+      bimiRes,
+      dkimProbe,
+      rdap,
+      certHistory,
+      subdomains2,
+      wayback
+    ] = await Promise.all([
       Promise.all(
         typesToQuery.map(async (type3) => {
           const resolverResults = await Promise.all(RESOLVERS.map((r) => queryResolver(r, domain, type3)));
-          const responding = resolverResults.filter((r) => r.status !== "error");
-          const withRecords = resolverResults.filter((r) => r.records.length > 0);
-          const propagationPct = responding.length > 0 ? Math.round(withRecords.length / responding.length * 100) : 0;
+          const { propagationPct, consensusPct, hasConflict } = computePropagationConsensus(resolverResults);
           return {
             type: type3,
             propagationPct,
+            consensusPct,
+            hasConflict,
             resolvers: resolverResults
           };
         })
       ),
-      queryDohJson(RESOLVERS[0].dohEndpoint, `_dmarc.${domain}`, "TXT"),
-      queryDohJson(RESOLVERS[0].dohEndpoint, domain, "SOA"),
+      queryDohJson(primaryDoh, `_dmarc.${domain}`, "TXT"),
+      queryDohJson(primaryDoh, domain, "SOA"),
+      queryDohJson(primaryDoh, domain, "DS"),
+      queryDohJson(primaryDoh, `_mta-sts.${domain}`, "TXT"),
+      queryDohJson(primaryDoh, `_smtp._tls.${domain}`, "TXT"),
+      queryDohJson(primaryDoh, `default._bimi.${domain}`, "TXT"),
+      probeDkimSelectors(domain, body.dkimSelector),
       fetchRdap(domain),
       fetchCertHistory(domain),
       fetchSubdomains(domain),
       fetchWaybackDates(domain)
     ]);
     const txtEntry = propagationEntries.find((e) => e.type === "TXT");
-    const txtStrings = (txtEntry == null ? void 0 : txtEntry.resolvers.flatMap((r) => r.records.map((rec) => rec.data))) ?? [];
-    const spfRecord = txtStrings.find((s2) => /^v=spf1\b/i.test(s2)) ?? null;
-    const dmarcRecord = ((_a22 = dmarcRes.records.find((r) => /^v=DMARC1\b/i.test(r.data))) == null ? void 0 : _a22.data) ?? null;
-    const dnssecEnabled = (rdap == null ? void 0 : rdap.dnssecSigned) === true || propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
+    const primaryTxt = ((_a22 = txtEntry == null ? void 0 : txtEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _a22.records) ?? (await queryDohJson(primaryDoh, domain, "TXT")).records;
+    const spfAnswers = primaryTxt.map((r) => ({ name: domain, type: 16, TTL: r.ttl, data: r.data }));
+    const spfAnalysis = analyzeSpf(spfAnswers);
+    const dmarcAnswers = dmarcRes.records.map((r) => ({ name: `_dmarc.${domain}`, type: 16, TTL: r.ttl, data: r.data }));
+    const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
+    const nsEntry = propagationEntries.find((e) => e.type === "NS");
+    const nsRecords = ((_b16 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _b16.records) ?? [];
+    const mxEntry = propagationEntries.find((e) => e.type === "MX");
+    const mxRecords = ((_c2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _c2.records) ?? [];
+    const caaEntry = propagationEntries.find((e) => e.type === "CAA");
+    const caaRecords = ((_d2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? [];
+    const aaaaEntry = propagationEntries.find((e) => e.type === "AAAA");
+    const aaaaRecords = ((_e2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? [];
+    const dnssecEnabled = (rdap == null ? void 0 : rdap.dnssecSigned) === true || dsRes.records.length > 0 || propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
+    const mtaStsRecord = ((_f2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _f2.data) ?? null;
+    const tlsRptRecord = ((_g2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _g2.data) ?? null;
+    const bimiRecord = ((_h2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _h2.data) ?? null;
     res2.json({
       domain,
       checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
       propagation: propagationEntries,
       securityPosture: {
-        hasSpf: !!spfRecord,
-        spfRecord,
-        hasDmarc: !!dmarcRecord,
-        dmarcRecord,
+        hasSpf: spfAnalysis.present,
+        spfRecord: spfAnalysis.rawRecord,
+        spfPolicy: spfAnalysis.policy,
+        spfLookupCount: spfAnalysis.lookupCount,
+        spfMultipleRecords: spfAnalysis.multipleRecords,
+        spfUsesPtr: spfAnalysis.usesPtr,
+        hasDmarc: dmarcAnalysis.present,
+        dmarcRecord: dmarcAnalysis.rawRecord,
+        dmarcPolicy: dmarcAnalysis.policy,
+        dmarcSubdomainPolicy: dmarcAnalysis.subdomainPolicy,
+        dmarcPct: dmarcAnalysis.pct,
+        dmarcRua: dmarcAnalysis.rua,
+        dkim: dkimProbe,
+        hasMtaSts: Boolean(mtaStsRecord),
+        mtaStsRecord,
+        hasTlsRpt: Boolean(tlsRptRecord),
+        tlsRptRecord,
+        hasBimi: Boolean(bimiRecord),
+        bimiRecord,
         dnssecEnabled,
-        soaPresent: soaRes.records.length > 0
+        dsPresent: dsRes.records.length > 0,
+        soaPresent: soaRes.records.length > 0,
+        caaPresent: caaRecords.length > 0,
+        nsCount: nsRecords.length,
+        nsRedundant: nsRecords.length >= 2,
+        mxCount: mxRecords.length,
+        ipv6Ready: aaaaRecords.length > 0
       },
       history: {
         rdap,
@@ -127945,6 +128191,22 @@ function sanitizeHost(input) {
   }
   return clean2;
 }
+function emptyTlsInfo(protocol2 = null) {
+  return {
+    available: false,
+    issuer: null,
+    subject: null,
+    validFrom: null,
+    validTo: null,
+    daysRemaining: null,
+    selfSigned: false,
+    hostnameMatches: false,
+    protocol: protocol2,
+    cipher: null,
+    sans: [],
+    fingerprint256: null
+  };
+}
 function inspectTls(host2) {
   return new Promise((resolve3) => {
     let settled = false;
@@ -127955,17 +128217,7 @@ function inspectTls(host2) {
     };
     const timer = setTimeout(() => {
       socket.destroy();
-      finish({
-        available: false,
-        issuer: null,
-        subject: null,
-        validFrom: null,
-        validTo: null,
-        daysRemaining: null,
-        selfSigned: false,
-        hostnameMatches: false,
-        protocol: null
-      });
+      finish(emptyTlsInfo());
     }, 5e3);
     const socket = tls__default.connect(
       {
@@ -127979,17 +128231,7 @@ function inspectTls(host2) {
         try {
           const cert = socket.getPeerCertificate();
           if (!cert || Object.keys(cert).length === 0) {
-            finish({
-              available: false,
-              issuer: null,
-              subject: null,
-              validFrom: null,
-              validTo: null,
-              daysRemaining: null,
-              selfSigned: false,
-              hostnameMatches: false,
-              protocol: socket.getProtocol() ?? null
-            });
+            finish(emptyTlsInfo(socket.getProtocol() ?? null));
             return;
           }
           const issuerObj = cert.issuer;
@@ -128000,6 +128242,8 @@ function inspectTls(host2) {
           const selfSigned = JSON.stringify(cert.subject) === JSON.stringify(cert.issuer);
           const authError = String(socket.authorizationError ?? "").toUpperCase();
           const hostnameMatches = socket.authorized || authError !== "ERR_TLS_CERT_ALTNAME_INVALID";
+          const cipherInfo = socket.getCipher();
+          const sans = (cert.subjectaltname ?? "").split(",").map((s2) => s2.trim().replace(/^DNS:/i, "")).filter(Boolean).slice(0, 12);
           finish({
             available: true,
             issuer: (issuerObj == null ? void 0 : issuerObj.O) ?? (issuerObj == null ? void 0 : issuerObj.CN) ?? "Unknown",
@@ -128009,20 +128253,13 @@ function inspectTls(host2) {
             daysRemaining,
             selfSigned,
             hostnameMatches,
-            protocol: socket.getProtocol() ?? null
+            protocol: socket.getProtocol() ?? null,
+            cipher: (cipherInfo == null ? void 0 : cipherInfo.name) ?? null,
+            sans,
+            fingerprint256: cert.fingerprint256 ?? null
           });
         } catch {
-          finish({
-            available: false,
-            issuer: null,
-            subject: null,
-            validFrom: null,
-            validTo: null,
-            daysRemaining: null,
-            selfSigned: false,
-            hostnameMatches: false,
-            protocol: null
-          });
+          finish(emptyTlsInfo());
         } finally {
           socket.destroy();
         }
@@ -128031,19 +128268,24 @@ function inspectTls(host2) {
     socket.on("error", () => {
       clearTimeout(timer);
       socket.destroy();
-      finish({
-        available: false,
-        issuer: null,
-        subject: null,
-        validFrom: null,
-        validTo: null,
-        daysRemaining: null,
-        selfSigned: false,
-        hostnameMatches: false,
-        protocol: null
-      });
+      finish(emptyTlsInfo());
     });
   });
+}
+async function checkHttpRedirect(domain) {
+  try {
+    const r = await fetch(`http://${domain}`, {
+      method: "HEAD",
+      redirect: "manual",
+      signal: AbortSignal.timeout(4e3),
+      headers: { "User-Agent": "ScanoraAI-Security/1.0" }
+    });
+    const loc = r.headers.get("location");
+    const redirectsToHttps = r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith("https://"));
+    return { redirectsToHttps, statusCode: r.status, location: loc };
+  } catch {
+    return { redirectsToHttps: false, statusCode: null, location: null };
+  }
 }
 const SECURITY_HEADERS = [
   { key: "strict-transport-security", label: "Strict-Transport-Security (HSTS)", weight: 20, purpose: "Forces HTTPS and prevents protocol downgrade attacks." },
@@ -128062,7 +128304,7 @@ async function handler(req2, res2) {
       res2.status(400).json({ error: "Please enter a valid domain name (e.g. scanoraai.com)." });
       return;
     }
-    const [tlsInfo, httpHeaders] = await Promise.all([
+    const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
       (async () => {
         try {
@@ -128080,7 +128322,8 @@ async function handler(req2, res2) {
         } catch {
           return { reachable: false, statusCode: null, headers: {} };
         }
-      })()
+      })(),
+      checkHttpRedirect(domain)
     ]);
     const headerChecks = SECURITY_HEADERS.map((h2) => {
       const value = httpHeaders.headers[h2.key] ?? null;
@@ -128093,6 +128336,16 @@ async function handler(req2, res2) {
         weight: h2.weight
       };
     });
+    const hstsValue = httpHeaders.headers["strict-transport-security"] ?? "";
+    const hstsMaxAgeMatch = hstsValue.match(/max-age=(\d+)/i);
+    const hstsMaxAge = hstsMaxAgeMatch ? Number(hstsMaxAgeMatch[1]) : 0;
+    const hstsQuality = {
+      present: Boolean(hstsValue),
+      maxAgeSeconds: hstsMaxAge,
+      includeSubDomains: /includeSubDomains/i.test(hstsValue),
+      preload: /\bpreload\b/i.test(hstsValue),
+      strong: hstsMaxAge >= 31536e3
+    };
     let score = headerChecks.reduce((acc, h2) => acc + (h2.present ? h2.weight : 0), 0);
     if (!tlsInfo.available || tlsInfo.selfSigned || !tlsInfo.hostnameMatches || (tlsInfo.daysRemaining ?? 0) <= 0) {
       score = Math.min(score, 35);
@@ -128104,6 +128357,8 @@ async function handler(req2, res2) {
       score,
       grade: grade2,
       tls: tlsInfo,
+      httpRedirect,
+      hstsQuality,
       reachable: httpHeaders.reachable,
       statusCode: httpHeaders.statusCode,
       headers: headerChecks
@@ -128615,7 +128870,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-1aLWf6uu.js").then((n) => n.a5).then(
+  import("./bin/entry-server-CyxWcIf8.js").then((n) => n.a5).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

@@ -101,14 +101,43 @@ export interface SpfAnalysis {
   present: boolean;
   policy: 'fail' | 'softfail' | 'neutral' | 'pass' | 'unknown';
   rawRecord: string | null;
+  multipleRecords: boolean;
+  lookupCount: number;
+  usesPtr: boolean;
+}
+
+/**
+ * Count static DNS-lookup-inducing mechanisms in an SPF record (RFC 7208 §4.6.4).
+ * Limit is 10; exceeding it triggers a PermError at receiving mail servers.
+ */
+export function countSpfLookups(spfRecord: string): number {
+  const tokens = spfRecord.trim().split(/\s+/).slice(1);
+  let count = 0;
+  for (const raw of tokens) {
+    const token = raw.replace(/^[+\-~?]/, '').toLowerCase();
+    if (
+      token === 'a' || token.startsWith('a:') || token.startsWith('a/') ||
+      token === 'mx' || token.startsWith('mx:') || token.startsWith('mx/') ||
+      token === 'ptr' || token.startsWith('ptr:') ||
+      token.startsWith('include:') ||
+      token.startsWith('exists:') ||
+      token.startsWith('redirect=')
+    ) {
+      count += 1;
+    }
+  }
+  return count;
 }
 
 /** SPF lives in TXT records starting with "v=spf1". */
 export function analyzeSpf(txtRecords: DnsAnswer[]): SpfAnalysis {
   // TXT records come back as quoted strings; strip the wrapping quotes
   const stripped = txtRecords.map((r) => r.data.replace(/^"|"$/g, '').replace(/""/g, ''));
-  const spfLine = stripped.find((s) => /^v=spf1\b/i.test(s));
-  if (!spfLine) return { present: false, policy: 'unknown', rawRecord: null };
+  const spfLines = stripped.filter((s) => /^v=spf1\b/i.test(s));
+  const spfLine = spfLines[0];
+  if (!spfLine) {
+    return { present: false, policy: 'unknown', rawRecord: null, multipleRecords: false, lookupCount: 0, usesPtr: false };
+  }
 
   // Final mechanism is what determines policy: -all (fail), ~all (softfail),
   // ?all (neutral), +all (pass = bad — anyone can send)
@@ -118,13 +147,23 @@ export function analyzeSpf(txtRecords: DnsAnswer[]): SpfAnalysis {
   else if (/\?all\b/.test(spfLine)) policy = 'neutral';
   else if (/\+all\b/.test(spfLine)) policy = 'pass';
 
-  return { present: true, policy, rawRecord: spfLine };
+  return {
+    present: true,
+    policy,
+    rawRecord: spfLine,
+    multipleRecords: spfLines.length > 1,
+    lookupCount: countSpfLookups(spfLine),
+    usesPtr: /\b([+\-~?]?ptr)(:|\b)/i.test(spfLine),
+  };
 }
 
 export interface DmarcAnalysis {
   present: boolean;
   policy: 'none' | 'quarantine' | 'reject' | 'unknown';
+  subdomainPolicy: 'none' | 'quarantine' | 'reject' | null;
   pct: number; // 0-100
+  hasRua: boolean;
+  rua: string | null;
   rawRecord: string | null;
 }
 
@@ -132,15 +171,22 @@ export interface DmarcAnalysis {
 export function analyzeDmarc(txtRecords: DnsAnswer[]): DmarcAnalysis {
   const stripped = txtRecords.map((r) => r.data.replace(/^"|"$/g, '').replace(/""/g, ''));
   const dmarcLine = stripped.find((s) => /^v=DMARC1\b/i.test(s));
-  if (!dmarcLine) return { present: false, policy: 'unknown', pct: 0, rawRecord: null };
+  if (!dmarcLine) {
+    return { present: false, policy: 'unknown', subdomainPolicy: null, pct: 0, hasRua: false, rua: null, rawRecord: null };
+  }
 
   const pMatch = dmarcLine.match(/\bp=(none|quarantine|reject)\b/i);
+  const spMatch = dmarcLine.match(/\bsp=(none|quarantine|reject)\b/i);
   const pctMatch = dmarcLine.match(/\bpct=(\d{1,3})\b/i);
+  const ruaMatch = dmarcLine.match(/\brua=([^;\s]+)/i);
 
   return {
     present: true,
     policy: ((pMatch?.[1] ?? 'unknown').toLowerCase() as DmarcAnalysis['policy']),
+    subdomainPolicy: spMatch ? (spMatch[1].toLowerCase() as 'none' | 'quarantine' | 'reject') : null,
     pct: pctMatch ? Math.min(100, Number(pctMatch[1])) : 100,
+    hasRua: Boolean(ruaMatch?.[1]),
+    rua: ruaMatch?.[1] ?? null,
     rawRecord: dmarcLine,
   };
 }
@@ -215,6 +261,50 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
     });
   }
 
+  if (b.spf.present && b.spf.multipleRecords) {
+    signals.push({
+      id: 'dns:spf-multiple-records',
+      category: 'seo',
+      title: 'Multiple SPF records detected (RFC 7208 PermError)',
+      description: 'A domain must have at most one `v=spf1` TXT record. Having multiple SPF records causes receiving mail servers to fail SPF authentication with a PermError. Merge them into a single `v=spf1` TXT record.',
+      severity: 'Critical',
+      impact: 'Emails may be rejected or quarantined due to SPF PermError.',
+      detail: `Multiple TXT records starting with "v=spf1" found at ${b.hostname}.`,
+      fixTime: '10 min',
+      scoreDeduction: 8,
+      confidence: 'verified',
+      confidenceLabel: 'VERIFIED',
+      confidenceReason: 'TXT lookup returned more than one v=spf1 record.',
+      impactScore: 8,
+      effortScore: 2,
+      priorityScore: 9,
+      sourceLabel: 'Cloudflare DoH',
+      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=spf%3a${encodeURIComponent(b.hostname)}`,
+    });
+  }
+
+  if (b.spf.present && b.spf.lookupCount > 10) {
+    signals.push({
+      id: 'dns:spf-lookup-limit',
+      category: 'seo',
+      title: `SPF exceeds 10-DNS-lookup limit (${b.spf.lookupCount} mechanisms)`,
+      description: 'RFC 7208 caps SPF evaluation at 10 DNS-querying mechanisms (`include`, `a`, `mx`, `ptr`, `exists`, `redirect`). Exceeding 10 causes an automatic PermError. Flatten unused includes or replace `a`/`mx` with explicit `ip4:`/`ip6:` CIDRs.',
+      severity: 'Warning',
+      impact: 'Intermittent email deliverability failures (SPF PermError).',
+      detail: b.spf.rawRecord ?? '',
+      fixTime: '15 min',
+      scoreDeduction: 4,
+      confidence: 'verified',
+      confidenceLabel: 'VERIFIED',
+      confidenceReason: `Static mechanism count in v=spf1 record is ${b.spf.lookupCount} (> 10).`,
+      impactScore: 7,
+      effortScore: 3,
+      priorityScore: 7,
+      sourceLabel: 'Cloudflare DoH',
+      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=spf%3a${encodeURIComponent(b.hostname)}`,
+    });
+  }
+
   // DMARC
   if (!b.dmarc.present) {
     signals.push({
@@ -236,26 +326,49 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
       sourceLabel: 'Cloudflare DoH',
       sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
     });
-  } else if (b.dmarc.policy === 'none' && b.hasMx) {
-    signals.push({
-      id: 'dns:dmarc-monitor-only',
-      category: 'seo',
-      title: 'DMARC policy is `p=none` — monitoring only, no enforcement',
-      description: 'You have a DMARC record but it doesn\'t reject or quarantine spoofed mail. Once you\'ve reviewed your aggregate reports for legitimate senders, escalate to `p=quarantine` then `p=reject`.',
-      severity: 'Warning',
-      impact: 'Spoofed mail is not actually being blocked.',
-      detail: b.dmarc.rawRecord ?? '',
-      fixTime: '10 min (after report review)',
-      scoreDeduction: 2,
-      confidence: 'verified',
-      confidenceLabel: 'VERIFIED',
-      confidenceReason: 'DMARC policy tag p= literally reads "none".',
-      impactScore: 4,
-      effortScore: 3,
-      priorityScore: 4,
-      sourceLabel: 'Cloudflare DoH',
-      sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
-    });
+  } else {
+    if (b.dmarc.policy === 'none' && b.hasMx) {
+      signals.push({
+        id: 'dns:dmarc-monitor-only',
+        category: 'seo',
+        title: 'DMARC policy is `p=none` — monitoring only, no enforcement',
+        description: 'You have a DMARC record but it doesn\'t reject or quarantine spoofed mail. Once you\'ve reviewed your aggregate reports for legitimate senders, escalate to `p=quarantine` then `p=reject`.',
+        severity: 'Warning',
+        impact: 'Spoofed mail is not actually being blocked.',
+        detail: b.dmarc.rawRecord ?? '',
+        fixTime: '10 min (after report review)',
+        scoreDeduction: 2,
+        confidence: 'verified',
+        confidenceLabel: 'VERIFIED',
+        confidenceReason: 'DMARC policy tag p= literally reads "none".',
+        impactScore: 4,
+        effortScore: 3,
+        priorityScore: 4,
+        sourceLabel: 'Cloudflare DoH',
+        sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
+      });
+    }
+    if (!b.dmarc.hasRua && b.hasMx) {
+      signals.push({
+        id: 'dns:dmarc-no-rua',
+        category: 'seo',
+        title: 'DMARC record has no `rua=` aggregate reporting address',
+        description: 'Without a `rua=mailto:...` tag in your DMARC record, mailbox providers cannot send you visibility reports on who is sending email as your domain.',
+        severity: 'Warning',
+        impact: 'Zero visibility into spoofing attempts or misconfigured senders.',
+        detail: b.dmarc.rawRecord ?? '',
+        fixTime: '5 min',
+        scoreDeduction: 1,
+        confidence: 'verified',
+        confidenceLabel: 'VERIFIED',
+        confidenceReason: 'DMARC TXT record lacks an rua= tag.',
+        impactScore: 3,
+        effortScore: 1,
+        priorityScore: 4,
+        sourceLabel: 'Cloudflare DoH',
+        sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
+      });
+    }
   }
 
   // CAA
