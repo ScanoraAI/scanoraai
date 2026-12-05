@@ -121,16 +121,17 @@ export async function render(url: string, host: string | null = null): Promise<R
     </StrictMode>
   );
 
-  // In React 19, renderToString on a fragment hoists <title> and <meta> tags to the 
-  // beginning of the resulting HTML string. We must strip them from the app HTML 
-  // because @dr.pogodin/react-helmet already captures them perfectly for <!--app-head-->.
-  const cleanedHtml = html.replace(
-    /^(?:<title[^>]*>.*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>.*?<\/script>|<style[^>]*>.*?<\/style>)+/i,
-    ''
-  );
+  // In React 19, renderToString hoists <title>, <meta>, <link>, and <script>
+  // tags to the beginning of the resulting HTML string. Capture them so we can
+  // place them into <!--app-head--> (react-helmet-async v3 uses React 19
+  // native hoisting and does not populate helmetContext.helmet).
+  const hoistedHeadRegex = /^(?:<title[^>]*>[\s\S]*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>[\s\S]*?<\/script>|<style[^>]*>[\s\S]*?<\/style>)+/i;
+  const hoistedMatch = html.match(hoistedHeadRegex);
+  const hoistedHead = hoistedMatch ? hoistedMatch[0] : '';
+  const cleanedHtml = hoistedHead ? html.slice(hoistedHead.length) : html;
 
   const h = helmetContext.helmet;
-  const head = h
+  const helmetHead = h
     ? [
         h.title?.toString() ?? '',
         h.meta?.toString() ?? '',
@@ -140,6 +141,7 @@ export async function render(url: string, host: string | null = null): Promise<R
         .filter(Boolean)
         .join('\n')
     : '';
+  const head = helmetHead || hoistedHead;
 
   // Bridge any server-seeded data into the client's first render so hydration
   // matches the SSR output. Serializer escapes `<` to prevent script breakout.

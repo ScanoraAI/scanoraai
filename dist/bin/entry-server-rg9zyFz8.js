@@ -64355,7 +64355,7 @@ function InstantFixesSection({ onScrollToHero }) {
     ] }) })
   ] });
 }
-const BeforeAfterSlider = reactExports.lazy(() => import("./BeforeAfterSlider-DUI93-0z.js"));
+const BeforeAfterSlider = reactExports.lazy(() => import("./BeforeAfterSlider-DRSz1kZe.js"));
 function BeforeAfterSection() {
   const isMobile = useMobile();
   const prefersReducedMotion2 = useReducedMotion();
@@ -64822,9 +64822,9 @@ function BeforeAfterSection() {
     }
   );
 }
-const HeroVariantB = reactExports.lazy(() => import("./HeroVariantB-qLSdaxRV.js"));
-const HeroVariantC = reactExports.lazy(() => import("./HeroVariantC-CW90zyt-.js"));
-const DemoModal = reactExports.lazy(() => import("./DemoModal-EJE2uxwj.js"));
+const HeroVariantB = reactExports.lazy(() => import("./HeroVariantB-Ba69SlDI.js"));
+const HeroVariantC = reactExports.lazy(() => import("./HeroVariantC-oXu4Dh6m.js"));
+const DemoModal = reactExports.lazy(() => import("./DemoModal-Bb_h4N2S.js"));
 function scrollTo(id2) {
   var _a2;
   const el = document.getElementById(id2);
@@ -66513,26 +66513,26 @@ function EvidenceLabel({ label, detail, size: size2 = "xs", className = "" }) {
     }
   );
 }
-const UpgradeModal = reactExports.lazy(() => import("./UpgradeModal-Bv14Gssi.js"));
-const PrintableReport = reactExports.lazy(() => import("./PrintableReport-BDT3P0ec.js"));
-const ShareModal = reactExports.lazy(() => import("./ShareModal-BlgHJPfy.js"));
-const AuditChatSidebar = reactExports.lazy(() => import("./AuditChatSidebar-DS2GH3i1.js"));
-const ScoreStabilityPanel = reactExports.lazy(() => import("./ScoreStabilityPanel-sfJmLq5m.js"));
-const FieldLabToggle = reactExports.lazy(() => import("./FieldLabToggle-BTea6YtM.js"));
-const LcpElementCard = reactExports.lazy(() => import("./LcpElementCard-CgXGEZYw.js"));
-const ThirdPartyBreakdown = reactExports.lazy(() => import("./ThirdPartyBreakdown-BIGTh5lm.js"));
-const SiteFactsCard = reactExports.lazy(() => import("./SiteFactsCard-snz92LWP.js"));
-const WhatWeCannotCheck = reactExports.lazy(() => import("./WhatWeCannotCheck-frwIW4ez.js"));
-const HistoryDeltaBanner = reactExports.lazy(() => import("./HistoryDeltaBanner-21Hxgiqo.js"));
-const ScoreSparkline = reactExports.lazy(() => import("./ScoreSparkline-CPo3sfJ1.js"));
-const PageWeightDonut = reactExports.lazy(() => import("./PageWeightDonut-DQKrbqIl.js"));
-const LayoutIssuesPanel = reactExports.lazy(() => import("./LayoutIssuesPanel-PwVoNDNC.js"));
-const ThirdPartySourcesPanel = reactExports.lazy(() => import("./ThirdPartySourcesPanel-BfYb4WnS.js"));
-const WhatChangedBanner = reactExports.lazy(() => import("./WhatChangedBanner-DLzZTd1Y.js"));
-const CompetitorBenchmarkPanel = reactExports.lazy(() => import("./CompetitorBenchmarkPanel-DVntr295.js"));
-const CwvHistoryChart = reactExports.lazy(() => import("./CwvHistoryChart-UPROVrnS.js"));
-const ScoreBadgePanel = reactExports.lazy(() => import("./ScoreBadgePanel-Czt33ke7.js"));
-const LeadCaptureModal = reactExports.lazy(() => import("./LeadCaptureModal-DiWvDahj.js"));
+const UpgradeModal = reactExports.lazy(() => import("./UpgradeModal-D4_bhX_u.js"));
+const PrintableReport = reactExports.lazy(() => import("./PrintableReport-Dulcd250.js"));
+const ShareModal = reactExports.lazy(() => import("./ShareModal-BYGuW_T1.js"));
+const AuditChatSidebar = reactExports.lazy(() => import("./AuditChatSidebar-DlXzG9GA.js"));
+const ScoreStabilityPanel = reactExports.lazy(() => import("./ScoreStabilityPanel-Ck_Ia-Jl.js"));
+const FieldLabToggle = reactExports.lazy(() => import("./FieldLabToggle-DeCez-2o.js"));
+const LcpElementCard = reactExports.lazy(() => import("./LcpElementCard-DsooAioi.js"));
+const ThirdPartyBreakdown = reactExports.lazy(() => import("./ThirdPartyBreakdown-BY9poMzc.js"));
+const SiteFactsCard = reactExports.lazy(() => import("./SiteFactsCard-B2hzwNjN.js"));
+const WhatWeCannotCheck = reactExports.lazy(() => import("./WhatWeCannotCheck-CYSagvDf.js"));
+const HistoryDeltaBanner = reactExports.lazy(() => import("./HistoryDeltaBanner-DqGOOChN.js"));
+const ScoreSparkline = reactExports.lazy(() => import("./ScoreSparkline-B6D12hsa.js"));
+const PageWeightDonut = reactExports.lazy(() => import("./PageWeightDonut-BGDXC0Sg.js"));
+const LayoutIssuesPanel = reactExports.lazy(() => import("./LayoutIssuesPanel-B_sESSLt.js"));
+const ThirdPartySourcesPanel = reactExports.lazy(() => import("./ThirdPartySourcesPanel-Dg4zE2px.js"));
+const WhatChangedBanner = reactExports.lazy(() => import("./WhatChangedBanner-Bx1gFWfF.js"));
+const CompetitorBenchmarkPanel = reactExports.lazy(() => import("./CompetitorBenchmarkPanel-DRup2lJa.js"));
+const CwvHistoryChart = reactExports.lazy(() => import("./CwvHistoryChart-1Qm5R-xR.js"));
+const ScoreBadgePanel = reactExports.lazy(() => import("./ScoreBadgePanel-DdfpRbbm.js"));
+const LeadCaptureModal = reactExports.lazy(() => import("./LeadCaptureModal-VWooL0hx.js"));
 function PanelSkeleton() {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "div",
@@ -94378,17 +94378,18 @@ async function render(url, host = null) {
   const html = renderToString(
     /* @__PURE__ */ jsxRuntimeExports.jsx(reactExports.StrictMode, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(SSRHostProvider, { host, children: /* @__PURE__ */ jsxRuntimeExports.jsx(SSRDataProvider, { value: ssrData, children: /* @__PURE__ */ jsxRuntimeExports.jsx(HelmetProvider, { context: helmetContext, children: /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(CartProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(distExports.StaticRouterProvider, { router: router2, context }) }) }) }) }) }) })
   );
-  const cleanedHtml = html.replace(
-    /^(?:<title[^>]*>.*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>.*?<\/script>|<style[^>]*>.*?<\/style>)+/i,
-    ""
-  );
+  const hoistedHeadRegex = /^(?:<title[^>]*>[\s\S]*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>[\s\S]*?<\/script>|<style[^>]*>[\s\S]*?<\/style>)+/i;
+  const hoistedMatch = html.match(hoistedHeadRegex);
+  const hoistedHead = hoistedMatch ? hoistedMatch[0] : "";
+  const cleanedHtml = hoistedHead ? html.slice(hoistedHead.length) : html;
   const h = helmetContext.helmet;
-  const head = h ? [
+  const helmetHead = h ? [
     ((_a2 = h.title) == null ? void 0 : _a2.toString()) ?? "",
     ((_b2 = h.meta) == null ? void 0 : _b2.toString()) ?? "",
     ((_c2 = h.link) == null ? void 0 : _c2.toString()) ?? "",
     ((_d2 = h.script) == null ? void 0 : _d2.toString()) ?? ""
   ].filter(Boolean).join("\n") : "";
+  const head = helmetHead || hoistedHead;
   const ssrDataScript = serializeSSRSelfAudit(ssrData.selfAudit);
   const headWithData = ssrDataScript ? `${head}
 ${ssrDataScript}` : head;
