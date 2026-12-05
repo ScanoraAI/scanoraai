@@ -30,6 +30,16 @@ export const { signIn, signUp, signOut } = _authClient;
  *   return isAuthenticated ? <span>{user.name}</span> : <a href="/login">Sign In</a>;
  */
 export function useSession() {
+  if (typeof window === 'undefined') {
+    return {
+      session: null,
+      user: null,
+      isPending: false,
+      error: null,
+      isAuthenticated: false,
+    };
+  }
+
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   // Always call _authClient.useSession() unconditionally to satisfy React's Rules of Hooks.
