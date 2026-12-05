@@ -3081,30 +3081,45 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   </LazyPanel>
 
                   {/* ── Weakest Pillar Banner ── */}
-                  {result.weakestPillar && (
+                  {result.weakestPillar && (() => {
+                    const wp = result.weakestPillar;
+                    const wpKey = typeof wp === 'string' ? wp : (wp.name ?? '').toLowerCase();
+                    const pillarMap: Record<string, { name: string; score: number }> = {
+                      seo: { name: 'SEO', score: result.scores.seo },
+                      performance: { name: 'Performance', score: result.scores.performance },
+                      ux: { name: 'UX', score: result.scores.ux },
+                      design: { name: 'Design', score: result.scores.design },
+                    };
+                    const wpInfo = typeof wp === 'string'
+                      ? (pillarMap[wpKey] ?? { name: wp.toUpperCase(), score: result.scores.overall })
+                      : { name: wp.name || 'Performance', score: wp.score ?? result.scores.overall };
+                    const wpColorRgb = wpInfo.name === 'Performance' ? '239,68,68' : wpInfo.name === 'SEO' ? '167,139,250' : '99,102,241';
+                    const wpHex = wpInfo.name === 'Performance' ? '#ef4444' : wpInfo.name === 'SEO' ? '#a78bfa' : '#6366F1';
+                    return (
                     <LazyPanel>
                       <div className="mb-6 rounded-xl p-4 flex items-center justify-between border" 
                         style={{ 
-                          borderColor: `rgba(${result.weakestPillar.name === 'Performance' ? '239,68,68' : result.weakestPillar.name === 'SEO' ? '167,139,250' : '99,102,241'}, 0.3)`, 
-                          background: `rgba(${result.weakestPillar.name === 'Performance' ? '239,68,68' : result.weakestPillar.name === 'SEO' ? '167,139,250' : '99,102,241'}, 0.05)` 
+                          borderColor: `rgba(${wpColorRgb}, 0.3)`, 
+                          background: `rgba(${wpColorRgb}, 0.05)` 
                         }}>
                         <div className="flex items-center gap-4">
-                          <AlertTriangle size={24} style={{ color: result.weakestPillar.name === 'Performance' ? '#ef4444' : result.weakestPillar.name === 'SEO' ? '#a78bfa' : '#6366F1' }} />
+                          <AlertTriangle size={24} style={{ color: wpHex }} />
                           <div>
-                            <h2 className="text-sm font-bold text-white mb-0.5">Your {result.weakestPillar.name} score is critically low ({result.weakestPillar.score}/100)</h2>
-                            <p className="text-xs text-slate-300">Slow load times are killing your conversion rate and frustrating users. Don't lose another lead to a slow, broken site.</p>
+                            <h2 className="text-sm font-bold text-white mb-0.5">Your {wpInfo.name} score is critically low ({wpInfo.score}/100)</h2>
+                            <p className="text-xs text-slate-300">Slow load times and {wpInfo.name} gaps are hurting your conversion rate. Don't lose another lead to an unoptimized site.</p>
                           </div>
                         </div>
                         <button
                           onClick={() => setLeadCaptureOpen(true)}
                           className="px-4 py-2 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5 whitespace-nowrap"
-                          style={{ background: `linear-gradient(135deg, ${result.weakestPillar.name === 'Performance' ? '#ef4444' : result.weakestPillar.name === 'SEO' ? '#a78bfa' : '#6366F1'}, #6366F1)` }}
+                          style={{ background: `linear-gradient(135deg, ${wpHex}, #6366F1)` }}
                         >
                           Fix this for me <ArrowRight size={14} />
                         </button>
                       </div>
                     </LazyPanel>
-                  )}
+                    );
+                  })()}
 
                   {/* ── Score badge embed ── */}
                   <LazyPanel>

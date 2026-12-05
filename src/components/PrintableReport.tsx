@@ -270,7 +270,7 @@ export default function PrintableReport({ report }: Props) {
           </div>
 
           <h1 style={{ ...S.h1, fontSize: 18, marginBottom: 4 }}>
-            {report.pageTitle ?? displayUrl}
+            {report.pageTitle || displayUrl}
           </h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ ...S.body, ...S.mono, color: '#6366f1', fontWeight: 600 }}>{displayUrl}</span>
