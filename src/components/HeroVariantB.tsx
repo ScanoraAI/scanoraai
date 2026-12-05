@@ -322,7 +322,7 @@ export default function HeroVariantB({
                   onChange={(e) => { setUrl(e.target.value); if (auditError) setAuditError(null); }}
                   onFocus={() => setInputFocused(true)}
                   onBlur={() => setInputFocused(false)}
-                  onKeyDown={(e) => e.key === 'Enter' && onPrimaryClick()}
+                  onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && onPrimaryClick()}
                   placeholder="https://yoursite.com"
                   autoComplete="url"
                   spellCheck={false}

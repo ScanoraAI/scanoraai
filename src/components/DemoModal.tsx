@@ -1423,7 +1423,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
                           }}
                           onFocus={() => setInputFocused(true)}
                           onBlur={() => setInputFocused(false)}
-                          onKeyDown={(e) => e.key === 'Enter' && startScan()}
+                          onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && startScan()}
                           placeholder="example.com"
                           className="w-full pl-9 pr-4 py-3.5 rounded-xl text-sm text-foreground outline-none transition-all"
                           style={{

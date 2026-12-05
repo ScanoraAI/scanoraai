@@ -2225,7 +2225,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     border: `1px solid ${emailReportError ? '#ef4444' : 'rgba(99,102,241,0.2)'}`,
                     color: '#e2e8f0',
                   }}
-                  onKeyDown={e => { if (e.key === 'Enter') void handleEmailReport(); }}
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void handleEmailReport(); }}
                   aria-label="Email address for report delivery"
                 />
                 {emailReportError && (

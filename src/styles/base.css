@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+:root { interpolate-size: allow-keywords; }
 html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
@@ -11,6 +12,7 @@ p { margin: 0; text-wrap: pretty; }
 img, video { max-width: 100%; height: auto; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; }
+textarea { field-sizing: content; }
 .num, .figure, td.num { font-variant-numeric: tabular-nums; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-slot] { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--color-paper-2, var(--color-paper)), var(--color-paper-3, var(--color-paper))); }

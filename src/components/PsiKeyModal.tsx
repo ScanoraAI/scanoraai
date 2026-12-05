@@ -171,7 +171,7 @@ export default function PsiKeyModal({ open, onClose }: Props) {
                     type="password"
                     value={value}
                     onChange={e => { setValue(e.target.value); setSaved(false); }}
-                    onKeyDown={e => e.key === 'Enter' && handleSave()}
+                    onKeyDown={e => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSave()}
                     placeholder="AIza..."
                     autoComplete="off"
                     spellCheck={false}
