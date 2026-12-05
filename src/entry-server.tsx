@@ -147,8 +147,38 @@ export async function render(url: string, host: string | null = null): Promise<R
   // native hoisting and does not populate helmetContext.helmet).
   const hoistedHeadRegex = /^(?:<title[^>]*>[\s\S]*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>[\s\S]*?<\/script>|<style[^>]*>[\s\S]*?<\/style>)+/i;
   const hoistedMatch = html.match(hoistedHeadRegex);
-  const hoistedHead = hoistedMatch ? hoistedMatch[0] : '';
-  const cleanedHtml = hoistedHead ? html.slice(hoistedHead.length) : html;
+  const rawHoistedHead = hoistedMatch ? hoistedMatch[0] : '';
+  const cleanedHtml = rawHoistedHead ? html.slice(rawHoistedHead.length) : html;
+
+  // React 19 native hoisting emits both RootLayout defaults and per-page <Helmet>
+  // overrides in mount order. Keep the last occurrence for singleton head tags
+  // so per-page <title>, description, canonical, og:*, and twitter:* win.
+  const dedupeHoistedHead = (raw: string): string => {
+    if (!raw) return '';
+    const tagRegex = /<title[^>]*>[\s\S]*?<\/title>|<meta[^>]*>|<link[^>]*>|<script[^>]*>[\s\S]*?<\/script>|<style[^>]*>[\s\S]*?<\/style>/gi;
+    const tags = raw.match(tagRegex) ?? [];
+    const lastIndexByKey = new Map<string, number>();
+    const keys: (string | null)[] = tags.map((tag, idx) => {
+      let key: string | null = null;
+      if (/^<title\b/i.test(tag)) {
+        key = 'title';
+      } else if (/^<meta\b/i.test(tag)) {
+        const nameMatch = tag.match(/\bname=["']([^"']+)["']/i);
+        const propMatch = tag.match(/\bproperty=["']([^"']+)["']/i);
+        if (nameMatch?.[1]) key = `meta-name:${nameMatch[1].toLowerCase()}`;
+        else if (propMatch?.[1]) key = `meta-prop:${propMatch[1].toLowerCase()}`;
+      } else if (/^<link\b/i.test(tag) && /\brel=["']canonical["']/i.test(tag)) {
+        key = 'link-canonical';
+      }
+      if (key) lastIndexByKey.set(key, idx);
+      return key;
+    });
+    return tags.filter((_, idx) => {
+      const k = keys[idx];
+      return !k || lastIndexByKey.get(k) === idx;
+    }).join('\n');
+  };
+  const hoistedHead = dedupeHoistedHead(rawHoistedHead);
 
   const h = helmetContext.helmet;
   const helmetHead = h
