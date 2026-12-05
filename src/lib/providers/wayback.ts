@@ -323,29 +323,28 @@ export const waybackProvider: Provider = {
     let firstRaw: unknown = null;
     let lastRaw: unknown = null;
     try {
-      // Earliest 200-status snapshot
-      const earliest = await fetchWithProviderTimeout(
-        params({ limit: '1' }),
-        { headers: { Accept: 'application/json' } },
-        this.defaultTimeoutMs,
-        signal,
-      );
-      if (!earliest.ok) return null;
-      firstRaw = await earliest.json();
+      const [earliestRes, latestRes] = await Promise.allSettled([
+        fetchWithProviderTimeout(
+          params({ limit: '1' }),
+          { headers: { Accept: 'application/json' } },
+          this.defaultTimeoutMs,
+          signal,
+        ),
+        fetchWithProviderTimeout(
+          params({ limit: '-1' }),
+          { headers: { Accept: 'application/json' } },
+          this.defaultTimeoutMs,
+          signal,
+        ),
+      ]);
 
-      // Most recent 200-status snapshot (negative limit = from the end)
-      const latest = await fetchWithProviderTimeout(
-        params({ limit: '-1' }),
-        { headers: { Accept: 'application/json' } },
-        this.defaultTimeoutMs,
-        signal,
-      );
-      if (!latest.ok) {
-        // If only the latest call fails, we can still emit first-seen.
-        lastRaw = null;
-      } else {
-        lastRaw = await latest.json();
+      if (earliestRes.status === 'fulfilled' && earliestRes.value.ok) {
+        firstRaw = await earliestRes.value.json();
       }
+      if (latestRes.status === 'fulfilled' && latestRes.value.ok) {
+        lastRaw = await latestRes.value.json();
+      }
+      if (!firstRaw && !lastRaw) return null;
     } catch {
       // Timeout, network error, or aborted — silent fail per honesty contract.
       return null;

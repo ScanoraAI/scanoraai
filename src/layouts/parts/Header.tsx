@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Zap, BarChart2, DollarSign, Info, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart } from 'lucide-react';
+import { Menu, X, Zap, BarChart2, DollarSign, Mail, Cpu, ArrowRight, User, Package, LogOut, FileText, LayoutDashboard, ShoppingCart, Globe, Shield, Layers } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import Logo from '@/components/Logo';
@@ -292,11 +292,12 @@ export default function Header() {
   }, [isMobileMenuOpen]);
 
   const pageLinks = [
-    { to: null,              label: 'Features',       Icon: Cpu,         desc: 'AI audit capabilities',           anchor: 'features-section' },
-    { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Free audit · rebuilds from $499', anchor: null },
+    { to: null,              label: 'How It Works',   Icon: Cpu,         desc: '18-signal audit engine',          anchor: 'how-it-works' },
+    { to: '/site-audit',     label: 'Site Audit',     Icon: Layers,      desc: 'Multi-page site crawler',         anchor: null },
+    { to: '/dns-check',      label: 'DNS Check',      Icon: Globe,       desc: 'Propagation, SPF/DKIM & history', anchor: null },
+    { to: '/ssl-check',      label: 'SSL Check',      Icon: Shield,      desc: 'TLS cert & security headers',     anchor: null },
+    { to: '/pricing',        label: 'Pricing',        Icon: DollarSign,  desc: 'Plans from $9 · DFY $499',        anchor: null },
     { to: '/examples',       label: 'Examples',       Icon: BarChart2,   desc: 'Before/after examples',           anchor: null },
-    { to: '/about',          label: 'About',          Icon: Info,        desc: 'Our mission and team',            anchor: null },
-    { to: '/contact',        label: 'Contact',        Icon: Mail,        desc: 'Get in touch',                    anchor: null },
     { to: '/blog',           label: 'Blog',           Icon: FileText,    desc: 'SEO & performance guides',        anchor: null },
   ];
 
@@ -320,68 +321,59 @@ export default function Header() {
     }
   }
 
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = progressRef.current;
+      if (!el) return;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.setProperty('--sc-progress', p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [location.pathname]);
+
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b"
+        className="sticky top-0 z-50 border-b transition-colors duration-200"
         style={{
-          background: scrolled ? 'rgba(1,2,8,0.99)' : 'rgba(1,2,8,0.55)',
-          backdropFilter: 'blur(48px) saturate(240%)',
-          WebkitBackdropFilter: 'blur(48px) saturate(240%)',
-          borderColor: scrolled ? 'rgba(99,102,241,0.28)' : 'rgba(99,102,241,0.12)',
-          boxShadow: scrolled
-            ? '0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px rgba(99,102,241,0.08), 0 8px 40px rgba(0,0,0,0.6)'
-            : 'none',
-          transition: 'background 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease',
+          background: 'var(--color-paper)',
+          borderColor: 'var(--color-rule)',
         }}
       >
-        {/* Neon top accent line — always visible, brighter when scrolled */}
-        <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-          style={{
-            background: scrolled
-              ? 'linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.45) 20%, rgba(99,102,241,0.6) 50%, rgba(255,0,240,0.38) 80%, transparent 100%)'
-              : 'linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.15) 30%, rgba(99,102,241,0.22) 50%, rgba(192,132,252,0.12) 70%, transparent 100%)',
-            boxShadow: scrolled ? '0 0 10px rgba(99,102,241,0.18)' : 'none',
-            transition: 'background 0.4s ease, box-shadow 0.4s ease',
-          }} />
-        {/* Subtle glow bloom under the top line */}
-        {scrolled && (
-          <div className="absolute top-0 left-0 right-0 h-10 pointer-events-none"
-            style={{ background: 'linear-gradient(180deg, rgba(99,102,241,0.09) 0%, transparent 100%)' }} />
-        )}
-
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="flex h-[76px] md:h-[88px] items-center justify-between">
+        <div ref={progressRef} className="sc-progress-bar" aria-hidden="true" />
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px]">
+          <div className="flex h-[76px] md:h-[84px] items-center justify-between">
 
             {/* Logo */}
             <Link
               to="/"
-              className="flex items-center group"
+              className="flex items-center group transition-opacity hover:opacity-85"
               aria-label="ScanoraAI — Home"
-              style={{ transition: 'transform 0.3s cubic-bezier(0.23,1,0.32,1), filter 0.3s ease' }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = 'scale(1.04) translateY(-1px)';
-                e.currentTarget.style.filter = 'drop-shadow(0 0 16px rgba(0,229,255,0.4))';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = 'scale(1) translateY(0)';
-                e.currentTarget.style.filter = 'none';
-              }}
             >
               <Logo size="md" className="text-foreground" />
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-0.5" role="navigation" aria-label="Main navigation">
+            <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Main navigation">
               {/* Live Demo */}
               <button
                 onClick={handleDemoClick}
-                className="nav-link flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold rounded-xl"
+                className="px-3.5 py-2 text-[14px] font-normal transition-colors"
+                style={{ color: 'var(--color-ink-2)' }}
               >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
-                  <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,0.9)' }} />
-                </span>
                 Live Demo
               </button>
 
@@ -392,7 +384,8 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl`}
+                      className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
+                      style={{ color: 'var(--color-ink-2)' }}
                     >
                       {item.label}
                     </button>
@@ -402,15 +395,14 @@ export default function Header() {
                   <Link
                     key={item.to}
                     to={item.to!}
-                    className={`nav-link relative px-4 py-2.5 text-[14px] font-semibold rounded-xl${isActive ? ' nav-link-active' : ''}`}
+                    className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
+                    style={{ color: isActive ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
                   >
                     {item.label}
                     {isActive && (
-                      <motion.span
-                        layoutId="nav-active-indicator"
-                        className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                        style={{ background: 'linear-gradient(90deg, #00e5ff, #6366F1, #c084fc)' }}
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      <span
+                        className="absolute bottom-0 left-3.5 right-3.5 h-[2px]"
+                        style={{ background: 'var(--color-accent)' }}
                       />
                     )}
                   </Link>
@@ -420,63 +412,31 @@ export default function Header() {
 
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-3">
-              {/* Social proof micro-badge */}
-              <motion.div
-                whileHover={{ scale: 1.04, y: -1 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-default"
-                style={{
-                  background: 'rgba(16,185,129,0.07)',
-                  border: '1px solid rgba(16,185,129,0.25)',
-                  color: '#6ee7b7',
-                  boxShadow: '0 0 20px rgba(16,185,129,0.08)',
-                }}>
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,1)' }} />
-                </span>
-                Free audit · 100% free · 30s–5 min
-              </motion.div>
-              <motion.a
+              <a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45), 0 8px 40px rgba(0,0,0,0.5)' }}
-                whileTap={{ scale: 0.97 }}
-                className="btn-shimmer-sweep header-cta inline-flex items-center gap-2 px-5 py-3 text-[14px] font-black rounded-xl text-white relative overflow-hidden"
-                style={{
-                  background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                  boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
-                  letterSpacing: '-0.02em',
-                }}
+                className="hm-btn hm-btn-primary text-base px-5"
               >
-                <motion.span
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%)', backgroundSize: '200% 100%' }}
-                  animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 2 }} />
-                <Zap size={14} fill="white" className="relative z-10" />
-                <span className="relative z-10">Analyze My Site Free →</span>
-              </motion.a>
+                <Zap size={14} />
+                <span>Analyze My Site Free</span>
+              </a>
 
               {/* Cart Icon (Desktop) */}
               <Link
                 to="/cart"
-                className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                className="relative p-2.5 transition-colors border"
+                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
                 aria-label={`Cart with ${cartCount} items`}
               >
-                <ShoppingCart size={20} />
-                <AnimatePresence>
-                  {cartCount > 0 && (
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
-                      style={{ boxShadow: '0 0 10px rgba(99,102,241,0.5)' }}
-                    >
-                      {cartCount}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ShoppingCart size={18} />
+                {cartCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
+                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
               <UserMenu />
@@ -487,62 +447,34 @@ export default function Header() {
               {/* Cart Icon (Mobile) */}
               <Link
                 to="/cart"
-                className="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                className="relative p-2.5 transition-colors border"
+                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
                 aria-label={`Cart with ${cartCount} items`}
               >
-                <ShoppingCart size={20} />
-                <AnimatePresence>
-                  {cartCount > 0 && (
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      className="absolute top-1 right-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-                    >
-                      {cartCount}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ShoppingCart size={18} />
+                {cartCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
+                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
               <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2.5 rounded-xl"
-              style={{
-                color: isMobileMenuOpen ? '#00e5ff' : '#94a3b8',
-                background: isMobileMenuOpen ? 'rgba(0,229,255,0.08)' : 'rgba(255,255,255,0.04)',
-                border: '1px solid',
-                borderColor: isMobileMenuOpen ? 'rgba(0,229,255,0.3)' : 'rgba(255,255,255,0.07)',
-                boxShadow: isMobileMenuOpen ? '0 0 16px rgba(0,229,255,0.2)' : 'none',
-                transition: 'all 0.2s ease',
-              }}
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMobileMenuOpen}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {isMobileMenuOpen ? (
-                  <motion.span key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                    style={{ display: 'flex' }}
-                  >
-                    <X size={18} />
-                  </motion.span>
-                ) : (
-                  <motion.span key="open"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                    style={{ display: 'flex' }}
-                  >
-                    <Menu size={18} />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="md:hidden p-2.5 border transition-colors"
+                style={{
+                  color: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-ink-2)',
+                  background: 'var(--color-paper-2)',
+                  borderColor: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-rule)',
+                }}
+                aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
             </div>
           </div>
         </div>

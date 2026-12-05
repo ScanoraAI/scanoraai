@@ -13,6 +13,13 @@
 //   Error: Cannot find module '/app/dist/server.bundle.mjs'
 import { execSync } from "node:child_process";
 import { rmSync, chmodSync, readdirSync, existsSync } from "node:fs";
+import path from "node:path";
+
+// Prepend node_modules/.bin so vite binary is found on all OS platforms.
+const binDir = path.resolve("node_modules/.bin");
+if (!process.env.PATH?.includes(binDir)) {
+  process.env.PATH = `${binDir}${path.delimiter}${process.env.PATH || ""}`;
+}
 
 // React's production JSX runtime + smaller, faster build output.
 process.env.NODE_ENV = "production";
@@ -22,7 +29,7 @@ process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, "--max-old-space-size=4096
 	.filter(Boolean)
 	.join(" ");
 
-const run = (cmd) => execSync(cmd, { stdio: "inherit", env: process.env });
+const run = (cmd) => execSync(cmd, { stdio: "inherit", env: process.env, shell: true });
 
 // We install with `ignore-scripts=true` (see .npmrc) because the hosting
 // sandbox denies the child-process spawn in esbuild's postinstall. That

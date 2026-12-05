@@ -234,6 +234,17 @@ function median(values: number[]): number {
     : (sorted[mid] ?? 0);
 }
 
+function medianNullable(values: Array<number | null>, round = true): number | null {
+  const valid = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  if (valid.length === 0) return null;
+  const sorted = [...valid].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const raw = sorted.length % 2 === 0
+    ? ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2
+    : (sorted[mid] ?? 0);
+  return round ? Math.round(raw) : Math.round(raw * 1000) / 1000;
+}
+
 function variance(values: number[]): number {
   if (values.length < 2) return 0;
   const m = values.reduce((a, b) => a + b, 0) / values.length;
@@ -680,8 +691,10 @@ export async function fetchLighthouse(
     return null;
   }
 
-  // Use the first successful run's full data for element extraction
-  const primaryRun = successfulRuns[0]!;
+  // Select the median-performing run as primaryRun so element extraction & opportunities
+  // match the reported median performance score rather than whichever run resolved first.
+  const sortedByPerf = [...successfulRuns].sort((a, b) => a.performanceScore - b.performanceScore);
+  const primaryRun = sortedByPerf[Math.floor(sortedByPerf.length / 2)]!;
   const lr = primaryRun.data.lighthouseResult!;
   const audits = lr.audits ?? {};
   const cats = lr.categories ?? {};
@@ -708,18 +721,21 @@ export async function fetchLighthouse(
   try { thirdParties = extractThirdParties(audits); } catch { thirdParties = undefined; }
   try { renderedMeta = extractRenderedMeta(audits, cats); } catch { renderedMeta = undefined; }
 
-  const metrics: LighthouseMetrics = {
-    // Use median performance score; other categories from primary run
-    performanceScore: medianPerf,
-    accessibilityScore: toScore(cats.accessibility?.score),
-    seoScore: toScore(cats.seo?.score),
-    bestPracticesScore: toScore(cats['best-practices']?.score),
+  const runAudits = successfulRuns.map(r => r.data.lighthouseResult?.audits ?? {});
+  const runCats = successfulRuns.map(r => r.data.lighthouseResult?.categories ?? {});
 
-    lcpMs: auditNumeric(audits, 'largest-contentful-paint'),
-    fcpMs: auditNumeric(audits, 'first-contentful-paint'),
-    tbtMs: auditNumeric(audits, 'total-blocking-time'),
-    clsScore: auditNumeric(audits, 'cumulative-layout-shift'),
-    speedIndex: auditNumeric(audits, 'speed-index'),
+  const metrics: LighthouseMetrics = {
+    // True multi-run medians across all core scores and CWV metrics
+    performanceScore: medianPerf,
+    accessibilityScore: median(runCats.map(c => toScore(c.accessibility?.score))),
+    seoScore: median(runCats.map(c => toScore(c.seo?.score))),
+    bestPracticesScore: median(runCats.map(c => toScore(c['best-practices']?.score))),
+
+    lcpMs: medianNullable(runAudits.map(a => auditNumeric(a, 'largest-contentful-paint'))),
+    fcpMs: medianNullable(runAudits.map(a => auditNumeric(a, 'first-contentful-paint'))),
+    tbtMs: medianNullable(runAudits.map(a => auditNumeric(a, 'total-blocking-time'))),
+    clsScore: medianNullable(runAudits.map(a => auditNumeric(a, 'cumulative-layout-shift')), false),
+    speedIndex: medianNullable(runAudits.map(a => auditNumeric(a, 'speed-index'))),
 
     strategy,
     source: 'lighthouse',

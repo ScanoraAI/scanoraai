@@ -19,6 +19,8 @@ import type { AuditReport, AuditSignal } from '@/lib/ai-engine';
 import { StackHealthSection } from '@/components/audit/StackHealthSection';
 import DifficultyBadge from '@/components/report/DifficultyBadge';
 import { EvidenceLabel } from '@/components/EvidenceLabel';
+import { useCart } from '@/contexts/use-cart';
+import { CART_PRODUCTS } from '@/lib/evidence-labels';
 
 // ─── Lazy-loaded heavy sub-components ────────────────────────────────────────
 // These are code-split so they don't inflate the initial JS parse budget.
@@ -1573,7 +1575,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Using behavior: 'instant' overrides any global scroll-behavior: smooth.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   // Persistent report takes precedence over location.state. This lets a saved
   // audit (loaded from /api/report/:id) render with all the same UI as a fresh
@@ -1591,7 +1593,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Set by NoscriptPoller if the audit job errors out or expires/404s while
   // we're polling. Rendered in place of the "still working" loading copy.
   const [polledError, setPolledError] = useState<string | null>(null);
+  const [autoStartedJobId, setAutoStartedJobId] = useState<string | null>(null);
   const [isLeadCaptureOpen, setLeadCaptureOpen] = useState(false);
+  const { clearCart, addItem, addToCart } = useCart();
 
   const result: AuditReport | null = persistentReport
     ?? polledResult?.result
@@ -1611,14 +1615,97 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
   // Query-string fallback (`?id=...`) supports the <noscript> form path,
   // where the server 303-redirects from POST /api/audit and React Router's
   // location.state isn't populated on a fresh page load.
+  const searchJobId = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('id')
+    : null;
+  const searchUrl = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('url')
+    : null;
   const jobId: string | null = persistentReport
     ? null
-    : (location.state?.jobId
-      ?? (typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('id')
-        : null));
+    : (location.state?.jobId ?? autoStartedJobId ?? searchJobId);
+
+  // Support /audit-results?url=https://example.com links by auto-starting an audit
+  useEffect(() => {
+    if (persistentReport || location.state?.result || location.state?.jobId || searchJobId || autoStartedJobId || !searchUrl) return;
+    let cancelled = false;
+    fetch('/api/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: searchUrl }),
+    })
+      .then((r) => r.json())
+      .then((d: { jobId?: string; error?: string }) => {
+        if (cancelled) return;
+        if (d.jobId) setAutoStartedJobId(d.jobId);
+        else setPolledError(d.error ?? 'Could not start audit for this URL.');
+      })
+      .catch(() => {
+        if (!cancelled) setPolledError('Network error starting audit.');
+      });
+    return () => { cancelled = true; };
+  }, [persistentReport, location.state?.result, location.state?.jobId, searchJobId, autoStartedJobId, searchUrl]);
+
+  const effectiveReportId = jobId ?? (persistentReport ? (persistentReport as any)?.id ?? (typeof window !== 'undefined' ? window.location.pathname.split('/').pop() ?? null : null) : null);
+
+  const isUnlocked = (() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('unlocked') === '1') {
+        if (effectiveReportId) {
+          localStorage.setItem('unlocked_report_' + effectiveReportId, 'true');
+        }
+        return true;
+      }
+      if (effectiveReportId && localStorage.getItem('unlocked_report_' + effectiveReportId) === 'true') {
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  })();
+
+  const handleUnlockPro = () => {
+    clearCart();
+    const product = CART_PRODUCTS['pro-fix-pdf'];
+    (addItem || addToCart)({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      currency: product.currency,
+      priceId: product.priceId,
+    });
+    navigate('/cart?express=1' + (effectiveReportId ? '&report=' + encodeURIComponent(effectiveReportId) : ''));
+  };
+
+  const handleHireRebuild = () => {
+    clearCart();
+    const product = CART_PRODUCTS['starter-rebuild'];
+    (addItem || addToCart)({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      currency: product.currency,
+      priceId: product.priceId,
+    });
+    navigate('/cart?express=1' + (effectiveReportId ? '&report=' + encodeURIComponent(effectiveReportId) : ''));
+  };
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const actionsMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!actionsMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (actionsMenuRef.current && !actionsMenuRef.current.contains(e.target as Node)) {
+        setActionsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [actionsMenuOpen]);
   const [emailReportOpen, setEmailReportOpen] = useState(false);
   const [emailReportAddr, setEmailReportAddr] = useState('');
   const [emailReportSending, setEmailReportSending] = useState(false);
@@ -1686,7 +1773,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
       if (res.ok || res.status === 409) {
         setScheduleActive(true);
       } else if (res.status === 401) {
-        window.location.href = '/auth/sign-in?redirect=' + encodeURIComponent(window.location.pathname);
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
       } else {
         const d = await res.json() as { error?: string };
         alert(d.error ?? 'Could not create schedule.');
@@ -2072,7 +2159,8 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         <UpgradeModal
           open={upgradeOpen}
           onClose={() => setUpgradeOpen(false)}
-          auditScore={result.scores.overall} />
+          auditScore={result.scores.overall}
+          reportId={effectiveReportId || undefined} />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -2192,7 +2280,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        style={{ background: '#0d0f1a', minHeight: '100vh', overflowX: 'hidden' }}
+        style={{ background: '#0d0f1a', minHeight: '100vh', overflowX: 'clip' }}
         className="pb-24 sm:pb-0"
       >
 
@@ -2287,85 +2375,71 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               )}
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap min-w-0">
-              <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-                aria-label="Re-audit this site"
-                className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8' }}>
-                <RefreshCw size={11} /> Re-run
-              </button>
-              {jobId &&
-                <button
-                  onClick={() => void handleViewRawJson()}
-                  disabled={rawJsonLoading}
-                  aria-label="View raw Lighthouse JSON"
-                  title="Open the verbatim Google PageSpeed Insights API response in a new tab"
-                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                  style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-
-                  <BookOpen size={11} />
-                  {rawJsonLoading ? 'Loading…' : 'Raw JSON'}
-                </button>
-              }
+            {/* Actions — compact primary buttons + Actions dropdown to prevent right-edge overflow */}
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
-                onClick={handleExportJson}
-                aria-label="Export report as JSON"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-
-                <Download size={11} /> Export
-              </button>
-              {jobId &&
-                <button
-                  onClick={() => void handleViewRawJson()}
-                  disabled={rawJsonLoading}
-                  aria-label="Export raw Lighthouse JSON"
-                  title="Download the verbatim Google PageSpeed Insights API response"
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                  style={{ borderColor: 'rgba(99,102,241,0.2)', color: '#6366F1', background: 'rgba(99,102,241,0.03)' }}>
-
-                  <Download size={11} />
-                  {rawJsonLoading ? 'Loading…' : 'Raw PSI'}
-                </button>
-              }
-              <button
-                onClick={() => setShareOpen(true)}
-                aria-label="Share this report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-
-                <Share2 size={11} /> Share
-              </button>
-              <button
-                onClick={() => { setEmailReportOpen(true); setEmailReportSent(false); setEmailReportError(null); }}
-                aria-label="Email this report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95"
-                style={{ borderColor: 'rgba(99,102,241,0.25)', color: '#818cf8', background: 'rgba(99,102,241,0.04)' }}>
-                <Mail size={11} /> Email
-              </button>
-              <button
-                onClick={handlePrint}
+                onClick={() => { if (!isUnlocked) { setUpgradeOpen(true); return; } handlePrint(); }}
                 disabled={printLoading || !printPortal}
                 aria-label="Download PDF report"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-emerald-500/10 active:scale-95 disabled:opacity-50"
+                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors hover:bg-emerald-500/10 disabled:opacity-50"
                 style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
-
                 <Download size={11} />
                 {printLoading ? 'Preparing…' : 'PDF'}
               </button>
-              <button
-                onClick={handleSchedule}
-                disabled={scheduleLoading || scheduleActive}
-                aria-label="Schedule weekly re-audit"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all duration-150 hover:bg-indigo-500/10 active:scale-95 disabled:opacity-50"
-                style={{ borderColor: scheduleActive ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.25)', color: scheduleActive ? '#10b981' : '#818cf8', background: scheduleActive ? 'rgba(16,185,129,0.06)' : 'rgba(99,102,241,0.04)' }}>
-                <Clock size={11} />
-                {scheduleActive ? 'Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule'}
-              </button>
+
+              <div className="relative hidden sm:block" ref={actionsMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setActionsMenuOpen((v) => !v)}
+                  aria-expanded={actionsMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors hover:bg-white/5"
+                  style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1', background: 'rgba(255,255,255,0.03)' }}
+                >
+                  Actions <ChevronDown size={11} />
+                </button>
+                {actionsMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-48 rounded-xl border p-1.5 shadow-2xl z-50"
+                    style={{ background: '#0D121F', borderColor: 'rgba(255,255,255,0.12)' }}
+                  >
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); navigate('/', { state: { prefillUrl: result.url } }); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <RefreshCw size={12} className="text-indigo-400" /> Re-run Audit
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); setShareOpen(true); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Share2 size={12} className="text-indigo-400" /> Share Report
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); setEmailReportOpen(true); setEmailReportSent(false); setEmailReportError(null); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Mail size={12} className="text-indigo-400" /> Email Report
+                    </button>
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); if (!isUnlocked) { setUpgradeOpen(true); return; } handleExportJson(); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left">
+                      <Download size={12} className="text-cyan-400" /> Export JSON {!isUnlocked && <Lock size={10} className="ml-auto text-slate-500" />}
+                    </button>
+                    {jobId && (
+                      <button role="menuitem" onClick={() => { setActionsMenuOpen(false); if (!isUnlocked) { setUpgradeOpen(true); return; } void handleViewRawJson(); }}
+                        disabled={rawJsonLoading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left disabled:opacity-50">
+                        <BookOpen size={12} className="text-cyan-400" /> {rawJsonLoading ? 'Loading…' : 'Raw PSI JSON'} {!isUnlocked && <Lock size={10} className="ml-auto text-slate-500" />}
+                      </button>
+                    )}
+                    <button role="menuitem" onClick={() => { setActionsMenuOpen(false); handleSchedule(); }}
+                      disabled={scheduleLoading || scheduleActive}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/5 text-left disabled:opacity-50">
+                      <Clock size={12} className={scheduleActive ? 'text-emerald-400' : 'text-purple-400'} />
+                      {scheduleActive ? 'Weekly Scheduled ✓' : scheduleLoading ? 'Saving…' : 'Schedule Weekly'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <button onClick={() => setUpgradeOpen(true)}
                 aria-label="Get a managed AI rebuild"
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white"
+                className="hidden md:flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white whitespace-nowrap"
                 style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
                 <Zap size={11} fill="white" /> Get Rebuilt
               </button>
@@ -2373,43 +2447,13 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
               <button
                 onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
                 aria-label="Ask AI about this report"
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white transition-all duration-200 hover:scale-[1.03]"
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-white whitespace-nowrap transition-opacity hover:opacity-90"
                 style={{
-                  background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)',
-                  boxShadow: '0 4px 16px rgba(99,102,241,0.45)'
+                  background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)',
                 }}>
                 <MessageSquare size={11} fill="white" />
                 Ask AI
               </button>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Engine metadata bar ── */}
-        <div className="border-b px-4 py-2.5"
-          style={{ borderColor: 'rgba(99,102,241,0.08)', background: 'rgba(99,102,241,0.02)' }}>
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {[
-              { icon: Activity, text: `Engine v${result.metadata.engineVersion}` },
-              { icon: FileSearch, text: `${result.metadata.signalsAnalyzed} checks` },
-              { icon: Globe, text: `${result.metadata.pagesScanned} page audited` },
-              { icon: Timer, text: `${(result.metadata.processingTimeMs / 1000).toFixed(1)}s scan` },
-              ...(result.responseTimeMs > 0 ? [{
-                icon: Activity,
-                text: `${result.responseTimeMs}ms server`,
-                color: result.responseTimeMs < 800 ? '#10b981' : result.responseTimeMs < 2000 ? '#f59e0b' : '#ef4444'
-              }] : [])].
-              map((item, i) =>
-                <div key={i} className="flex items-center gap-1.5">
-                  <item.icon size={10} style={{ color: item.color ?? '#6366F1' }} />
-                  <span className="text-xs font-mono" style={{ color: '#6b7280' }}>{item.text}</span>
-                </div>
-              )}
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10b981' }} />
-              <span className="text-xs font-mono" style={{ color: '#10b981' }}>
-                Scan complete · {new Date(result.scannedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-              </span>
             </div>
           </div>
         </div>
@@ -2657,8 +2701,8 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             </motion.div>
           }
 
-          {/* ── Section tabs (mobile + below-fold) — sticky on scroll ── */}
-          <div className="relative mb-6 sticky top-0 z-20" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+          {/* ── Section tabs (mobile/tablet only — desktop uses inline header tabs) ── */}
+          <div className="relative mb-6 sticky top-[76px] md:top-[88px] z-20 lg:hidden" style={{ background: 'rgba(6,8,18,0.92)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
             <div role="tablist" aria-label="Audit report sections" className="flex items-center gap-0 border-b overflow-x-auto scrollbar-none" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -3240,26 +3284,35 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                     <div className="relative z-10">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
+                          style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}>
                           <Zap size={11} className="text-white" fill="white" />
                         </div>
-                        <span className="text-xs font-semibold" style={{ color: '#818cf8' }}>ScanoraAI</span>
+                        <span className="text-xs font-bold" style={{ color: '#00e5ff' }}>ScanoraAI Self-Serve</span>
                       </div>
                       <h2 className="text-sm font-bold text-foreground mb-1.5">
-                        Fix all {result.metrics.issueCount} issues with our team
+                        Unlock all {result.recommendations.length} fixes + PDF export
                       </h2>
                       <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                        Two ways to get it done — $499 to optimize your existing site, or $1,499 for a complete rebuild from scratch. Delivered in 5–15 days.
+                        Instant self-serve unlock for $9 (₹699) with full code fixes, or hire our team for $499 to optimize everything.
                       </p>
-                      <motion.button
-                        onClick={() => setUpgradeOpen(true)}
-                        whileHover={{ scale: 1.02, boxShadow: '0 0 20px rgba(99,102,241,0.4)' }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
-                        style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
-
-                        Get Your Site Rebuilt <ArrowRight size={13} />
-                      </motion.button>
+                      <div className="space-y-2">
+                        <motion.button
+                          onClick={handleUnlockPro}
+                          whileHover={{ scale: 1.02, boxShadow: '0 0 25px rgba(0,229,255,0.4)' }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black text-white"
+                          style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)' }}>
+                          Unlock All Fixes + PDF ($9) →
+                        </motion.button>
+                        <motion.button
+                          onClick={handleHireRebuild}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full flex items-center justify-center gap-1 px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white"
+                          style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                          Or Hire Us to Fix Everything ($499) →
+                        </motion.button>
+                      </div>
                     </div>
                   </div>
 
@@ -3798,43 +3851,39 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
         </div>
       </motion.main>
 
-      {/* ── Mobile bottom action bar (sm and below) ── */}
+      {/* ── Mobile bottom action bar (sm and below) — 3 focused actions ── */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-3 pt-2.5 flex items-center gap-2"
         style={{
-          background: 'rgba(13,15,26,0.98)',
-          borderColor: 'rgba(99,102,241,0.2)',
+          background: 'rgba(8,11,17,0.98)',
+          borderColor: 'rgba(255,255,255,0.08)',
           backdropFilter: 'blur(12px)',
           paddingBottom: 'max(10px, env(safe-area-inset-bottom))'
         }}>
-        <button onClick={() => navigate('/', { state: { prefillUrl: result.url } })}
-          aria-label="Re-audit this site"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-          <RefreshCw size={12} /> Re-audit
-        </button>
         <button onClick={() => setShareOpen(true)}
           aria-label="Share this report"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(99,102,241,0.3)', color: '#818cf8', background: 'rgba(99,102,241,0.06)' }}>
-          <Share2 size={12} /> Share
+          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border justify-center"
+          style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1', background: 'rgba(255,255,255,0.04)' }}>
+          <Share2 size={13} /> Share
         </button>
-        <button onClick={handlePrint} disabled={printLoading || !printPortal}
-          aria-label="Download PDF report"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 rounded-lg border flex-1 justify-center"
-          style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.06)' }}>
-          <Download size={12} /> {printLoading ? '…' : 'PDF'}
-        </button>
-        <button onClick={() => setUpgradeOpen(true)}
-          aria-label="Get a managed rebuild"
-          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-          style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }}>
-          <Zap size={12} fill="white" /> Get Rebuilt
-        </button>
+        {isUnlocked ? (
+          <button onClick={handlePrint} disabled={printLoading || !printPortal} aria-label="Download PDF report"
+            className="flex items-center gap-1.5 text-xs font-bold px-3 py-2.5 rounded-xl border flex-1 justify-center"
+            style={{ borderColor: 'rgba(16,185,129,0.35)', color: '#10b981', background: 'rgba(16,185,129,0.08)' }}>
+            <Download size={13} /> {printLoading ? 'Preparing…' : 'Download PDF'}
+          </button>
+        ) : (
+          <button onClick={handleUnlockPro}
+            aria-label="Unlock All Fixes + PDF"
+            className="flex items-center gap-1.5 text-xs font-black px-3 py-2.5 rounded-xl text-white flex-1 justify-center whitespace-nowrap"
+            style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}>
+            Unlock All + PDF ($9) →
+          </button>
+        )}
         <button onClick={() => { setChatOpen(true); trackAIChatOpen(result?.domain ?? 'unknown'); }}
           aria-label="Ask AI about this report"
-          className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg text-white flex-1 justify-center"
-          style={{ background: 'linear-gradient(135deg, #00b4d8, #6366F1, #a763f1)', boxShadow: '0 4px 12px rgba(99,102,241,0.4)' }}>
-          <MessageSquare size={12} fill="white" /> Ask AI
+          className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl text-white justify-center"
+          style={{ background: 'rgba(99,102,241,0.18)', border: '1px solid rgba(99,102,241,0.4)' }}>
+          <MessageSquare size={13} /> Ask AI
         </button>
       </div>
 

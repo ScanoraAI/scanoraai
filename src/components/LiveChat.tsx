@@ -496,6 +496,16 @@ export default function LiveChat() {
 
   function handleEmailSubmit(email: string) {
     addMessage('user', `My email is ${email}`);
+    fetch('/api/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.trim(),
+        url: typeof window !== 'undefined' ? window.location.origin : 'https://scanoraai.com',
+        source: 'live_chat',
+        optInTips: false,
+      }),
+    }).catch(() => { /* best effort */ });
     sendBotSequence([
       { text: `Perfect, thanks! I've noted ${email}.` },
       { text: "Our team will reach out within a few hours. In the meantime, feel free to run a free audit on the homepage — it only takes 10–25 seconds!" },

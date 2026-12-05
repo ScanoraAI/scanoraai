@@ -1,6 +1,168 @@
+/* Hallmark · shape: Marquee Hero · genre: atmospheric · theme: Darkroom (deal 1/3, seed audit-core-web-vitals-eba0·dd0fc91b·2026-12-04·r0) · redesign: full
+ * hero: Settled · nav: search-led bar · footer: index columns · imagery: the product · signature: live 18-signal diagnostic bench · darkroom: amber
+ * axes: dark/display-condensed/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P8 H8 E8 S8 R8 V8 · weakest: R, dropped glowing purple-cyan gradients for warm print-black + hairline condensed type + one amber safelight */
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+/* ── Hallmark Darkroom Surface & Control Primitives ── */
+.hm-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.hm-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+}
+.hm-body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+.hm-muted {
+  font-family: var(--font-body);
+  color: var(--color-muted);
+}
+.hm-well {
+  background: var(--color-paper-2);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.hm-sheet {
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+.hm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.hm-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.hm-btn:focus-visible,
+.hm-input:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.hm-btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.hm-btn-primary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-accent-ink);
+}
+.hm-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: border-color 150ms ease;
+}
+.hm-input::placeholder {
+  color: var(--color-muted);
+}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── scroll-craft: GPU scroll progress hairline & pointer spotlight ── */
+.sc-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--sc-progress, 0));
+  pointer-events: none;
+  will-change: transform;
+}
+.sc-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.sc-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    24rem 24rem at calc(var(--sc-mx, 0.5) * 100%) calc(var(--sc-my, 0.5) * 100%),
+    color-mix(in oklab, var(--color-accent) 10%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+.sc-spotlight:hover::after {
+  opacity: 1;
+}
+
+/* ── Apple-style scroll-craft chapter reveal ── */
+[data-sc-chapter] {
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+[data-sc-chapter="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.988);
+}
+[data-sc-chapter="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-progress-bar { display: none; }
+  .sc-spotlight::after { display: none; }
+  [data-sc-chapter="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 @layer utilities {
   .scrollbar-none {
@@ -370,22 +532,10 @@ body {
     background-clip: text;
   }
 
-  /* Shimmer sweep for primary CTAs — subtle, premium */
+  /* Clean button utility — no distracting infinite shimmer */
   .btn-shimmer {
     position: relative;
     overflow: hidden;
-  }
-  .btn-shimmer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
-    transform: translateX(-100%);
-    transition: transform 0s;
-  }
-  .btn-shimmer:hover::after {
-    transform: translateX(100%);
-    transition: transform 0.55s ease;
   }
 
   /* Gradient border utility */
@@ -627,18 +777,7 @@ html { scroll-behavior: smooth; }
   100% { background-position: -200% center; }
 }
 .btn-shimmer-sweep::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(255,255,255,0.10) 50%,
-    transparent 65%
-  );
-  background-size: 200% 100%;
-  animation: btnShimmerSweep 3.2s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
 }
 
 /* ── Card neon hover ── */

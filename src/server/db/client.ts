@@ -18,6 +18,7 @@ const poolConnection = mysql.createPool({
   user: dbConfig.user,
   password: dbConfig.password,
   database: dbConfig.database,
+  ssl: false,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

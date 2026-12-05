@@ -1,4 +1,7 @@
 import type { Request, Response as ExpressResponse } from 'express';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { generateAuditReport } from '../../../lib/ai-engine.js';
 import type { RealProbeData } from '../../../lib/ai-engine.js';
 import type { LighthouseMetrics } from '../../../lib/pagespeed.js';
@@ -1272,9 +1275,38 @@ globalThis.__scanoraAuditJobsCleaner = setInterval(() => {
   }
 }, 60_000);
 
+const JOB_DISK_DIR = join(tmpdir(), 'scanora-audit-jobs');
+
+function persistJobToDisk(job: AuditJob): void {
+  try {
+    if (!existsSync(JOB_DISK_DIR)) mkdirSync(JOB_DISK_DIR, { recursive: true });
+    const safeId = job.id.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeId) return;
+    // Omit rawLighthouseJson from disk snapshot to keep files lightweight
+    const { rawLighthouseJson: _raw, ...lite } = job;
+    writeFileSync(join(JOB_DISK_DIR, `${safeId}.json`), JSON.stringify(lite), 'utf8');
+  } catch {
+    // non-fatal
+  }
+}
+
+function readJobFromDisk(id: string): AuditJob | undefined {
+  try {
+    const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeId) return undefined;
+    const file = join(JOB_DISK_DIR, `${safeId}.json`);
+    if (!existsSync(file)) return undefined;
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as AuditJob;
+    if (Date.now() - (parsed.createdAt ?? 0) > 60 * 60 * 1000) return undefined;
+    return parsed;
+  } catch {
+    return undefined;
+  }
+}
+
 export type { AuditJob };
 export function getJob(id: string): AuditJob | undefined {
-  return _jobs.get(id);
+  return _jobs.get(id) ?? readJobFromDisk(id);
 }
 
 // ─── PSI with retry — tries twice before giving up ────────────────────────────
@@ -1677,6 +1709,19 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     }
 
     job.status = 'done';
+    persistJobToDisk(job);
+    // Cache completed report for 5 minutes to eliminate redundant PSI quota burn on repeat scans
+    if (job.result) {
+      if (_recentReportCache.size >= 100) {
+        const oldestKey = _recentReportCache.keys().next().value;
+        if (oldestKey) _recentReportCache.delete(oldestKey);
+      }
+      _recentReportCache.set(normalizedUrl, {
+        report: job.result,
+        rawLighthouseJson: job.rawLighthouseJson,
+        cachedAt: Date.now(),
+      });
+    }
     // eslint-disable-next-line no-console
     console.log('[audit.engine.done]', JSON.stringify({ jobId: job.id, ts: new Date().toISOString() }));
   } catch (error) {
@@ -1685,6 +1730,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     if (job.status === 'pending') {
       job.status = 'error';
       job.error = 'Audit failed unexpectedly. Please try again.';
+      persistJobToDisk(job);
     }
   }
 }
@@ -1698,10 +1744,18 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
 declare global {
    
   var __scanoraInFlight: Map<string, number> | undefined;
+  var __scanoraInFlightJobs: Map<string, string> | undefined;
+  var __scanoraRecentReports: Map<string, { report: AuditReport; rawLighthouseJson?: unknown; cachedAt: number }> | undefined;
 }
 const _inFlight: Map<string, number> = globalThis.__scanoraInFlight ?? new Map<string, number>();
 globalThis.__scanoraInFlight = _inFlight;
+const _inFlightJobs: Map<string, string> = globalThis.__scanoraInFlightJobs ?? new Map<string, string>();
+globalThis.__scanoraInFlightJobs = _inFlightJobs;
+const _recentReportCache: Map<string, { report: AuditReport; rawLighthouseJson?: unknown; cachedAt: number }> =
+  globalThis.__scanoraRecentReports ?? new Map();
+globalThis.__scanoraRecentReports = _recentReportCache;
 const DEDUP_WINDOW_MS = 2_000;
+const REPORT_CACHE_TTL_MS = 5 * 60_000;
 
 export default async function handler(req: Request, res: ExpressResponse): Promise<void> {
   // ─── <noscript> form-fallback detection ──────────────────────────────────
@@ -1742,7 +1796,8 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
   }
 
   try {
-    const { url, psiApiKey } = req.body as { url?: string; psiApiKey?: string };
+    const { url, psiApiKey, fresh } = req.body as { url?: string; psiApiKey?: string; fresh?: boolean };
+    const bypassCache = fresh === true || req.query?.fresh === '1';
 
     if (!url || typeof url !== 'string') {
       respondError(400, 'Enter a website URL to analyze (e.g. example.com).');
@@ -1757,6 +1812,42 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
 
     const normalizedUrl = validation.normalized;
     const now = Date.now();
+
+    // 1. Short-TTL cache hit (instant result, zero PSI quota burn)
+    if (!bypassCache) {
+      const cached = _recentReportCache.get(normalizedUrl);
+      if (cached && now - cached.cachedAt < REPORT_CACHE_TTL_MS) {
+        const cachedJobId = `job_${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        _jobs.set(cachedJobId, {
+          id: cachedJobId,
+          status: 'done',
+          createdAt: now,
+          result: cached.report,
+          rawLighthouseJson: cached.rawLighthouseJson,
+        });
+        if (isFormFallback) {
+          res.redirect(303, `/audit-results?id=${encodeURIComponent(cachedJobId)}&url=${encodeURIComponent(normalizedUrl)}`);
+          return;
+        }
+        void res.status(202).json({ jobId: cachedJobId, cached: true });
+        return;
+      }
+    }
+
+    // 2. Coalesce concurrent in-flight audit for the same normalized URL
+    const existingJobId = _inFlightJobs.get(normalizedUrl);
+    if (existingJobId) {
+      const existingJob = _jobs.get(existingJobId);
+      if (existingJob && existingJob.status === 'pending') {
+        if (isFormFallback) {
+          res.redirect(303, `/audit-results?id=${encodeURIComponent(existingJobId)}&url=${encodeURIComponent(normalizedUrl)}`);
+          return;
+        }
+        void res.status(202).json({ jobId: existingJobId, coalesced: true });
+        return;
+      }
+    }
+
     const lastSeen = _inFlight.get(normalizedUrl);
     if (lastSeen !== undefined && now - lastSeen < DEDUP_WINDOW_MS) {
       respondError(429, 'An audit for this URL is already in progress. Please wait a moment.');
@@ -1818,6 +1909,7 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     const jobId = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     const job: AuditJob = { id: jobId, status: 'pending', createdAt: now, session: sessionContext };
     _jobs.set(jobId, job);
+    _inFlightJobs.set(normalizedUrl, jobId);
 
     // Fire-and-forget — but with a hard watchdog. Without this, any
     // unawaited hang inside runAuditJob (a stuck network call in a probe,
@@ -1841,6 +1933,9 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     }, WATCHDOG_MS));
     void Promise.race([work, watchdog]).finally(() => {
       _inFlight.delete(normalizedUrl);
+      if (_inFlightJobs.get(normalizedUrl) === jobId) {
+        _inFlightJobs.delete(normalizedUrl);
+      }
     });
 
     // Respond immediately with job ID — client will poll GET /api/audit/:id.

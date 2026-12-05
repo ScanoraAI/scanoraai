@@ -511,7 +511,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
               <ArrowRight size={14} />
             </motion.button>
             <p className="text-[11px] mt-2.5" style={{ color: 'rgba(148,163,184,0.3)' }}>
-              No signup · no card · 23 verified sources in 30s–5 min
+              No signup · no card · 18 verified signals in 30s–5 min
             </p>
           </motion.div>
         </motion.div>

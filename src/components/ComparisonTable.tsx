@@ -270,7 +270,7 @@ export default function ComparisonTable({ onAuditClick }: ComparisonTableProps) 
           </h2>
           <p className="text-base leading-relaxed mx-auto"
             style={{ color: 'rgba(148,163,184,0.65)', maxWidth: '52ch' }}>
-            Generic scanners give you noise. Agencies charge a fortune. Scanora gives you 23 evidence sources — 10 third-party (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image audit, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) — plus AI-ranked fixes and copy-paste code, free, in 30 seconds to 5 minutes depending on your site.
+            Generic scanners give you noise. Agencies charge a fortune. Scanora gives you 18 verified signals — 10 third-party APIs (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image audit, internal-link graph), and 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection) — plus additional security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content detection) and AI-ranked fixes with copy-paste code, free, in 30 seconds to 5 minutes depending on your site.
           </p>
         </motion.div>
 

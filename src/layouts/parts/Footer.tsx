@@ -64,10 +64,14 @@ export default function Footer() {
   }
 
   const productLinks = [
-    { label: 'How It Works',  action: (e: React.MouseEvent) => { e.preventDefault(); scrollToSection('how-it-works'); } },
-    { label: 'Live Demo',     action: openDemo },
-    { label: 'Pricing',       href: '/pricing' },
-    { label: 'Examples',      href: '/examples' },
+    { label: 'How It Works',    action: (e: React.MouseEvent) => { e.preventDefault(); scrollToSection('how-it-works'); } },
+    { label: 'DNS Propagation', href: '/dns-check' },
+    { label: 'SSL & Headers',   href: '/ssl-check' },
+    { label: 'Compare Sites',   href: '/audit-compare' },
+    { label: 'Methodology',     href: '/methodology' },
+    { label: 'Pricing',         href: '/pricing' },
+    { label: 'Examples',        href: '/examples' },
+    { label: 'Blog',            href: '/blog' },
   ];
 
   const companyLinks = [
@@ -84,188 +88,96 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="border-t relative overflow-hidden" style={{ background: '#020308', borderColor: 'rgba(99,102,241,0.14)' }}>
-
-      {/* Neon top divider */}
-      <div className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.5), rgba(99,102,241,0.7), rgba(255,0,240,0.45), transparent)' }} />
-      <div className="absolute top-0 left-0 right-0 h-24 pointer-events-none"
-        style={{ background: 'linear-gradient(180deg, rgba(99,102,241,0.06) 0%, transparent 100%)' }} />
-
-      {/* Background orbs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="orb orb-indigo absolute w-[500px] h-[500px] -bottom-48 -left-48 opacity-15" style={{ animationDelay: '0s' }} />
-        <div className="orb orb-purple absolute w-72 h-72 -bottom-20 right-12 opacity-10" style={{ animationDelay: '3s' }} />
-        <div style={{
-          position: 'absolute', top: '30%', left: '50%', transform: 'translateX(-50%)',
-          width: 900, height: 500,
-          background: 'radial-gradient(ellipse, rgba(0,229,255,0.05) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }} />
-      </div>
-
+    <footer className="border-t relative" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
       {/* ── Pre-footer CTA strip ── */}
-      <div className="relative border-b" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-        <div className="container mx-auto px-4 sm:px-6 py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, ease: 'easeOut' as const }}
-            className="relative rounded-3xl px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-8 overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, rgba(6,8,22,0.96) 0%, rgba(12,6,28,0.94) 100%)',
-              backdropFilter: 'blur(40px)',
-              WebkitBackdropFilter: 'blur(40px)',
-              border: '1px solid rgba(99,102,241,0.3)',
-              boxShadow: '0 0 120px rgba(99,102,241,0.12), 0 32px 100px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07)',
-            }}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-px"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.8), rgba(99,102,241,0.9), rgba(255,0,240,0.6), transparent)' }} />
-            <div className="absolute -left-16 top-1/2 -translate-y-1/2 w-56 h-56 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(0,229,255,0.15) 0%, transparent 70%)', filter: 'blur(28px)' }} />
-            <div className="absolute -right-16 top-1/2 -translate-y-1/2 w-56 h-56 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(255,0,240,0.12) 0%, transparent 70%)', filter: 'blur(28px)' }} />
-
-            <div className="relative z-10">
-              <p className="text-xl font-black text-foreground mb-2 leading-tight" style={{ letterSpacing: '-0.035em' }}>
-                Your competitors are outranking you{' '}
-                <span style={{
-                  background: 'linear-gradient(135deg, #00e5ff, #6366F1, #ff00f0)',
-                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                }}>right now.</span>
+      <div className="border-b" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-12">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+            <div>
+              <h2 className="hm-display text-4xl sm:text-5xl mb-2" style={{ color: 'var(--color-ink)' }}>
+                Your competitors are outranking you right now
+              </h2>
+              <p className="text-base mb-2" style={{ color: 'var(--color-ink-2)' }}>
+                Free AI audit in seconds: Lighthouse plus 18 verified signals, ranked fix list, no account, no card.
               </p>
-              <p className="text-sm mb-3" style={{ color: '#94a3b8' }}>
-                Free AI audit in seconds — Lighthouse + 23 verified sources, AI-ranked fix list, no account, no card.
-              </p>
-              <p className="text-xs flex items-center gap-1.5" style={{ color: '#6ee7b7' }}>
-                <CheckCircle2 size={12} style={{ color: '#10b981', filter: 'drop-shadow(0 0 8px rgba(16,185,129,0.9))' }} />
-                +30 pt score lift guaranteed or we redo it free · managed rebuild only
+              <p className="text-sm flex items-center gap-2" style={{ color: 'var(--color-muted)' }}>
+                <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />
+                +30 pt score lift guaranteed on managed rebuilds or we redo it free
               </p>
             </div>
-            <motion.a
+            <a
               href="/#hero-input"
               onClick={(e) => { e.preventDefault(); if (isHome) { scrollToSection('hero-input'); } else { window.location.href = '/#hero-input'; } }}
-              whileHover={{ scale: 1.04, boxShadow: '0 0 64px rgba(0,229,255,0.5), 0 0 32px rgba(99,102,241,0.45)' }}
-              whileTap={{ scale: 0.97 }}
-              className="btn-shimmer-sweep inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl text-sm font-black text-white flex-shrink-0 relative z-10 overflow-hidden"
-              style={{
-                background: 'linear-gradient(135deg, #00b4d8 0%, #6366F1 50%, #a763f1 100%)',
-                boxShadow: '0 0 32px rgba(0,180,216,0.5), 0 0 16px rgba(99,102,241,0.4), inset 0 2px 0 rgba(255,255,255,0.2)',
-                letterSpacing: '-0.02em',
-              }}
+              className="hm-btn hm-btn-primary px-8 flex-shrink-0"
             >
-              <Zap size={15} fill="white" className="relative z-10" />
-              <span className="relative z-10">Audit My Site Free →</span>
-            </motion.a>
-          </motion.div>
+              <Zap size={15} />
+              <span>Audit My Site Free</span>
+            </a>
+          </div>
         </div>
       </div>
 
       {/* ── Newsletter subscribe ── */}
-      <div className="relative border-b" style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
-        <div className="container mx-auto px-4 sm:px-6 py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="max-w-xl mx-auto text-center"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
-              style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', color: '#818cf8' }}>
-              <Mail size={11} />
-              Newsletter
-            </div>
-            <h3 className="text-xl font-black mb-2" style={{ letterSpacing: '-0.03em' }}>
-              Audit tips, SEO insights & product updates
+      <div className="border-b" style={{ borderColor: 'var(--color-rule)' }}>
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-12">
+          <div className="max-w-xl">
+            <h3 className="hm-title text-2xl mb-2" style={{ color: 'var(--color-ink)' }}>
+              Audit tips, SEO insights and product updates
             </h3>
-            <p className="text-sm mb-6" style={{ color: '#64748b' }}>
-              No spam. Unsubscribe anytime. One email per week, max.
+            <p className="text-sm mb-5" style={{ color: 'var(--color-muted)' }}>
+              No spam. Unsubscribe anytime. One email per week at most.
             </p>
 
             {subState === 'success' ? (
-              <div className="flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold"
-                style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: '#6ee7b7' }}>
-                <CheckCircle2 size={15} style={{ color: '#10b981' }} />
+              <div className="flex items-center gap-2 px-4 py-3 border text-sm"
+                style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)', color: 'var(--color-ink)' }}>
+                <CheckCircle2 size={15} style={{ color: 'var(--color-accent)' }} />
                 {subMsg}
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} method="post" action="/api/newsletter/subscribe" noValidate className="flex gap-2">
+              <form onSubmit={handleSubscribe} method="post" action="/api/newsletter/subscribe" noValidate className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="flex-1 px-4 py-3 rounded-xl text-sm outline-none"
-                  style={{
-                    background: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(99,102,241,0.2)',
-                    color: '#e2e8f0',
-                    transition: 'border-color 0.15s ease',
-                  }}
-                  onFocus={e => { e.currentTarget.style.borderColor = 'rgba(99,102,241,0.5)'; }}
-                  onBlur={e => { e.currentTarget.style.borderColor = 'rgba(99,102,241,0.2)'; }}
+                  className="hm-input flex-1"
                 />
-                <motion.button
+                <button
                   type="submit"
                   disabled={subState === 'loading'}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white flex-shrink-0"
-                  style={{
-                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                    boxShadow: '0 0 20px rgba(99,102,241,0.3)',
-                    opacity: subState === 'loading' ? 0.7 : 1,
-                  }}
+                  className="hm-btn hm-btn-primary px-6 flex-shrink-0"
+                  style={{ opacity: subState === 'loading' ? 0.7 : 1 }}
                 >
-                  {subState === 'loading' ? 'Subscribing…' : (
-                    <>Subscribe <ArrowRight size={13} /></>
-                  )}
-                </motion.button>
+                  {subState === 'loading' ? 'Subscribing…' : 'Subscribe'}
+                </button>
               </form>
             )}
             {subState === 'error' && (
-              <p className="text-xs mt-2" style={{ color: '#f87171' }}>{subMsg}</p>
+              <p className="text-xs mt-2" style={{ color: 'var(--color-error)' }}>{subMsg}</p>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      {/* ── Main footer grid ── */}
-      <div className="container mx-auto px-4 sm:px-6 py-14 relative">
+      {/* ── Main footer index columns ── */}
+      <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
 
           {/* Brand column */}
           <div className="md:col-span-2">
-            <Link to="/" className="inline-block mb-5"
-              style={{ transition: 'transform 0.3s cubic-bezier(0.23,1,0.32,1), filter 0.3s ease' }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = 'scale(1.04)';
-                e.currentTarget.style.filter = 'drop-shadow(0 0 14px rgba(0,229,255,0.35))';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.filter = 'none';
-              }}
-            >
+            <Link to="/" className="inline-block mb-5 transition-opacity hover:opacity-85">
               <Logo size="md" className="text-foreground" />
             </Link>
-            <p className="text-sm max-w-xs leading-relaxed mb-6" style={{ color: '#94a3b8' }}>
-              Scanora AI is an AI-powered website intelligence platform. Instant Lighthouse audits, AI-ranked fix plans, and optional managed rebuilds — no developer required.
+            <p className="text-sm max-w-sm leading-relaxed mb-6" style={{ color: 'var(--color-ink-2)' }}>
+              Scanora AI is a website intelligence platform. Instant Lighthouse audits, ranked fix plans, and optional managed rebuilds without requiring a developer.
             </p>
 
-            {/* Trust signals */}
-            <div className="flex flex-col gap-2.5 mb-6">
+            <div className="flex flex-col gap-2">
               {trustSignals.map(signal => (
-                <span key={signal} className="flex items-center gap-2 text-sm w-fit px-3.5 py-1.5 rounded-full"
-                  style={{
-                    background: 'rgba(16,185,129,0.06)',
-                    border: '1px solid rgba(16,185,129,0.16)',
-                    color: '#94a3b8',
-                  }}>
-                  <CheckCircle2 size={12} style={{ color: '#10b981', flexShrink: 0 }} />
+                <span key={signal} className="flex items-center gap-2 text-sm" style={{ color: 'var(--color-muted)' }}>
+                  <CheckCircle2 size={13} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
                   {signal}
                 </span>
               ))}
@@ -274,25 +186,20 @@ export default function Footer() {
 
           {/* Product links */}
           <div>
-            <p className="text-xs font-bold tracking-widest uppercase mb-5"
-              style={{ color: '#00e5ff', letterSpacing: '0.14em', textShadow: '0 0 12px rgba(0,229,255,0.4)' }}>
+            <p className="text-sm font-semibold mb-4" style={{ color: 'var(--color-ink)' }}>
               Product
             </p>
-            <nav aria-label="Product links" className="flex flex-col gap-3">
+            <nav aria-label="Product links" className="flex flex-col gap-2.5">
               {productLinks.map(({ label, action, href }) => (
                 action ? (
                   <button key={label} type="button" onClick={action}
-                    className="text-sm w-fit text-left bg-transparent border-0 p-0 cursor-pointer"
-                    style={{ color: '#94a3b8', transition: 'color 0.15s ease' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#e2e8f0'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; }}
+                    className="text-sm w-fit text-left bg-transparent border-0 p-0 cursor-pointer transition-colors hover:underline"
+                    style={{ color: 'var(--color-muted)' }}
                   >{label}</button>
                 ) : (
                   <Link key={label} to={href!}
-                    className="text-sm w-fit"
-                    style={{ color: '#94a3b8', transition: 'color 0.15s ease' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#e2e8f0'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; }}
+                    className="text-sm w-fit transition-colors hover:underline"
+                    style={{ color: 'var(--color-muted)' }}
                   >{label}</Link>
                 )
               ))}
@@ -301,51 +208,38 @@ export default function Footer() {
 
           {/* Company + Legal */}
           <div>
-            <p className="text-xs font-bold tracking-widest uppercase mb-5"
-              style={{ color: '#c084fc', letterSpacing: '0.14em', textShadow: '0 0 12px rgba(192,132,252,0.4)' }}>
+            <p className="text-sm font-semibold mb-4" style={{ color: 'var(--color-ink)' }}>
               Company
             </p>
-            <nav aria-label="Company links" className="flex flex-col gap-3">
+            <nav aria-label="Company links" className="flex flex-col gap-2.5">
               {companyLinks.map(({ label, href }) => (
                 <Link key={label} to={href}
-                  className="text-sm w-fit"
-                  style={{ color: '#94a3b8', transition: 'color 0.15s ease' }}
-                  onMouseEnter={e => { e.currentTarget.style.color = '#e2e8f0'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; }}
+                  className="text-sm w-fit transition-colors hover:underline"
+                  style={{ color: 'var(--color-muted)' }}
                 >{label}</Link>
               ))}
-              <div className="pt-4 mt-1 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-                <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#94a3b8' }}>Legal</p>
-                <Link to="/privacy" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Privacy Policy</Link>
-                <Link to="/terms" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Terms of Service</Link>
-                <Link to="/guarantee" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Guarantee</Link>
-                <Link to="/transparency" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Transparency</Link>
-                <Link to="/benchmark" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Engine Benchmark</Link>
-                <Link to="/reliability" className="block text-xs py-1.5 w-fit" style={{ color: '#94a3b8', transition: 'color 0.15s ease' }} {...linkHover}>Reliability</Link>
+              <div className="pt-4 mt-2 border-t" style={{ borderColor: 'var(--color-rule)' }}>
+                <p className="text-sm font-semibold mb-3" style={{ color: 'var(--color-ink)' }}>Legal</p>
+                <Link to="/privacy" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Privacy Policy</Link>
+                <Link to="/terms" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Terms of Service</Link>
+                <Link to="/guarantee" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Guarantee</Link>
+                <Link to="/transparency" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Transparency</Link>
+                <Link to="/benchmark" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Engine Benchmark</Link>
+                <Link to="/reliability" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Reliability</Link>
               </div>
             </nav>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-3"
-          style={{ borderColor: 'rgba(99,102,241,0.08)' }}>
-          <p className="text-xs" style={{ color: '#64748b' }}>
+        <div className="mt-12 pt-6 border-t flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
+          style={{ borderColor: 'var(--color-rule)' }}>
+          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
             © {currentYear} Scanora AI. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <div className="flex items-center gap-1.5">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#10b981' }} />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.8)' }} />
-              </span>
-              <p className="text-xs" style={{ color: '#94a3b8' }}>AI engine · online · fast audits</p>
-            </div>
-            <span style={{ color: '#475569', fontSize: 10 }}>·</span>
-            <p className="text-xs" style={{ color: '#94a3b8' }}>Smarter Audits. Faster Fixes.</p>
-            <span style={{ color: '#475569', fontSize: 10 }}>·</span>
-            <p className="text-xs" style={{ color: '#94a3b8' }}>Powered by Scanora AI</p>
-          </div>
+          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+            Smarter audits. Faster fixes. Powered by Scanora AI.
+          </p>
         </div>
       </div>
     </footer>

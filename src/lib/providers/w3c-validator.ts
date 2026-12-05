@@ -62,6 +62,11 @@ const MAX_SIGNALS = 12;
 
 function parseW3C(raw: W3CResponse): ParsedW3C | null {
   if (!Array.isArray(raw.messages)) return null;
+  // W3C emits non-document-error when it fails to fetch/parse the target URL (I/O, HTTP, timeout).
+  // Never treat that as a clean 0-error Pass.
+  if (raw.messages.some((m) => !!m && typeof m === 'object' && (m as W3CMessage).type === 'non-document-error')) {
+    return null;
+  }
   const errors = raw.messages.filter(
     (m): m is W3CMessage => !!m && typeof m === 'object' && (m as W3CMessage).type === 'error',
   );
@@ -119,12 +124,16 @@ export const w3cValidatorProvider: Provider = {
         15_000,
         signal,
       );
+      if (res.status === 429 || res.status >= 500) {
+        throw new Error(`W3C HTTP ${res.status}`);
+      }
       if (!res.ok) return null;
       const json = (await res.json()) as unknown;
       if (!json || typeof json !== 'object') return null;
       raw = json as W3CResponse;
-    } catch {
-      return null;
+    } catch (err) {
+      if (signal.aborted) throw err;
+      throw err;
     }
 
     const parsed = parseW3C(raw);

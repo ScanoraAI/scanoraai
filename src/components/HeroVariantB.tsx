@@ -58,9 +58,9 @@ const fadeUp: Variants = {
 
 function RebuildPricingCard() {
   const tiers = [
-    { name: 'DIY Audit',    price: 'Free',     desc: 'Full Lighthouse report + AI fix plan', accent: '#10b981', highlight: false },
-    { name: 'AI Rebuild',   price: 'From $499', desc: 'Managed rebuild · we fix every issue and ship it for you', accent: '#6366F1', highlight: true,  badge: 'Available now' },
-    { name: 'Pro Monthly',  price: 'Waitlist', desc: 'Ongoing optimisation + monitoring · coming soon', accent: '#a763f1', highlight: false },
+    { name: 'Free Audit',    price: '$0',        desc: '5-run median Lighthouse score + Top 3 fixes', accent: '#10b981', highlight: false },
+    { name: 'Full Fix Plan', price: '$9',        desc: 'All 20+ ranked fixes + white-label PDF export', accent: '#00e5ff', highlight: true, badge: 'Popular' },
+    { name: 'Site Optimization', price: '$499',  desc: 'Done For You · top 10 issues fixed in 5 days', accent: '#6366F1', highlight: false },
   ];
 
   return (
@@ -207,7 +207,7 @@ export default function HeroVariantB({
             initial="hidden"
             animate="visible"
             className="font-black mb-5 text-left"
-            style={{ fontSize: 'clamp(3rem, 4.8vw, 5.4rem)', letterSpacing: '-0.06em', lineHeight: 0.9 }}
+            style={{ fontSize: 'clamp(3rem, 4.8vw, 5.4rem)', letterSpacing: '-0.06em', lineHeight: 1.04 }}
           >
             <span style={{
               background: 'linear-gradient(135deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
@@ -269,7 +269,7 @@ export default function HeroVariantB({
 
           {/* ── URL Input ── */}
           <motion.div
-            id="hero-input-b"
+            id="hero-input"
             custom={0.28}
             variants={fadeUp}
             initial="hidden"
@@ -441,7 +441,7 @@ export default function HeroVariantB({
             {[
               { icon: <Shield size={13} />,         text: 'Results guaranteed',      color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)' },
               { icon: <CheckCircle2 size={13} />,   text: 'Audit 100% free',         color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.2)'  },
-              { icon: <Zap size={13} fill="currentColor" />, text: '23 Verified Sources', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
+              { icon: <Zap size={13} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
               { icon: <TrendingUp size={13} />,     text: 'Avg. +31 pts lift',       color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
               { icon: <Clock size={13} />,          text: 'Results in 30s–5 min',    color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)'  },
             ].map((item) => (

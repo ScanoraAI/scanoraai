@@ -126,8 +126,27 @@ export async function runProviders(
   const outerTimer = setTimeout(() => outerAc.abort(new Error('orchestrator-timeout')), ORCHESTRATOR_TIMEOUT_MS);
 
   try {
+    const DOM_DEPENDENT_IDS = new Set(['content-seo', 'schema-validator', 'image-audit', 'wappalyzer']);
+    const isJsRendered = probe?.jsRendered === true;
+    let resolveAxe!: () => void;
+    const axeSettledPromise = new Promise<void>((r) => { resolveAxe = r; });
+
     // ── Run all providers in parallel ─────────────────────────────────
     const providerPromises = ALL_PROVIDERS.map(async (provider) => {
+      // For CSR/SPA sites, wait briefly for axe-core's Playwright render so
+      // in-house HTML parsers inspect the hydrated DOM instead of an empty shell.
+      if (isJsRendered && DOM_DEPENDENT_IDS.has(provider.id)) {
+        await Promise.race([
+          axeSettledPromise,
+          new Promise<void>((r) => setTimeout(r, 16_000)),
+        ]);
+      }
+
+      const effectiveProbe =
+        DOM_DEPENDENT_IDS.has(provider.id) && (probe as { renderedHtml?: string } | undefined)?.renderedHtml
+          ? { ...probe, rawHtml: (probe as { renderedHtml?: string }).renderedHtml }
+          : probe;
+
       const providerAc = new AbortController();
       const providerStarted = Date.now();
       const providerTimer = setTimeout(
@@ -139,7 +158,21 @@ export async function runProviders(
       outerAc.signal.addEventListener('abort', onOuterAbort, { once: true });
 
       try {
-        const result = await provider.run(url, probe, providerAc.signal);
+        const abortPromise = new Promise<never>((_, reject) => {
+          if (providerAc.signal.aborted) {
+            reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`));
+            return;
+          }
+          providerAc.signal.addEventListener(
+            'abort',
+            () => reject(providerAc.signal.reason ?? new Error(`${provider.id}-timeout`)),
+            { once: true },
+          );
+        });
+        const result = await Promise.race([
+          provider.run(url, effectiveProbe, providerAc.signal),
+          abortPromise,
+        ]);
         // Distinguish between a provider that ran cleanly but had no data
         // to report (graceful null — e.g. low-traffic CrUX, no Wayback
         // snapshots, missing API key) vs a provider that crashed. Both
@@ -155,6 +188,7 @@ export async function runProviders(
         const reason = providerAc.signal.aborted ? 'timeout' as const : 'error' as const;
         return { provider, result: null, durationMs, failureReason: reason, errorMessage };
       } finally {
+        if (provider.id === 'axe-core') resolveAxe();
         clearTimeout(providerTimer);
         outerAc.signal.removeEventListener('abort', onOuterAbort);
       }
@@ -254,11 +288,19 @@ export async function runProviders(
     const deduped = allNewSignals.filter((s) => !existingIds.has(s.id));
     report.signals = [...report.signals, ...deduped];
 
+    // Recompute signal summary counts so metrics match report.signals
+    if (report.metrics) {
+      report.metrics.issueCount = report.signals.filter((s) => s.severity !== 'Pass').length;
+      report.metrics.criticalCount = report.signals.filter((s) => s.severity === 'Critical').length;
+      report.metrics.passCount = report.signals.filter((s) => s.severity === 'Pass').length;
+    }
+
     // ── Apply device weighting to overall score ────────────────────────
-    // If Lighthouse ran on mobile strategy, weight perf ×1.6 vs desktop.
-    // This reflects that 60%+ of traffic is mobile.
+    // If mobile Lighthouse ran (either as primary or via lighthouseMobile),
+    // weight perf ×1.6 vs other pillars to reflect 60%+ mobile traffic.
     const lh = probe?.lighthouse;
-    if (lh && lh.strategy === 'mobile') {
+    const hasMobilePerf = Boolean(probe?.lighthouseMobile) || lh?.strategy === 'mobile';
+    if (lh && hasMobilePerf) {
       const { seo, design, ux, performance } = report.scores;
       // Weighted average: mobile perf counts 1.6× vs other categories
       // Formula: (seo + design + ux + perf×1.6) / (3 + 1.6)
@@ -273,13 +315,28 @@ export async function runProviders(
       }
     }
 
-    // ── Apply quick-win re-sorting to recommendations ──────────────────
-    // Recommendations with Low effort already got their quick-win boost
-    // applied at the signal level. Here we just re-sort so the list
-    // reflects the updated priorityScores from provider signals.
-    if (report.recommendations) {
-      report.recommendations = report.recommendations
-        .sort((a, b) => b.priority - a.priority);
+    // ── Merge top provider findings into recommendations ───────────────
+    // Previously recommendations were built before runProviders() ran, so
+    // DNS, TLS, axe-core, Observatory, and content-SEO findings never made
+    // it into report.recommendations. Merge non-Pass provider signals here.
+    if (report.recommendations && deduped.length > 0) {
+      const existingTitles = new Set(report.recommendations.map((r) => r.title.toLowerCase()));
+      const providerRecs = deduped
+        .filter((s) => s.severity !== 'Pass' && !existingTitles.has(s.title.toLowerCase()))
+        .sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0))
+        .slice(0, 6)
+        .map((s, idx) => ({
+          priority: Math.max(1, Math.round(10 - (s.priorityScore ?? 5))) + idx * 0.01,
+          title: s.title,
+          description: s.description,
+          estimatedImpact: s.impact,
+          effort: (s.effortScore <= 3 ? 'Low' : s.effortScore <= 6 ? 'Medium' : 'High') as 'Low' | 'Medium' | 'High',
+          ...(s.sourceUrl ? { sourceUrl: s.sourceUrl } : {}),
+          ...(s.sourceLabel ? { sourceLabel: s.sourceLabel } : {}),
+        }));
+      report.recommendations = [...report.recommendations, ...providerRecs]
+        .sort((a, b) => a.priority - b.priority)
+        .map((rec, idx) => ({ ...rec, priority: idx + 1 }));
     }
 
     // ── Update metadata ────────────────────────────────────────────────

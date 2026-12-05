@@ -299,7 +299,7 @@ export default function SiteAuditPage() {
 
       <div className="min-h-screen" style={{ background: '#0a0c14' }}>
         {/* Header */}
-        <div className="border-b px-4 py-3 sticky top-0 z-40"
+        <div className="border-b px-4 py-3 sticky top-[76px] md:top-[88px] z-30"
         style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(10,12,20,0.95)', backdropFilter: 'blur(12px)' }}>
           <div className="container mx-auto max-w-5xl flex items-center gap-3">
             <button onClick={() => navigate('/')}

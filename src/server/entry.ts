@@ -34,6 +34,7 @@ import razorpay_create_order_post from "./api/razorpay/create-order/POST";
 import razorpay_verify_payment_post from "./api/razorpay/verify-payment/POST";
 
 import transparency_get_21 from "./api/transparency/GET";
+import transparency_full_get from "./api/transparency/full/GET";
 import transparency_refresh_post_22 from "./api/transparency/refresh/POST";
 // Fulfillment workflow
 import razorpay_webhook_post from "./api/webhooks/razorpay/POST";
@@ -73,6 +74,8 @@ import og_get from "./api/og/GET";
 import well_known_methodology_get from "./api/well-known/audit-methodology/GET";
 import unsubscribe_get from "./api/unsubscribe/GET";
 import leads_post from "./api/leads/POST";
+import dns_check_post from "./api/dns-check/POST";
+import ssl_check_post from "./api/ssl-check/POST";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
@@ -426,6 +429,7 @@ app.post("/api/scan", scan_post_17);
 app.post("/api/razorpay/create-order", razorpay_create_order_post);
 app.post("/api/razorpay/verify-payment", razorpay_verify_payment_post);
 app.get("/api/transparency", transparency_get_21);
+app.get("/api/transparency/full", transparency_full_get);
 app.post("/api/transparency/refresh", transparency_refresh_post_22);
 // Fulfillment workflow
 // Razorpay webhook — raw body required for signature verification.
@@ -463,6 +467,8 @@ app.post("/api/my/password", my_password_post);
 app.post("/api/welcome-email", welcome_email_post);
 app.get("/api/unsubscribe", unsubscribe_get);
 app.post("/api/leads", leads_post);
+app.post("/api/dns-check", dns_check_post);
+app.post("/api/ssl-check", ssl_check_post);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
@@ -495,11 +501,7 @@ function escapeXml(s: string): string {
 
 app.get("/robots.txt", (req, res) => {
 	const base = baseUrl(req);
-	const body = [
-		"User-agent: *",
-		"Allow: /",
-		"",
-		"# Block user-specific, internal, and API routes",
+	const disallowBlock = [
 		"Disallow: /audit-results",
 		"Disallow: /dashboard",
 		"Disallow: /report/",
@@ -512,11 +514,71 @@ app.get("/robots.txt", (req, res) => {
 		"Disallow: /my-orders",
 		"Disallow: /profile",
 		"Disallow: /admin/",
+	];
+	const aiBots = [
+		"GPTBot",
+		"OAI-SearchBot",
+		"ChatGPT-User",
+		"PerplexityBot",
+		"Claude-SearchBot",
+		"ClaudeBot",
+		"Google-Extended",
+		"Applebot-Extended",
+	];
+	const body = [
+		"User-agent: *",
+		"Allow: /",
+		"",
+		"# Allow AI search & citation engines for public pages",
+		...aiBots.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", ...disallowBlock, ""]),
+		"# Block user-specific, internal, and API routes",
+		...disallowBlock,
 		"",
 		`Sitemap: ${base}/sitemap.xml`,
+		`# LLMs context: ${base}/llms.txt`,
 		"",
 	].join("\n");
 	res.type("text/plain").set("Cache-Control", "public, max-age=86400").send(body);
+});
+
+app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
+	const base = baseUrl(req);
+	const content = [
+		"# ScanoraAI — AI Website Audit, Core Web Vitals & Infrastructure Intelligence",
+		"",
+		`> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
+		"",
+		"## Core Engine & Honesty Contract",
+		"- 18 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+		"- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
+		"- Uses Interaction to Next Paint (INP) for responsiveness.",
+		"",
+		"## Free Public Tools",
+		`- Website Audit & Fix Plan: ${base}/`,
+		`- Global DNS Propagation & DNS History Checker (7 resolvers + RDAP/WHOIS + Subdomains + SSL Cert History): ${base}/dns-check`,
+		`- SSL Certificate & HTTP Security Header Grader: ${base}/ssl-check`,
+		`- Side-by-Side Website Comparison: ${base}/audit-compare`,
+		"",
+		"## Pricing (Self-Serve Razorpay Ladder)",
+		"- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
+		"- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all 20+ ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
+		"- Weekly Score Shield + Agency White-Label Pass ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited white-label client PDFs.",
+		"- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
+		"",
+		"## Documentation & Transparency",
+		`- Methodology: ${base}/methodology`,
+		`- Live Self-Audit & Transparency: ${base}/transparency`,
+		`- Engine Calibration Benchmark: ${base}/benchmark`,
+		`- Reliability & Quotas: ${base}/reliability`,
+		`- Pricing: ${base}/pricing`,
+		`- Blog: ${base}/blog`,
+		`- Guide — What Are Core Web Vitals (2026): ${base}/blog/what-is-core-web-vitals`,
+		`- Guide — How to Improve LCP Score: ${base}/blog/improve-lcp-score`,
+		`- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
+		`- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
+		"",
+	].join("\n");
+	res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(content);
 });
 
 app.get("/sitemap.xml", (req, res) => {
@@ -527,9 +589,6 @@ app.get("/sitemap.xml", (req, res) => {
 			const loc = `${base}${r.path}`;
 			const parts = [`    <loc>${escapeXml(loc)}</loc>`];
 			if (r.lastmod) parts.push(`    <lastmod>${escapeXml(r.lastmod)}</lastmod>`);
-			if (r.changefreq) parts.push(`    <changefreq>${r.changefreq}</changefreq>`);
-			if (r.priority !== undefined)
-				parts.push(`    <priority>${r.priority.toFixed(1)}</priority>`);
 			return `  <url>\n${parts.join("\n")}\n  </url>`;
 		})
 		.join("\n");

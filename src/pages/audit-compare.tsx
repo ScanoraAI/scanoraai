@@ -111,17 +111,30 @@ function severityColor(sev: SignalEntry['severity']): string {
 }
 
 export default function AuditComparePage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const prevId = params.get('prev') ?? '';
   const currId = params.get('curr') ?? '';
 
+  const [prevInput, setPrevInput] = useState(prevId);
+  const [currInput, setCurrInput] = useState(currId);
   const [data, setData] = useState<DiffPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(prevId || currId));
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPrevInput(prevId);
+    setCurrInput(currId);
+  }, [prevId, currId]);
 
   useEffect(() => {
     let cancelled = false;
     async function load(): Promise<void> {
+      if (!prevId && !currId) {
+        setData(null);
+        setError(null);
+        setLoading(false);
+        return;
+      }
       // Validate the IDs in the browser before hitting the server — saves
       // a round-trip and gives the user a meaningful error immediately.
       if (!ID_RE.test(prevId) || !ID_RE.test(currId)) {
@@ -158,7 +171,7 @@ export default function AuditComparePage() {
   }, [prevId, currId]);
 
   return (
-    <main className="min-h-screen" style={{ background: '#0f0f1a', color: '#e2e8f0' }}>
+    <main className="min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
       <Helmet>
         <title>Audit comparison — ScanoraAI</title>
         <meta
@@ -178,9 +191,67 @@ export default function AuditComparePage() {
           Back to profile
         </Link>
 
-        <h1 className="text-3xl md:text-4xl font-bold mb-2" style={{ color: '#f1f5f9' }}>
+        <h1 className="hm-display text-5xl sm:text-6xl mb-2" style={{ color: 'var(--color-ink)' }}>
           Audit comparison
         </h1>
+        <p className="text-base mb-6" style={{ color: 'var(--color-ink-2)' }}>
+          Compare any two 16-character ScanoraAI report IDs side-by-side to see resolved issues, regressions, and score changes.
+        </p>
+
+        {(!prevId || !currId) && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const extractId = (v: string) => {
+                const m = v.trim().match(/([A-Za-z0-9]{16})/);
+                return m ? m[1] : v.trim();
+              };
+              setParams({ prev: extractId(prevInput), curr: extractId(currInput) });
+            }}
+            className="mt-4 p-6 border space-y-4"
+            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="prev-report-id" className="block text-sm mb-1.5" style={{ color: 'var(--color-ink-2)' }}>
+                  Baseline Report ID (or /report/ URL)
+                </label>
+                <input
+                  id="prev-report-id"
+                  type="text"
+                  value={prevInput}
+                  onChange={(e) => setPrevInput(e.target.value)}
+                  placeholder="e.g. CVPxHPQXT6cGFUuK"
+                  className="hm-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="curr-report-id" className="block text-sm mb-1.5" style={{ color: 'var(--color-ink-2)' }}>
+                  Newer Report ID (or /report/ URL)
+                </label>
+                <input
+                  id="curr-report-id"
+                  type="text"
+                  value={currInput}
+                  onChange={(e) => setCurrInput(e.target.value)}
+                  placeholder="e.g. 2d98e4eb4bdbad26"
+                  className="hm-input"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="submit"
+                className="hm-btn hm-btn-primary px-6"
+              >
+                Compare Reports
+              </button>
+              <Link to="/" className="text-sm hover:underline" style={{ color: 'var(--color-accent)' }}>
+                Need a report ID? Run a free audit first
+              </Link>
+            </div>
+          </form>
+        )}
 
         {loading && (
           <div className="flex items-center gap-2 mt-12 text-sm" style={{ color: '#94a3b8' }}>

@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
-import { type ReactElement } from 'react';
-import { ScrollRestoration } from 'react-router-dom';
+import { type ReactElement, useEffect } from 'react';
+import { ScrollRestoration, useLocation } from 'react-router-dom';
 
 import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
@@ -33,9 +33,19 @@ interface RootLayoutProps {
   children: ReactElement;
 }
 
+function ScrollToTopOnNavigate() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname, search]);
+  return null;
+}
+
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
+  const { pathname } = useLocation();
   const noindex = isPreviewHostname(host);
+  const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
 
   const ogImage = ogImageUrl();
   const defaultTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';
@@ -72,8 +82,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
             Without this, Google may treat regional variants as missing and rank competitors
             higher in non-US results. x-default catches every other locale. */}
         <meta httpEquiv="content-language" content="en" />
-        <link rel="alternate" hrefLang="en" href="https://scanoraai.com/" />
-        <link rel="alternate" hrefLang="x-default" href="https://scanoraai.com/" />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+        <link rel="alternate" hrefLang="en" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
         {/* Robots directive — host-aware. RootLayout is the single source of
             truth for the indexing policy of public pages: on production hosts
@@ -92,6 +104,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
       </Helmet>
       <ScrollRestoration />
+      <ScrollToTopOnNavigate />
 
       {/* Skip-to-content link — visually hidden until focused; critical for keyboard/screen-reader users */}
       <a

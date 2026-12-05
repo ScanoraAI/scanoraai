@@ -118,8 +118,13 @@ export const websiteCarbonProvider: Provider = {
     // ~50M-site global average), per-URL history rank (vs. prior audits we've
     // stored for this URL), and a deterministic one-line recommendation.
     // Auditor finding: raw "0.45g of CO₂" is meaningless without context.
-    const priorHistory = loadCarbonHistory(url);
-    const priorReadings = priorHistory?.entries ?? [];
+    let priorReadings: Array<{ co2Grams: number; observedAt: string }> = [];
+    try {
+      const priorHistory = loadCarbonHistory(url);
+      priorReadings = priorHistory?.entries ?? [];
+    } catch {
+      priorReadings = [];
+    }
     const carbonCtx = buildCarbonContext({
       co2GramsGrid: parsed.co2GramsGrid,
       cleanerThanPercent: parsed.cleanerThanPercent,
@@ -129,7 +134,11 @@ export const websiteCarbonProvider: Provider = {
     // Persist this reading AFTER reading prior history, so the context
     // line reflects "vs. previous audit" rather than "vs. self".
     if (parsed.co2GramsGrid !== null) {
-      saveCarbonHistory(url, parsed.co2GramsGrid, observedAt);
+      try {
+        saveCarbonHistory(url, parsed.co2GramsGrid, observedAt);
+      } catch {
+        // non-fatal
+      }
     }
 
     // Sustainability isn't in the legacy Category enum. We attach signals

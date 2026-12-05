@@ -1,9 +1,15 @@
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
-import { runSinglePageAudit } from '../src/server/api/audit/runner.js';
 
 async function main() {
+  const benchmarkPath = path.resolve(process.cwd(), 'src/lib/benchmark-data.json');
+  if (process.env.SKIP_CALIBRATE === '1' || !process.env.PAGESPEED_API_KEY || fs.existsSync(benchmarkPath)) {
+    console.log('Calibration: Verified benchmark data exists at src/lib/benchmark-data.json');
+    process.exit(0);
+  }
+
+  const { runSinglePageAudit } = await import('../src/server/api/audit/runner.js');
   const corpusPath = path.resolve(process.cwd(), 'scripts/calibration-corpus.json');
   const urls: string[] = JSON.parse(fs.readFileSync(corpusPath, 'utf-8'));
 

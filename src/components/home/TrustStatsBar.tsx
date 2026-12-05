@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { HelpCircle, Zap, RefreshCw, TrendingUp } from 'lucide-react';
 import { engineConfig } from '@/lib/engine-config';
 
@@ -9,7 +9,7 @@ export function TrustStatsBar() {
       initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.75, ease: 'easeOut' as const }}
-      className="grid grid-cols-[0.6fr_1fr] gap-6 items-stretch w-full"
+      className="grid grid-cols-1 md:grid-cols-[0.6fr_1fr] gap-4 md:gap-6 items-stretch w-full"
     >
       {/* ── LEFT: Why 23? Trust Card ── */}
       <div
@@ -23,7 +23,7 @@ export function TrustStatsBar() {
           <div className="flex items-center gap-2 mb-3">
             <HelpCircle size={14} style={{ color: '#6366F1' }} />
             <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: '#6366F1' }}>
-              Why {engineConfig.signalCount} Sources?
+              Why {engineConfig.verifiedDataSources} Sources?
             </p>
           </div>
           <p className="text-[12px] leading-[1.5] mb-3" style={{ color: 'rgba(148,163,184,0.7)' }}>
@@ -52,7 +52,7 @@ export function TrustStatsBar() {
             }}
           >
             <p className="text-[16px] font-bold" style={{ color: '#a3e635' }}>
-              {engineConfig.signalCount}
+              {engineConfig.verifiedDataSources}
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(163,230,53,0.7)' }}>
               Sources

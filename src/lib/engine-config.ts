@@ -83,8 +83,8 @@ export const engineConfig = {
 
   // ─── Pricing ───────────────────────────────────────────────────────
   prices: {
-    singleReport: 19,
-    agencyPlan: 99,
+    singleReport: 9,
+    agencyPlan: 29,
     siteOptimization: 499,
     fullRebuild: 1499,
   },

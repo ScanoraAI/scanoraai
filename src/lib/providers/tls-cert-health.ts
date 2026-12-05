@@ -110,10 +110,10 @@ export async function probeTlsCert(
           const daysRemaining = validTo ? daysUntil(validTo) : Infinity;
 
           // socket.authorized is true if Node's verifier accepted the chain
-          // for this servername. authorizationError holds the reason if not.
-          const authError = socket.authorizationError as Error | undefined;
+          // for this servername. authorizationError is a string in Node's node:tls.
+          const authError = socket.authorizationError;
           const hostnameMatches =
-            socket.authorized || authError?.message?.toUpperCase() !== 'ERR_TLS_CERT_ALTNAME_INVALID';
+            socket.authorized || String(authError ?? '').toUpperCase() !== 'ERR_TLS_CERT_ALTNAME_INVALID';
 
           finish({
             subject,

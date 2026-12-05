@@ -38,16 +38,16 @@ export default function NotFoundPage() {
             The page you're looking for doesn't exist or has been moved.
           </p>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex items-center justify-center gap-3 flex-wrap">
             <Link to="/">
               <button
-                className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-all"
+                className="px-5 py-2.5 rounded-lg text-sm font-bold transition-all"
                 style={{
-                  background: 'linear-gradient(135deg, #6366f1, #a763f1)',
+                  background: 'linear-gradient(135deg, #00F2FE, #6366f1, #A855F7)',
                   color: '#fff',
                 }}
               >
-                Back to home
+                Run Free Site Audit →
               </button>
             </Link>
             <button

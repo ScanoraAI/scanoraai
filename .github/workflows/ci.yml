@@ -1,0 +1,98 @@
+name: CI — launch gate
+
+# v11 pre-launch hardening: typecheck → lint → unit tests → build (client+ssr)
+# → Playwright E2E → Lighthouse CI. Every step must pass before merge.
+#
+# NOTE: this workflow was authored in an offline sandbox (no npm registry, no
+# browser) and has NOT been executed. The first run on GitHub will:
+#   - install the toolchain (typescript/eslint/vitest/playwright/lhci) that the
+#     prebuilt-dist deploy had stripped from the manifest, and
+#   - regenerate package-lock.json (commit it afterwards so later runs can use
+#     `npm ci`).
+# `.npmrc` sets ignore-scripts=true, so esbuild's binary is linked explicitly
+# via `npm rebuild esbuild` and Playwright browsers via `playwright install`.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  launch-gate:
+    name: Typecheck · Lint · Unit · Build · E2E · Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      NODE_ENV: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # `.npmrc` has ignore-scripts=true. Use `npm install` (not `npm ci`)
+      # until the lockfile is regenerated + committed with the dev toolchain.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # ignore-scripts skipped esbuild's binary postinstall — vite needs it.
+      - name: Link esbuild binary
+        run: npm rebuild esbuild
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests (vitest)
+        run: npm run test -- --run
+
+      - name: Pre-build guard (operator corruption check)
+        run: |
+          if grep -rn "_[0-9][0-9]_" src/ | grep -v "Mac OS X"; then
+            echo "❌ Operator corruption (_NN_) detected in source — aborting build."
+            exit 1
+          fi
+
+      - name: Build client + SSR server
+        run: |
+          npm run build:client
+          npm run build:server
+
+      - name: Install Playwright browser (chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests (Playwright)
+        run: npm run test:e2e
+
+      - name: Lighthouse CI (score budgets)
+        run: npm run lhci
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci
+          path: .lighthouseci/
+          retention-days: 14

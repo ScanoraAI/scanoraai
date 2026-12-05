@@ -193,3 +193,10 @@ airo-media.json
 # sandbox), we commit dist/ so the platform uses the prebuilt bundle directly.
 # dist/
 scripts.zip
+
+
+# E2E / Lighthouse CI artifacts (v11 launch gate)
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/.lighthouseci/

@@ -1032,9 +1032,9 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: 'rgba(165,180,252,0.45)' }}>Pricing</p>
-                  <p className="font-black" style={{ color: '#a5b4fc', letterSpacing: '-0.04em', fontSize: '1.25rem' }}>
-                    From $499
-                    <span className="text-xs font-semibold ml-2" style={{ color: 'rgba(148,163,184,0.55)' }}>· book today</span>
+                  <p className="font-black" style={{ color: '#a5b4fc', fontSize: '1.25rem' }}>
+                    <span style={{ letterSpacing: '-0.04em' }}>From $499</span>
+                    <span className="text-xs font-semibold ml-2" style={{ color: 'rgba(148,163,184,0.8)' }}>· book today</span>
                   </p>
                 </div>
                 <div className="text-right space-y-0.5">

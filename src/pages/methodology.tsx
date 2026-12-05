@@ -60,15 +60,15 @@ export default function MethodologyPage() {
         <title>Audit methodology — ScanoraAI</title>
         <meta
           name="description"
-          content="Exactly how ScanoraAI audits a website: 23 verified signals (10 third-party APIs + 5 in-house parsers + 8 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
+          content="Exactly how ScanoraAI audits a website: 18 verified signals (10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
         />
         <link rel="canonical" href="https://scanoraai.com/methodology" />
         <meta property="og:title" content="Audit methodology — ScanoraAI" />
-        <meta property="og:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
+        <meta property="og:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
         <meta property="og:url" content="https://scanoraai.com/methodology" />
         <meta property="og:type" content="website" />
         <meta name="twitter:title" content="Audit methodology — ScanoraAI" />
-        <meta name="twitter:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
+        <meta name="twitter:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
@@ -83,18 +83,20 @@ export default function MethodologyPage() {
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
             This page documents what the ScanoraAI engine actually does, signal-by-signal.
-            Every audit draws <strong style={{ color: '#e2e8f0' }}>23 verified signals</strong> —
-            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 8 in-process probes</strong>.
-            That math (10 + 5 + 8 = 23) is the canonical &ldquo;23 verified sources&rdquo; count
+            Every audit draws <strong style={{ color: '#e2e8f0' }}>18 verified signals</strong> —
+            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 3 in-process probes</strong>.
+            That math (10 + 5 + 3 = 18) is the canonical &ldquo;18 verified signals&rdquo; count
             referenced everywhere on this site, and the breakdown below lets you count it yourself.
+            The 10 third-party APIs plus 5 in-house parsers are our <strong style={{ color: '#e2e8f0' }}>15 verified data sources</strong>;
+            the 3 in-process probes are computed live while we inspect your page.
             AI translates every finding into plain-language explanations, but never produces a score.
             Every claim here corresponds to code you can read or output you can verify yourself.
             If you find a discrepancy, that&apos;s a bug &mdash; please tell us.
           </p>
 
           {/*
-            V-5 verification box — enumerates all 23 signals so a reader can
-            count them. Written 23 = 10 + 5 + 8 (NOT 23 verified sources, the
+            V-5 verification box — enumerates all 18 signals so a reader can
+            count them. Written 18 = 10 + 5 + 3 (NOT 18 verified sources, the
             old phrasing that conflated in-process probes with parseable data
             sources). The numbered list is the math the headline claims; if
             we ever change the engine surface area, this list and the count
@@ -106,7 +108,7 @@ export default function MethodologyPage() {
             className="mt-6 p-5 rounded-xl border max-w-2xl"
             style={{ borderColor: 'rgba(99,102,241,0.25)', background: 'rgba(99,102,241,0.05)' }}>
             <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: '#a5b4fc' }}>
-              The 23 signals — count them yourself
+              The 18 signals — count them yourself
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm" style={{ color: '#cbd5e1' }}>
               <div>
@@ -138,27 +140,31 @@ export default function MethodologyPage() {
                   <li>Internal-link graph + orphan detector</li>
                 </ol>
                 <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 mt-3" style={{ color: '#94a3b8' }}>
-                  8 in-process probes
+                  3 in-process probes
                 </p>
                 <ol start={16} className="list-decimal list-inside space-y-0.5 marker:text-slate-500">
                   <li>JS-shell detection</li>
                   <li>Rendered-meta extraction</li>
                   <li>TLS certificate-chain inspection</li>
-                  <li>CDN detection</li>
-                  <li>Cookie security audit</li>
-                  <li>Broken link sampling</li>
-                  <li>Exposed file detection</li>
-                  <li>Mixed content detection</li>
                 </ol>
+                <p className="text-[11px] mt-3 leading-relaxed" style={{ color: '#64748b' }}>
+                  Also runs on every scan — CDN detection, cookie-security audit,
+                  broken-link sampling, exposed-file detection, and mixed-content
+                  detection. These ship in your report but fold into the relevant
+                  security/quality signals; we don&apos;t count them toward the
+                  headline 18 because they&apos;re derived from data we already
+                  fetched, not independent evidence sources.
+                </p>
               </div>
             </div>
             <p className="text-[12px] mt-4 leading-relaxed" style={{ color: '#94a3b8' }}>
               Items 1–10 are <strong style={{ color: '#cbd5e1' }}>third-party APIs</strong> —
               independent public services. Items 11–15 are <strong style={{ color: '#cbd5e1' }}>in-house parsers</strong> —
-              checks we run on the page bytes we already fetched. Items 16–23 are
+              checks we run on the page bytes we already fetched. Items 16–18 are
               <strong style={{ color: '#cbd5e1' }}> in-process probes</strong> — checks we
-              compute by inspecting the live page during the scan. All 23 together = the
-              canonical "23 verified sources" count used throughout the site.
+              compute by inspecting the live page during the scan. All 18 together = the
+              canonical "18 verified signals" count used throughout the site
+              (the 15 third-party APIs + in-house parsers are our "15 verified data sources").
             </p>
           </div>
           <p className="text-sm mt-3 leading-relaxed max-w-2xl" style={{ color: '#94a3b8' }}>
@@ -571,10 +577,12 @@ export default function MethodologyPage() {
           </div>
 
           <p className="text-sm leading-relaxed mb-3 mt-6" style={{ color: '#94a3b8' }}>
-            Engine v10.0 adds eight in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that produce findings the
-            sources above cannot. Each is its own evidence source: it has distinct
-            inputs, distinct outputs, and surfaces failures the other 15 sources miss
-            (10 third-party + 5 in-house parsers, listed above).
+            The engine also runs in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that produce findings the
+            sources above cannot. Three of them — JS-shell detection, rendered-meta
+            extraction, and TLS certificate-chain inspection — are counted as the 3
+            in-process probes in the canonical 18-signal total; the rest fold into the
+            security and quality signals they inform. Each surfaces failures the 15
+            verified data sources (10 third-party + 5 in-house parsers, listed above) miss.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
             <Box label="JS-Shell Detection (in-process)">
@@ -1119,6 +1127,33 @@ const KIND_META: Record<ChangelogKind, { label: string; bg: string; color: strin
  * contract (see note at the bottom of the changelog section).
  */
 const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
+  {
+    version: 'v11',
+    date: 'June 2026',
+    summary: 'Pre-launch credibility hardening: single source of truth for engine config, site-wide count unification to 18 verified signals, FID→INP, server-rendered /transparency self-audit, and honest PSI-comparison wording.',
+    items: [
+      {
+        kind: 'honesty',
+        text: 'Single source of truth: engine version, signal/source counts, Core Web Vitals, audit timing, PSI-comparison wording, and pricing now live in one module (src/lib/evidence-labels.ts) that every page imports. A guard test fails CI if banned literals or the deprecated FID metric drift back in.',
+      },
+      {
+        kind: 'fix',
+        text: 'Source-count unification: the site previously drifted across "23 sources", "11 evidence sources", "8 in-process probes" and "28 checks". Everything now uses one framing — 18 verified signals = 15 verified data sources (10 third-party APIs + 5 in-house parsers) + 3 in-process probes. Nothing was removed: the additional security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content) still run and report, but fold into the signals they inform rather than being counted as independent evidence sources.',
+      },
+      {
+        kind: 'honesty',
+        text: 'Core Web Vitals corrected to INP: the deprecated FID metric (replaced by INP in March 2024) was removed from all marketing and demo surfaces. Accurate historical references to the FID→INP change are kept.',
+      },
+      {
+        kind: 'honesty',
+        text: '/transparency now renders its self-audit scores server-side, so a direct or JS-disabled load shows real scores — or an honest "first self-audit pending" / "last run failed, retrying" state — instead of an infinite loading spinner. The public /api/transparency JSON is unchanged.',
+      },
+      {
+        kind: 'honesty',
+        text: 'Honest PSI comparison: replaced "your score will match pagespeed.web.dev within ±5 points" with the truthful median-of-5 framing — a single PSI run can differ due to device profile, CrUX field-data availability, and run-to-run variance. A benchmark harness was added to measure the real variance window before any numeric bound is published.',
+      },
+    ],
+  },
   {
     version: 'v8.3',
     date: 'May 2026',

@@ -570,40 +570,6 @@ export default function TransparencyPage() {
                 </div>
               </div>
             )}
-
-            {data && !data.pending && data.history && data.history.length > 0 && (
-              <div className="pt-8 space-y-4">
-                <h3 className="text-sm font-semibold" style={{ color: '#94a3b8' }}>Audit History</h3>
-                <div className="overflow-x-auto rounded-xl" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr style={{ background: 'rgba(255,255,255,0.03)', color: '#64748b' }}>
-                        <th className="px-4 py-3 font-medium">Date</th>
-                        <th className="px-4 py-3 font-medium">Engine</th>
-                        <th className="px-4 py-3 font-medium">Overall</th>
-                        <th className="px-4 py-3 font-medium">Perf</th>
-                        <th className="px-4 py-3 font-medium">SEO</th>
-                        <th className="px-4 py-3 font-medium">UX</th>
-                        <th className="px-4 py-3 font-medium">Design</th>
-                      </tr>
-                    </thead>
-                    <tbody style={{ color: '#94a3b8' }}>
-                      {data.history.map((h, i) => (
-                        <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-                          <td className="px-4 py-3">{new Date(h.scannedAt).toLocaleDateString()}</td>
-                          <td className="px-4 py-3">v{h.engineVersion}</td>
-                          <td className="px-4 py-3 text-white font-mono">{h.overall}</td>
-                          <td className="px-4 py-3 font-mono">{h.performance}</td>
-                          <td className="px-4 py-3 font-mono">{h.seo}</td>
-                          <td className="px-4 py-3 font-mono">{h.ux}</td>
-                          <td className="px-4 py-3 font-mono">{h.design}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
           </section>
 
           {/* ── Methodology ── */}
@@ -884,9 +850,9 @@ Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 {
   "scannedAt": "${data?.scannedAt ?? '2026-05-27T03:01:20.020Z'}",
-  "scores": { "overall": ${data?.scores.overall ?? 25}, "performance": ${data?.scores.performance ?? 71}, "seo": ${data?.scores.seo ?? 0}, "ux": ${data?.scores.ux ?? 0}, "design": ${data?.scores.design ?? 0} },
+  "scores": { "overall": ${data?.scores?.overall ?? 25}, "performance": ${data?.scores?.performance ?? 71}, "seo": ${data?.scores?.seo ?? 0}, "ux": ${data?.scores?.ux ?? 0}, "design": ${data?.scores?.design ?? 0} },
   "unfixedIssues": [ ... ],
-  "metadata": { "runCount": ${data?.metadata.runCount ?? 1}, "scoreRange": "${data?.metadata.scoreRange ?? '25'}" }
+  "metadata": { "runCount": ${data?.metadata?.runCount ?? 1}, "scoreRange": "${data?.metadata?.scoreRange ?? '25'}" }
 }`}
                   </pre>
                 </div>

@@ -90,24 +90,29 @@ export async function runSinglePageAuditWithProbe(url: string, sessionContext?: 
 
   const processingTimeMs = Date.now() - startTime;
 
+  // ── Engine v8.3: JS-rendered override ────────────────────────────────────
+  const rm = lh?.renderedMeta;
+  const jsRendered = probe.jsRendered ?? false;
+  const useRendered = jsRendered && rm != null;
+
   // ── Build extended probe for engine ───────────────────────────────────────
   const extendedProbe: RealProbeData & { rawHtml?: string; responseHeaders?: Record<string, string> } = {
     reachable: probe.reachable,
     responseTimeMs: probe.responseTimeMs,
     statusCode: probe.statusCode,
-    pageTitle: probe.pageTitle,
-    metaDescription: probe.metaDescription,
+    pageTitle: useRendered && rm?.pageTitle !== undefined ? rm.pageTitle : probe.pageTitle,
+    metaDescription: useRendered && rm?.metaDescription !== undefined ? rm.metaDescription : probe.metaDescription,
     hasHttps: probe.hasHttps,
     redirected: probe.redirected,
     finalUrl: probe.finalUrl,
     h1Count: probe.h1Count,
     imageCount: probe.imageCount,
     contentLength: probe.contentLength,
-    hasCanonical: probe.hasCanonical,
-    hasOgTags: probe.hasOgTags,
-    hasSchema: probe.hasSchema,
-    hasViewportMeta: probe.hasViewportMeta,
-    robotsNoindex: probe.robotsNoindex,
+    hasCanonical: useRendered && rm?.hasCanonical !== undefined ? rm.hasCanonical : probe.hasCanonical,
+    hasOgTags: useRendered && rm?.hasOgTags !== undefined ? rm.hasOgTags : probe.hasOgTags,
+    hasSchema: useRendered && rm?.hasSchema !== undefined ? rm.hasSchema : probe.hasSchema,
+    hasViewportMeta: useRendered && rm?.hasViewportMeta !== undefined ? rm.hasViewportMeta : probe.hasViewportMeta,
+    robotsNoindex: useRendered && rm?.robotsNoindex !== undefined ? rm.robotsNoindex : probe.robotsNoindex,
     blockedByRobots: probe.blockedByRobots,
     hasRobotsTxt: probe.hasRobotsTxt,
     robotsDisallowsAll: probe.robotsDisallowsAll,
@@ -127,8 +132,12 @@ export async function runSinglePageAuditWithProbe(url: string, sessionContext?: 
     externalLinkCount: probe.externalLinkCount,
     ...(probe.topInternalPaths !== undefined ? { topInternalPaths: probe.topInternalPaths } : {}),
     sitemapXml: probe.sitemapXml ?? null,
-    hasAltTextOnAllImages: probe.hasAltTextOnAllImages,
+    hasAltTextOnAllImages: useRendered && rm?.hasImagesWithoutAlt !== undefined
+      ? !rm.hasImagesWithoutAlt
+      : probe.hasAltTextOnAllImages,
     imagesWithoutAlt: probe.imagesWithoutAlt,
+    jsRendered,
+    ...(useRendered ? { renderedMeta: rm } : {}),
     ...(probe.wwwFallbackUsed !== undefined ? { wwwFallbackUsed: probe.wwwFallbackUsed } : {}),
     ...(probe.httpFallbackUsed !== undefined ? { httpFallbackUsed: probe.httpFallbackUsed } : {}),
     ...(probe.serverSignature !== undefined ? { serverSignature: probe.serverSignature } : {}),

@@ -3082,12 +3082,18 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   const lh = probe?.lighthouse;
   const lighthouseAvailable = !!lh;
   if (lh) {
-    // CrUX 60/40 Weighting
+    // CrUX 60/40 Weighting (use != null so 0.000 CLS or 0ms is not dropped as falsy)
     let cruxScore: number | null = null;
     if (lh.crux?.available) {
-      const lcp = lh.crux.lcpMs ? Math.max(0, Math.min(100, 100 - ((lh.crux.lcpMs - 2500) / 15))) : null;
-      const cls = lh.crux.clsScore ? Math.max(0, Math.min(100, 100 - ((lh.crux.clsScore - 0.1) / 0.0015))) : null;
-      const inp = lh.crux.inpMs ? Math.max(0, Math.min(100, 100 - ((lh.crux.inpMs - 200) / 3))) : null;
+      const lcp = lh.crux.lcpMs != null && Number.isFinite(lh.crux.lcpMs)
+        ? Math.max(0, Math.min(100, 100 - ((lh.crux.lcpMs - 2500) / 15)))
+        : null;
+      const cls = lh.crux.clsScore != null && Number.isFinite(lh.crux.clsScore)
+        ? Math.max(0, Math.min(100, 100 - ((lh.crux.clsScore - 0.1) / 0.0015)))
+        : null;
+      const inp = lh.crux.inpMs != null && Number.isFinite(lh.crux.inpMs)
+        ? Math.max(0, Math.min(100, 100 - ((lh.crux.inpMs - 200) / 3)))
+        : null;
       
       const valid = [lcp, cls, inp].filter(s => s !== null) as number[];
       if (valid.length > 0) {
@@ -3096,19 +3102,19 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     }
 
     // All Lighthouse fields are validated finite numbers before blending.
-    if (Number.isFinite(lh.performanceScore) && lh.performanceScore > 0) {
+    if (Number.isFinite(lh.performanceScore) && lh.performanceScore >= 0) {
       const labPerf = lh.performanceScore;
       const blendedPerf = cruxScore != null ? (cruxScore * 0.6 + labPerf * 0.4) : labPerf;
       perf.score = safeScore(blendedPerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
     }
-    if (Number.isFinite(lh.seoScore) && lh.seoScore > 0) {
+    if (Number.isFinite(lh.seoScore) && lh.seoScore >= 0) {
       seo.score = safeScore(lh.seoScore * 0.7 + seo.score * 0.3, seo.score, 8, 96);
     }
-    if (Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore > 0) {
+    if (Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore >= 0) {
       ux.score = safeScore(lh.accessibilityScore * 0.7 + ux.score * 0.3, ux.score, 8, 96);
     }
     // best-practices influences design score
-    if (Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore > 0) {
+    if (Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore >= 0) {
       design.score = safeScore(lh.bestPracticesScore * 0.5 + design.score * 0.5, design.score, 8, 96);
     }
     // Override Core Web Vitals metrics with real values

@@ -13,12 +13,16 @@ export default function BlogPostPage() {
 
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "headline": post.title,
     "description": post.description,
     "datePublished": post.date,
     "dateModified": post.date,
     "url": canonical,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": canonical
+    },
     "author": {
       "@type": "Organization",
       "name": "ScanoraAI",
@@ -30,7 +34,7 @@ export default function BlogPostPage() {
       "url": "https://scanoraai.com",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://scanoraai.com/logo.png"
+        "url": "https://scanoraai.com/icons/icon-512.svg"
       }
     },
     "keywords": post.tags.join(', ')
@@ -64,7 +68,7 @@ export default function BlogPostPage() {
 
       <div className="min-h-screen bg-gray-950 text-gray-100">
         {/* Top nav */}
-        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm sticky top-0 z-10">
+        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm sticky top-[76px] md:top-[88px] z-20">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 text-xs text-gray-500">
             <Link to="/" className="hover:text-indigo-400 transition-colors">ScanoraAI</Link>
             <span>/</span>

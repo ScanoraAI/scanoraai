@@ -15,7 +15,7 @@
  * Note: Requires CartProvider wrapper in App.tsx or layout.
  */
 import { useState } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -67,22 +67,32 @@ interface Product {
  */
 const PRODUCTS: Product[] = [
   {
-    id: 'opt',
-    name: 'Site Optimization',
-    description: `We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Your site stays as it is, just faster and better-ranked. Delivered within ${siteClaims.speed.deliveryWindowOptimization}.`,
+    id: 'pro-fix-pdf',
+    name: 'Full Fix Plan + White-Label PDF Export',
+    description: 'Unlock all 20+ ranked issues, copy-paste code fixes, Raw JSON/PSI export, and branded PDF report for your audit.',
     images: [],
-    priceId: 'price_1Opt...',
-    amount: siteClaims.pricing.siteOptimization,
+    priceId: 'price_pro_fix_pdf',
+    amount: 900,
     currency: 'USD',
     recurring: null,
   },
   {
-    id: 'rebuild',
-    name: 'Full Rebuild',
-    description: `Complete site rebuild from scratch — every issue resolved, Core Web Vitals optimised, accessibility improved, modern design, and launched for you. Delivered in ${siteClaims.speed.deliveryWindowRebuild}.`,
+    id: 'weekly-agency-shield',
+    name: 'Weekly Score Shield + Agency White-Label Pass',
+    description: 'Continuous weekly audits, regression alerts, unlimited PDF exports, and white-label client reporting.',
     images: [],
-    priceId: 'price_1Reb...',
-    amount: siteClaims.pricing.fullRebuild,
+    priceId: 'price_weekly_agency_shield',
+    amount: 2900,
+    currency: 'USD',
+    recurring: { interval: 'month', interval_count: 1 },
+  },
+  {
+    id: 'starter-rebuild',
+    name: 'Site Optimization (Done For You)',
+    description: `We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Delivered within ${siteClaims.speed.deliveryWindowOptimization}.`,
+    images: [],
+    priceId: 'price_1Opt...',
+    amount: siteClaims.pricing.siteOptimization * 100,
     currency: 'USD',
     recurring: null,
   },
@@ -172,12 +182,12 @@ export default function Products() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-[#080B11] text-white py-12 px-4 sm:px-6 lg:px-8">
         {/* Cart Button - Links to /cart page */}
         {ENABLE_CART && (
           <Link
             to="/cart"
-            className="fixed top-20 right-4 z-40 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition-colors"
+            className="fixed top-24 right-4 z-40 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -198,15 +208,15 @@ export default function Products() {
 
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-3xl font-bold text-gray-900">{t('stripe.page_title')}</h1>
-            <p className="mt-2 text-gray-600">{t('stripe.page_subtitle')}</p>
+            <h1 className="text-3xl font-bold text-white">{t('stripe.page_title')}</h1>
+            <p className="mt-2 text-slate-400">{t('stripe.page_subtitle')}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((product) => (
               <div
                 key={product.id}
-                className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+                className="bg-[#0D121F] border border-white/10 rounded-2xl shadow-lg hover:border-cyan-500/30 transition-all overflow-hidden"
               >
                 {/* Product Image */}
                 <div
@@ -220,9 +230,9 @@ export default function Products() {
                       className="w-full h-48 object-cover hover:opacity-90 transition-opacity"
                     />
                   ) : (
-                    <div className="w-full h-48 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                    <div className="w-full h-48 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
                       <svg
-                        className="w-16 h-16 text-gray-300"
+                        className="w-16 h-16 text-slate-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -240,19 +250,19 @@ export default function Products() {
 
                 {/* Product Details */}
                 <div className="p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{product.name}</h3>
+                  <h3 className="text-lg font-semibold text-white mb-2">{product.name}</h3>
 
                   {product.description && (
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{product.description}</p>
+                    <p className="text-slate-300 text-sm mb-4 line-clamp-2">{product.description}</p>
                   )}
 
                   {/* Price */}
                   <div className="flex items-baseline mb-4">
-                    <span className="text-2xl font-bold text-gray-900">
+                    <span className="text-2xl font-bold text-white">
                       {formatPrice(product.amount, product.currency)}
                     </span>
                     {product.recurring && (
-                      <span className="ml-1 text-gray-500">/{product.recurring.interval}</span>
+                      <span className="ml-1 text-slate-400">/{product.recurring.interval}</span>
                     )}
                   </div>
 
@@ -260,7 +270,7 @@ export default function Products() {
                   <div className="space-y-2">
                     <button
                       onClick={() => openProductDialog(product)}
-                      className="w-full py-2 px-4 rounded-lg font-medium border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                      className="w-full py-2 px-4 rounded-lg font-medium border border-white/15 text-slate-200 hover:bg-white/10 transition-colors"
                     >
                       {t('stripe.btn_view_details')}
                     </button>

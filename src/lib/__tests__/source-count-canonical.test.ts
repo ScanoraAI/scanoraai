@@ -52,3 +52,53 @@ describe('V-5 source-count canonical phrasing', () => {
     expect(src).toMatch(/id=["']signal-inventory["']/);
   });
 });
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// v11 engineConfig guard (2026-06) — single-source-of-truth + banned literals.
+// Fails CI if deprecated FID copy or a stray engine config drifts back in.
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  ENGINE_VERSION,
+  SIGNAL_COUNT,
+  VERIFIED_SOURCE_COUNT,
+  THIRD_PARTY_API_COUNT,
+  IN_HOUSE_PARSER_COUNT,
+  IN_PROCESS_PROBE_COUNT,
+  CORE_WEB_VITALS,
+} from '../evidence-labels';
+
+describe('v11 engineConfig — single source of truth', () => {
+  it('source/signal math is internally consistent (10+5=15, 15+3=18)', () => {
+    expect(THIRD_PARTY_API_COUNT + IN_HOUSE_PARSER_COUNT).toBe(VERIFIED_SOURCE_COUNT);
+    expect(VERIFIED_SOURCE_COUNT + IN_PROCESS_PROBE_COUNT).toBe(SIGNAL_COUNT);
+    expect(SIGNAL_COUNT).toBe(18);
+  });
+
+  it('exposes a single engine version constant', () => {
+    expect(ENGINE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('Core Web Vitals use INP, never the deprecated FID', () => {
+    expect(CORE_WEB_VITALS).toContain('INP');
+    expect(CORE_WEB_VITALS as readonly string[]).not.toContain('FID');
+  });
+});
+
+describe('v11 banned-literal guard — deprecated FID metric', () => {
+  // Files that previously contained the deprecated "FID" metric token.
+  const files = [
+    'src/components/DemoModal.tsx',
+    'src/pages/about.tsx',
+    'src/pages/pricing.tsx',
+  ];
+  for (const f of files) {
+    it(`${f} contains no standalone deprecated FID metric token`, () => {
+      let src = '';
+      try { src = readFileSync(f, 'utf8'); } catch { src = ''; }
+      // Match FID only as a Core-Web-Vitals metric token (word boundary,
+      // not the "conFIDence" substring). Catches "FID:", ", FID,", "FID ms".
+      expect(src).not.toMatch(/\bFID\b/);
+    });
+  }
+});
