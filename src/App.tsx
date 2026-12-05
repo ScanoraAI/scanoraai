@@ -81,24 +81,35 @@ function DeferredCookieBanner() {
   );
 }
 
+function DeferredToaster() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  if (!mounted) return null;
+  return (
+    <Toaster
+      position="bottom-right"
+      toastOptions={{
+        style: {
+          background: 'rgba(4,5,16,0.97)',
+          border: '1px solid rgba(99,102,241,0.35)',
+          color: '#e2e8f0',
+          backdropFilter: 'blur(20px)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(99,102,241,0.2)',
+        },
+      }}
+    />
+  );
+}
+
 export default function App() {
   const tree = <RouterProvider router={router} />;
   return (
     <CartProvider>
       <AppErrorBoundary>{tree}</AppErrorBoundary>
       <DeferredCookieBanner />
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          style: {
-            background: 'rgba(4,5,16,0.97)',
-            border: '1px solid rgba(99,102,241,0.35)',
-            color: '#e2e8f0',
-            backdropFilter: 'blur(20px)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(99,102,241,0.2)',
-          },
-        }}
-      />
+      <DeferredToaster />
     </CartProvider>
   );
 }

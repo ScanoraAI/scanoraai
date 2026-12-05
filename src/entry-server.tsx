@@ -112,7 +112,7 @@ export async function render(url: string, host: string | null = null): Promise<R
           <HelmetProvider context={helmetContext}>
             <QueryClientProvider client={queryClient}>
               <CartProvider>
-                <StaticRouterProvider router={router} context={context} />
+                <StaticRouterProvider router={router} context={context} hydrate={false} />
               </CartProvider>
             </QueryClientProvider>
           </HelmetProvider>
