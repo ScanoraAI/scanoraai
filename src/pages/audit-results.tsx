@@ -2781,6 +2781,9 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   {/* Overall score + category gauges */}
                   <div ref={scoresRef} className="rounded-xl border p-6"
                     style={{ background: 'rgba(13,15,26,0.7)', borderColor: 'rgba(255,255,255,0.07)' }}>
+                    <h1 className="text-base sm:text-lg font-bold text-white mb-4 truncate">
+                      Audit Report: <span className="font-mono text-indigo-400">{displayUrl}</span>
+                    </h1>
                     <div className="flex flex-col sm:flex-row items-center gap-6">
                       {/* Big gauge */}
                       <div className="flex-shrink-0 text-center">
