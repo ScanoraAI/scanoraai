@@ -17,14 +17,7 @@
 
 
     <!-- Theme init: apply stored preference before first paint to avoid flash -->
-    <script>
-      try {
-        var t = localStorage.getItem('scanora.theme');
-        if (t === 'light' || t === 'dark') {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch(e) {}
-    </script>
+    <script src="/theme-init.js"></script>
 
     <!--
       NOTE: <title>, <meta name="description">, and all <meta property="og:*"> /

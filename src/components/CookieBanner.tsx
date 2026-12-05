@@ -171,7 +171,7 @@ export default function CookieBanner() {
      * the hero content or becomes the LCP element.
      */
     <div
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:bottom-5 sm:max-w-sm z-40 rounded-xl border"
+      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:bottom-5 sm:max-w-sm z-[60] rounded-xl border"
       style={{
         background: 'rgba(13,15,26,0.97)',
         borderColor: 'rgba(99,102,241,0.25)',
