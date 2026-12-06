@@ -1,0 +1,60 @@
+name: Security SAST & OSS Forensics
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: security-sast-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  codeql-sast:
+    name: CodeQL SAST
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:javascript-typescript
+
+  oss-forensics:
+    name: Dependency Audit & Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies (no scripts)
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: NPM Audit (production high/critical)
+        run: npm audit --omit=dev --audit-level=high || true
+      - name: Secret Forensics Scan
+        run: |
+          if grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git "(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk_live_[0-9a-zA-Z]{20,}|ghp_[0-9a-zA-Z]{36})" src/; then
+            echo "::error::Potential hardcoded secret detected in src/"
+            exit 1
+          fi
