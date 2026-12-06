@@ -64,23 +64,32 @@ export function SSRDataProvider({ value, children }: { value: SSRData; children:
  *  - Returns `null` when neither is present (e.g. a route that wasn't seeded),
  *    in which case the page should fetch client-side as before.
  */
+const SSR_SELF_AUDIT_ELEMENT_ID = 'ssr-self-audit-data';
+
 export function useInitialSelfAudit(): SSRSelfAuditData | null {
   const ctx = useContext(SSRDataContext);
   if (ctx.selfAudit) return ctx.selfAudit;
   if (typeof window !== 'undefined') {
     const w = window as unknown as Record<string, SSRSelfAuditData | undefined>;
     if (w[SSR_SELF_AUDIT_WINDOW_KEY]) return w[SSR_SELF_AUDIT_WINDOW_KEY] as SSRSelfAuditData;
+    try {
+      const el = document.getElementById(SSR_SELF_AUDIT_ELEMENT_ID);
+      if (el?.textContent) {
+        return JSON.parse(el.textContent) as SSRSelfAuditData;
+      }
+    } catch {
+      // Ignore malformed SSR JSON
+    }
   }
   return null;
 }
 
 /**
- * Serialize a payload for safe embedding inside an inline <script> in the
- * document head. Escapes `<` so a `</script>` (or `<!--`) inside the JSON
- * can't break out of the script element. Server-side use only.
+ * Serialize a payload as non-executable JSON (`type="application/json"`) so
+ * strict CSP (`script-src 'self'` without `'unsafe-inline'`) never blocks it.
  */
 export function serializeSSRSelfAudit(data: SSRSelfAuditData | null | undefined): string {
   if (!data) return '';
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return `<script>window.${SSR_SELF_AUDIT_WINDOW_KEY}=${json}</script>`;
+  return `<script id="${SSR_SELF_AUDIT_ELEMENT_ID}" type="application/json">${json}</script>`;
 }

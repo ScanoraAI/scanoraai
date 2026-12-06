@@ -592,13 +592,13 @@ export default function HomePage() {
   return (
     <>
       <Helmet prioritizeSeoTags>
-        <meta name="description" content={`Free AI website audit. Paste any URL — get real Google Lighthouse scores, Core Web Vitals, AI-ranked fix list, and copy-paste code. Simple sites in ~${siteClaims.speed.auditDeliveryTime}, complex sites up to 5 minutes. SEO, performance, accessibility, UX. No signup, no credit card.`} />
+        <meta name="description" content="Free AI website audit. Paste any URL for Google Lighthouse scores, Core Web Vitals, ranked fixes, and code — no signup required." />
         {/* Robots directive intentionally omitted — RootLayout emits a
             host-aware robots tag (index,follow on prod, noindex on staging).
             Hardcoding `index,follow` here would override the layout's
             noindex on test.scanoraai.com and leak the staging build into
             Google's index. */}
-        <link rel="canonical" href="https://scanoraai.com/" />
+        {/* Canonical is managed by RootLayout; Organization schema merged below */}
 
         {/* JSON-LD: Organization — establishes ScanoraAI entity identity */}
         <script type="application/ld+json">{JSON.stringify({
@@ -608,6 +608,7 @@ export default function HomePage() {
           "url": "https://scanoraai.com/",
           "logo": "https://scanoraai.com/icons/icon-512.svg",
           "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 18 verified signals across 15 independent data sources.",
+          "foundingDate": "2025",
           "founder": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "contactPoint": {
             "@type": "ContactPoint",
@@ -654,16 +655,7 @@ export default function HomePage() {
         })}</script>
 
         {/* JSON-LD: Organization */}
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "ScanoraAI",
-          "url": "https://scanoraai.com",
-          "description": "AI-powered website audit and managed rebuild platform. Find and fix SEO, performance, and UX issues in seconds.",
-          "founder": { "@type": "Person", "name": "Imaan" },
-          "foundingDate": "2025",
-          "sameAs": []
-        })}</script>
+        {/* Duplicate Organization JSON-LD removed — merged into primary Organization block above */}
 
         {/* JSON-LD: FAQPage — enables rich snippets in Google Search */}
         <script type="application/ld+json">{JSON.stringify({
