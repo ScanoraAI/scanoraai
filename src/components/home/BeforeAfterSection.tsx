@@ -3,12 +3,10 @@
  * Extracted from index.tsx to reduce parse budget.
  * Self-contained: accepts no props.
  */
-import { Suspense, lazy } from 'react';
 import { motion, type Variants, useReducedMotion } from 'motion/react';
 import { Zap } from 'lucide-react';
 import { useMobile } from '@/lib/use-mobile';
-
-const BeforeAfterSlider = lazy(() => import('@/components/BeforeAfterSlider'));
+import BeforeAfterSlider from '@/components/BeforeAfterSlider';
 
 export default function BeforeAfterSection() {
   const isMobile = useMobile();
@@ -81,9 +79,7 @@ export default function BeforeAfterSection() {
                 style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.8), rgba(192,132,252,0.9), rgba(0,229,255,0.8), transparent)', boxShadow: '0 0 16px rgba(0,229,255,0.6), 0 0 8px rgba(192,132,252,0.5)' }}
                 animate={{ top: ['0%', '100%'] }}
                 transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 1.5 }} />
-              <Suspense fallback={<div style={{ height: 320, background: '#080a16', borderRadius: 12 }} />}>
-                <BeforeAfterSlider />
-              </Suspense>
+              <BeforeAfterSlider />
             </div>
           </motion.div>
 
