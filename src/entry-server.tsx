@@ -1,6 +1,5 @@
 import { StrictMode, Suspense } from 'react';
-import { PassThrough } from 'node:stream';
-import { renderToPipeableStream } from 'react-dom/server';
+import { renderToString } from 'react-dom/server';
 import { HelmetProvider } from 'react-helmet-async';
 import type { HelmetServerState } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -106,40 +105,21 @@ export async function render(url: string, host: string | null = null): Promise<R
     },
   });
 
-  const html = await new Promise<string>((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    const stream = new PassThrough();
-    stream.on('data', (chunk) => chunks.push(Buffer.from(chunk)));
-    stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    stream.on('error', reject);
-
-    const { pipe } = renderToPipeableStream(
-      <StrictMode>
-        <SSRHostProvider host={host}>
-          <SSRDataProvider value={ssrData}>
-            <HelmetProvider context={helmetContext}>
-              <QueryClientProvider client={queryClient}>
-                <CartProvider>
-                  <StaticRouterProvider router={router} context={context} hydrate={false} />
-                </CartProvider>
-              </QueryClientProvider>
-            </HelmetProvider>
-          </SSRDataProvider>
-        </SSRHostProvider>
-      </StrictMode>,
-      {
-        onAllReady() {
-          pipe(stream);
-        },
-        onShellError(err) {
-          reject(err);
-        },
-        onError(err) {
-          console.error('[entry-server.render]', err);
-        },
-      }
-    );
-  });
+  const html = renderToString(
+    <StrictMode>
+      <SSRHostProvider host={host}>
+        <SSRDataProvider value={ssrData}>
+          <HelmetProvider context={helmetContext}>
+            <QueryClientProvider client={queryClient}>
+              <CartProvider>
+                <StaticRouterProvider router={router} context={context} hydrate={false} />
+              </CartProvider>
+            </QueryClientProvider>
+          </HelmetProvider>
+        </SSRDataProvider>
+      </SSRHostProvider>
+    </StrictMode>
+  );
 
   // In React 19, renderToString hoists <title>, <meta>, <link>, and <script>
   // tags to the beginning of the resulting HTML string. Capture them so we can
