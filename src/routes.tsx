@@ -2,11 +2,12 @@ import type { RouteObject} from 'react-router-dom';
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import HomePage from './pages/index';
+import AuditResultsPage from './pages/audit-results';
+import SiteAuditPage from './pages/site-audit';
+import PricingPage from './pages/pricing';
+import ReportPage from './pages/report';
 
-// Lazy-load all non-critical pages to reduce initial bundle execution
-const AuditResultsPage   = lazy(() => import('./pages/audit-results'));
-const SiteAuditPage      = lazy(() => import('./pages/site-audit'));
-const PricingPage         = lazy(() => import('./pages/pricing'));
+// Lazy-load secondary pages to reduce initial bundle execution
 const ExamplesPage        = lazy(() => import('./pages/examples'));
 const AboutPage           = lazy(() => import('./pages/about'));
 const ContactPage         = lazy(() => import('./pages/contact'));
@@ -14,7 +15,6 @@ const DashboardPage       = lazy(() => import('./pages/dashboard'));
 const PrivacyPage         = lazy(() => import('./pages/privacy'));
 const TermsPage           = lazy(() => import('./pages/terms'));
 const BenchmarkPage       = lazy(() => import('./pages/benchmark'));
-const ReportPage          = lazy(() => import('./pages/report'));
 const CheckoutSuccessPage = lazy(() => import('./pages/checkout/success'));
 const CheckoutCancelPage  = lazy(() => import('./pages/checkout/cancel'));
 
