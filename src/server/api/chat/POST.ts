@@ -9,6 +9,7 @@ import type { Request, Response } from 'express';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { streamText } from 'ai';
 import { getSecret } from '@/lib/secrets';
+import { checkRateLimit } from '../../lib/rate-limiter.js';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -21,16 +22,37 @@ const SYSTEM_PROMPT =
   'Be concise, direct, and always provide actionable advice with code examples when relevant.';
 
 export default async function handler(req: Request, res: Response) {
+  const ip = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
+    ?? req.socket?.remoteAddress
+    ?? 'unknown';
+  const rl = checkRateLimit(ip, 20, 10 * 60 * 1000, 'chat-post');
+  if (!rl.allowed) {
+    res.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+    return;
+  }
+
   const messages = req.body?.messages as ChatMessage[] | undefined;
 
-  if (!Array.isArray(messages)) {
+  if (!Array.isArray(messages) || messages.length === 0) {
     res.status(400).json({ error: 'Missing or invalid messages array' });
     return;
   }
 
   const safeMessages = messages
-    .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+    .filter(
+      (m): m is ChatMessage =>
+        Boolean(m) &&
+        (m.role === 'user' || m.role === 'assistant') &&
+        typeof m.content === 'string' &&
+        m.content.trim().length > 0,
+    )
+    .slice(-16)
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 4000) }));
+
+  if (safeMessages.length === 0) {
+    res.status(400).json({ error: 'At least one non-empty message is required' });
+    return;
+  }
 
   try {
     const apiKey = getSecret('GOOGLE_GENERATIVE_AI_API_KEY');

@@ -52,9 +52,15 @@ export default async function handler(req: Request, res: Response): Promise<void
 
   const rawBody: Buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.from(String(req.body), 'utf8');
 
-  // Verify signature unless the secret is unset/placeholder (dev mode).
+  // Verify signature; fail closed in production if secret is missing or placeholder.
   const secretLooksReal = webhookSecret && !PLACEHOLDER_RE.test(webhookSecret);
-  if (secretLooksReal) {
+  if (!secretLooksReal) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error(JSON.stringify({ event: 'webhook.razorpay.secret.missing' }));
+      res.status(503).json({ error: 'Webhook verification secret is not configured.' });
+      return;
+    }
+  } else {
     if (!sig) {
       res.status(400).json({ error: 'Missing X-Razorpay-Signature header.' });
       return;

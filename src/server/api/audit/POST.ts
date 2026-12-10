@@ -11,6 +11,7 @@ import { evaluatePreScanGate } from '../../../lib/pre-scan-gate.js';
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
+import { safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -449,11 +450,10 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
       // Liveness UA stays branded — most WAFs don't bot-block HEAD, and if a
       // site genuinely refuses our liveness probe we'd rather know early than
       // have the GET attempt mask it.
-      const res = await fetch(candidate.url, {
+      const res = await safeFetch(candidate.url, {
         method: 'HEAD',
         signal: ctrl.signal,
         headers: { 'User-Agent': 'ScanoraAI-Audit/3.0 (liveness-probe; +https://scanoraai.com/bot)' },
-        redirect: 'follow',
       });
       clearTimeout(t);
       lastStatus = res.status;
@@ -475,6 +475,10 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
       clearTimeout(t);
       const msg = err instanceof Error ? err.message : String(err);
       const name = err instanceof Error ? err.name : '';
+      if (err instanceof SsrfError) {
+        lastFailure = 'dns';
+        break;
+      }
       if (name === 'AbortError') lastFailure = 'timeout';
       else if (msg.includes('ENOTFOUND') || msg.includes('EAI_AGAIN') || msg.includes('getaddrinfo')) lastFailure = 'dns';
       else if (msg.includes('ECONNREFUSED')) lastFailure = 'refused';
@@ -580,7 +584,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const r = await fetch(targetUrl, {
+          const r = await safeFetch(targetUrl, {
             signal: controller.signal,
             headers: {
               'User-Agent': PROBE_USER_AGENT,
@@ -593,7 +597,6 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
               // UA tripping default WAF bot rules.
               'X-Audit-Source': 'scanoraai',
             },
-            redirect: 'follow' as const,
           });
           clearTimeout(timeout);
           return r;
@@ -637,8 +640,8 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ── Parallel fetches: main page (with retry) + robots.txt + sitemap.xml ──
     const [res, robotsRes, sitemapRes] = await Promise.all([
       fetchMainPageWithRetry(),
-      fetch(`${origin}/robots.txt`, auxOpts).catch(() => null),
-      fetch(`${origin}/sitemap.xml`, auxOpts).catch(() => null),
+      safeFetch(`${origin}/robots.txt`, auxOpts).catch(() => null),
+      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch(() => null),
     ]);
 
     clearTimeout(auxTimeout);

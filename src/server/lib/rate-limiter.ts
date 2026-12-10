@@ -14,15 +14,18 @@
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 
-const RATE_DIR = '/private/rate-limits';
+const RATE_DIR = process.env.RATE_LIMIT_DIR || path.join(os.tmpdir(), 'scanoraai-rate-limits');
 
 interface RateEntry {
   count: number;
   resetAt: number; // epoch ms
 }
+
+const memoryBuckets = new Map<string, RateEntry>();
 
 function ensureDir(): void {
   try {
@@ -46,29 +49,35 @@ function entryPath(key: string): string {
 function readEntry(key: string): RateEntry | null {
   try {
     const p = entryPath(key);
-    if (!fs.existsSync(p)) return null;
-    return JSON.parse(fs.readFileSync(p, 'utf-8')) as RateEntry;
+    if (fs.existsSync(p)) {
+      return JSON.parse(fs.readFileSync(p, 'utf-8')) as RateEntry;
+    }
   } catch {
-    return null;
+    /* fall through to in-memory store */
   }
+  return memoryBuckets.get(key) ?? null;
 }
 
 function writeEntry(key: string, entry: RateEntry): void {
+  memoryBuckets.set(key, entry);
   try {
     ensureDir();
     const p = entryPath(key);
     const tmp = `${p}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(entry), 'utf-8');
     fs.renameSync(tmp, p);
-  } catch { /* non-fatal — falls back to allowing the request */ }
+  } catch { /* in-memory fallback remains active */ }
 }
 
 /** Periodically purge expired entries so the directory doesn't grow unbounded */
 export function startRateLimitCleanup(intervalMs = 5 * 60_000): void {
   const run = () => {
+    const now = Date.now();
+    for (const [k, v] of memoryBuckets.entries()) {
+      if (now > v.resetAt) memoryBuckets.delete(k);
+    }
     try {
       ensureDir();
-      const now = Date.now();
       for (const file of fs.readdirSync(RATE_DIR)) {
         if (!file.endsWith('.json')) continue;
         try {

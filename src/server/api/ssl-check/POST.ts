@@ -7,6 +7,8 @@
  */
 import type { Request, Response } from 'express';
 import tls from 'node:tls';
+import { checkRateLimit } from '../../lib/rate-limiter.js';
+import { assertPublicHostname, safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
 
 function sanitizeHost(input: string): string | null {
   let clean = input.trim().toLowerCase();
@@ -156,11 +158,11 @@ async function checkHttpRedirect(domain: string): Promise<{ redirectsToHttps: bo
   const targets = domain.startsWith('www.') ? [domain] : [domain, `www.${domain}`];
   for (const host of targets) {
     try {
-      const r = await fetch(`http://${host}`, {
+      const r = await safeFetch(`http://${host}`, {
         method: 'HEAD',
-        redirect: 'manual',
         signal: AbortSignal.timeout(4_000),
         headers: { 'User-Agent': BROWSER_UA },
+        maxRedirects: 0,
       });
       const loc = r.headers.get('location');
       const redirectsToHttps =
@@ -189,9 +191,8 @@ async function fetchSecurityHeaders(domain: string): Promise<{ reachable: boolea
   const candidates = domain.startsWith('www.') ? [`https://${domain}`] : [`https://${domain}`, `https://www.${domain}`];
   for (const url of candidates) {
     try {
-      const r = await fetch(url, {
+      const r = await safeFetch(url, {
         method: 'GET',
-        redirect: 'follow',
         signal: AbortSignal.timeout(6_000),
         headers: {
           'User-Agent': BROWSER_UA,
@@ -213,11 +214,30 @@ async function fetchSecurityHeaders(domain: string): Promise<{ reachable: boolea
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const ip = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
+      ?? req.socket?.remoteAddress
+      ?? 'unknown';
+    const rl = checkRateLimit(ip, 20, 10 * 60 * 1000, 'ssl-check');
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
+
     const body = (req.body ?? {}) as { domain?: string };
     const domain = sanitizeHost(body.domain ?? '');
     if (!domain) {
       res.status(400).json({ error: 'Please enter a valid domain name (e.g. scanoraai.com).' });
       return;
+    }
+
+    try {
+      await assertPublicHostname(domain);
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        res.status(400).json({ error: err.message });
+        return;
+      }
+      throw err;
     }
 
     const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([

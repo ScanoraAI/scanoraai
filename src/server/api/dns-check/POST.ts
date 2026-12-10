@@ -22,6 +22,7 @@
 import type { Request, Response } from 'express';
 import { Resolver } from 'node:dns/promises';
 import { analyzeSpf, analyzeDmarc, type DnsAnswer } from '../../../lib/providers/dns-health.js';
+import { checkRateLimit } from '../../lib/rate-limiter.js';
 
 export type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'TXT' | 'NS' | 'CNAME' | 'SOA' | 'CAA' | 'DS';
 const ALL_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'CAA'];
@@ -498,6 +499,15 @@ function computePropagationConsensus(type: DnsRecordType, resolverResults: Query
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const ip = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
+      ?? req.socket?.remoteAddress
+      ?? 'unknown';
+    const rl = checkRateLimit(ip, 30, 10 * 60 * 1000, 'dns-check');
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
+
     const body = (req.body ?? {}) as { domain?: string; recordType?: string; dkimSelector?: string };
     const domain = sanitizeDomain(body.domain ?? '');
     if (!domain) {

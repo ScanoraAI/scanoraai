@@ -58,10 +58,29 @@ export function isValidWebUrl(raw: string): UrlValidationResult {
     return { valid: false, normalized: '', reason: 'Enter a valid website URL (e.g. example.com or https://example.com).' };
   }
 
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { valid: false, normalized: '', reason: 'Only http:// and https:// URLs are supported.' };
+  }
+
+  if (parsed.username || parsed.password) {
+    return { valid: false, normalized: '', reason: 'Credentials inside the URL are not allowed.' };
+  }
+
+  if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    return { valid: false, normalized: '', reason: 'Only standard web ports (80 and 443) are supported.' };
+  }
+
   const hostname = parsed.hostname.toLowerCase();
 
-  // Reject pure IP addresses
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+  // Reject IPv4, IPv6 brackets/colons, and hex/octal/integer IP encodings
+  if (
+    hostname.startsWith('[') ||
+    hostname.includes(':') ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) ||
+    /^0x[0-9a-f]+$/i.test(hostname) ||
+    /^\d+$/.test(hostname) ||
+    /^(0[0-7]+|0x[0-9a-f]+|\d+)(\.(0[0-7]+|0x[0-9a-f]+|\d+)){1,3}$/i.test(hostname)
+  ) {
     return { valid: false, normalized: '', reason: 'Enter a domain name, not an IP address (e.g. example.com).' };
   }
 
