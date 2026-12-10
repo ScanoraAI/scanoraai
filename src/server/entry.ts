@@ -124,7 +124,7 @@ app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 //   loads from their CDN and is allowlisted explicitly.
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com",
+  "script-src 'self' 'sha256-Iv6OMWdE4Ppec81QpQ0DKqaPJbReiK2Y6TP8XMtJhT8=' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",

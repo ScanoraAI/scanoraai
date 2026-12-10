@@ -6,6 +6,8 @@ import AuditResultsPage from './pages/audit-results';
 import SiteAuditPage from './pages/site-audit';
 import PricingPage from './pages/pricing';
 import ReportPage from './pages/report';
+import DnsCheckPage from './pages/dns-check';
+import SslCheckPage from './pages/ssl-check';
 
 // Lazy-load secondary pages to reduce initial bundle execution
 const ExamplesPage        = lazy(() => import('./pages/examples'));
@@ -40,8 +42,6 @@ const ResetPasswordPage   = lazy(() => import('./pages/auth/ResetPasswordPage'))
 const ProductsPage        = lazy(() => import('./pages/Products'));
 const GuaranteePage       = lazy(() => import('./pages/guarantee'));
 const SelfAuditPage       = lazy(() => import('./pages/self-audit'));
-const DnsCheckPage        = lazy(() => import('./pages/dns-check'));
-const SslCheckPage        = lazy(() => import('./pages/ssl-check'));
 // dev-tools/PageNotFound was never committed to this repo (confirmed via
 // `git log --all -- dev-tools` returning empty) — always use the real
 // production 404 page so a fresh clone builds correctly in every mode.
@@ -166,8 +166,8 @@ export const routes: RouteObject[] = [
       return res.json();
     }
   },
-  { path: '/dns-check',           element: withSuspense(<DnsCheckPage />),        errorElement: <RouteError /> },
-  { path: '/ssl-check',           element: withSuspense(<SslCheckPage />),        errorElement: <RouteError /> },
+  { path: '/dns-check',           element: <DnsCheckPage />,                     errorElement: <RouteError /> },
+  { path: '/ssl-check',           element: <SslCheckPage />,                     errorElement: <RouteError /> },
   { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
     { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
     { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },
