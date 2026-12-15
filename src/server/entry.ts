@@ -124,12 +124,12 @@ app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 //   loads from their CDN and is allowlisted explicitly.
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-Iv6OMWdE4Ppec81QpQ0DKqaPJbReiK2Y6TP8XMtJhT8=' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com",
+  "script-src 'self' 'unsafe-inline' 'sha256-Iv6OMWdE4Ppec81QpQ0DKqaPJbReiK2Y6TP8XMtJhT8=' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.googletagservices.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com https://www.googleapis.com",
-  "frame-src 'self' https://api.razorpay.com https://*.razorpay.com",
+  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com https://www.googleapis.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://csi.gstatic.com",
+  "frame-src 'self' https://api.razorpay.com https://*.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com",
   "form-action 'self' https://api.razorpay.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
@@ -150,10 +150,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // `preload` opts into the HSTS preload list (https://hstspreload.org) so
   // browsers never make an unencrypted first request, even on first visit.
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  // Cross-Origin Opener Policy — prevents cross-window attacks via window.opener.
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  // Cross-Origin Embedder Policy - locks down resource embedding for side-channel protection.
-  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  // Allow AdSense and payment popups while keeping opener isolation on same-origin.
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 
   // Block search-engine indexing on preview/draft hosts (*.airoapp.ai) and
   // staging/test subdomains (test.scanoraai.com, staging.scanoraai.com, dev.*).
@@ -499,6 +497,18 @@ function escapeXml(s: string): string {
 	);
 }
 
+const SCANORA_ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6655342237063251" crossorigin="anonymous"></script>';
+const SCANORA_AD_EXCLUDED_PREFIXES = ['/admin', '/login', '/signup', '/checkout', '/cart', '/my-orders', '/credentials', '/profile', '/dashboard', '/internal', '/demo-debug'];
+
+function shouldInjectScanoraAds(pathname: string): boolean {
+	const clean = (pathname || '/').split('?')[0] || '/';
+	return !SCANORA_AD_EXCLUDED_PREFIXES.some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
+app.get("/ads.txt", (_req, res) => {
+	res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=3600").send("google.com, pub-6655342237063251, DIRECT, f08c47fec0942fa0\n");
+});
+
 app.get("/robots.txt", (req, res) => {
 	const base = baseUrl(req);
 	const disallowBlock = [
@@ -835,8 +845,9 @@ if (shouldServeStatic) {
 			// Function replacements disable String.replace's $-special sequences
 			// ($&, $', $`, $$) so user-authored titles / JSON-LD like
 			// "Save $& today" insert literally instead of being interpolated.
+			const finalHead = shouldInjectScanoraAds(req.path) ? `${result.head}\n${SCANORA_ADSENSE_TAG}` : result.head;
 			const out = template
-				.replace("<!--app-head-->", () => result.head)
+				.replace("<!--app-head-->", () => finalHead)
 				.replace("<!--app-html-->", () => result.html);
 			res
 				.status(result.status)
