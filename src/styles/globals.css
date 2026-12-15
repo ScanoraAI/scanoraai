@@ -3977,3 +3977,22 @@ img[loading="lazy"]:not([src=""]) {
   outline-offset: 3px;
   border-radius: 6px;
 }
+
+
+/* Keep Auto Ads centered, full-span inside grids/flex bars, and non-disruptive. */
+.grid > .google-auto-placed,
+[class*="grid-cols-"] > .google-auto-placed {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+.flex > .google-auto-placed {
+  flex: 0 0 100% !important;
+  max-width: 100% !important;
+}
+.google-auto-placed {
+  max-width: min(100%, 960px) !important;
+  margin: 1.5rem auto !important;
+  overflow: hidden !important;
+  clear: both !important;
+  border-radius: 0.75rem;
+}
