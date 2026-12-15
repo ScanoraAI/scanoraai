@@ -498,7 +498,7 @@ function escapeXml(s: string): string {
 }
 
 const SCANORA_ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6655342237063251" crossorigin="anonymous"></script>';
-const SCANORA_AD_EXCLUDED_PREFIXES = ['/admin', '/login', '/signup', '/checkout', '/cart', '/my-orders', '/credentials', '/profile', '/dashboard', '/internal', '/demo-debug'];
+const SCANORA_AD_EXCLUDED_PREFIXES = ['/admin', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/pricing', '/my-orders', '/credentials', '/profile', '/dashboard', '/audit-results', '/report', '/site-audit', '/self-audit', '/audit-compare', '/internal', '/demo-debug'];
 
 function shouldInjectScanoraAds(pathname: string): boolean {
 	const clean = (pathname || '/').split('?')[0] || '/';
