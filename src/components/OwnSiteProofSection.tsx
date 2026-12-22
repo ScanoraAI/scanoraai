@@ -13,8 +13,11 @@ export interface OwnSiteProof {
 }
 
 export const OWN_SITE_PROOF: OwnSiteProof[] = [
+  // scanoraai.com: the 22 Dec 2026 site-audit crawl scored the homepage 82,
+  // but that is a crawl page score with no standalone report URL, so it is
+  // not published here until a dated single-site run is recorded.
   { domain: 'scanoraai.com', label: 'Our own product site', auditedOn: null, overallScore: null, reportUrl: null, note: 'Dated self-audit run pending publication.' },
-  { domain: 'ignitejk.in', label: 'Our own exam-prep site', auditedOn: null, overallScore: null, reportUrl: null, note: 'Dated audit run pending publication.' },
+  { domain: 'ignitejk.in', label: 'Our own exam-prep site', auditedOn: '2026-12-22', overallScore: 81, reportUrl: 'https://scanoraai.com/report/3PYk5RF2eZdevmzF', note: 'Free single-site audit run 22 Dec 2026: overall 81/100, Grade B.' },
 ];
 
 export default function OwnSiteProofSection() {
@@ -38,6 +41,7 @@ export default function OwnSiteProofSection() {
               <li key={p.domain} className="rounded-xl border p-4" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
                 <p className="font-semibold text-white">{p.domain}</p>
                 <p className="text-sm" style={{ color: 'rgba(148,163,184,0.85)' }}>{p.label} · audited {p.auditedOn} · overall {p.overallScore}/100</p>
+                <p className="text-sm" style={{ color: 'rgba(148,163,184,0.85)' }}>{p.note}</p>
                 {p.reportUrl && <a className="underline text-sm" href={p.reportUrl}>View report</a>}
               </li>
             ))}

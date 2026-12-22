@@ -14,7 +14,7 @@ interface UpgradeModalProps {
 }
 
 const fixPlanFeatures = [
-  'Unlock all 20+ issues with code fixes',
+  'Unlock every issue identified, with code fixes',
   'White-label client-ready PDF report export',
   'Raw JSON & PageSpeed diagnostic data',
   'Instant unlock — no password required',
@@ -142,7 +142,7 @@ export default function UpgradeModal({ open, onClose, auditScore, reportId }: Up
                     </p>
                   ) : (
                     <p className="text-xs text-gray-400">
-                      Unlock all 20+ issues and PDF export for $9, or let our engineering team optimize your site.
+                      Unlock every issue identified and PDF export for $9, or let our engineering team optimize your site.
                     </p>
                   )}
                 </div>

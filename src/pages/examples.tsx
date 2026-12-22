@@ -923,11 +923,10 @@ export default function ExamplesPage() {
           </div>
           <div>
             <p className="text-xs font-semibold text-foreground">
-              Audits based on real performance metrics and live site analysis
+              Illustrative examples, based on real audit signal patterns
             </p>
             <p className="text-xs mt-0.5" style={{ color: 'rgba(148,163,184,0.75)' }}>
-              Scores reflect actual Lighthouse, Core Web Vitals, and crawl data collected at time of audit.
-              Business metrics (traffic, conversions) are self-reported by site owners post-rebuild.
+              The case studies above are illustrative, not verified client results: domains are anonymised and scores/timelines are representative. Dated scores for sites we operate are in “Proof on our own sites” above; run a free audit to judge the report itself.
             </p>
           </div>
         </motion.div>
