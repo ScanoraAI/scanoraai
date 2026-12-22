@@ -236,6 +236,16 @@ export const scheduledAudits = mysqlTable('scheduled_audits', {
   createdAt:   timestamp('created_at').notNull().defaultNow(),
 });
 
+export const analyticsEvents = mysqlTable('analytics_events', {
+  id:        int('id').primaryKey().autoincrement(),
+  event:     varchar('event', { length: 64 }).notNull(),
+  page:      varchar('page', { length: 256 }).notNull().default(''),
+  label:     varchar('label', { length: 128 }).notNull().default(''),
+  value:     varchar('value', { length: 256 }),
+  session:   varchar('session', { length: 64 }).notNull().default(''),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
 export const newsletterSubscribers = mysqlTable('newsletter_subscribers', {
   id:           int('id').primaryKey().autoincrement(),
   email:        varchar('email', { length: 255 }).notNull().unique(),

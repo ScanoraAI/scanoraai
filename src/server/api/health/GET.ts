@@ -25,6 +25,8 @@ export default async function handler(_req: Request, res: Response): Promise<voi
   res.status(dbOk ? 200 : 503).json({
     status,
     version: '1.0.0',
+    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || 'unknown',
+    buildTime: process.env.BUILD_TIME || 'unknown',
     timestamp: new Date().toISOString(),
     startedAt,
     uptimeSeconds: uptimeSec,

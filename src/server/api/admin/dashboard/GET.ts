@@ -24,6 +24,7 @@ import {
   user, orders, auditResults, siteAudits,
 } from '../../../db/schema.js';
 import { requireAdmin } from '../../../admin-middleware.js';
+import { funnelCounts30d } from '../../../analytics-store.js';
 
 interface RevenueRow { date: string; cents: number }
 
@@ -123,7 +124,9 @@ export default async function handler(req: Request, res: Response): Promise<void
       byDay.push({ date: key, cents: seriesMap.get(key) ?? 0 });
     }
 
+    const funnel30d = await funnelCounts30d();
     res.json({
+      funnel: { last30d: funnel30d },
       totals: {
         users:      Number(userTotals?.users  ?? 0),
         admins:     Number(userTotals?.admins ?? 0),

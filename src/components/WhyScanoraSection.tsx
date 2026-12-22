@@ -118,7 +118,7 @@ const FEATURES = [
         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
       </svg>
     ),
-    title: 'No PII · 90-Day Report Storage · GDPR Compliant',
+    title: 'No PII · 90-Day Report Storage · Consent-First Analytics',
     body: 'No account required. Audit reports are retained for 90 days so you can share and revisit them. Raw provider payloads are stored only for verification and debugging, then deleted. We do not collect personal data, set tracking cookies, or sell or share data.',
     accent: '#6366F1',
     bg: 'rgba(99,102,241,0.05)',
@@ -368,7 +368,7 @@ export default function WhyScanoraSection() {
           {/* Bottom differentiator line */}
           <motion.div variants={fadeUp} className="mt-14 text-center">
             <p className="text-xs" style={{ color: 'rgba(148,163,184,0.55)' }}>
-              Powered by 18 verified signals · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · GDPR compliant · No PII collected
+              Powered by 18 verified signals · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · Consent-first analytics · No PII collected
             </p>
           </motion.div>
 

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate } from 'react-router-dom';
+import OwnSiteProofSection from '../components/OwnSiteProofSection';
 import {
   ArrowRight, TrendingUp, Zap, AlertTriangle,
   CheckCircle2, ChevronDown, ChevronUp, ArrowUpRight,
@@ -573,6 +574,8 @@ export default function ExamplesPage() {
           </motion.div>
         </motion.div>
       </section>
+
+      <OwnSiteProofSection />
 
       {/* ── Industry filter tabs ── */}
       <div className="px-4 pb-8 max-w-7xl mx-auto">
