@@ -66,7 +66,7 @@ const RECEIPTS: Receipt[] = [
   },
   {
     icon: Code2,
-    label: 'Engine v10.0',
+    label: 'Engine v11.0',
     title: 'Audit engine changelog',
     description: 'Every release, every signal added, every scoring change — versioned and dated. JS-shell detection, rendered-meta extraction, 5-run PSI median.',
     href: '/methodology#changelog',

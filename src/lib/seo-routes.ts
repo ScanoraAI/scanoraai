@@ -46,9 +46,10 @@ export const seoRoutes: SeoRoute[] = [
 	{ path: '/guarantee',                          lastmod: '2026-05-27' },
 	{ path: '/about',                              lastmod: '2026-05-22' },
 	{ path: '/contact',                            lastmod: '2026-05-22' },
+	{ path: '/privacy',                            lastmod: '2026-12-22' },
+	{ path: '/terms',                              lastmod: '2026-12-22' },
+	{ path: '/audit-compare',                      lastmod: '2026-12-22' },
 	// Excluded from sitemap:
-	// - /privacy, /terms, /audit-compare — set to <meta name="robots" content="noindex, follow">.
-	//   Listing noindex'd pages in the sitemap sends mixed signals to crawlers.
 	// - /audit-results, /dashboard, /report/:token — user-specific content.
 	// - /checkout/* — transactional, also noindex.
 ];

@@ -30,7 +30,7 @@
  *     18. TLS Cert Chain              — chain validity, expiry, OCSP status
  *
  * Compliance group (the "Compliant with" half):
- *   - GDPR Compliant, SSL/TLS, No PII collected, No tracking
+ *   - Consent-first analytics, SSL/TLS, No PII collected, No tracking before consent
  *
  * Design constraint: minimal, monochrome row; no decorative effects beyond
  * a subtle hover lift. Uses inline SVGs (no external assets) so it's safe
@@ -209,7 +209,7 @@ const LOGOS: LogoItem[] = [
 
   // ── Compliance: privacy / security commitments ─────────────────────────
   {
-    name: 'GDPR Compliant',
+    name: 'Consent-first analytics',
     detail: 'EU data privacy',
     group: 'compliance',
     svg: <ShieldCheck size={20} strokeWidth={1.8} />,
@@ -221,8 +221,8 @@ const LOGOS: LogoItem[] = [
     svg: <EyeOff size={20} strokeWidth={1.8} />,
   },
   {
-    name: 'No tracking',
-    detail: 'No third-party cookies',
+    name: 'No tracking before consent',
+    detail: 'Optional analytics only after Accept',
     group: 'compliance',
     svg: <Database size={20} strokeWidth={1.8} />,
   },

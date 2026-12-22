@@ -171,7 +171,7 @@ export default function Footer() {
               <Logo size="md" className="text-foreground" />
             </Link>
             <p className="text-sm max-w-sm leading-relaxed mb-6" style={{ color: 'var(--color-ink-2)' }}>
-              Scanora AI is a website intelligence platform. Instant Lighthouse audits, ranked fix plans, and optional managed rebuilds without requiring a developer.
+              ScanoraAI is a website intelligence platform. Instant Lighthouse audits, ranked fix plans, and optional managed rebuilds without requiring a developer.
             </p>
 
             <div className="flex flex-col gap-2">
@@ -235,10 +235,10 @@ export default function Footer() {
         <div className="mt-12 pt-6 border-t flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
           style={{ borderColor: 'var(--color-rule)' }}>
           <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
-            © {currentYear} Scanora AI. All rights reserved.
+            © {currentYear} ScanoraAI. All rights reserved.
           </p>
           <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
-            Smarter audits. Faster fixes. Powered by Scanora AI.
+            Smarter audits. Faster fixes. Powered by ScanoraAI.
           </p>
         </div>
       </div>

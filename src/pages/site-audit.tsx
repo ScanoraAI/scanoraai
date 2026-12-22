@@ -240,6 +240,57 @@ function PageAccordionRow({ page, rank }: { page: PageSummary; rank: number }) {
   );
 }
 
+
+function StartSiteAuditForm({ compact = false }: { compact?: boolean }) {
+  const navigate = useNavigate();
+  const [url, setUrl] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const value = url.trim();
+    if (!value) { setFormError('Enter your website URL to start.'); return; }
+    setSubmitting(true); setFormError(null);
+    try {
+      const res = await fetch('/api/site-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: value }),
+      });
+      const data = await res.json().catch(() => ({})) as { success?: boolean; jobId?: string; error?: string };
+      if (!res.ok || !data.success || !data.jobId) {
+        setFormError(data.error ?? 'We could not start that audit. Check the URL and try again.');
+        return;
+      }
+      navigate(`/site-audit?jobId=${encodeURIComponent(data.jobId)}`);
+    } catch {
+      setFormError('Network error — please try again in a moment.');
+    } finally { setSubmitting(false); }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="w-full">
+      <div className={`flex flex-col sm:flex-row gap-2 ${compact ? '' : 'max-w-xl mx-auto'}`}>
+        <label className="sr-only" htmlFor={compact ? 'site-audit-url-retry' : 'site-audit-url'}>Website URL</label>
+        <input
+          id={compact ? 'site-audit-url-retry' : 'site-audit-url'}
+          type="text" inputMode="url" autoComplete="url" placeholder="yourwebsite.com"
+          value={url} onChange={(e) => setUrl(e.target.value)}
+          className="flex-1 rounded-lg px-4 py-3 text-sm outline-none"
+          style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(99,102,241,0.3)', color: '#e2e8f0' }}
+        />
+        <button type="submit" disabled={submitting}
+          className="px-5 py-3 rounded-lg text-sm font-bold disabled:opacity-60"
+          style={{ background: 'linear-gradient(135deg, #6366f1, #a763f1)', color: '#fff' }}>
+          {submitting ? 'Starting…' : 'Start Site Audit'}
+        </button>
+      </div>
+      {formError && <p className="text-xs mt-2" style={{ color: '#fca5a5' }}>{formError}</p>}
+    </form>
+  );
+}
+
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function SiteAuditPage() {
@@ -254,7 +305,8 @@ export default function SiteAuditPage() {
 
   useEffect(() => {
     if (!jobId) {
-      setError('No site audit job ID found. Please start a new audit.');
+      // Landing state: show the start form, never a raw job error.
+      setError(null); setJobStatus(null);
       return;
     }
 
@@ -262,12 +314,16 @@ export default function SiteAuditPage() {
       try {
         const res = await fetch(`/api/site-audit/${jobId}`);
         if (!res.ok) {
-          setError('Could not load audit status.');
+          setError(res.status === 404
+            ? 'That audit link has expired or was not found. Start a fresh site audit below.'
+            : 'We could not load that audit. Start a fresh site audit below.');
+          if (pollRef.current) clearInterval(pollRef.current);
           return;
         }
         const data = await res.json() as { success: boolean } & SiteAuditJobStatus;
         if (!data.success) {
-          setError('Audit not found.');
+          setError('That audit link has expired or was not found. Start a fresh site audit below.');
+          if (pollRef.current) clearInterval(pollRef.current);
           return;
         }
         setJobStatus(data);
@@ -275,7 +331,7 @@ export default function SiteAuditPage() {
           if (pollRef.current) clearInterval(pollRef.current);
         }
       } catch {
-        setError('Network error while loading audit status.');
+        setError('Network error while loading that audit. Start a fresh site audit below.');
       }
     };
 
@@ -292,9 +348,16 @@ export default function SiteAuditPage() {
   return (
     <>
       <Helmet>
-        <title>Site Audit — ScanoraAI</title>
-        <meta name="description" content="Multi-page site audit results — see which issues affect your whole site vs individual pages." />
-        <meta name="robots" content="noindex" />
+        <title>Multi-Page Site Audit Tool — Free SEO & Speed Crawl | ScanoraAI</title>
+        <meta name="description" content="Audit your whole site free: crawl up to 10 pages, find site-wide SEO and speed issues, and get per-page scores with a ranked fix plan. No signup, no card." />
+        <link rel="canonical" href="https://scanoraai.com/site-audit" />
+        <meta property="og:title" content="Multi-Page Site Audit Tool — Free SEO & Speed Crawl | ScanoraAI" />
+        <meta property="og:description" content="Crawl up to 10 pages free, find site-wide issues, and get per-page SEO and speed scores. No signup, no card." />
+        <meta property="og:url" content="https://scanoraai.com/site-audit" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Multi-Page Site Audit Tool — Free SEO & Speed Crawl | ScanoraAI" />
+        <meta name="twitter:description" content="Crawl up to 10 pages free and find the issues affecting your whole site." />
       </Helmet>
 
       <div className="min-h-screen" style={{ background: '#0a0c14' }}>
@@ -334,18 +397,31 @@ export default function SiteAuditPage() {
 
         <div className="container mx-auto max-w-5xl px-4 py-8 space-y-6">
 
-          {/* Error state */}
+          {/* Landing state — no job yet */}
+          {!jobId && !error && (
+            <div className="rounded-2xl border p-8 text-center"
+            style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(13,15,26,0.6)' }}>
+              <Layers size={32} className="mx-auto mb-3" style={{ color: '#6366f1' }} />
+              <h1 className="text-2xl font-black mb-2" style={{ color: '#e2e8f0' }}>Audit your whole site</h1>
+              <p className="text-sm mb-6 max-w-xl mx-auto" style={{ color: '#94a3b8' }}>
+                Paste your URL and we crawl up to 10 pages free — site-wide issues that
+                affect every page, plus per-page SEO, performance, UX and design scores.
+                No signup, no card.
+              </p>
+              <StartSiteAuditForm />
+            </div>
+          )}
+
+          {/* Friendly recovery state */}
           {(error || isError) && (
             <div className="rounded-2xl border p-6 text-center"
-            style={{ borderColor: 'rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.05)' }}>
-              <AlertCircle size={32} className="mx-auto mb-3" style={{ color: '#ef4444' }} />
-              <p className="text-sm font-semibold mb-1" style={{ color: '#fca5a5' }}>Audit failed</p>
-              <p className="text-xs" style={{ color: '#94a3b8' }}>{error ?? jobStatus?.error}</p>
-              <button onClick={() => navigate('/')}
-                className="mt-4 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
-                style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
-                Try again
-              </button>
+            style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(99,102,241,0.05)' }}>
+              <AlertCircle size={32} className="mx-auto mb-3" style={{ color: '#818cf8' }} />
+              <p className="text-sm font-semibold mb-1" style={{ color: '#e2e8f0' }}>Let&apos;s run a fresh audit</p>
+              <p className="text-xs mb-5" style={{ color: '#94a3b8' }}>
+                {error ?? 'That audit did not finish. Start a fresh site audit below.'}
+              </p>
+              <StartSiteAuditForm compact />
             </div>
           )}
 
@@ -524,7 +600,7 @@ export default function SiteAuditPage() {
           )}
 
           {/* Loading skeleton */}
-          {!error && !jobStatus && (
+          {jobId && !error && !jobStatus && (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="rounded-2xl border h-24 animate-pulse"

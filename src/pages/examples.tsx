@@ -216,7 +216,7 @@ function CaseCard({ ex, index }: { ex: Case; index: number }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 32 }}
+      initial={false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ delay: index * 0.07, duration: 0.5, ease: 'easeOut' as const }}

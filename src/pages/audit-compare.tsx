@@ -173,12 +173,11 @@ export default function AuditComparePage() {
   return (
     <main className="min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
       <Helmet>
-        <title>Audit comparison — ScanoraAI</title>
+        <title>Compare Website Audit Reports Side-by-Side — ScanoraAI</title>
         <meta
           name="description"
           content="Side-by-side comparison of two ScanoraAI audit reports — what was resolved, what was introduced, and how the score changed."
         />
-        <meta name="robots" content="noindex, follow" />
       </Helmet>
 
       <div className="max-w-5xl mx-auto px-6 py-12">

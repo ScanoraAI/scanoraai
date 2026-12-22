@@ -78,7 +78,7 @@ const CONTENT: Record<NonNullable<InfoPage>, { icon: React.ElementType; title: s
           },
           {
             heading: 'Cookies',
-            text: 'We use minimal session cookies required for the application to function. No third-party tracking cookies are set.',
+            text: 'We use localStorage for dashboard history and your consent choice. Optional analytics cookies load only after you click Accept — no tracking before consent.',
           },
           {
             heading: 'Third-party services',
@@ -94,7 +94,7 @@ const CONTENT: Record<NonNullable<InfoPage>, { icon: React.ElementType; title: s
             <p>{s.text}</p>
           </div>
         ))}
-        <p className="text-xs" style={{ color: '#6b7280' }}>Last updated: May 2026</p>
+        <p className="text-xs" style={{ color: '#6b7280' }}>Last updated: December 2026</p>
       </div>
     ),
   },
@@ -130,7 +130,7 @@ const CONTENT: Record<NonNullable<InfoPage>, { icon: React.ElementType; title: s
             <p>{s.text}</p>
           </div>
         ))}
-        <p className="text-xs" style={{ color: '#6b7280' }}>Last updated: May 2026</p>
+        <p className="text-xs" style={{ color: '#6b7280' }}>Last updated: December 2026</p>
       </div>
     ),
   },

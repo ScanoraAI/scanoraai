@@ -57,7 +57,7 @@ export default function MethodologyPage() {
   return (
     <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
       <Helmet>
-        <title>Audit methodology — ScanoraAI</title>
+        <title>Website Audit Methodology: 18 Signals & Scoring Math — ScanoraAI</title>
         <meta
           name="description"
           content="Exactly how ScanoraAI audits a website: 18 verified signals (10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
@@ -76,7 +76,7 @@ export default function MethodologyPage() {
         <div className="mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold mb-4"
             style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8' }}>
-            <Shield size={11} /> Audit methodology v10.0
+            <Shield size={11} /> Audit methodology v11.0
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
             How we audit a website
@@ -100,7 +100,7 @@ export default function MethodologyPage() {
             old phrasing that conflated in-process probes with parseable data
             sources). The numbered list is the math the headline claims; if
             we ever change the engine surface area, this list and the count
-            must move together. See src/lib/evidence-labels.ts for the
+            must move together. See the evidence-label vocabulary for the
             canonical phrase constants.
           */}
           <div
@@ -234,9 +234,9 @@ export default function MethodologyPage() {
             })}
           </div>
           <p className="text-[11px] mt-4 leading-relaxed" style={{ color: '#64748b' }}>
-            Implementation: <code className="text-[11px]" style={{ color: '#a5b4fc' }}>src/lib/evidence-labels.ts</code>
+            Implementation: <code className="text-[11px]" style={{ color: '#a5b4fc' }}>the shared evidence-label module</code>
             {' '}(shared module) and{' '}
-            <code className="text-[11px]" style={{ color: '#a5b4fc' }}>src/components/EvidenceLabel.tsx</code>
+            <code className="text-[11px]" style={{ color: '#a5b4fc' }}>the evidence-label UI</code>
             {' '}(UI chip). See <Link to="/self-audit" style={{ color: '#a5b4fc' }} className="underline hover:opacity-80">/self-audit</Link>
             {' '}for the labels applied to a real audit run.
           </p>
@@ -418,7 +418,7 @@ export default function MethodologyPage() {
           <p className="text-xs mt-4 leading-relaxed" style={{ color: '#475569' }}>
             Penalties are additive within a category and capped at the category floor (8 points minimum).
             The exact penalty applied to any signal depends on severity multipliers — see the Scoring section below.
-            This table reflects engine v10.0. Rule IDs are stable across versions; penalties may be tuned.
+            This table reflects engine v11.0. Rule IDs are stable across versions; penalties may be tuned.
           </p>
         </Section>
 
@@ -441,7 +441,7 @@ export default function MethodologyPage() {
         </Section>
 
         {/* Third-party sources — v7 */}
-        <Section id="third-party" icon={Shield} title="Third-party verified sources (engine v10.0)">
+        <Section id="third-party" icon={Shield} title="Third-party verified sources (engine v11.0)">
           <p className="text-sm leading-relaxed mb-4">
             Engine 7.0 adds seven independent third-party sources that run in parallel alongside the Lighthouse probe.
             Each source is free, has no API key requirement (except Safe Browsing which reuses your existing PSI key),
@@ -903,7 +903,7 @@ priority = 18 × 1.5 × 1.2 ÷ 1.4 = 23.1  ← ranked lower despite higher penal
             </li>
             <li>
               <strong className="text-foreground">Responsible disclosure.</strong> If you find a
-              security issue, email <code className="text-[11px]" style={{ color: '#a5b4fc' }}>admin@scanoraai.com</code> with subject line
+              security issue, use our <a href="/contact" className="underline" style={{ color: '#818cf8' }}>contact page</a> with subject line
               &ldquo;Security disclosure&rdquo;. We aim to respond within 48 hours.
             </li>
           </ul>
@@ -1134,7 +1134,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
     items: [
       {
         kind: 'honesty',
-        text: 'Single source of truth: engine version, signal/source counts, Core Web Vitals, audit timing, PSI-comparison wording, and pricing now live in one module (src/lib/evidence-labels.ts) that every page imports. A guard test fails CI if banned literals or the deprecated FID metric drift back in.',
+        text: 'Single source of truth: engine version, signal/source counts, Core Web Vitals, audit timing, PSI-comparison wording, and pricing now live in one module (the shared evidence-label module) that every page imports. A guard test fails CI if banned literals or the deprecated FID metric drift back in.',
       },
       {
         kind: 'fix',
@@ -1211,7 +1211,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
     items: [
       {
         kind: 'honesty',
-        text: 'Evidence-label vocabulary: every finding, score, and source claim now maps to one of 7 canonical categories — measured / field / lab / observed / inferred / ai_explained / unavailable. Replaces ad-hoc phrases like "verified" / "estimated" / "AI-generated" / "never estimated" that the v8.1 audit review flagged as overclaim-prone. Shared module at src/lib/evidence-labels.ts; reusable EvidenceLabel UI chip; visible on /sample-report and across audit results.',
+        text: 'Evidence-label vocabulary: every finding, score, and source claim now maps to one of 7 canonical categories — measured / field / lab / observed / inferred / ai_explained / unavailable. Replaces ad-hoc phrases like "verified" / "estimated" / "AI-generated" / "never estimated" that the v8.1 audit review flagged as overclaim-prone. Shared module at the shared evidence-label module; reusable EvidenceLabel UI chip; visible on /sample-report and across audit results.',
       },
       {
         kind: 'new-signal',
@@ -1239,7 +1239,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
       },
       {
         kind: 'fix',
-        text: 'Source-count drift sweep: site-wide audit found four UI components still hard-coding stale counts after the canonical phrase was introduced — TrustLogosStrip, WhyScanoraSection, the audit-results header, and the sample-report SOURCES table. All four now read from a single SOURCE_COUNT_PHRASE constant in src/lib/evidence-labels.ts so future count changes happen in one place. Verified by grep across pages/ and components/ and a final smoke test against ma.tt + news.ycombinator.com (17 providers wired, 30 + 35 signals, dataSources.verified across all 5 categories).',
+        text: 'Source-count drift sweep: site-wide audit found four UI components still hard-coding stale counts after the canonical phrase was introduced — TrustLogosStrip, WhyScanoraSection, the audit-results header, and the sample-report SOURCES table. All four now read from a single SOURCE_COUNT_PHRASE constant in the shared evidence-label module so future count changes happen in one place. Verified by grep across pages/ and components/ and a final smoke test against ma.tt + news.ycombinator.com (17 providers wired, 30 + 35 signals, dataSources.verified across all 5 categories).',
       },
     ],
   },

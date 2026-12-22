@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/contexts/use-cart';
 import { openRazorpayCheckout } from '@/lib/razorpay/checkout';
+import { trackCheckoutStart } from '@/lib/analytics';
 import { useSession } from '@/lib/auth/auth-client';
 import { COUNTRIES, DEFAULT_COUNTRY, convertCurrency, formatConverted, type CountryOption } from '@/lib/razorpay/countries';
 import { CART_PRODUCTS } from '@/lib/evidence-labels';
@@ -158,6 +159,7 @@ export default function CartPage() {
         throw new Error(order.error || 'Failed to initialize payment.');
       }
 
+      trackCheckoutStart(tier);
       const success = await openRazorpayCheckout({
         keyId: order.keyId,
         orderId: order.orderId,
@@ -313,6 +315,7 @@ export default function CartPage() {
         throw new Error(order.error || 'Failed to create order.');
       }
 
+      trackCheckoutStart(tier);
       const success = await openRazorpayCheckout({
         keyId: order.keyId,
         orderId: order.orderId,

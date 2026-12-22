@@ -7,11 +7,10 @@ export default function PrivacyPage() {
     <>
       <Helmet>
         <title>Privacy Policy — ScanoraAI</title>
-        <meta name="description" content="ScanoraAI is privacy-first. No account required for free audits. Payment data handled by Razorpay. Reports retained 90 days. We don't sell data or use third-party trackers." />
+        <meta name="description" content="ScanoraAI is privacy-first. No account required for free audits. Payment data handled by Razorpay. Reports retained 90 days. No tracking before consent; optional analytics only after you accept." />
         <link rel="canonical" href="https://scanoraai.com/privacy" />
-        <meta name="robots" content="noindex, follow" />
         <meta property="og:title" content="Privacy Policy — ScanoraAI" />
-        <meta property="og:description" content="ScanoraAI is privacy-first. No account, no PII collected, 90-day report retention, no third-party trackers." />
+        <meta property="og:description" content="ScanoraAI is privacy-first. No account, no PII collected, 90-day report retention, no tracking before consent." />
         <meta property="og:url" content="https://scanoraai.com/privacy" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ScanoraAI" />
@@ -38,7 +37,7 @@ export default function PrivacyPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-foreground">Privacy Policy</h1>
-              <p className="text-xs text-muted-foreground">Last updated: May 2026</p>
+              <p className="text-xs text-muted-foreground">Last updated: December 2026</p>
             </div>
           </div>
 
@@ -74,7 +73,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-base font-bold text-foreground mb-3">3. Cookies &amp; Local Storage</h2>
               <p>
-                We use browser localStorage to save your audit history in the Dashboard. This data never leaves your device. We may use minimal analytics cookies to understand aggregate usage patterns. No personally identifiable information is stored in cookies.
+                We use browser localStorage to save your audit history in the Dashboard and to remember your cookie-consent choice; dashboard history never leaves your device and can be cleared at any time. Optional analytics cookies (for example Google Analytics) load only after you click Accept on the cookie banner — no tracking before consent. If you decline, analytics cookies are not set. No personally identifiable information is stored in cookies.
               </p>
             </section>
 
