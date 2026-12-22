@@ -10,7 +10,7 @@
  * verify each score independently, and distinguish verified findings
  * from AI-generated explanations.
  *
- * Last engine run: 2026-05-29  Engine v10.0
+ * Last engine run: 2026-05-29  Engine v11.0
  */
 
 import { useState } from 'react';

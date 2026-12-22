@@ -4,6 +4,7 @@
  * Extend this to write to a DB or forward to a third-party service.
  */
 import type { Request, Response } from 'express';
+import { recordAnalyticsEvent } from '../../analytics-store.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -19,6 +20,8 @@ export default async function handler(req: Request, res: Response) {
     };
     // Log to stdout — visible in server logs / future DB integration point
     console.log('[analytics]', JSON.stringify(safe));
+    // Persist for funnel counts; failure must never break the client.
+    recordAnalyticsEvent(safe).catch(() => {});
     res.status(204).end();
   } catch {
     res.status(204).end(); // Always 204 — never expose errors to client

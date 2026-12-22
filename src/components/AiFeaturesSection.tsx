@@ -4,7 +4,7 @@
  * Includes a "How the AI works" 3-step process explainer and a grid of
  * verified data sources used in every scan.
  *
- * Updated for engine v10.0 — every scan cross-checks 23 verified data
+ * Updated for engine v11.0 — every scan cross-checks 23 verified data
  * sources in parallel: 10 third-party APIs (Lighthouse, axe-core, Mozilla
  * Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon,
  * Wappalyzer tech detection, DNS health, Wayback domain age) plus 5

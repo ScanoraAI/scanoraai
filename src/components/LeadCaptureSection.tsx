@@ -9,7 +9,7 @@
  *   1. Run a free audit (anchor → #audit-tool)
  *   2. See rebuild pricing & buy (route → /products)
  *
- * The trust row stays (free audit, no card, fast results, GDPR).
+ * The trust row stays (free audit, no card, fast results, consent-first).
  */
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
@@ -20,7 +20,7 @@ const TRUST_ITEMS = [
   { Icon: CheckCircle2, text: '100% Free Audit', color: '#22c55e' },
   { Icon: Shield, text: 'No Credit Card', color: '#6366F1' },
   { Icon: Zap, text: 'Results in 30s to a few min', color: '#00e5ff' },
-  { Icon: Users, text: 'GDPR Safe', color: '#a763f1' },
+  { Icon: Users, text: 'Consent-First', color: '#a763f1' },
 ] as const;
 
 export default function LeadCaptureSection() {

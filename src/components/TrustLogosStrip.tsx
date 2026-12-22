@@ -2,7 +2,7 @@
  * TrustLogosStrip — recognizable third-party data sources & compliance
  *
  * Builds credibility by naming the real, verifiable services that power the
- * v10.0 audit engine. We run every audit against 10 external providers plus
+ * v11.0 audit engine. We run every audit against 10 external providers plus
  * 8 in-house/in-process checks (18 verified signals total) — each external one is
  * independently verifiable on its own site (every row in the audit results
  * panel includes a "Verify" deep-link).

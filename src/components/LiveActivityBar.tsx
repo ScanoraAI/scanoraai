@@ -49,7 +49,7 @@ const TRUST_BADGES = [
   { Icon: Lock,         label: 'SSL Secured',          color: '#6366F1' },
   { Icon: Zap,          label: 'Real Lighthouse Data',  color: '#f59e0b' },
   { Icon: ShieldCheck,  label: 'No Data Stored',        color: '#10b981' },
-  { Icon: CheckCircle2, label: 'GDPR Safe',             color: '#a763f1' },
+  { Icon: CheckCircle2, label: 'Consent-First',             color: '#a763f1' },
 ];
 
 export default function LiveActivityBar() {
