@@ -601,7 +601,8 @@ export default function SiteAuditPage() {
 
           {/* Loading skeleton */}
           {jobId && !error && !jobStatus && (
-            <div className="space-y-3">
+            <div className="space-y-3" role="status" aria-live="polite">
+              <p className="text-sm" style={{ color: 'var(--color-muted)' }}>Starting crawl… discovering pages and running audits. A multi-page audit can take a few minutes — keep this tab open.</p>
               {[1, 2, 3].map((i) => (
                 <div key={i} className="rounded-2xl border h-24 animate-pulse"
                 style={{ borderColor: 'rgba(99,102,241,0.1)', background: 'rgba(99,102,241,0.03)' }} />

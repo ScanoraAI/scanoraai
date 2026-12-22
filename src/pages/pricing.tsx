@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/contexts/use-cart';
 import { trackPricingCTA } from '@/lib/analytics';
 import { siteClaims } from '@/lib/site-claims';
-import { CART_PRODUCTS, type CartProduct } from '@/lib/evidence-labels';
+import { CART_PRODUCTS, PRICING, type CartProduct } from '@/lib/evidence-labels';
 
 // ── Animation variants ────────────────────────────────────────────────────────
 
@@ -67,7 +67,7 @@ const plans: Plan[] = [
   {
     name: 'Full Fix Plan + PDF',
     price: '$9',
-    priceNote: 'one-time · ₹699',
+    priceNote: `one-time · ${PRICING.proFixPdf.labelINR}`,
     description: 'Instant self-serve unlock for developers and site owners who want the complete fix plan and client-ready export.',
     color: '#00e5ff',
     cardBg: 'linear-gradient(160deg, rgba(0,229,255,0.18) 0%, rgba(99,102,241,0.14) 60%, rgba(15,23,42,0.95) 100%)',
@@ -80,7 +80,7 @@ const plans: Plan[] = [
     icon: FileText,
     features: [
       'Everything in Free Audit',
-      'Full 20+ issue action plan unlocked',
+      'Full issue action plan unlocked',
       'White-label client-ready PDF report export',
       'Raw JSON & PageSpeed diagnostic payloads',
       'Copy-paste code fixes with selector targets',
@@ -90,7 +90,7 @@ const plans: Plan[] = [
   {
     name: 'Weekly Shield + Agency Pass',
     price: '$29',
-    priceNote: '/month · ₹2,499/mo',
+    priceNote: `/month · ${PRICING.weeklyAgencyShield.labelINR}/mo`,
     description: 'Automated weekly health audits, score regression alerts, and unlimited white-label PDF passes for freelancers & agencies.',
     color: '#c084fc',
     cardBg: 'linear-gradient(160deg, rgba(167,99,241,0.22) 0%, rgba(126,34,206,0.12) 60%, rgba(15,23,42,0.95) 100%)',
@@ -148,7 +148,7 @@ const compareRows: CompareRow[] = [
   { feature: '5-run median PSI performance score', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: '4 Category score gauges (SEO/Perf/UX/Design)', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: 'Top 3 Recommended Fixes with AI code', free: true, fixPlan: true, shield: true, optimization: true },
-  { feature: 'Full 20+ issue action plan unlocked', free: false, fixPlan: true, shield: true, optimization: true },
+  { feature: 'Full issue action plan unlocked', free: false, fixPlan: true, shield: true, optimization: true },
   { feature: 'White-label PDF report export', free: false, fixPlan: '1 Report', shield: 'Unlimited', optimization: true },
   { feature: 'Raw JSON & PSI diagnostic payloads', free: false, fixPlan: true, shield: true, optimization: true },
   { feature: 'Weekly monitoring & score regression alerts', free: false, fixPlan: false, shield: true, optimization: false },
@@ -162,7 +162,7 @@ const compareRows: CompareRow[] = [
 const faqs = [
   {
     q: 'What is included in the $9 Full Fix Plan + PDF?',
-    a: 'You get immediate access to all 20+ issues identified by our 18-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a white-label client-ready PDF report.',
+    a: 'You get immediate access to every issue identified by our 18-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a white-label client-ready PDF report.',
   },
   {
     q: 'How does the express checkout work?',
@@ -334,9 +334,9 @@ export default function PricingPage() {
                       </div>
 
                       <div className="mb-4">
-                        <div className="flex items-baseline gap-2">
-                          <span className="hm-display text-5xl" style={{ color: 'var(--color-ink)' }}>{plan.price}</span>
-                          <span className="text-sm" style={{ color: 'var(--color-muted)' }}>{plan.priceNote}</span>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <span className="hm-display text-4xl sm:text-5xl xl:text-4xl 2xl:text-5xl whitespace-nowrap" style={{ color: 'var(--color-ink)' }}>{plan.price}</span>
+                          <span className="text-sm min-w-0" style={{ color: 'var(--color-muted)' }}>{plan.priceNote}</span>
                         </div>
                         <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>{plan.description}</p>
                       </div>

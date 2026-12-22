@@ -17,7 +17,7 @@
  * the orders row (customer email, site URL, tier, etc.).
  */
 import type { Request, Response } from 'express';
-import { getRazorpay, getPublicKeyId } from '../../../../lib/razorpay/razorpay.js';
+import { getRazorpay, getPublicKeyId, getRazorpayDiagnostics } from '../../../../lib/razorpay/razorpay.js';
 
 interface CreateOrderRequest {
   amount?: number; // paise
@@ -81,7 +81,11 @@ export default async function handler(req: Request, res: Response): Promise<void
     } else if (typeof err === 'string') {
       message = err;
     }
-    console.error(JSON.stringify({ event: 'razorpay.create-order.error', error: message, err }));
-    res.status(500).json({ success: false, error: message });
+    const diag = getRazorpayDiagnostics();
+    const authFailed = /authentication failed|unauthorized|invalid.*key/i.test(message);
+    console.error(JSON.stringify({ event: 'razorpay.create-order.error', error: message, statusCode: err?.statusCode, code: err?.error?.code, razorpay: diag }));
+    res.status(authFailed ? 502 : 500).json({ success: false,
+      error: authFailed ? 'Payment gateway authentication failed. Please contact support — checkout is temporarily unavailable.' : message,
+      code: authFailed ? 'PAYMENT_GATEWAY_AUTH_FAILED' : 'PAYMENT_ORDER_FAILED', razorpayMode: diag.mode, modeMismatch: diag.modeMismatch });
   }
 }
