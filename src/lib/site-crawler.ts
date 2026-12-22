@@ -23,6 +23,16 @@
 
 export const MAX_PAGES = 10;
 
+/** Non-page / transactional paths never scored as content pages. */
+export function isAuditablePage(url: string): boolean {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    if (/\.(json|xml|txt|css|js|mjs|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|pdf|zip)$/.test(path)) return false;
+    if (/(^|\/)(manifest\.json|cart|checkout|admin|api|login|signin|sign-in|signup|register|account|dashboard|wp-admin|wp-json)(\/|$)/.test(path)) return false;
+    return true;
+  } catch { return false; }
+}
+
 export interface DiscoveredUrl {
   url: string;
   /** How this URL was found — affects confidence labeling in the UI. */
@@ -84,7 +94,7 @@ export function discoverPages(
     if (candidates.length >= MAX_PAGES - 1) break; // -1 to leave room for root
     try {
       const abs = new URL(path, origin).href;
-      if (!seen.has(abs)) {
+      if (!seen.has(abs) && isAuditablePage(abs)) {
         seen.add(abs);
         candidates.push({ url: abs, source: 'internal-link', linkCount: count });
       }
@@ -106,7 +116,7 @@ export function discoverPages(
       usedSitemapFallback = true;
       for (const url of sitemapUrls) {
         if (candidates.length >= MAX_PAGES - 1) break;
-        if (!seen.has(url)) {
+        if (!seen.has(url) && isAuditablePage(url)) {
           seen.add(url);
           candidates.push({ url, source: 'sitemap', linkCount: 0 });
         }

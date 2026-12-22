@@ -9,7 +9,16 @@
  * USD is the base. Amounts in PRODUCTS are stored in USD minor units (cents),
  * convertCurrency() multiplies by the rate and re-rounds to the destination
  * currency's minor unit.
+ *
+ * Exception — INR fixed pricing: tiers with an advertised fixed INR price
+ * (CART_PRODUCTS.priceINR in evidence-labels, the single source of truth,
+ * e.g. $9 = ₹699, $29 = ₹2,499) are charged exactly that amount in INR,
+ * never the FX conversion ($9 × 83 = ₹747). Tiers without a fixed INR
+ * price (e.g. $499 "INR equiv. at checkout") still convert at the rate.
+ * All other currencies always convert at their rate.
  */
+
+import { CART_PRODUCTS } from '../evidence-labels';
 
 export interface CountryOption {
   /** ISO 3166-1 alpha-2 */
@@ -53,10 +62,29 @@ export const DEFAULT_COUNTRY: CountryOption = COUNTRIES[0]!;
 const ZERO_DECIMAL = new Set(['JPY']);
 
 /**
+ * Fixed INR prices (paise) keyed by USD minor units, derived from
+ * CART_PRODUCTS so the advertised INR price and the charged INR amount
+ * can never drift apart. Only exact single-tier amounts match here;
+ * cart.tsx prices line items individually (quantity/combinations) via
+ * each product's priceINR.
+ */
+const FIXED_INR_MINOR_BY_USD_MINOR: ReadonlyMap<number, number> = new Map(
+  Object.values(CART_PRODUCTS)
+    .filter((p) => p.priceINR !== undefined)
+    .map((p) => [p.price, p.priceINR!] as const),
+);
+
+/**
  * Convert an amount in USD minor units (cents) → target currency's minor units.
  * Rounded to whole minor units so Razorpay never sees fractional paise.
+ * INR amounts matching a fixed-price tier return the advertised fixed
+ * INR price instead of the FX conversion.
  */
 export function convertCurrency(usdMinor: number, target: CountryOption): number {
+  if (target.currency === 'INR') {
+    const fixed = FIXED_INR_MINOR_BY_USD_MINOR.get(usdMinor);
+    if (fixed !== undefined) return fixed;
+  }
   const usdMajor = usdMinor / 100;
   const targetMajor = usdMajor * target.usdRate;
   const targetMinor = ZERO_DECIMAL.has(target.currency)
@@ -65,13 +93,20 @@ export function convertCurrency(usdMinor: number, target: CountryOption): number
   return targetMinor;
 }
 
-/** Pretty display for a converted amount, e.g. "₹41,500" or "€460.50" */
-export function formatConverted(usdMinor: number, target: CountryOption): string {
-  const minor = convertCurrency(usdMinor, target);
+/** Pretty display for an amount already in the target currency's minor units. */
+export function formatConvertedMinor(minor: number, target: CountryOption): string {
   const major = ZERO_DECIMAL.has(target.currency) ? minor : minor / 100;
+  // Whole-rupee INR amounts display as advertised ("₹699", not "₹699.00").
+  const fractionDigits =
+    ZERO_DECIMAL.has(target.currency) || (target.currency === 'INR' && minor % 100 === 0) ? 0 : 2;
   const formatted = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: ZERO_DECIMAL.has(target.currency) ? 0 : 2,
-    maximumFractionDigits: ZERO_DECIMAL.has(target.currency) ? 0 : 2,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(major);
   return `${target.symbol}${formatted}`;
+}
+
+/** Pretty display for a converted amount, e.g. "₹41,417" or "€460.50" */
+export function formatConverted(usdMinor: number, target: CountryOption): string {
+  return formatConvertedMinor(convertCurrency(usdMinor, target), target);
 }

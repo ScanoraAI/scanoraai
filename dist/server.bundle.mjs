@@ -42879,21 +42879,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42957,7 +42963,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45785,7 +45791,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45974,7 +45980,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -58393,6 +58399,16 @@ function handler$Y(req2, res2) {
   });
 }
 const MAX_PAGES = 10;
+function isAuditablePage(url2) {
+  try {
+    const path3 = new URL(url2).pathname.toLowerCase();
+    if (/\.(json|xml|txt|css|js|mjs|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|pdf|zip)$/.test(path3)) return false;
+    if (/(^|\/)(manifest\.json|cart|checkout|admin|api|login|signin|sign-in|signup|register|account|dashboard|wp-admin|wp-json)(\/|$)/.test(path3)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 function discoverPages(rootUrl, probeLinks, sitemapXml) {
   let origin2;
   try {
@@ -58411,7 +58427,7 @@ function discoverPages(rootUrl, probeLinks, sitemapXml) {
     if (candidates.length >= MAX_PAGES - 1) break;
     try {
       const abs2 = new URL(path3, origin2).href;
-      if (!seen.has(abs2)) {
+      if (!seen.has(abs2) && isAuditablePage(abs2)) {
         seen.add(abs2);
         candidates.push({ url: abs2, source: "internal-link", linkCount: count });
       }
@@ -58427,7 +58443,7 @@ function discoverPages(rootUrl, probeLinks, sitemapXml) {
       usedSitemapFallback = true;
       for (const url2 of sitemapUrls) {
         if (candidates.length >= MAX_PAGES - 1) break;
-        if (!seen.has(url2)) {
+        if (!seen.has(url2) && isAuditablePage(url2)) {
           seen.add(url2);
           candidates.push({ url: url2, source: "sitemap", linkCount: 0 });
         }
@@ -99488,439 +99504,6 @@ async function handler$N(req2, res2) {
   }
   return res2.json({ success: true });
 }
-const startedAt = (/* @__PURE__ */ new Date()).toISOString();
-const startedMs = Date.now();
-function withTimeout(promise2, ms2, fallback) {
-  return Promise.race([
-    promise2,
-    new Promise((resolve3) => setTimeout(() => resolve3(fallback), ms2))
-  ]);
-}
-async function handler$M(_req, res2) {
-  const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
-  const dbStart = Date.now();
-  const dbOk = await withTimeout(testConnection(), 3e3, false);
-  const dbLatencyMs = Date.now() - dbStart;
-  const status3 = dbOk ? "ok" : "degraded";
-  res2.status(dbOk ? 200 : 503).json({
-    status: status3,
-    version: "1.0.0",
-    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || "unknown",
-    buildTime: process.env.BUILD_TIME || "unknown",
-    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-    startedAt,
-    uptimeSeconds: uptimeSec,
-    node: process.version,
-    env: process.env.NODE_ENV ?? "unknown",
-    db: {
-      connected: dbOk,
-      latencyMs: dbLatencyMs
-    }
-  });
-}
-function handler$L(_req, res2) {
-  let hasKey = false;
-  try {
-    const raw = getSecret("PAGESPEED_API_KEY");
-    hasKey = typeof raw === "string" && raw.length > 10;
-  } catch {
-    hasKey = false;
-  }
-  res2.json({
-    hasKey,
-    quota: hasKey ? "25,000 req/day" : "~400 req/day (keyless)",
-    message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
-  });
-}
-async function handler$K(req2, res2) {
-  const { email: email2 } = req2.body;
-  if (!email2 || typeof email2 !== "string") {
-    return res2.status(400).json({ error: "A valid email address is required." });
-  }
-  const emailRegex2 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex2.test(email2.trim())) {
-    return res2.status(400).json({ error: "Please enter a valid email address." });
-  }
-  const normalised = email2.trim().toLowerCase();
-  try {
-    const existing = await db.select().from(newsletterSubscribers).where(eq(newsletterSubscribers.email, normalised)).limit(1);
-    if (existing.length > 0) {
-      return res2.status(200).json({ ok: true, message: "You're already subscribed!" });
-    }
-    await db.insert(newsletterSubscribers).values({
-      email: normalised,
-      source: "footer",
-      active: true
-    });
-    const [subscriberCountRow] = await db.select({ count: db.$count(newsletterSubscribers) }).from(newsletterSubscribers);
-    const count = (subscriberCountRow == null ? void 0 : subscriberCountRow.count) ?? 0;
-    sendEmail({
-      to: normalised,
-      from: "noreply@scanoraai.com",
-      replyTo: "admin@scanoraai.com",
-      subject: "You're subscribed to ScanoraAI updates",
-      html: `
-        <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
-          <div style="margin-bottom:24px">
-            <span style="font-size:22px;font-weight:700;background:linear-gradient(135deg,#6366f1,#a763f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ScanoraAI</span>
-          </div>
-          <h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">You're on the list.</h1>
-          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">
-            Thanks for subscribing. We'll send you product updates, new audit features, and SEO tips — at most once a week, no spam.
-          </p>
-          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 28px">
-            In the meantime, run a free audit on any site:
-          </p>
-          <a href="https://scanoraai.com" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">
-            Run a free audit →
-          </a>
-          <p style="font-size:12px;color:#475569;margin-top:32px">
-            You subscribed with ${normalised}. To unsubscribe, reply to this email with "unsubscribe" in the subject.
-          </p>
-        </div>
-      `,
-      text: `You're subscribed to ScanoraAI updates.
-
-Thanks for subscribing. We'll send product updates and SEO tips — at most once a week, no spam.
-
-Run a free audit: https://scanoraai.com
-
-To unsubscribe, reply with "unsubscribe" in the subject.`
-    }).catch((err) => console.error("[newsletter/subscribe] confirmation email failed:", err));
-    const operatorEmail = getSecret("OPERATOR_EMAIL");
-    if (operatorEmail && typeof operatorEmail === "string") {
-      sendEmail({
-        to: operatorEmail,
-        from: "noreply@scanoraai.com",
-        replyTo: "admin@scanoraai.com",
-        subject: `New subscriber: ${normalised}`,
-        html: `
-          <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0f0f1a;color:#e2e8f0;border-radius:10px">
-            <h2 style="font-size:16px;font-weight:700;margin:0 0 12px;color:#a5b4fc">New newsletter subscriber</h2>
-            <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Email:</strong> ${normalised}</p>
-            <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Subscribed at:</strong> ${(/* @__PURE__ */ new Date()).toUTCString()}</p>
-            <p style="font-size:14px;color:#94a3b8;margin:0 0 20px"><strong style="color:#e2e8f0">Total subscribers:</strong> ${count}</p>
-            <a href="https://scanoraai.com/admin/subscribers" style="display:inline-block;padding:10px 20px;background:#6366f1;color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:600">
-              View subscriber list →
-            </a>
-          </div>
-        `,
-        text: `New newsletter subscriber: ${normalised}
-Subscribed at: ${(/* @__PURE__ */ new Date()).toUTCString()}
-Total subscribers: ${count}
-
-View list: https://scanoraai.com/admin/subscribers`
-      }).catch((err) => console.error("[newsletter/subscribe] operator notification failed:", err));
-    }
-    return res2.status(201).json({ ok: true });
-  } catch (err) {
-    console.error("[newsletter/subscribe]", err);
-    return res2.status(500).json({ error: "Failed to subscribe. Please try again." });
-  }
-}
-const STORE_DIR = "/private/scanora";
-const STORE_FILE = require$$8.join(STORE_DIR, "notify-queue.jsonl");
-const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$J(req2, res2) {
-  var _a22, _b16;
-  try {
-    const body = req2.body ?? {};
-    const email2 = typeof body.email === "string" ? body.email.trim() : "";
-    if (!EMAIL_RE$1.test(email2) || email2.length > 200) {
-      return res2.status(400).json({ error: "invalid" });
-    }
-    const jobId = typeof body.jobId === "string" ? body.jobId.slice(0, 80) : null;
-    const url2 = typeof body.url === "string" ? body.url.slice(0, 500) : null;
-    await promises.mkdir(STORE_DIR, { recursive: true });
-    const line = JSON.stringify({
-      email: email2,
-      jobId,
-      url: url2,
-      ts: (/* @__PURE__ */ new Date()).toISOString(),
-      ip: ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? req2.ip ?? null,
-      ua: (req2.headers["user-agent"] ?? "").toString().slice(0, 200)
-    }) + "\n";
-    await promises.appendFile(STORE_FILE, line, "utf8");
-    return res2.json({ ok: true });
-  } catch (err) {
-    return res2.status(500).json({ error: "failed", message: String(err) });
-  }
-}
-const ADMIN_EMAIL = "admin@scanoraai.com";
-const SITE_URL$1 = "https://scanoraai.com";
-function escapeHtml$3(s2) {
-  return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-async function handler$I(req2, res2) {
-  const { name: name21, email: email2, company, website, message, plan, auditScore } = req2.body;
-  if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
-    return res2.status(400).json({ error: "Missing required fields: name, email, website." });
-  }
-  const emailRegex2 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex2.test(email2.trim())) {
-    return res2.status(400).json({ error: "Invalid email address." });
-  }
-  const safeName = name21.trim();
-  const safeWebsite = website.trim();
-  const safePlan = plan ?? "not specified";
-  const safeScore2 = auditScore != null ? String(auditScore) : "not provided";
-  const safeNotes = (message == null ? void 0 : message.trim()) || "(none)";
-  const adminTextBody = [
-    `New Managed Rebuild Request — ScanoraAI`,
-    ``,
-    `Name:        ${safeName}`,
-    `Email:       ${email2.trim()}`,
-    `Company:     ${(company == null ? void 0 : company.trim()) || "not provided"}`,
-    `Website:     ${safeWebsite}`,
-    `Plan:        ${safePlan}`,
-    `Audit Score: ${safeScore2}`,
-    ``,
-    `Additional notes:`,
-    safeNotes
-  ].join("\n");
-  try {
-    await sendEmail({
-      to: ADMIN_EMAIL,
-      replyTo: email2.trim(),
-      subject: `[ScanoraAI Rebuild] ${safeName} — ${safeWebsite}`,
-      text: adminTextBody,
-      html: `<p>${adminTextBody.replace(/\n/g, "<br>")}</p>`
-    });
-  } catch (err) {
-    console.error("[rebuild-request] admin email send failed:", err);
-    return res2.status(500).json({ error: "Failed to submit request. Please try again." });
-  }
-  const userText = [
-    `Hi ${safeName},`,
-    ``,
-    `We received your managed rebuild request for ${safeWebsite} — thanks for trusting us with it.`,
-    ``,
-    `What happens next:`,
-    `  • Within 24 hours, our team reviews your audit and current site.`,
-    `  • You'll get a personalised proposal with scope, timeline, and pricing.`,
-    `  • If you say yes, we start work and ship within 7-14 days.`,
-    ``,
-    `Plan requested: ${safePlan}`,
-    `Audit score:    ${safeScore2}`,
-    ``,
-    `If anything changes or you want to add detail, just reply to this email.`,
-    ``,
-    `— The ScanoraAI Team`,
-    `${SITE_URL$1}`
-  ].join("\n");
-  const userHtml = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#1a1a2e;background:#ffffff;">
-      <div style="text-align:center;margin-bottom:24px;">
-        <div style="display:inline-block;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#6366F1,#a763f1);color:#fff;font-weight:800;font-size:13px;letter-spacing:0.05em;">SCANORAAI</div>
-      </div>
-      <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0 0 16px;">Rebuild request received</h1>
-      <p style="font-size:15px;line-height:1.65;color:#334155;margin:0 0 16px;">
-        Hi ${escapeHtml$3(safeName)} — we got your request for <strong>${escapeHtml$3(safeWebsite)}</strong>. Thanks for trusting us with it.
-      </p>
-      <h2 style="font-size:14px;font-weight:700;color:#0f172a;margin:24px 0 12px;">What happens next</h2>
-      <ol style="font-size:14px;line-height:1.7;color:#334155;padding-left:20px;margin:0 0 24px;">
-        <li>Within <strong>24 hours</strong>, our team reviews your audit and current site.</li>
-        <li>You'll get a personalised proposal with scope, timeline, and pricing.</li>
-        <li>If you say yes, we start work and ship within <strong>7–14 days</strong>.</li>
-      </ol>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
-        <p style="font-size:13px;color:#64748b;margin:0 0 6px;"><strong style="color:#0f172a;">Plan requested:</strong> ${escapeHtml$3(safePlan)}</p>
-        <p style="font-size:13px;color:#64748b;margin:0;"><strong style="color:#0f172a;">Audit score:</strong> ${escapeHtml$3(safeScore2)}</p>
-      </div>
-      <p style="font-size:13px;line-height:1.6;color:#64748b;margin:24px 0 0;border-top:1px solid #e2e8f0;padding-top:16px;">
-        Need to add something? Just reply to this email — it goes straight to the founder.
-      </p>
-      <p style="font-size:12px;color:#94a3b8;margin:16px 0 0;text-align:center;">
-        — The ScanoraAI Team · <a href="${SITE_URL$1}" style="color:#6366F1;text-decoration:none;">scanoraai.com</a>
-      </p>
-    </div>
-  `;
-  try {
-    await sendEmail({
-      to: email2.trim(),
-      replyTo: ADMIN_EMAIL,
-      subject: `Rebuild request received — ScanoraAI`,
-      text: userText,
-      html: userHtml
-    });
-  } catch (err) {
-    console.error("[rebuild-request] user confirmation send failed (non-fatal):", err);
-  }
-  return res2.json({ success: true });
-}
-const cache = /* @__PURE__ */ new Map();
-const CACHE_TTL_MS$1 = 10 * 60 * 1e3;
-function getCached(url2) {
-  const entry = cache.get(url2);
-  if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    cache.delete(url2);
-    return null;
-  }
-  return { ...entry.result, cached: true };
-}
-function setCache(url2, result) {
-  cache.set(url2, { result, expiresAt: Date.now() + CACHE_TTL_MS$1 });
-  if (cache.size > 500) {
-    const now2 = Date.now();
-    for (const [k, v] of cache) {
-      if (now2 > v.expiresAt) cache.delete(k);
-    }
-  }
-}
-const rateBuckets = /* @__PURE__ */ new Map();
-const RATE_WINDOW_MS = 60 * 60 * 1e3;
-const RATE_MAX = 5;
-function checkScanRateLimit(ip2, url2) {
-  const key = `${ip2}::${url2}`;
-  const now2 = Date.now();
-  const bucket = rateBuckets.get(key);
-  if (!bucket || now2 > bucket.resetAt) {
-    rateBuckets.set(key, { count: 1, resetAt: now2 + RATE_WINDOW_MS });
-    return { allowed: true, retryAfterSecs: 0 };
-  }
-  if (bucket.count >= RATE_MAX) {
-    return { allowed: false, retryAfterSecs: Math.ceil((bucket.resetAt - now2) / 1e3) };
-  }
-  bucket.count++;
-  return { allowed: true, retryAfterSecs: 0 };
-}
-function psiScore(raw, fallback = 0) {
-  const n = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(0, Math.min(100, Math.round(n * 100)));
-}
-const CATEGORY_MAP$1 = {
-  "speed-index": "performance",
-  "first-contentful-paint": "performance",
-  "largest-contentful-paint": "performance",
-  "total-blocking-time": "performance",
-  "cumulative-layout-shift": "performance",
-  "render-blocking-resources": "performance",
-  "unused-javascript": "performance",
-  "unused-css-rules": "performance",
-  "uses-optimized-images": "performance",
-  "uses-responsive-images": "performance",
-  "document-title": "seo",
-  "meta-description": "seo",
-  "link-text": "seo",
-  "crawlable-anchors": "seo",
-  "is-crawlable": "seo",
-  "robots-txt": "seo",
-  "image-alt": "accessibility",
-  "label": "accessibility",
-  "color-contrast": "accessibility",
-  "heading-order": "accessibility",
-  "uses-https": "best-practices",
-  "no-vulnerable-libraries": "best-practices",
-  "csp-xss": "best-practices"
-};
-function auditToSignal(id, audit) {
-  const score = typeof audit.score === "number" ? audit.score : null;
-  if (score === null || score >= 0.9) return null;
-  const severity = score === 0 ? "critical" : score < 0.5 ? "warning" : "info";
-  const category = CATEGORY_MAP$1[id] ?? "best-practices";
-  const title = typeof audit.title === "string" ? audit.title : id;
-  const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
-  return { id, title, severity, category, description };
-}
-async function handler$H(req2, res2) {
-  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
-  const body = req2.body;
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    res2.status(400).json({ error: "Request body must be a JSON object." });
-    return;
-  }
-  const rawUrl = typeof body.url === "string" ? body.url : "";
-  const validation = isValidWebUrl(rawUrl);
-  if (!validation.valid) {
-    res2.status(400).json({ error: validation.reason ?? "Invalid URL." });
-    return;
-  }
-  const url2 = validation.normalized;
-  const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? req2.socket.remoteAddress ?? "unknown";
-  const cached2 = getCached(url2);
-  if (cached2) {
-    res2.status(200).json(cached2);
-    return;
-  }
-  const { allowed, retryAfterSecs } = checkScanRateLimit(ip2, url2);
-  if (!allowed) {
-    res2.setHeader("Retry-After", String(retryAfterSecs));
-    res2.status(429).json({
-      error: `Rate limit exceeded. You can scan this URL again in ${Math.ceil(retryAfterSecs / 60)} minute(s).`,
-      retryAfterSecs
-    });
-    return;
-  }
-  const apiKey = String(getSecret("PAGESPEED_API_KEY") ?? "");
-  if (!apiKey) {
-    res2.status(500).json({ error: "Scanner not configured. Please contact support." });
-    return;
-  }
-  const psiUrl = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
-  psiUrl.searchParams.set("url", url2);
-  psiUrl.searchParams.set("strategy", "mobile");
-  psiUrl.searchParams.set("key", apiKey);
-  ["performance", "seo", "accessibility", "best-practices"].forEach(
-    (c) => psiUrl.searchParams.append("category", c)
-  );
-  let psiData;
-  try {
-    const psiRes = await fetch(psiUrl.toString(), {
-      signal: AbortSignal.timeout(3e4)
-    });
-    if (!psiRes.ok) {
-      const errText = await psiRes.text().catch(() => "");
-      console.error(JSON.stringify({ event: "scan.psi.error", status: psiRes.status, url: url2, errText: errText.slice(0, 200) }));
-      res2.status(502).json({ error: "Unable to scan this URL right now. Please try again shortly." });
-      return;
-    }
-    psiData = await psiRes.json();
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error(JSON.stringify({ event: "scan.psi.fetch.error", url: url2, error: message }));
-    res2.status(502).json({ error: "Scanner timed out. Please try again." });
-    return;
-  }
-  const cats = (_c2 = psiData.lighthouseResult) == null ? void 0 : _c2.categories;
-  const scores = {
-    performance: psiScore((_d2 = cats == null ? void 0 : cats.performance) == null ? void 0 : _d2.score),
-    seo: psiScore((_e2 = cats == null ? void 0 : cats.seo) == null ? void 0 : _e2.score),
-    accessibility: psiScore((_f2 = cats == null ? void 0 : cats.accessibility) == null ? void 0 : _f2.score),
-    bestPractices: psiScore((_g2 = cats == null ? void 0 : cats["best-practices"]) == null ? void 0 : _g2.score)
-  };
-  const overallScore = Math.round(
-    (scores.performance + scores.seo + scores.accessibility + scores.bestPractices) / 4
-  );
-  const audits = ((_h2 = psiData.lighthouseResult) == null ? void 0 : _h2.audits) ?? {};
-  const signals = Object.entries(audits).map(([id, audit]) => auditToSignal(id, audit)).filter((s2) => s2 !== null).sort((a, b) => {
-    const sev = { critical: 0, warning: 1, info: 2 };
-    return sev[a.severity] - sev[b.severity];
-  }).slice(0, 5);
-  const result = {
-    url: url2,
-    scannedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    cached: false,
-    overallScore,
-    scores,
-    topSignals: signals,
-    disclaimer: "This is a free informational scan powered by Google PageSpeed Insights. It is not a managed rebuild and does not include any fixes, patches, or deployments. Scores are indicative only and may differ from a full ScanoraAI managed audit.",
-    cta: {
-      label: "Book a Managed Rebuild",
-      href: "/pricing"
-    }
-  };
-  setCache(url2, result);
-  console.log(JSON.stringify({
-    event: "scan.complete",
-    url: url2,
-    overallScore,
-    signalCount: signals.length,
-    ip: ip2
-  }));
-  res2.status(200).json(result);
-}
 var Stream$2 = require$$5$1.Stream;
 var util$3 = require$$0$5;
 var delayed_stream = DelayedStream$1;
@@ -118776,14 +118359,36 @@ const Razorpay$1 = /* @__PURE__ */ getDefaultExportFromCjs(razorpay);
 let razorpayInstance = null;
 let cachedKeyId = null;
 let cachedKeySecret = null;
+function safeSecret(name21) {
+  try {
+    return String(getSecret(name21) ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+function getRazorpayDiagnostics() {
+  const liveId = safeSecret("LIVE_API_KEY"), liveSecret = safeSecret("LIVE_SECRET_KEY");
+  const testId = safeSecret("RAZORPAY_KEY_ID"), testSecret = safeSecret("RAZORPAY_KEY_SECRET");
+  const usingLive = !!(liveId && liveSecret), usingTest = !usingLive && !!(testId && testSecret);
+  const keyId = usingLive ? liveId : usingTest ? testId : "";
+  const keyPrefixMode = keyId.startsWith("rzp_live_") ? "live" : keyId.startsWith("rzp_test_") ? "test" : "unknown";
+  const mode = usingLive ? "live" : usingTest ? "test" : "unconfigured";
+  return {
+    configured: mode !== "unconfigured",
+    mode,
+    keyPrefixMode,
+    modeMismatch: keyPrefixMode !== "unknown" && mode !== "unconfigured" && keyPrefixMode !== mode,
+    source: usingLive ? "LIVE_API_KEY+LIVE_SECRET_KEY" : usingTest ? "RAZORPAY_KEY_ID+RAZORPAY_KEY_SECRET" : "none"
+  };
+}
 function getActiveKeys() {
-  const liveId = String(getSecret("LIVE_API_KEY") ?? "").trim();
-  const liveSecret = String(getSecret("LIVE_SECRET_KEY") ?? "").trim();
+  const liveId = safeSecret("LIVE_API_KEY");
+  const liveSecret = safeSecret("LIVE_SECRET_KEY");
   if (liveId && liveSecret) {
     return { keyId: liveId, keySecret: liveSecret, mode: "live" };
   }
-  const testId = String(getSecret("RAZORPAY_KEY_ID") ?? "").trim();
-  const testSecret = String(getSecret("RAZORPAY_KEY_SECRET") ?? "").trim();
+  const testId = safeSecret("RAZORPAY_KEY_ID");
+  const testSecret = safeSecret("RAZORPAY_KEY_SECRET");
   if (testId && testSecret) {
     return { keyId: testId, keySecret: testSecret, mode: "test" };
   }
@@ -118817,7 +118422,7 @@ function verifyPaymentSignature(params) {
   return crypto$6.timingSafeEqual(a, b);
 }
 function verifyWebhookSignature(rawBody2, signature) {
-  const webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
+  const webhookSecret = safeSecret("RAZORPAY_WEBHOOK_SECRET");
   if (!webhookSecret) return false;
   const body = Buffer.isBuffer(rawBody2) ? rawBody2 : Buffer.from(String(rawBody2), "utf8");
   const expected = crypto$6.createHmac("sha256", webhookSecret).update(body).digest("hex");
@@ -118826,8 +118431,442 @@ function verifyWebhookSignature(rawBody2, signature) {
   if (a.length !== b.length) return false;
   return crypto$6.timingSafeEqual(a, b);
 }
+const startedAt = (/* @__PURE__ */ new Date()).toISOString();
+const startedMs = Date.now();
+function withTimeout(promise2, ms2, fallback) {
+  return Promise.race([
+    promise2,
+    new Promise((resolve3) => setTimeout(() => resolve3(fallback), ms2))
+  ]);
+}
+async function handler$M(_req, res2) {
+  const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
+  const dbStart = Date.now();
+  const dbOk = await withTimeout(testConnection(), 3e3, false);
+  const dbLatencyMs = Date.now() - dbStart;
+  const status3 = dbOk ? "ok" : "degraded";
+  res2.status(dbOk ? 200 : 503).json({
+    status: status3,
+    version: "1.0.0",
+    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || "unknown",
+    buildTime: process.env.BUILD_TIME || "unknown",
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    startedAt,
+    uptimeSeconds: uptimeSec,
+    node: process.version,
+    env: process.env.NODE_ENV ?? "unknown",
+    payments: { razorpay: getRazorpayDiagnostics() },
+    db: {
+      connected: dbOk,
+      latencyMs: dbLatencyMs
+    }
+  });
+}
+function handler$L(_req, res2) {
+  let hasKey = false;
+  try {
+    const raw = getSecret("PAGESPEED_API_KEY");
+    hasKey = typeof raw === "string" && raw.length > 10;
+  } catch {
+    hasKey = false;
+  }
+  res2.json({
+    hasKey,
+    quota: hasKey ? "25,000 req/day" : "~400 req/day (keyless)",
+    message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
+  });
+}
+async function handler$K(req2, res2) {
+  const { email: email2 } = req2.body;
+  if (!email2 || typeof email2 !== "string") {
+    return res2.status(400).json({ error: "A valid email address is required." });
+  }
+  const emailRegex2 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex2.test(email2.trim())) {
+    return res2.status(400).json({ error: "Please enter a valid email address." });
+  }
+  const normalised = email2.trim().toLowerCase();
+  try {
+    const existing = await db.select().from(newsletterSubscribers).where(eq(newsletterSubscribers.email, normalised)).limit(1);
+    if (existing.length > 0) {
+      return res2.status(200).json({ ok: true, message: "You're already subscribed!" });
+    }
+    await db.insert(newsletterSubscribers).values({
+      email: normalised,
+      source: "footer",
+      active: true
+    });
+    const [subscriberCountRow] = await db.select({ count: db.$count(newsletterSubscribers) }).from(newsletterSubscribers);
+    const count = (subscriberCountRow == null ? void 0 : subscriberCountRow.count) ?? 0;
+    sendEmail({
+      to: normalised,
+      from: "noreply@scanoraai.com",
+      replyTo: "admin@scanoraai.com",
+      subject: "You're subscribed to ScanoraAI updates",
+      html: `
+        <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#0f0f1a;color:#e2e8f0;border-radius:12px">
+          <div style="margin-bottom:24px">
+            <span style="font-size:22px;font-weight:700;background:linear-gradient(135deg,#6366f1,#a763f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ScanoraAI</span>
+          </div>
+          <h1 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#f1f5f9">You're on the list.</h1>
+          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 20px">
+            Thanks for subscribing. We'll send you product updates, new audit features, and SEO tips — at most once a week, no spam.
+          </p>
+          <p style="font-size:15px;line-height:1.6;color:#94a3b8;margin:0 0 28px">
+            In the meantime, run a free audit on any site:
+          </p>
+          <a href="https://scanoraai.com" style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg,#6366f1,#a763f1);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px">
+            Run a free audit →
+          </a>
+          <p style="font-size:12px;color:#475569;margin-top:32px">
+            You subscribed with ${normalised}. To unsubscribe, reply to this email with "unsubscribe" in the subject.
+          </p>
+        </div>
+      `,
+      text: `You're subscribed to ScanoraAI updates.
+
+Thanks for subscribing. We'll send product updates and SEO tips — at most once a week, no spam.
+
+Run a free audit: https://scanoraai.com
+
+To unsubscribe, reply with "unsubscribe" in the subject.`
+    }).catch((err) => console.error("[newsletter/subscribe] confirmation email failed:", err));
+    const operatorEmail = getSecret("OPERATOR_EMAIL");
+    if (operatorEmail && typeof operatorEmail === "string") {
+      sendEmail({
+        to: operatorEmail,
+        from: "noreply@scanoraai.com",
+        replyTo: "admin@scanoraai.com",
+        subject: `New subscriber: ${normalised}`,
+        html: `
+          <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0f0f1a;color:#e2e8f0;border-radius:10px">
+            <h2 style="font-size:16px;font-weight:700;margin:0 0 12px;color:#a5b4fc">New newsletter subscriber</h2>
+            <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Email:</strong> ${normalised}</p>
+            <p style="font-size:14px;color:#94a3b8;margin:0 0 8px"><strong style="color:#e2e8f0">Subscribed at:</strong> ${(/* @__PURE__ */ new Date()).toUTCString()}</p>
+            <p style="font-size:14px;color:#94a3b8;margin:0 0 20px"><strong style="color:#e2e8f0">Total subscribers:</strong> ${count}</p>
+            <a href="https://scanoraai.com/admin/subscribers" style="display:inline-block;padding:10px 20px;background:#6366f1;color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:600">
+              View subscriber list →
+            </a>
+          </div>
+        `,
+        text: `New newsletter subscriber: ${normalised}
+Subscribed at: ${(/* @__PURE__ */ new Date()).toUTCString()}
+Total subscribers: ${count}
+
+View list: https://scanoraai.com/admin/subscribers`
+      }).catch((err) => console.error("[newsletter/subscribe] operator notification failed:", err));
+    }
+    return res2.status(201).json({ ok: true });
+  } catch (err) {
+    console.error("[newsletter/subscribe]", err);
+    return res2.status(500).json({ error: "Failed to subscribe. Please try again." });
+  }
+}
+const STORE_DIR = "/private/scanora";
+const STORE_FILE = require$$8.join(STORE_DIR, "notify-queue.jsonl");
+const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function handler$J(req2, res2) {
+  var _a22, _b16;
+  try {
+    const body = req2.body ?? {};
+    const email2 = typeof body.email === "string" ? body.email.trim() : "";
+    if (!EMAIL_RE$1.test(email2) || email2.length > 200) {
+      return res2.status(400).json({ error: "invalid" });
+    }
+    const jobId = typeof body.jobId === "string" ? body.jobId.slice(0, 80) : null;
+    const url2 = typeof body.url === "string" ? body.url.slice(0, 500) : null;
+    await promises.mkdir(STORE_DIR, { recursive: true });
+    const line = JSON.stringify({
+      email: email2,
+      jobId,
+      url: url2,
+      ts: (/* @__PURE__ */ new Date()).toISOString(),
+      ip: ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? req2.ip ?? null,
+      ua: (req2.headers["user-agent"] ?? "").toString().slice(0, 200)
+    }) + "\n";
+    await promises.appendFile(STORE_FILE, line, "utf8");
+    return res2.json({ ok: true });
+  } catch (err) {
+    return res2.status(500).json({ error: "failed", message: String(err) });
+  }
+}
+const ADMIN_EMAIL = "admin@scanoraai.com";
+const SITE_URL$1 = "https://scanoraai.com";
+function escapeHtml$3(s2) {
+  return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+async function handler$I(req2, res2) {
+  const { name: name21, email: email2, company, website, message, plan, auditScore } = req2.body;
+  if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
+    return res2.status(400).json({ error: "Missing required fields: name, email, website." });
+  }
+  const emailRegex2 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex2.test(email2.trim())) {
+    return res2.status(400).json({ error: "Invalid email address." });
+  }
+  const safeName = name21.trim();
+  const safeWebsite = website.trim();
+  const safePlan = plan ?? "not specified";
+  const safeScore2 = auditScore != null ? String(auditScore) : "not provided";
+  const safeNotes = (message == null ? void 0 : message.trim()) || "(none)";
+  const adminTextBody = [
+    `New Managed Rebuild Request — ScanoraAI`,
+    ``,
+    `Name:        ${safeName}`,
+    `Email:       ${email2.trim()}`,
+    `Company:     ${(company == null ? void 0 : company.trim()) || "not provided"}`,
+    `Website:     ${safeWebsite}`,
+    `Plan:        ${safePlan}`,
+    `Audit Score: ${safeScore2}`,
+    ``,
+    `Additional notes:`,
+    safeNotes
+  ].join("\n");
+  try {
+    await sendEmail({
+      to: ADMIN_EMAIL,
+      replyTo: email2.trim(),
+      subject: `[ScanoraAI Rebuild] ${safeName} — ${safeWebsite}`,
+      text: adminTextBody,
+      html: `<p>${adminTextBody.replace(/\n/g, "<br>")}</p>`
+    });
+  } catch (err) {
+    console.error("[rebuild-request] admin email send failed:", err);
+    return res2.status(500).json({ error: "Failed to submit request. Please try again." });
+  }
+  const userText = [
+    `Hi ${safeName},`,
+    ``,
+    `We received your managed rebuild request for ${safeWebsite} — thanks for trusting us with it.`,
+    ``,
+    `What happens next:`,
+    `  • Within 24 hours, our team reviews your audit and current site.`,
+    `  • You'll get a personalised proposal with scope, timeline, and pricing.`,
+    `  • If you say yes, we start work and ship within 7-14 days.`,
+    ``,
+    `Plan requested: ${safePlan}`,
+    `Audit score:    ${safeScore2}`,
+    ``,
+    `If anything changes or you want to add detail, just reply to this email.`,
+    ``,
+    `— The ScanoraAI Team`,
+    `${SITE_URL$1}`
+  ].join("\n");
+  const userHtml = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#1a1a2e;background:#ffffff;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="display:inline-block;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#6366F1,#a763f1);color:#fff;font-weight:800;font-size:13px;letter-spacing:0.05em;">SCANORAAI</div>
+      </div>
+      <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0 0 16px;">Rebuild request received</h1>
+      <p style="font-size:15px;line-height:1.65;color:#334155;margin:0 0 16px;">
+        Hi ${escapeHtml$3(safeName)} — we got your request for <strong>${escapeHtml$3(safeWebsite)}</strong>. Thanks for trusting us with it.
+      </p>
+      <h2 style="font-size:14px;font-weight:700;color:#0f172a;margin:24px 0 12px;">What happens next</h2>
+      <ol style="font-size:14px;line-height:1.7;color:#334155;padding-left:20px;margin:0 0 24px;">
+        <li>Within <strong>24 hours</strong>, our team reviews your audit and current site.</li>
+        <li>You'll get a personalised proposal with scope, timeline, and pricing.</li>
+        <li>If you say yes, we start work and ship within <strong>7–14 days</strong>.</li>
+      </ol>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
+        <p style="font-size:13px;color:#64748b;margin:0 0 6px;"><strong style="color:#0f172a;">Plan requested:</strong> ${escapeHtml$3(safePlan)}</p>
+        <p style="font-size:13px;color:#64748b;margin:0;"><strong style="color:#0f172a;">Audit score:</strong> ${escapeHtml$3(safeScore2)}</p>
+      </div>
+      <p style="font-size:13px;line-height:1.6;color:#64748b;margin:24px 0 0;border-top:1px solid #e2e8f0;padding-top:16px;">
+        Need to add something? Just reply to this email — it goes straight to the founder.
+      </p>
+      <p style="font-size:12px;color:#94a3b8;margin:16px 0 0;text-align:center;">
+        — The ScanoraAI Team · <a href="${SITE_URL$1}" style="color:#6366F1;text-decoration:none;">scanoraai.com</a>
+      </p>
+    </div>
+  `;
+  try {
+    await sendEmail({
+      to: email2.trim(),
+      replyTo: ADMIN_EMAIL,
+      subject: `Rebuild request received — ScanoraAI`,
+      text: userText,
+      html: userHtml
+    });
+  } catch (err) {
+    console.error("[rebuild-request] user confirmation send failed (non-fatal):", err);
+  }
+  return res2.json({ success: true });
+}
+const cache = /* @__PURE__ */ new Map();
+const CACHE_TTL_MS$1 = 10 * 60 * 1e3;
+function getCached(url2) {
+  const entry = cache.get(url2);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    cache.delete(url2);
+    return null;
+  }
+  return { ...entry.result, cached: true };
+}
+function setCache(url2, result) {
+  cache.set(url2, { result, expiresAt: Date.now() + CACHE_TTL_MS$1 });
+  if (cache.size > 500) {
+    const now2 = Date.now();
+    for (const [k, v] of cache) {
+      if (now2 > v.expiresAt) cache.delete(k);
+    }
+  }
+}
+const rateBuckets = /* @__PURE__ */ new Map();
+const RATE_WINDOW_MS = 60 * 60 * 1e3;
+const RATE_MAX = 5;
+function checkScanRateLimit(ip2, url2) {
+  const key = `${ip2}::${url2}`;
+  const now2 = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || now2 > bucket.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now2 + RATE_WINDOW_MS });
+    return { allowed: true, retryAfterSecs: 0 };
+  }
+  if (bucket.count >= RATE_MAX) {
+    return { allowed: false, retryAfterSecs: Math.ceil((bucket.resetAt - now2) / 1e3) };
+  }
+  bucket.count++;
+  return { allowed: true, retryAfterSecs: 0 };
+}
+function psiScore(raw, fallback = 0) {
+  const n = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(n * 100)));
+}
+const CATEGORY_MAP$1 = {
+  "speed-index": "performance",
+  "first-contentful-paint": "performance",
+  "largest-contentful-paint": "performance",
+  "total-blocking-time": "performance",
+  "cumulative-layout-shift": "performance",
+  "render-blocking-resources": "performance",
+  "unused-javascript": "performance",
+  "unused-css-rules": "performance",
+  "uses-optimized-images": "performance",
+  "uses-responsive-images": "performance",
+  "document-title": "seo",
+  "meta-description": "seo",
+  "link-text": "seo",
+  "crawlable-anchors": "seo",
+  "is-crawlable": "seo",
+  "robots-txt": "seo",
+  "image-alt": "accessibility",
+  "label": "accessibility",
+  "color-contrast": "accessibility",
+  "heading-order": "accessibility",
+  "uses-https": "best-practices",
+  "no-vulnerable-libraries": "best-practices",
+  "csp-xss": "best-practices"
+};
+function auditToSignal(id, audit) {
+  const score = typeof audit.score === "number" ? audit.score : null;
+  if (score === null || score >= 0.9) return null;
+  const severity = score === 0 ? "critical" : score < 0.5 ? "warning" : "info";
+  const category = CATEGORY_MAP$1[id] ?? "best-practices";
+  const title = typeof audit.title === "string" ? audit.title : id;
+  const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
+  return { id, title, severity, category, description };
+}
+async function handler$H(req2, res2) {
+  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
+  const body = req2.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    res2.status(400).json({ error: "Request body must be a JSON object." });
+    return;
+  }
+  const rawUrl = typeof body.url === "string" ? body.url : "";
+  const validation = isValidWebUrl(rawUrl);
+  if (!validation.valid) {
+    res2.status(400).json({ error: validation.reason ?? "Invalid URL." });
+    return;
+  }
+  const url2 = validation.normalized;
+  const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? req2.socket.remoteAddress ?? "unknown";
+  const cached2 = getCached(url2);
+  if (cached2) {
+    res2.status(200).json(cached2);
+    return;
+  }
+  const { allowed, retryAfterSecs } = checkScanRateLimit(ip2, url2);
+  if (!allowed) {
+    res2.setHeader("Retry-After", String(retryAfterSecs));
+    res2.status(429).json({
+      error: `Rate limit exceeded. You can scan this URL again in ${Math.ceil(retryAfterSecs / 60)} minute(s).`,
+      retryAfterSecs
+    });
+    return;
+  }
+  const apiKey = String(getSecret("PAGESPEED_API_KEY") ?? "");
+  if (!apiKey) {
+    res2.status(500).json({ error: "Scanner not configured. Please contact support." });
+    return;
+  }
+  const psiUrl = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
+  psiUrl.searchParams.set("url", url2);
+  psiUrl.searchParams.set("strategy", "mobile");
+  psiUrl.searchParams.set("key", apiKey);
+  ["performance", "seo", "accessibility", "best-practices"].forEach(
+    (c) => psiUrl.searchParams.append("category", c)
+  );
+  let psiData;
+  try {
+    const psiRes = await fetch(psiUrl.toString(), {
+      signal: AbortSignal.timeout(3e4)
+    });
+    if (!psiRes.ok) {
+      const errText = await psiRes.text().catch(() => "");
+      console.error(JSON.stringify({ event: "scan.psi.error", status: psiRes.status, url: url2, errText: errText.slice(0, 200) }));
+      res2.status(502).json({ error: "Unable to scan this URL right now. Please try again shortly." });
+      return;
+    }
+    psiData = await psiRes.json();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(JSON.stringify({ event: "scan.psi.fetch.error", url: url2, error: message }));
+    res2.status(502).json({ error: "Scanner timed out. Please try again." });
+    return;
+  }
+  const cats = (_c2 = psiData.lighthouseResult) == null ? void 0 : _c2.categories;
+  const scores = {
+    performance: psiScore((_d2 = cats == null ? void 0 : cats.performance) == null ? void 0 : _d2.score),
+    seo: psiScore((_e2 = cats == null ? void 0 : cats.seo) == null ? void 0 : _e2.score),
+    accessibility: psiScore((_f2 = cats == null ? void 0 : cats.accessibility) == null ? void 0 : _f2.score),
+    bestPractices: psiScore((_g2 = cats == null ? void 0 : cats["best-practices"]) == null ? void 0 : _g2.score)
+  };
+  const overallScore = Math.round(
+    (scores.performance + scores.seo + scores.accessibility + scores.bestPractices) / 4
+  );
+  const audits = ((_h2 = psiData.lighthouseResult) == null ? void 0 : _h2.audits) ?? {};
+  const signals = Object.entries(audits).map(([id, audit]) => auditToSignal(id, audit)).filter((s2) => s2 !== null).sort((a, b) => {
+    const sev = { critical: 0, warning: 1, info: 2 };
+    return sev[a.severity] - sev[b.severity];
+  }).slice(0, 5);
+  const result = {
+    url: url2,
+    scannedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    cached: false,
+    overallScore,
+    scores,
+    topSignals: signals,
+    disclaimer: "This is a free informational scan powered by Google PageSpeed Insights. It is not a managed rebuild and does not include any fixes, patches, or deployments. Scores are indicative only and may differ from a full ScanoraAI managed audit.",
+    cta: {
+      label: "Book a Managed Rebuild",
+      href: "/pricing"
+    }
+  };
+  setCache(url2, result);
+  console.log(JSON.stringify({
+    event: "scan.complete",
+    url: url2,
+    overallScore,
+    signalCount: signals.length,
+    ip: ip2
+  }));
+  res2.status(200).json(result);
+}
 async function handler$G(req2, res2) {
-  var _a22;
+  var _a22, _b16;
   try {
     const body = req2.body ?? {};
     const amount = Number(body.amount);
@@ -118875,8 +118914,16 @@ async function handler$G(req2, res2) {
     } else if (typeof err === "string") {
       message = err;
     }
-    console.error(JSON.stringify({ event: "razorpay.create-order.error", error: message, err }));
-    res2.status(500).json({ success: false, error: message });
+    const diag = getRazorpayDiagnostics();
+    const authFailed = /authentication failed|unauthorized|invalid.*key/i.test(message);
+    console.error(JSON.stringify({ event: "razorpay.create-order.error", error: message, statusCode: err == null ? void 0 : err.statusCode, code: (_b16 = err == null ? void 0 : err.error) == null ? void 0 : _b16.code, razorpay: diag }));
+    res2.status(authFailed ? 502 : 500).json({
+      success: false,
+      error: authFailed ? "Payment gateway authentication failed. Please contact support — checkout is temporarily unavailable." : message,
+      code: authFailed ? "PAYMENT_GATEWAY_AUTH_FAILED" : "PAYMENT_ORDER_FAILED",
+      razorpayMode: diag.mode,
+      modeMismatch: diag.modeMismatch
+    });
   }
 }
 const SITE_URL = "https://scanoraai.com";
@@ -129170,7 +129217,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-CWEplgtO.js").then((n) => n.a4).then(
+  import("./bin/entry-server-BnNb7yF4.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

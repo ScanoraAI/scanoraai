@@ -30,15 +30,28 @@ let cachedKeySecret: string | null = null;
  *
  * Throws when neither pair is fully configured.
  */
+function safeSecret(name: string): string {
+  try { return String(getSecret(name) ?? '').trim(); } catch { return ''; }
+}
+export function getRazorpayDiagnostics(): { configured: boolean; mode: 'live'|'test'|'unconfigured'; keyPrefixMode: 'live'|'test'|'unknown'; modeMismatch: boolean; source: 'LIVE_API_KEY+LIVE_SECRET_KEY'|'RAZORPAY_KEY_ID+RAZORPAY_KEY_SECRET'|'none' } {
+  const liveId = safeSecret('LIVE_API_KEY'), liveSecret = safeSecret('LIVE_SECRET_KEY');
+  const testId = safeSecret('RAZORPAY_KEY_ID'), testSecret = safeSecret('RAZORPAY_KEY_SECRET');
+  const usingLive = !!(liveId && liveSecret), usingTest = !usingLive && !!(testId && testSecret);
+  const keyId = usingLive ? liveId : usingTest ? testId : '';
+  const keyPrefixMode = keyId.startsWith('rzp_live_') ? 'live' : keyId.startsWith('rzp_test_') ? 'test' : 'unknown';
+  const mode = usingLive ? 'live' : usingTest ? 'test' : 'unconfigured';
+  return { configured: mode !== 'unconfigured', mode, keyPrefixMode, modeMismatch: keyPrefixMode !== 'unknown' && mode !== 'unconfigured' && keyPrefixMode !== mode,
+    source: usingLive ? 'LIVE_API_KEY+LIVE_SECRET_KEY' : usingTest ? 'RAZORPAY_KEY_ID+RAZORPAY_KEY_SECRET' : 'none' };
+}
 function getActiveKeys(): { keyId: string; keySecret: string; mode: 'live' | 'test' } {
-  const liveId = String(getSecret('LIVE_API_KEY') ?? '').trim();
-  const liveSecret = String(getSecret('LIVE_SECRET_KEY') ?? '').trim();
+  const liveId = safeSecret('LIVE_API_KEY');
+  const liveSecret = safeSecret('LIVE_SECRET_KEY');
   if (liveId && liveSecret) {
     return { keyId: liveId, keySecret: liveSecret, mode: 'live' };
   }
 
-  const testId = String(getSecret('RAZORPAY_KEY_ID') ?? '').trim();
-  const testSecret = String(getSecret('RAZORPAY_KEY_SECRET') ?? '').trim();
+  const testId = safeSecret('RAZORPAY_KEY_ID');
+  const testSecret = safeSecret('RAZORPAY_KEY_SECRET');
   if (testId && testSecret) {
     return { keyId: testId, keySecret: testSecret, mode: 'test' };
   }
@@ -129,7 +142,7 @@ export function verifyPaymentSignature(params: {
  * value was configured when you created the webhook in the Razorpay Dashboard.
  */
 export function verifyWebhookSignature(rawBody: Buffer | string, signature: string): boolean {
-  const webhookSecret = String(getSecret('RAZORPAY_WEBHOOK_SECRET') ?? '');
+  const webhookSecret = safeSecret('RAZORPAY_WEBHOOK_SECRET');
   if (!webhookSecret) return false;
   const body = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(String(rawBody), 'utf8');
   const expected = crypto.createHmac('sha256', webhookSecret).update(body).digest('hex');

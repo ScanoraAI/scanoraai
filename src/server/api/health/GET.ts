@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { testConnection } from '../../db/client.js';
+import { getRazorpayDiagnostics } from '../../../lib/razorpay/razorpay.js';
 
 const startedAt = new Date().toISOString();
 const startedMs = Date.now();
@@ -32,6 +33,7 @@ export default async function handler(_req: Request, res: Response): Promise<voi
     uptimeSeconds: uptimeSec,
     node: process.version,
     env: process.env.NODE_ENV ?? 'unknown',
+    payments: { razorpay: getRazorpayDiagnostics() },
     db: {
       connected: dbOk,
       latencyMs: dbLatencyMs,

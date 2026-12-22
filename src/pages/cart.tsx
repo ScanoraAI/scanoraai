@@ -27,7 +27,7 @@ import { useCart } from '@/contexts/use-cart';
 import { openRazorpayCheckout } from '@/lib/razorpay/checkout';
 import { trackCheckoutStart } from '@/lib/analytics';
 import { useSession } from '@/lib/auth/auth-client';
-import { COUNTRIES, DEFAULT_COUNTRY, convertCurrency, formatConverted, type CountryOption } from '@/lib/razorpay/countries';
+import { COUNTRIES, DEFAULT_COUNTRY, convertCurrency, formatConvertedMinor, type CountryOption } from '@/lib/razorpay/countries';
 import { CART_PRODUCTS } from '@/lib/evidence-labels';
 
 type Step = 'cart' | 'account' | 'details' | 'paying';
@@ -53,7 +53,7 @@ const inputCls =
   'bg-white/5 border border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20';
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity, clearCart, cartTotal, cartCount, addItem, addToCart } = useCart();
+  const { cart, removeFromCart, updateQuantity, clearCart, cartCount, addItem, addToCart } = useCart();
   const { isAuthenticated, session } = useSession();
   const [searchParams] = useSearchParams();
 
@@ -108,8 +108,21 @@ export default function CartPage() {
     }
   }, [session, email, fullName]);
 
-  // cartTotal from CartProvider is USD minor units (cents). Convert for display + Razorpay.
-  const convertedTotal = convertCurrency(cartTotal, country);
+  // Cart prices are USD minor units (cents). Convert per line item for
+  // display + Razorpay so INR fixed-price tiers (CART_PRODUCTS.priceINR,
+  // e.g. $9 = ₹699) charge the advertised INR amount at any quantity or
+  // combination; tiers without a fixed INR price convert at the FX rate.
+  const lineMinor = (item: { id: string; price: number; quantity: number }, quantity = item.quantity): number => {
+    if (country.currency === 'INR') {
+      const fixedINR = CART_PRODUCTS[item.id]?.priceINR;
+      if (fixedINR !== undefined) return fixedINR * quantity;
+    }
+    return convertCurrency(item.price * quantity, country);
+  };
+  const formatLine = (item: { id: string; price: number; quantity: number }, quantity?: number): string =>
+    formatConvertedMinor(lineMinor(item, quantity), country);
+  const convertedTotal = cart.reduce((sum, item) => sum + lineMinor(item), 0);
+  const formatTotal = (): string => formatConvertedMinor(convertedTotal, country);
   const currency = country.currency;
 
   // ── EXPRESS CHECKOUT (Single-screen, email only, no password) ─────────────
@@ -128,12 +141,7 @@ export default function CartPage() {
     const tier = cart.map((i) => i.name).join(' + ') || 'Full Fix Plan + White-Label PDF Export';
 
     try {
-      let checkoutAmount = convertedTotal;
-      if (currency === 'INR' && checkoutAmount > 50000) {
-        checkoutAmount = 50000; // Test mode cap
-      } else if (currency !== 'INR' && checkoutAmount > 5000) {
-        checkoutAmount = 5000; // Test mode cap
-      }
+      const checkoutAmount = convertedTotal; // charge exactly the displayed total
 
       const createRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
@@ -284,12 +292,7 @@ export default function CartPage() {
     const tier = cart.map((i) => i.name).join(' + ');
 
     try {
-      let checkoutAmount = convertedTotal;
-      if (currency === 'INR' && checkoutAmount > 50000) {
-        checkoutAmount = 50000;
-      } else if (currency !== 'INR' && checkoutAmount > 5000) {
-        checkoutAmount = 5000;
-      }
+      const checkoutAmount = convertedTotal; // charge exactly the displayed total
 
       const createRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
@@ -473,7 +476,7 @@ export default function CartPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-base font-black text-white">{formatConverted(item.price, country)}</span>
+                    <span className="text-base font-black text-white">{formatLine(item)}</span>
                   </div>
                 </div>
               ))}
@@ -538,10 +541,10 @@ export default function CartPage() {
               >
                 <div>
                   <span className="text-xs text-gray-400 block">Total Due</span>
-                  <span className="text-xs text-gray-500">Includes all 20+ issues &amp; PDF</span>
+                  <span className="text-xs text-gray-500">Includes the full fix plan &amp; PDF</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-2xl font-black text-white">{formatConverted(cartTotal, country)}</span>
+                  <span className="text-2xl font-black text-white">{formatTotal()}</span>
                 </div>
               </div>
 
@@ -558,7 +561,7 @@ export default function CartPage() {
                 {checkingOut ? (
                   <><Loader2 size={16} className="animate-spin" /> Connecting to Razorpay…</>
                 ) : (
-                  <><Lock size={15} /> Pay {formatConverted(cartTotal, country)} with Razorpay →</>
+                  <><Lock size={15} /> Pay {formatTotal()} with Razorpay →</>
                 )}
               </button>
 
@@ -649,7 +652,7 @@ export default function CartPage() {
 
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-white">{item.name}</p>
-                              <p className="text-sm text-gray-400">{formatConverted(item.price, country)} one-time</p>
+                              <p className="text-sm text-gray-400">{formatLine(item, 1)} one-time</p>
                             </div>
 
                             <div className="flex items-center gap-2">
@@ -669,7 +672,7 @@ export default function CartPage() {
                             </div>
 
                             <p className="font-bold text-white min-w-[80px] text-right">
-                              {formatConverted(item.price * item.quantity, country)}
+                              {formatLine(item)}
                             </p>
 
                             <button
@@ -688,14 +691,14 @@ export default function CartPage() {
                       >
                         <div className="flex justify-between text-sm text-gray-400 mb-3">
                           <span>Subtotal ({cartCount} {cartCount === 1 ? 'item' : 'items'})</span>
-                          <span>{formatConverted(cartTotal, country)}</span>
+                          <span>{formatTotal()}</span>
                         </div>
                         <div
                           className="flex justify-between text-lg font-bold text-white pt-3"
                           style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}
                         >
                           <span>Total</span>
-                          <span>{formatConverted(cartTotal, country)}</span>
+                          <span>{formatTotal()}</span>
                         </div>
                       </div>
 
@@ -911,7 +914,7 @@ export default function CartPage() {
                         {checkingOut ? (
                           <><Loader2 size={16} className="animate-spin" /> Opening payment…</>
                         ) : (
-                          <><Lock size={15} /> Pay {formatConverted(cartTotal, country)} securely</>
+                          <><Lock size={15} /> Pay {formatTotal()} securely</>
                         )}
                       </button>
                     </form>
