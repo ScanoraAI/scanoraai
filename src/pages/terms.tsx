@@ -9,7 +9,6 @@ export default function TermsPage() {
         <title>Terms of Service — ScanoraAI</title>
         <meta name="description" content="Read ScanoraAI's terms of service. Covers acceptable use, audit data handling, the 30-point score lift guarantee, payment terms, and refund policy for managed rebuilds." />
         <link rel="canonical" href="https://scanoraai.com/terms" />
-        <meta name="robots" content="noindex, follow" />
         <meta property="og:title" content="Terms of Service — ScanoraAI" />
         <meta property="og:description" content="ScanoraAI terms of service — acceptable use, audit data, guarantee, payment terms, and refund policy." />
         <meta property="og:url" content="https://scanoraai.com/terms" />

@@ -111,7 +111,7 @@ const plans: Plan[] = [
   {
     name: 'Site Optimization',
     price: '$499',
-    priceNote: 'one-time · Done For You',
+    priceNote: 'one-time · Done For You · INR equiv. at checkout',
     description: 'We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Handled end-to-end by our team.',
     color: '#34d399',
     cardBg: 'linear-gradient(160deg, rgba(16,185,129,0.20) 0%, rgba(5,150,105,0.10) 60%, rgba(15,23,42,0.95) 100%)',
@@ -222,10 +222,10 @@ export default function PricingPage() {
   return (
     <main className="min-h-screen" style={{ background: '#080B11' }}>
       <Helmet>
-        <title>Pricing — Scanora AI | 4-Tier Self-Serve & Managed Audit Plans</title>
+        <title>Pricing — ScanoraAI | 4-Tier Self-Serve & Managed Audit Plans</title>
         <meta name="description" content="Free AI website audit ($0), instant Fix Plan + PDF ($9), Weekly Agency Shield ($29/mo), and Site Optimization ($499). Clear self-serve pricing powered by Razorpay." />
         <link rel="canonical" href="https://scanoraai.com/pricing" />
-        <meta property="og:title" content="Pricing — Scanora AI" />
+        <meta property="og:title" content="Pricing — ScanoraAI" />
         <meta property="og:description" content="Free AI website audit ($0) to Full Fix Plan ($9) and Site Optimization ($499)." />
         <meta property="og:url" content="https://scanoraai.com/pricing" />
         <meta property="og:type" content="website" />

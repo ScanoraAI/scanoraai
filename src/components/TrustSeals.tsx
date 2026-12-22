@@ -1,4 +1,5 @@
 import type { ElementType } from 'react';
+import { engineConfig } from '../lib/engine-config';
 import { motion } from 'motion/react';
 import {
   ShieldCheck, Lock, Zap, Clock, Globe,
@@ -28,7 +29,7 @@ const seals: Seal[] = [
   {
     icon: Lock,
     title: 'Privacy First',
-    subtitle: 'No PII · 90-day reports · GDPR',
+    subtitle: 'No tracking before consent · 90-day reports',
     color: '#60a5fa',
     glow: 'rgba(96,165,250,0.25)',
     bg: 'rgba(96,165,250,0.06)',
@@ -105,7 +106,7 @@ export default function TrustSeals() {
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-4"
             style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', color: '#818cf8' }}>
             <Award size={12} />
-            Why teams trust Scanora AI
+            Why teams trust ScanoraAI
           </div>
           <h2 className="text-2xl md:text-3xl font-black mb-2" style={{ letterSpacing: '-0.035em' }}>
             Built for accuracy.{' '}
@@ -164,7 +165,7 @@ export default function TrustSeals() {
               transition={{ duration: 0.5 }}
               className="flex flex-col items-center flex-shrink-0"
             >
-              <div className="text-4xl font-black mb-1" style={{ color: '#e2e8f0', letterSpacing: '-0.05em' }}>v10.0</div>
+              <div className="text-4xl font-black mb-1" style={{ color: '#e2e8f0', letterSpacing: '-0.05em' }}>v{engineConfig.version}</div>
               <div className="flex gap-0.5 mb-2">
                 <ShieldCheck size={16} style={{ color: '#10b981', filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }} />
                 <ShieldCheck size={16} style={{ color: '#10b981', filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }} />

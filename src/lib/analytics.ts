@@ -104,3 +104,11 @@ export function trackPricingCTA(plan: string): void {
 export function trackAIChatOpen(domain: string): void {
   trackEvent('ai_chat_open', { label: 'audit_chat', domain });
 }
+
+export function trackCheckoutStart(plan?: string): void {
+  trackEvent('checkout_start', { label: plan ?? 'checkout' });
+}
+
+export function trackContactEnquiry(reason?: string): void {
+  trackEvent('contact_enquiry', { label: reason ?? 'general' });
+}

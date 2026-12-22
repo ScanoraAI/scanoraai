@@ -201,7 +201,7 @@ export default function HeroVariantC({
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
           style={{ border: '1px solid rgba(16,185,129,0.25)', background: 'rgba(16,185,129,0.06)', color: '#6ee7b7' }}>
           <Shield size={9} />
-          Honesty-pass engine v10.0
+          Honesty-pass engine v11.0
         </span>
       </motion.div>
 
@@ -229,7 +229,7 @@ export default function HeroVariantC({
             </div>
             <div>
               <p className="text-sm font-bold" style={{ color: '#e2e8f0' }}>
-                Honesty-pass engine v10.0 · Open methodology
+                Honesty-pass engine v11.0 · Open methodology
               </p>
               <p className="text-[11px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
                 Every report shows its data sources · raw PSI JSON downloadable

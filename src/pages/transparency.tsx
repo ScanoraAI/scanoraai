@@ -134,7 +134,7 @@ function MethodItem({
       </button>
       {open && (
         <motion.div
-          initial={{ opacity: 0, y: -4 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
           className="px-4 pb-4 text-sm leading-relaxed space-y-3"

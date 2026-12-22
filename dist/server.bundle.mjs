@@ -14,7 +14,7 @@ import path$5 from "path";
 import require$$0$6 from "buffer";
 import require$$1$3 from "string_decoder";
 import require$$4$1 from "node:zlib";
-import require$$1$5, { once as once$2 } from "node:events";
+import require$$1$4, { once as once$2 } from "node:events";
 import require$$0$7 from "url";
 import require$$8, { join as join$2, dirname as dirname$1, extname as extname$3 } from "node:path";
 import require$$2$1, { existsSync, readFileSync, mkdirSync, writeFileSync, promises } from "node:fs";
@@ -23,18 +23,19 @@ import require$$0$8, { randomBytes as randomBytes$1, createCipheriv, createDecip
 import fs$3, { readFileSync as readFileSync$1 } from "fs";
 import require$$6$1 from "node:querystring";
 import require$$7$1 from "node:buffer";
-import require$$1$4 from "node:net";
+import net from "node:net";
 import require$$5$1 from "stream";
 import { fileURLToPath } from "node:url";
 import crypto$6, { randomBytes, createHmac } from "node:crypto";
 import require$$0$a from "events";
 import require$$0$9 from "process";
 import require$$0$c from "net";
-import require$$1$7 from "tls";
-import require$$1$6 from "timers";
+import require$$1$6 from "tls";
+import require$$1$5 from "timers";
 import require$$0$b from "zlib";
 import { env } from "node:process";
 import { tmpdir } from "node:os";
+import dns, { Resolver } from "node:dns/promises";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import require$$3$2 from "http";
@@ -45,7 +46,6 @@ import { execSync } from "child_process";
 import { createRequire } from "module";
 import * as tls from "node:tls";
 import tls__default from "node:tls";
-import { Resolver } from "node:dns/promises";
 var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -26059,12 +26059,12 @@ function requireFunctionApply() {
   return functionApply;
 }
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
-var bind$4 = functionBind;
+var bind$3 = functionBind;
 var $apply$1 = requireFunctionApply();
 var $call$2 = functionCall;
 var $reflectApply = reflectApply;
-var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
-var bind$3 = functionBind;
+var actualApply = $reflectApply || bind$3.call($call$2, $apply$1);
+var bind$2 = functionBind;
 var $TypeError$5 = type;
 var $call$1 = functionCall;
 var $actualApply = actualApply;
@@ -26072,7 +26072,7 @@ var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
     throw new $TypeError$5("a function is required");
   }
-  return $actualApply(bind$3, $call$1, args);
+  return $actualApply(bind$2, $call$1, args);
 };
 var get;
 var hasRequiredGet;
@@ -26125,10 +26125,17 @@ function requireGetProto() {
   } : null;
   return getProto$1;
 }
-var call = Function.prototype.call;
-var $hasOwn = Object.prototype.hasOwnProperty;
-var bind$2 = functionBind;
-var hasown = bind$2.call(call, $hasOwn);
+var hasown;
+var hasRequiredHasown;
+function requireHasown() {
+  if (hasRequiredHasown) return hasown;
+  hasRequiredHasown = 1;
+  var call = Function.prototype.call;
+  var $hasOwn = Object.prototype.hasOwnProperty;
+  var bind3 = functionBind;
+  hasown = bind3.call(call, $hasOwn);
+  return hasown;
+}
 var undefined$1;
 var $Object = esObjectAtoms;
 var $Error = esErrors;
@@ -26346,7 +26353,7 @@ var LEGACY_ALIASES = {
   "%WeakSetPrototype%": ["WeakSet", "prototype"]
 };
 var bind$1 = functionBind;
-var hasOwn$2 = hasown;
+var hasOwn$2 = requireHasown();
 var $concat = bind$1.call($call, Array.prototype.concat);
 var $spliceApply = bind$1.call($apply, Array.prototype.splice);
 var $replace = bind$1.call($call, String.prototype.replace);
@@ -31055,7 +31062,7 @@ function sortByRangeStart(a, b) {
  * MIT Licensed
  */
 var accepts = accepts$1;
-var isIP = require$$1$4.isIP;
+var isIP = net.isIP;
 var typeis = typeIsExports;
 var http$4 = require$$2$2;
 var fresh$1 = fresh_1;
@@ -32727,7 +32734,7 @@ function requireServeStatic() {
  */
 (function(module, exports) {
   var bodyParser2 = bodyParserExports;
-  var EventEmitter2 = require$$1$5.EventEmitter;
+  var EventEmitter2 = require$$1$4.EventEmitter;
   var mixin = mergeDescriptors_1;
   var proto = applicationExports;
   var Router2 = routerExports;
@@ -32781,7 +32788,8 @@ const secrets = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   __proto__: null,
   getSecret
 }, Symbol.toStringTag, { value: "Module" }));
-const RATE_DIR = "/private/rate-limits";
+const RATE_DIR = process.env.RATE_LIMIT_DIR || path$5.join(require$$0$4.tmpdir(), "scanoraai-rate-limits");
+const memoryBuckets = /* @__PURE__ */ new Map();
 function ensureDir$2() {
   try {
     if (!fs$3.existsSync(RATE_DIR)) {
@@ -32799,13 +32807,15 @@ function entryPath(key) {
 function readEntry(key) {
   try {
     const p = entryPath(key);
-    if (!fs$3.existsSync(p)) return null;
-    return JSON.parse(fs$3.readFileSync(p, "utf-8"));
+    if (fs$3.existsSync(p)) {
+      return JSON.parse(fs$3.readFileSync(p, "utf-8"));
+    }
   } catch {
-    return null;
   }
+  return memoryBuckets.get(key) ?? null;
 }
 function writeEntry(key, entry) {
+  memoryBuckets.set(key, entry);
   try {
     ensureDir$2();
     const p = entryPath(key);
@@ -32817,9 +32827,12 @@ function writeEntry(key, entry) {
 }
 function startRateLimitCleanup(intervalMs = 5 * 6e4) {
   const run = () => {
+    const now2 = Date.now();
+    for (const [k, v] of memoryBuckets.entries()) {
+      if (now2 > v.resetAt) memoryBuckets.delete(k);
+    }
     try {
       ensureDir$2();
-      const now2 = Date.now();
       for (const file of fs$3.readdirSync(RATE_DIR)) {
         if (!file.endsWith(".json")) continue;
         try {
@@ -44071,7 +44084,7 @@ var text_row = TextRow;
 })(packets, packets.exports);
 var packetsExports = packets.exports;
 const EventEmitter$5 = require$$0$a.EventEmitter;
-const Timers$2 = require$$1$6;
+const Timers$2 = require$$1$5;
 let Command$c = class Command extends EventEmitter$5 {
   constructor() {
     super();
@@ -44120,7 +44133,7 @@ var command = Command$c;
 const PLUGIN_NAME$1 = "sha256_password";
 const crypto$4 = require$$0$8;
 const { xorRotating: xorRotating$1 } = auth_41;
-const Tls$1 = require$$1$7;
+const Tls$1 = require$$1$6;
 const REQUEST_SERVER_KEY_PACKET$1 = Buffer.from([1]);
 const STATE_INITIAL$1 = 0;
 const STATE_WAIT_SERVER_KEY$1 = 1;
@@ -45454,7 +45467,7 @@ function getTextParser$1(_fields, _options, config2) {
 }
 var static_text_parser = getTextParser$1;
 const process$4 = require$$0$9;
-const Timers$1 = require$$1$6;
+const Timers$1 = require$$1$5;
 const Readable$1 = require$$5$1.Readable;
 const Command$9 = command;
 const Packets$8 = packetsExports;
@@ -46925,8 +46938,8 @@ function requireNamedPlaceholders() {
   return namedPlaceholders.exports;
 }
 const Net = require$$0$c;
-const Tls = require$$1$7;
-const Timers = require$$1$6;
+const Tls = require$$1$6;
+const Timers = require$$1$5;
 const EventEmitter$4 = require$$0$a.EventEmitter;
 const Readable = require$$5$1.Readable;
 const Queue$1 = denque;
@@ -48969,7 +48982,7 @@ var hasRequiredServer;
 function requireServer() {
   if (hasRequiredServer) return server;
   hasRequiredServer = 1;
-  const net = require$$0$c;
+  const net2 = require$$0$c;
   const EventEmitter2 = require$$0$a.EventEmitter;
   const Connection3 = connection;
   const ConnectionConfig3 = connection_config;
@@ -48977,7 +48990,7 @@ function requireServer() {
     constructor() {
       super();
       this.connections = [];
-      this._server = net.createServer(this._handleConnection.bind(this));
+      this._server = net2.createServer(this._handleConnection.bind(this));
     }
     _handleConnection(socket) {
       const connectionConfig = new ConnectionConfig3({
@@ -55850,8 +55863,17 @@ function isValidWebUrl(raw) {
   } catch {
     return { valid: false, normalized: "", reason: "Enter a valid website URL (e.g. example.com or https://example.com)." };
   }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return { valid: false, normalized: "", reason: "Only http:// and https:// URLs are supported." };
+  }
+  if (parsed.username || parsed.password) {
+    return { valid: false, normalized: "", reason: "Credentials inside the URL are not allowed." };
+  }
+  if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
+    return { valid: false, normalized: "", reason: "Only standard web ports (80 and 443) are supported." };
+  }
   const hostname3 = parsed.hostname.toLowerCase();
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname3)) {
+  if (hostname3.startsWith("[") || hostname3.includes(":") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname3) || /^0x[0-9a-f]+$/i.test(hostname3) || /^\d+$/.test(hostname3) || /^(0[0-7]+|0x[0-9a-f]+|\d+)(\.(0[0-7]+|0x[0-9a-f]+|\d+)){1,3}$/i.test(hostname3)) {
     return { valid: false, normalized: "", reason: "Enter a domain name, not an IP address (e.g. example.com)." };
   }
   if (!hostname3.includes(".")) {
@@ -56159,6 +56181,122 @@ function evaluatePreScanGate(input) {
     };
   }
   return { go: true };
+}
+class SsrfError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "SsrfError";
+  }
+}
+function ipv4ToInt(ip2) {
+  const parts = ip2.split(".");
+  if (parts.length !== 4) return null;
+  let out = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (n < 0 || n > 255) return null;
+    out = out << 8 | n;
+  }
+  return out >>> 0;
+}
+function isPrivateOrReservedIp(ip2) {
+  const clean2 = ip2.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const version2 = net.isIP(clean2);
+  if (version2 === 0) return true;
+  if (version2 === 4) {
+    const n = ipv4ToInt(clean2);
+    if (n === null) return true;
+    const o1 = n >>> 24 & 255;
+    const o2 = n >>> 16 & 255;
+    if (o1 === 0) return true;
+    if (o1 === 10) return true;
+    if (o1 === 100 && o2 >= 64 && o2 <= 127) return true;
+    if (o1 === 127) return true;
+    if (o1 === 169 && o2 === 254) return true;
+    if (o1 === 172 && o2 >= 16 && o2 <= 31) return true;
+    if (o1 === 192 && o2 === 0 && (n >>> 8 & 255) === 0) return true;
+    if (o1 === 192 && o2 === 168) return true;
+    if (o1 === 198 && (o2 === 18 || o2 === 19)) return true;
+    if (o1 >= 224) return true;
+    return false;
+  }
+  if (clean2 === "::" || clean2 === "::1") return true;
+  if (clean2.startsWith("::ffff:")) {
+    const v4Part = clean2.slice(7);
+    if (net.isIP(v4Part) === 4) return isPrivateOrReservedIp(v4Part);
+    return true;
+  }
+  if (clean2.startsWith("fc") || clean2.startsWith("fd")) return true;
+  if (clean2.startsWith("fe8") || clean2.startsWith("fe9") || clean2.startsWith("fea") || clean2.startsWith("feb")) {
+    return true;
+  }
+  if (clean2.startsWith("ff")) return true;
+  return false;
+}
+async function assertPublicHostname(hostname3) {
+  const cleanHost = hostname3.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!cleanHost || cleanHost === "localhost" || cleanHost.endsWith(".localhost")) {
+    throw new SsrfError("Localhost targets are not allowed.");
+  }
+  if (net.isIP(cleanHost) !== 0) {
+    if (isPrivateOrReservedIp(cleanHost)) {
+      throw new SsrfError("Private or reserved IP targets are not allowed.");
+    }
+    return;
+  }
+  let records;
+  try {
+    records = await dns.lookup(cleanHost, { all: true });
+  } catch {
+    throw new SsrfError(`Could not resolve public IP for host: ${cleanHost}`);
+  }
+  if (!records || records.length === 0) {
+    throw new SsrfError(`No DNS records found for host: ${cleanHost}`);
+  }
+  for (const rec of records) {
+    if (isPrivateOrReservedIp(rec.address)) {
+      throw new SsrfError("Target resolves to a private or reserved IP address.");
+    }
+  }
+}
+async function safeFetch(url2, init = {}) {
+  var _a22;
+  const { maxRedirects = 5, redirect: _ignoredRedirect, ...restInit } = init;
+  let currentUrl = url2;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    let parsed;
+    try {
+      parsed = new URL(currentUrl);
+    } catch {
+      throw new SsrfError("Invalid target URL.");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new SsrfError("Unsupported URL protocol.");
+    }
+    if (parsed.username || parsed.password) {
+      throw new SsrfError("Credentials in URL are not allowed.");
+    }
+    if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
+      throw new SsrfError("Non-standard HTTP/HTTPS ports are not allowed.");
+    }
+    await assertPublicHostname(parsed.hostname);
+    const res2 = await fetch(currentUrl, {
+      ...restInit,
+      redirect: "manual"
+    });
+    if (res2.status >= 300 && res2.status < 400) {
+      const location2 = res2.headers.get("location");
+      if (!location2 || hop >= maxRedirects) {
+        return res2;
+      }
+      void ((_a22 = res2.body) == null ? void 0 : _a22.cancel().catch(() => void 0));
+      currentUrl = new URL(location2, currentUrl).toString();
+      continue;
+    }
+    return res2;
+  }
+  throw new SsrfError("Too many redirects.");
 }
 const COOLDOWN_MS$1 = {
   rate_limit: 6e4,
@@ -57000,11 +57138,10 @@ async function discoverLiveUrl(rawUrl) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), PROBE_LIVENESS_TIMEOUT_MS);
     try {
-      const res2 = await fetch(candidate.url, {
+      const res2 = await safeFetch(candidate.url, {
         method: "HEAD",
         signal: ctrl.signal,
-        headers: { "User-Agent": "ScanoraAI-Audit/3.0 (liveness-probe; +https://scanoraai.com/bot)" },
-        redirect: "follow"
+        headers: { "User-Agent": "ScanoraAI-Audit/3.0 (liveness-probe; +https://scanoraai.com/bot)" }
       });
       clearTimeout(t);
       lastStatus = res2.status;
@@ -57021,6 +57158,10 @@ async function discoverLiveUrl(rawUrl) {
       clearTimeout(t);
       const msg = err instanceof Error ? err.message : String(err);
       const name21 = err instanceof Error ? err.name : "";
+      if (err instanceof SsrfError) {
+        lastFailure = "dns";
+        break;
+      }
       if (name21 === "AbortError") lastFailure = "timeout";
       else if (msg.includes("ENOTFOUND") || msg.includes("EAI_AGAIN") || msg.includes("getaddrinfo")) lastFailure = "dns";
       else if (msg.includes("ECONNREFUSED")) lastFailure = "refused";
@@ -57103,7 +57244,7 @@ async function probeUrl(url2) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const r = await fetch(targetUrl, {
+          const r = await safeFetch(targetUrl, {
             signal: controller.signal,
             headers: {
               "User-Agent": PROBE_USER_AGENT,
@@ -57115,8 +57256,7 @@ async function probeUrl(url2) {
               // inspect logs can still see this is ScanoraAI without our
               // UA tripping default WAF bot rules.
               "X-Audit-Source": "scanoraai"
-            },
-            redirect: "follow"
+            }
           });
           clearTimeout(timeout);
           return r;
@@ -57152,8 +57292,8 @@ async function probeUrl(url2) {
     };
     const [res2, robotsRes, sitemapRes] = await Promise.all([
       fetchMainPageWithRetry(),
-      fetch(`${origin2}/robots.txt`, auxOpts).catch(() => null),
-      fetch(`${origin2}/sitemap.xml`, auxOpts).catch(() => null)
+      safeFetch(`${origin2}/robots.txt`, auxOpts).catch(() => null),
+      safeFetch(`${origin2}/sitemap.xml`, auxOpts).catch(() => null)
     ]);
     clearTimeout(auxTimeout);
     const responseTimeMs = Date.now() - start;
@@ -58088,7 +58228,7 @@ async function handler$_(req2, res2) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema),
-        import("./bin/index-b9YbU92y.js")
+        import("./bin/index-DZqzmzIF.js")
       ]);
       const sessionUser = await getCurrentUser2(req2);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -58796,7 +58936,7 @@ async function handler$X(req2, res2) {
       siteAuditUserId = sessionUser.userId;
       const { db: db2 } = await Promise.resolve().then(() => client);
       const { orders: orders2 } = await Promise.resolve().then(() => schema);
-      const { eq: eq2 } = await import("./bin/index-b9YbU92y.js");
+      const { eq: eq2 } = await import("./bin/index-DZqzmzIF.js");
       const orderRows = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, sessionUser.userId)).limit(1);
       siteAuditIsPaid = orderRows.length > 0;
     }
@@ -74921,14 +75061,14 @@ function parseGoogleInteractionsOutputs({
       }
       case "function_call": {
         hasFunctionCall = true;
-        const call2 = step;
+        const call = step;
         content.push({
           type: "tool-call",
-          toolCallId: call2.id,
-          toolName: call2.name,
-          input: JSON.stringify((_e2 = call2.arguments) != null ? _e2 : {}),
+          toolCallId: call.id,
+          toolName: call.name,
+          input: JSON.stringify((_e2 = call.arguments) != null ? _e2 : {}),
           ...googleProviderMetadata({
-            signature: call2.signature,
+            signature: call.signature,
             interactionId
           })
         });
@@ -74936,12 +75076,12 @@ function parseGoogleInteractionsOutputs({
       }
       default: {
         if (BUILTIN_TOOL_CALL_TYPES2.has(type3)) {
-          const call2 = step;
-          const toolName = type3 === "mcp_server_tool_call" ? (_f2 = call2.name) != null ? _f2 : "mcp_server_tool" : builtinToolNameFromCallType2(type3);
-          const input = JSON.stringify((_g2 = call2.arguments) != null ? _g2 : {});
+          const call = step;
+          const toolName = type3 === "mcp_server_tool_call" ? (_f2 = call.name) != null ? _f2 : "mcp_server_tool" : builtinToolNameFromCallType2(type3);
+          const input = JSON.stringify((_g2 = call.arguments) != null ? _g2 : {});
           content.push({
             type: "tool-call",
-            toolCallId: (_h2 = call2.id) != null ? _h2 : generateId3(),
+            toolCallId: (_h2 = call.id) != null ? _h2 : generateId3(),
             toolName,
             input,
             providerExecuted: true
@@ -92208,13 +92348,25 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
 async function handler$P(req2, res2) {
-  var _a22;
-  const messages = (_a22 = req2.body) == null ? void 0 : _a22.messages;
-  if (!Array.isArray(messages)) {
+  var _a22, _b16, _c2, _d2;
+  const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+  const rl = checkRateLimit$1(ip2, 20, 10 * 60 * 1e3, "chat-post");
+  if (!rl.allowed) {
+    res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+    return;
+  }
+  const messages = (_d2 = req2.body) == null ? void 0 : _d2.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
     res2.status(400).json({ error: "Missing or invalid messages array" });
     return;
   }
-  const safeMessages = messages.filter((m2) => m2.role === "user" || m2.role === "assistant").map((m2) => ({ role: m2.role, content: m2.content }));
+  const safeMessages = messages.filter(
+    (m2) => Boolean(m2) && (m2.role === "user" || m2.role === "assistant") && typeof m2.content === "string" && m2.content.trim().length > 0
+  ).slice(-16).map((m2) => ({ role: m2.role, content: m2.content.trim().slice(0, 4e3) }));
+  if (safeMessages.length === 0) {
+    res2.status(400).json({ error: "At least one non-empty message is required" });
+    return;
+  }
   try {
     const apiKey = getSecret("GOOGLE_GENERATIVE_AI_API_KEY");
     if (typeof apiKey !== "string" || apiKey.length === 0) {
@@ -110935,7 +111087,7 @@ function requireShams() {
 var GetIntrinsic2 = getIntrinsic;
 var $defineProperty = GetIntrinsic2("%Object.defineProperty%", true);
 var hasToStringTag = requireShams()();
-var hasOwn$1 = hasown;
+var hasOwn$1 = requireHasown();
 var $TypeError = type;
 var toStringTag$1 = hasToStringTag ? Symbol.toStringTag : null;
 var esSetTostringtag = function setToStringTag(object2, value) {
@@ -110975,7 +111127,7 @@ var crypto$2 = require$$0$8;
 var mime = mimeTypes;
 var asynckit = asynckit$1;
 var setToStringTag2 = esSetTostringtag;
-var hasOwn = hasown;
+var hasOwn = requireHasown();
 var populate = populate$1;
 function FormData$2(options) {
   if (!(this instanceof FormData$2)) {
@@ -111560,7 +111712,7 @@ var __importDefault$1 = commonjsGlobal && commonjsGlobal.__importDefault || func
 };
 Object.defineProperty(agent, "__esModule", { value: true });
 const net_1 = __importDefault$1(require$$0$c);
-const tls_1 = __importDefault$1(require$$1$7);
+const tls_1 = __importDefault$1(require$$1$6);
 const url_1 = __importDefault$1(require$$0$7);
 const assert_1 = __importDefault$1(require$$3$3);
 const debug_1$1 = __importDefault$1(srcExports);
@@ -125493,7 +125645,13 @@ async function handler$B(req2, res2) {
   const sig = Array.isArray(sigHeader) ? sigHeader[0] : sigHeader;
   const rawBody2 = Buffer.isBuffer(req2.body) ? req2.body : Buffer.from(String(req2.body), "utf8");
   const secretLooksReal = webhookSecret && !PLACEHOLDER_RE.test(webhookSecret);
-  if (secretLooksReal) {
+  if (!secretLooksReal) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(JSON.stringify({ event: "webhook.razorpay.secret.missing" }));
+      res2.status(503).json({ error: "Webhook verification secret is not configured." });
+      return;
+    }
+  } else {
     if (!sig) {
       res2.status(400).json({ error: "Missing X-Razorpay-Signature header." });
       return;
@@ -128064,8 +128222,14 @@ function computePropagationConsensus(type3, resolverResults) {
   };
 }
 async function handler$1(req2, res2) {
-  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
+  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2;
   try {
+    const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+    const rl = checkRateLimit$1(ip2, 30, 10 * 60 * 1e3, "dns-check");
+    if (!rl.allowed) {
+      res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
     const body = req2.body ?? {};
     const domain = sanitizeDomain(body.domain ?? "");
     if (!domain) {
@@ -128116,23 +128280,23 @@ async function handler$1(req2, res2) {
       fetchWaybackDates(domain)
     ]);
     const txtEntry = propagationEntries.find((e) => e.type === "TXT");
-    const primaryTxt = ((_a22 = txtEntry == null ? void 0 : txtEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _a22.records) ?? (await queryDohJson(primaryDoh, domain, "TXT")).records;
+    const primaryTxt = ((_d2 = txtEntry == null ? void 0 : txtEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? (await queryDohJson(primaryDoh, domain, "TXT")).records;
     const spfAnswers = primaryTxt.map((r) => ({ name: domain, type: 16, TTL: r.ttl, data: r.data }));
     const spfAnalysis = analyzeSpf(spfAnswers);
     const dmarcAnswers = dmarcRes.records.map((r) => ({ name: `_dmarc.${domain}`, type: 16, TTL: r.ttl, data: r.data }));
     const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
     const nsEntry = propagationEntries.find((e) => e.type === "NS");
-    const nsRecords = ((_b16 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _b16.records) ?? (await queryDohJson(primaryDoh, domain, "NS")).records;
+    const nsRecords = ((_e2 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? (await queryDohJson(primaryDoh, domain, "NS")).records;
     const mxEntry = propagationEntries.find((e) => e.type === "MX");
-    const mxRecords = ((_c2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _c2.records) ?? (await queryDohJson(primaryDoh, domain, "MX")).records;
+    const mxRecords = ((_f2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _f2.records) ?? (await queryDohJson(primaryDoh, domain, "MX")).records;
     const caaEntry = propagationEntries.find((e) => e.type === "CAA");
-    const caaRecords = ((_d2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? (await queryDohJson(primaryDoh, domain, "CAA")).records;
+    const caaRecords = ((_g2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _g2.records) ?? (await queryDohJson(primaryDoh, domain, "CAA")).records;
     const aaaaEntry = propagationEntries.find((e) => e.type === "AAAA");
-    const aaaaRecords = ((_e2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? (await queryDohJson(primaryDoh, domain, "AAAA")).records;
+    const aaaaRecords = ((_h2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _h2.records) ?? (await queryDohJson(primaryDoh, domain, "AAAA")).records;
     const dnssecEnabled = (rdap == null ? void 0 : rdap.dnssecSigned) === true || dsRes.records.length > 0 || propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
-    const mtaStsRecord = ((_f2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _f2.data) ?? null;
-    const tlsRptRecord = ((_g2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _g2.data) ?? null;
-    const bimiRecord = ((_h2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _h2.data) ?? null;
+    const mtaStsRecord = ((_i2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _i2.data) ?? null;
+    const tlsRptRecord = ((_j2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _j2.data) ?? null;
+    const bimiRecord = ((_k2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _k2.data) ?? null;
     const aEntry = propagationEntries.find((e) => e.type === "A");
     const aPresent = Boolean(aEntry == null ? void 0 : aEntry.resolvers.some((r) => r.records.length > 0));
     const spfValid = spfAnalysis.present && !spfAnalysis.multipleRecords && spfAnalysis.lookupCount <= 10 && spfAnalysis.policy !== "pass";
@@ -128312,11 +128476,11 @@ async function checkHttpRedirect(domain) {
   const targets = domain.startsWith("www.") ? [domain] : [domain, `www.${domain}`];
   for (const host2 of targets) {
     try {
-      const r = await fetch(`http://${host2}`, {
+      const r = await safeFetch(`http://${host2}`, {
         method: "HEAD",
-        redirect: "manual",
         signal: AbortSignal.timeout(4e3),
-        headers: { "User-Agent": BROWSER_UA }
+        headers: { "User-Agent": BROWSER_UA },
+        maxRedirects: 0
       });
       const loc = r.headers.get("location");
       const redirectsToHttps = r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith("https://"));
@@ -128342,9 +128506,8 @@ async function fetchSecurityHeaders(domain) {
   const candidates = domain.startsWith("www.") ? [`https://${domain}`] : [`https://${domain}`, `https://www.${domain}`];
   for (const url2 of candidates) {
     try {
-      const r = await fetch(url2, {
+      const r = await safeFetch(url2, {
         method: "GET",
-        redirect: "follow",
         signal: AbortSignal.timeout(6e3),
         headers: {
           "User-Agent": BROWSER_UA,
@@ -128364,12 +128527,28 @@ async function fetchSecurityHeaders(domain) {
   return { reachable: false, statusCode: null, headers: {} };
 }
 async function handler(req2, res2) {
+  var _a22, _b16, _c2;
   try {
+    const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+    const rl = checkRateLimit$1(ip2, 20, 10 * 60 * 1e3, "ssl-check");
+    if (!rl.allowed) {
+      res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
     const body = req2.body ?? {};
     const domain = sanitizeHost(body.domain ?? "");
     if (!domain) {
       res2.status(400).json({ error: "Please enter a valid domain name (e.g. scanoraai.com)." });
       return;
+    }
+    try {
+      await assertPublicHostname(domain);
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        res2.status(400).json({ error: err.message });
+        return;
+      }
+      throw err;
     }
     const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
@@ -128454,10 +128633,11 @@ const seoRoutes = [
   { path: "/self-audit", lastmod: "2026-05-29" },
   { path: "/guarantee", lastmod: "2026-05-27" },
   { path: "/about", lastmod: "2026-05-22" },
-  { path: "/contact", lastmod: "2026-05-22" }
+  { path: "/contact", lastmod: "2026-05-22" },
+  { path: "/privacy", lastmod: "2026-12-22" },
+  { path: "/terms", lastmod: "2026-12-22" },
+  { path: "/audit-compare", lastmod: "2026-12-22" }
   // Excluded from sitemap:
-  // - /privacy, /terms, /audit-compare — set to <meta name="robots" content="noindex, follow">.
-  //   Listing noindex'd pages in the sitemap sends mixed signals to crawlers.
   // - /audit-results, /dashboard, /report/:token — user-specific content.
   // - /checkout/* — transactional, also noindex.
 ];
@@ -128476,7 +128656,7 @@ app.use(express$1.json({ limit: "100kb" }));
 app.use(express$1.urlencoded({ extended: true, limit: "100kb" }));
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' https://checkout.razorpay.com https://*.razorpay.com",
+  "script-src 'self' 'sha256-Iv6OMWdE4Ppec81QpQ0DKqaPJbReiK2Y6TP8XMtJhT8=' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
@@ -128543,7 +128723,7 @@ async function runDueScheduledAudits() {
   try {
     const { db: dbInst } = await Promise.resolve().then(() => client);
     const { scheduledAudits: tbl } = await Promise.resolve().then(() => schema);
-    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-b9YbU92y.js");
+    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-DZqzmzIF.js");
     const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
     const { buildScheduledAuditEmail } = await import("./bin/scheduled-audit-email-ssGJJIqD.js");
     const { user: user2 } = await Promise.resolve().then(() => schema);
@@ -128938,7 +129118,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BxSrFq6L.js").then((n) => n.a5).then(
+  import("./bin/entry-server-B6zPhSeL.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

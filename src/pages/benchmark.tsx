@@ -28,7 +28,7 @@ export default function BenchmarkPage() {
 
           <div className="w-full max-w-[1000px] mx-auto px-4 md:px-6 relative z-10">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               className="max-w-[700px]"
             >

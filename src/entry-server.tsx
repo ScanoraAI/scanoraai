@@ -178,5 +178,6 @@ export async function render(url: string, host: string | null = null): Promise<R
   const ssrDataScript = serializeSSRSelfAudit(ssrData.selfAudit);
   const headWithData = ssrDataScript ? `${head}\n${ssrDataScript}` : head;
 
-  return { html: cleanedHtml, head: headWithData, status: context.statusCode ?? 200 };
+  const isNotFound = context.matches.some((m) => m.route.path === '*');
+  return { html: cleanedHtml, head: headWithData, status: isNotFound ? 404 : (context.statusCode ?? 200) };
 }

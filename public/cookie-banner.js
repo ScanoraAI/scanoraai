@@ -140,8 +140,8 @@
       '<div style="max-width:960px;margin:0 auto;padding:16px 20px;' +
       'display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">' +
       '<p style="margin:0;font-size:14px;color:#374151;flex:1;min-width:200px">' +
-      'We use cookies to collect analytics on how visitors interact with this site. ' +
-      '<a href="https://www.godaddy.com/legal/agreements/privacy-policy" ' +
+      'Optional analytics cookies only load after you click Accept. No tracking before consent. ' +
+      '<a href="/privacy" ' +
       'target="_blank" rel="noopener noreferrer" ' +
       'style="color:#1d4ed8;text-decoration:underline">Learn more</a>' +
       '</p>' +

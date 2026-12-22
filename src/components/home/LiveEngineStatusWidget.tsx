@@ -225,7 +225,7 @@ export default function LiveEngineStatusWidget({ compact = false }: Props) {
 
       <span style={{ color: 'rgba(255,255,255,0.08)' }}>│</span>
       <span className="text-xs font-mono" style={{ color: 'rgba(148,163,184,0.4)' }}>
-        engine v10.0 · up {formatUptime(health.uptimeSeconds)}
+        engine v11.0 · up {formatUptime(health.uptimeSeconds)}
       </span>
 
       <a href="/transparency" className="text-[10px] font-semibold ml-auto"

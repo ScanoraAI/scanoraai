@@ -36,7 +36,7 @@ const BADGES = [
     ),
     label: 'Privacy-First',
     sublabel: 'No PII · 90-day reports',
-    detail: 'No account, no tracking; raw payloads deleted after debugging',
+    detail: 'No account, no tracking before consent; raw payloads deleted after debugging',
     color: '#6366F1',
     bg: 'rgba(99,102,241,0.09)',
     border: 'rgba(99,102,241,0.22)',
@@ -78,9 +78,9 @@ const BADGES = [
         <path d="M12 8v4l3 3"/>
       </svg>
     ),
-    label: 'GDPR Compliant',
-    sublabel: 'EU privacy standards',
-    detail: 'No third-party cookies, no personal data collected',
+    label: 'Consent-first analytics',
+    sublabel: 'Optional analytics only after Accept',
+    detail: 'No tracking before consent, no personal data collected',
     color: '#00e5ff',
     bg: 'rgba(0,229,255,0.07)',
     border: 'rgba(0,229,255,0.2)',
@@ -250,7 +250,7 @@ export default function TrustBadgesStrip() {
           SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, DNS health, Wayback domain age) plus 5 in-house parsers
           (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph). Reports are
           retained for 90 days if you choose to share them; raw provider payloads are stored only for verification then
-          deleted. No account required. No tracking cookies.
+          deleted. No account required. No tracking before consent.
         </motion.p>
       </div>
     </section>

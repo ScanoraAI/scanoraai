@@ -6,6 +6,7 @@ import {
   ArrowRight, Building2, HelpCircle, Rocket,
   ChevronDown, HeartHandshake, CalendarDays, Phone,
 } from 'lucide-react';
+import { trackContactEnquiry } from '@/lib/analytics';
 
 const reasons = [
   { icon: HelpCircle,      label: 'General question',   value: 'general' },
@@ -179,6 +180,7 @@ export default function ContactPage() {
         const data = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(data.error ?? 'Something went wrong. Please try again.');
       }
+      trackContactEnquiry(reason);
       setSubmitted(true);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to send. Please try again.');
@@ -237,7 +239,7 @@ export default function ContactPage() {
             style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.1) 0%, transparent 70%)', filter: 'blur(50px)' }} />
         </div>
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="relative z-10 max-w-xl mx-auto"
