@@ -14,7 +14,7 @@ import path$5 from "path";
 import require$$0$6 from "buffer";
 import require$$1$3 from "string_decoder";
 import require$$4$1 from "node:zlib";
-import require$$1$5, { once as once$2 } from "node:events";
+import require$$1$4, { once as once$2 } from "node:events";
 import require$$0$7 from "url";
 import require$$8, { join as join$2, dirname as dirname$1, extname as extname$3 } from "node:path";
 import require$$2$1, { existsSync, readFileSync, mkdirSync, writeFileSync, promises } from "node:fs";
@@ -23,18 +23,19 @@ import require$$0$8, { randomBytes as randomBytes$1, createCipheriv, createDecip
 import fs$3, { readFileSync as readFileSync$1 } from "fs";
 import require$$6$1 from "node:querystring";
 import require$$7$1 from "node:buffer";
-import require$$1$4 from "node:net";
+import net from "node:net";
 import require$$5$1 from "stream";
 import { fileURLToPath } from "node:url";
 import crypto$6, { randomBytes, createHmac } from "node:crypto";
 import require$$0$a from "events";
 import require$$0$9 from "process";
 import require$$0$c from "net";
-import require$$1$7 from "tls";
-import require$$1$6 from "timers";
+import require$$1$6 from "tls";
+import require$$1$5 from "timers";
 import require$$0$b from "zlib";
 import { env } from "node:process";
 import { tmpdir } from "node:os";
+import dns, { Resolver } from "node:dns/promises";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import require$$3$2 from "http";
@@ -45,7 +46,6 @@ import { execSync } from "child_process";
 import { createRequire } from "module";
 import * as tls from "node:tls";
 import tls__default from "node:tls";
-import { Resolver } from "node:dns/promises";
 var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -88,7 +88,7 @@ var ms$1 = function(val, options) {
   options = options || {};
   var type3 = typeof val;
   if (type3 === "string" && val.length > 0) {
-    return parse$c(val);
+    return parse$d(val);
   } else if (type3 === "number" && isFinite(val)) {
     return options.long ? fmtLong(val) : fmtShort(val);
   }
@@ -96,7 +96,7 @@ var ms$1 = function(val, options) {
     "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
   );
 };
-function parse$c(str) {
+function parse$d(str) {
   str = String(str);
   if (str.length > 100) {
     return;
@@ -12810,108 +12810,135 @@ function wrap$2(fn) {
 }
 var onFinishedExports = onFinished$4.exports;
 var typeIs = { exports: {} };
-var contentType$1 = {};
+var dist$3 = {};
 /*!
  * content-type
  * Copyright(c) 2015 Douglas Christopher Wilson
  * MIT Licensed
  */
-var PARAM_REGEXP$1 = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
-var TEXT_REGEXP$1 = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
-var TOKEN_REGEXP$1 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-var QESC_REGEXP$1 = /\\([\u000b\u0020-\u00ff])/g;
-var QUOTE_REGEXP$1 = /([\\"])/g;
-var TYPE_REGEXP$1 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-contentType$1.format = format$2;
-contentType$1.parse = parse$b;
-function format$2(obj) {
-  if (!obj || typeof obj !== "object") {
-    throw new TypeError("argument obj is required");
+Object.defineProperty(dist$3, "__esModule", { value: true });
+dist$3.format = format$3;
+dist$3.parse = parse$c;
+const TEXT_REGEXP$2 = /^[\u0009\u0020-\u007e\u0080-\u00ff]*$/;
+const TOKEN_REGEXP$2 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const QUOTE_REGEXP$2 = /[\\"]/g;
+const TYPE_REGEXP$2 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const NullObject = /* @__PURE__ */ (() => {
+  const C = function() {
+  };
+  C.prototype = /* @__PURE__ */ Object.create(null);
+  return C;
+})();
+function format$3(obj) {
+  const { type: type3, parameters } = obj;
+  if (!type3 || !TYPE_REGEXP$2.test(type3)) {
+    throw new TypeError(`Invalid type: ${type3}`);
   }
-  var parameters = obj.parameters;
-  var type3 = obj.type;
-  if (!type3 || !TYPE_REGEXP$1.test(type3)) {
-    throw new TypeError("invalid type");
-  }
-  var string2 = type3;
-  if (parameters && typeof parameters === "object") {
-    var param3;
-    var params = Object.keys(parameters).sort();
-    for (var i = 0; i < params.length; i++) {
-      param3 = params[i];
-      if (!TOKEN_REGEXP$1.test(param3)) {
-        throw new TypeError("invalid parameter name");
+  let result = type3;
+  if (parameters) {
+    for (const param3 of Object.keys(parameters)) {
+      if (!TOKEN_REGEXP$2.test(param3)) {
+        throw new TypeError(`Invalid parameter name: ${param3}`);
       }
-      string2 += "; " + param3 + "=" + qstring$1(parameters[param3]);
+      result += `; ${param3}=${qstring$2(parameters[param3])}`;
     }
   }
-  return string2;
+  return result;
 }
-function parse$b(string2) {
-  if (!string2) {
-    throw new TypeError("argument string is required");
-  }
-  var header3 = typeof string2 === "object" ? getcontenttype(string2) : string2;
-  if (typeof header3 !== "string") {
-    throw new TypeError("argument string is required to be a string");
-  }
-  var index2 = header3.indexOf(";");
-  var type3 = index2 !== -1 ? header3.slice(0, index2).trim() : header3.trim();
-  if (!TYPE_REGEXP$1.test(type3)) {
-    throw new TypeError("invalid media type");
-  }
-  var obj = new ContentType(type3.toLowerCase());
-  if (index2 !== -1) {
-    var key;
-    var match3;
-    var value;
-    PARAM_REGEXP$1.lastIndex = index2;
-    while (match3 = PARAM_REGEXP$1.exec(header3)) {
-      if (match3.index !== index2) {
-        throw new TypeError("invalid parameter format");
-      }
-      index2 += match3[0].length;
-      key = match3[1].toLowerCase();
-      value = match3[2];
-      if (value.charCodeAt(0) === 34) {
-        value = value.slice(1, -1);
-        if (value.indexOf("\\") !== -1) {
-          value = value.replace(QESC_REGEXP$1, "$1");
+function parse$c(header3, options) {
+  const len = header3.length;
+  let index2 = skipOWS(header3, 0, len);
+  const valueStart = index2;
+  index2 = skipValue(header3, index2, len);
+  const valueEnd = trailingOWS(header3, valueStart, index2);
+  const type3 = header3.slice(valueStart, valueEnd).toLowerCase();
+  const parameters = (options == null ? void 0 : options.parameters) === false ? new NullObject() : parseParameters(header3, index2, len);
+  return { type: type3, parameters };
+}
+const SP = 32;
+const HTAB = 9;
+const SEMI = 59;
+const EQ = 61;
+const DQUOTE = 34;
+const BSLASH = 92;
+function parseParameters(header3, index2, len) {
+  const parameters = new NullObject();
+  parameter: while (index2 < len) {
+    index2 = skipOWS(header3, index2 + 1, len);
+    const keyStart = index2;
+    while (index2 < len) {
+      const code = header3.charCodeAt(index2);
+      if (code === SEMI)
+        continue parameter;
+      if (code === EQ) {
+        const keyEnd = trailingOWS(header3, keyStart, index2);
+        const key = header3.slice(keyStart, keyEnd).toLowerCase();
+        index2 = skipOWS(header3, index2 + 1, len);
+        if (index2 < len && header3.charCodeAt(index2) === DQUOTE) {
+          index2++;
+          let value = "";
+          while (index2 < len) {
+            const code2 = header3.charCodeAt(index2++);
+            if (code2 === DQUOTE) {
+              index2 = skipValue(header3, index2, len);
+              if (parameters[key] === void 0)
+                parameters[key] = value;
+              break;
+            }
+            if (code2 === BSLASH && index2 < len) {
+              value += header3[index2++];
+              continue;
+            }
+            value += String.fromCharCode(code2);
+          }
+          continue parameter;
         }
+        const valueStart = index2;
+        index2 = skipValue(header3, index2, len);
+        if (parameters[key] === void 0) {
+          const valueEnd = trailingOWS(header3, valueStart, index2);
+          parameters[key] = header3.slice(valueStart, valueEnd);
+        }
+        continue parameter;
       }
-      obj.parameters[key] = value;
-    }
-    if (index2 !== header3.length) {
-      throw new TypeError("invalid parameter format");
+      index2++;
     }
   }
-  return obj;
+  return parameters;
 }
-function getcontenttype(obj) {
-  var header3;
-  if (typeof obj.getHeader === "function") {
-    header3 = obj.getHeader("content-type");
-  } else if (typeof obj.headers === "object") {
-    header3 = obj.headers && obj.headers["content-type"];
+function skipValue(str, index2, len) {
+  while (index2 < len) {
+    const char2 = str.charCodeAt(index2);
+    if (char2 === SEMI)
+      break;
+    index2++;
   }
-  if (typeof header3 !== "string") {
-    throw new TypeError("content-type header is missing from object");
-  }
-  return header3;
+  return index2;
 }
-function qstring$1(val) {
-  var str = String(val);
-  if (TOKEN_REGEXP$1.test(str)) {
+function skipOWS(header3, index2, len) {
+  while (index2 < len) {
+    const char2 = header3.charCodeAt(index2);
+    if (char2 !== SP && char2 !== HTAB)
+      break;
+    index2++;
+  }
+  return index2;
+}
+function trailingOWS(header3, start, end) {
+  while (end > start) {
+    const char2 = header3.charCodeAt(end - 1);
+    if (char2 !== SP && char2 !== HTAB)
+      break;
+    end--;
+  }
+  return end;
+}
+function qstring$2(str) {
+  if (TOKEN_REGEXP$2.test(str))
     return str;
-  }
-  if (str.length > 0 && !TEXT_REGEXP$1.test(str)) {
-    throw new TypeError("invalid parameter value");
-  }
-  return '"' + str.replace(QUOTE_REGEXP$1, "\\$1") + '"';
-}
-function ContentType(type3) {
-  this.parameters = /* @__PURE__ */ Object.create(null);
-  this.type = type3;
+  if (TEXT_REGEXP$2.test(str))
+    return `"${str.replace(QUOTE_REGEXP$2, "\\$&")}"`;
+  throw new TypeError(`Invalid parameter value: ${str}`);
 }
 var mimeTypes$1 = {};
 const require$$0$1 = {
@@ -24721,11 +24748,11 @@ var mediaTyper = {};
  */
 var SUBTYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.-]{0,126}$/;
 var TYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126}$/;
-var TYPE_REGEXP = /^ *([A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126})\/([A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}) *$/;
-mediaTyper.format = format$1;
-mediaTyper.parse = parse$a;
+var TYPE_REGEXP$1 = /^ *([A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126})\/([A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}) *$/;
+mediaTyper.format = format$2;
+mediaTyper.parse = parse$b;
 mediaTyper.test = test$1;
-function format$1(obj) {
+function format$2(obj) {
   if (!obj || typeof obj !== "object") {
     throw new TypeError("argument obj is required");
   }
@@ -24754,16 +24781,16 @@ function test$1(string2) {
   if (typeof string2 !== "string") {
     throw new TypeError("argument string is required to be a string");
   }
-  return TYPE_REGEXP.test(string2.toLowerCase());
+  return TYPE_REGEXP$1.test(string2.toLowerCase());
 }
-function parse$a(string2) {
+function parse$b(string2) {
   if (!string2) {
     throw new TypeError("argument string is required");
   }
   if (typeof string2 !== "string") {
     throw new TypeError("argument string is required to be a string");
   }
-  var match3 = TYPE_REGEXP.exec(string2.toLowerCase());
+  var match3 = TYPE_REGEXP$1.exec(string2.toLowerCase());
   if (!match3) {
     throw new TypeError("invalid media type");
   }
@@ -24788,7 +24815,7 @@ function MediaType(type3, subtype, suffix) {
  * Copyright(c) 2014-2015 Douglas Christopher Wilson
  * MIT Licensed
  */
-var contentType = contentType$1;
+var contentType$1 = dist$3;
 var mime$4 = mimeTypes$1;
 var typer = mediaTyper;
 typeIs.exports = typeofrequest;
@@ -24797,9 +24824,12 @@ typeIs.exports.hasBody = hasbody;
 typeIs.exports.normalize = normalize$1;
 typeIs.exports.match = mimeMatch;
 function typeis$1(value, types_) {
+  if (value && typeof value === "object") {
+    value = value.headers["content-type"];
+  }
   var i;
   var types2 = types_;
-  var val = tryNormalizeType(value);
+  var val = normalizeType$1(value);
   if (!val) {
     return false;
   }
@@ -24865,24 +24895,121 @@ function mimeMatch(expected, actual) {
   return true;
 }
 function normalizeType$1(value) {
-  var type3 = contentType.parse(value).type;
+  if (!value) return null;
+  var type3 = contentType$1.parse(value, { parameters: false }).type;
   return typer.test(type3) ? type3 : null;
 }
-function tryNormalizeType(value) {
-  try {
-    return value ? normalizeType$1(value) : null;
-  } catch (err) {
-    return null;
-  }
-}
 var typeIsExports = typeIs.exports;
+var contentType = {};
+/*!
+ * content-type
+ * Copyright(c) 2015 Douglas Christopher Wilson
+ * MIT Licensed
+ */
+var PARAM_REGEXP$1 = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
+var TEXT_REGEXP$1 = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
+var TOKEN_REGEXP$1 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+var QESC_REGEXP$1 = /\\([\u000b\u0020-\u00ff])/g;
+var QUOTE_REGEXP$1 = /([\\"])/g;
+var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+contentType.format = format$1;
+contentType.parse = parse$a;
+function format$1(obj) {
+  if (!obj || typeof obj !== "object") {
+    throw new TypeError("argument obj is required");
+  }
+  var parameters = obj.parameters;
+  var type3 = obj.type;
+  if (!type3 || !TYPE_REGEXP.test(type3)) {
+    throw new TypeError("invalid type");
+  }
+  var string2 = type3;
+  if (parameters && typeof parameters === "object") {
+    var param3;
+    var params = Object.keys(parameters).sort();
+    for (var i = 0; i < params.length; i++) {
+      param3 = params[i];
+      if (!TOKEN_REGEXP$1.test(param3)) {
+        throw new TypeError("invalid parameter name");
+      }
+      string2 += "; " + param3 + "=" + qstring$1(parameters[param3]);
+    }
+  }
+  return string2;
+}
+function parse$a(string2) {
+  if (!string2) {
+    throw new TypeError("argument string is required");
+  }
+  var header3 = typeof string2 === "object" ? getcontenttype(string2) : string2;
+  if (typeof header3 !== "string") {
+    throw new TypeError("argument string is required to be a string");
+  }
+  var index2 = header3.indexOf(";");
+  var type3 = index2 !== -1 ? header3.slice(0, index2).trim() : header3.trim();
+  if (!TYPE_REGEXP.test(type3)) {
+    throw new TypeError("invalid media type");
+  }
+  var obj = new ContentType(type3.toLowerCase());
+  if (index2 !== -1) {
+    var key;
+    var match3;
+    var value;
+    PARAM_REGEXP$1.lastIndex = index2;
+    while (match3 = PARAM_REGEXP$1.exec(header3)) {
+      if (match3.index !== index2) {
+        throw new TypeError("invalid parameter format");
+      }
+      index2 += match3[0].length;
+      key = match3[1].toLowerCase();
+      value = match3[2];
+      if (value.charCodeAt(0) === 34) {
+        value = value.slice(1, -1);
+        if (value.indexOf("\\") !== -1) {
+          value = value.replace(QESC_REGEXP$1, "$1");
+        }
+      }
+      obj.parameters[key] = value;
+    }
+    if (index2 !== header3.length) {
+      throw new TypeError("invalid parameter format");
+    }
+  }
+  return obj;
+}
+function getcontenttype(obj) {
+  var header3;
+  if (typeof obj.getHeader === "function") {
+    header3 = obj.getHeader("content-type");
+  } else if (typeof obj.headers === "object") {
+    header3 = obj.headers && obj.headers["content-type"];
+  }
+  if (typeof header3 !== "string") {
+    throw new TypeError("content-type header is missing from object");
+  }
+  return header3;
+}
+function qstring$1(val) {
+  var str = String(val);
+  if (TOKEN_REGEXP$1.test(str)) {
+    return str;
+  }
+  if (str.length > 0 && !TEXT_REGEXP$1.test(str)) {
+    throw new TypeError("invalid parameter value");
+  }
+  return '"' + str.replace(QUOTE_REGEXP$1, "\\$1") + '"';
+}
+function ContentType(type3) {
+  this.parameters = /* @__PURE__ */ Object.create(null);
+  this.type = type3;
+}
 var utils$6;
 var hasRequiredUtils;
 function requireUtils() {
   if (hasRequiredUtils) return utils$6;
   hasRequiredUtils = 1;
   var bytes2 = requireBytes();
-  var contentType3 = contentType$1;
+  var contentType$12 = contentType;
   var typeis2 = typeIsExports;
   utils$6 = {
     getCharset,
@@ -24891,7 +25018,7 @@ function requireUtils() {
   };
   function getCharset(req2) {
     try {
-      return (contentType3.parse(req2).parameters.charset || "").toLowerCase();
+      return (contentType$12.parse(req2).parameters.charset || "").toLowerCase();
     } catch {
       return void 0;
     }
@@ -26049,7 +26176,14 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall = Function.prototype.call;
+var functionCall;
+var hasRequiredFunctionCall;
+function requireFunctionCall() {
+  if (hasRequiredFunctionCall) return functionCall;
+  hasRequiredFunctionCall = 1;
+  functionCall = Function.prototype.call;
+  return functionCall;
+}
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26061,12 +26195,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = functionCall;
+var $call$2 = requireFunctionCall();
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = functionCall;
+var $call$1 = requireFunctionCall();
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26174,7 +26308,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = functionCall;
+var $call = requireFunctionCall();
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -26975,7 +27109,7 @@ var stringify$3 = function stringify(object2, prefix, generateArrayPrefix, comma
   }
   if (obj === null) {
     if (strictNullHandling) {
-      return encoder && !encodeValuesOnly ? encoder(prefix, defaults$3.encoder, charset3, "key", format2) : prefix;
+      return formatter(encoder && !encodeValuesOnly ? encoder(prefix, defaults$3.encoder, charset3, "key", format2) : prefix);
     }
     obj = "";
   }
@@ -26993,7 +27127,9 @@ var stringify$3 = function stringify(object2, prefix, generateArrayPrefix, comma
   var objKeys;
   if (generateArrayPrefix === "comma" && isArray$3(obj)) {
     if (encodeValuesOnly && encoder) {
-      obj = utils$4.maybeMap(obj, encoder);
+      obj = utils$4.maybeMap(obj, function(v) {
+        return v == null ? v : encoder(v);
+      });
     }
     objKeys = [{ value: obj.length > 0 ? obj.join(",") || null : void 0 }];
   } else if (isArray$3(filter3)) {
@@ -27131,6 +27267,9 @@ var stringify_1 = function(object2, opts) {
   var sideChannel2 = getSideChannel2();
   for (var i = 0; i < objKeys.length; ++i) {
     var key = objKeys[i];
+    if (typeof key === "undefined" || key === null) {
+      continue;
+    }
     var value = obj[key];
     if (options.skipNulls && value === null) {
       continue;
@@ -27160,9 +27299,9 @@ var stringify_1 = function(object2, opts) {
   var prefix = options.addQueryPrefix === true ? "?" : "";
   if (options.charsetSentinel) {
     if (options.charset === "iso-8859-1") {
-      prefix += "utf8=%26%2310003%3B&";
+      prefix += "utf8=%26%2310003%3B" + options.delimiter;
     } else {
-      prefix += "utf8=%E2%9C%93&";
+      prefix += "utf8=%E2%9C%93" + options.delimiter;
     }
   }
   return joined.length > 0 ? prefix + joined : "";
@@ -27338,8 +27477,8 @@ var parseObject = function(chain, val, options, valuesParsed) {
   }
   return leaf;
 };
-var splitKeyIntoSegments = function splitKeyIntoSegments2(givenKey, options) {
-  var key = options.allowDots ? givenKey.replace(/\.([^.[]+)/g, "[$1]") : givenKey;
+var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
+  var key = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
   if (options.depth <= 0) {
     if (!options.plainObjects && has.call(Object.prototype, key)) {
       if (!options.allowPrototypes) {
@@ -27348,37 +27487,56 @@ var splitKeyIntoSegments = function splitKeyIntoSegments2(givenKey, options) {
     }
     return [key];
   }
-  var brackets2 = /(\[[^[\]]*])/;
-  var child = /(\[[^[\]]*])/g;
-  var segment = brackets2.exec(key);
-  var parent = segment ? key.slice(0, segment.index) : key;
-  var keys = [];
+  var segments = [];
+  var first2 = key.indexOf("[");
+  var parent = first2 >= 0 ? key.slice(0, first2) : key;
   if (parent) {
     if (!options.plainObjects && has.call(Object.prototype, parent)) {
       if (!options.allowPrototypes) {
         return;
       }
     }
-    keys[keys.length] = parent;
+    segments[segments.length] = parent;
   }
-  var i = 0;
-  while ((segment = child.exec(key)) !== null && i < options.depth) {
-    i += 1;
-    var segmentContent = segment[1].slice(1, -1);
-    if (!options.plainObjects && has.call(Object.prototype, segmentContent)) {
-      if (!options.allowPrototypes) {
-        return;
+  var n = key.length;
+  var open = first2;
+  var collected = 0;
+  while (open >= 0 && collected < options.depth) {
+    var level = 1;
+    var i = open + 1;
+    var close = -1;
+    while (i < n && close < 0) {
+      var cu = key.charCodeAt(i);
+      if (cu === 91) {
+        level += 1;
+      } else if (cu === 93) {
+        level -= 1;
+        if (level === 0) {
+          close = i;
+        }
       }
+      i += 1;
     }
-    keys[keys.length] = segment[1];
+    if (close < 0) {
+      segments[segments.length] = "[" + key.slice(open) + "]";
+      return segments;
+    }
+    var seg = key.slice(open, close + 1);
+    var content = seg.slice(1, -1);
+    if (!options.plainObjects && has.call(Object.prototype, content) && !options.allowPrototypes) {
+      return;
+    }
+    segments[segments.length] = seg;
+    collected += 1;
+    open = key.indexOf("[", close + 1);
   }
-  if (segment) {
+  if (open >= 0) {
     if (options.strictDepth === true) {
       throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
     }
-    keys[keys.length] = "[" + key.slice(segment.index) + "]";
+    segments[segments.length] = "[" + key.slice(open) + "]";
   }
-  return keys;
+  return segments;
 };
 var parseKeys = function parseQueryStringKeys(givenKey, val, options, valuesParsed) {
   if (!givenKey) {
@@ -28836,7 +28994,7 @@ var proxyAddrExports = proxyAddr.exports;
  */
 (function(exports) {
   var { METHODS: METHODS2 } = require$$2$2;
-  var contentType3 = contentType$1;
+  var contentType$12 = contentType;
   var etag2 = etag_1;
   var mime2 = mimeTypes$1;
   var proxyaddr2 = proxyAddrExports;
@@ -28940,9 +29098,9 @@ var proxyAddrExports = proxyAddr.exports;
     if (!type3 || !charset3) {
       return type3;
     }
-    var parsed = contentType3.parse(type3);
+    var parsed = contentType$12.parse(type3);
     parsed.parameters.charset = charset3;
-    return contentType3.format(parsed);
+    return contentType$12.format(parsed);
   };
   function createETagGenerator(options) {
     return function generateETag(body, encoding3) {
@@ -31055,7 +31213,7 @@ function sortByRangeStart(a, b) {
  * MIT Licensed
  */
 var accepts = accepts$1;
-var isIP = require$$1$4.isIP;
+var isIP = net.isIP;
 var typeis = typeIsExports;
 var http$4 = require$$2$2;
 var fresh$1 = fresh_1;
@@ -32727,7 +32885,7 @@ function requireServeStatic() {
  */
 (function(module, exports) {
   var bodyParser2 = bodyParserExports;
-  var EventEmitter2 = require$$1$5.EventEmitter;
+  var EventEmitter2 = require$$1$4.EventEmitter;
   var mixin = mergeDescriptors_1;
   var proto = applicationExports;
   var Router2 = routerExports;
@@ -32781,7 +32939,8 @@ const secrets = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   __proto__: null,
   getSecret
 }, Symbol.toStringTag, { value: "Module" }));
-const RATE_DIR = "/private/rate-limits";
+const RATE_DIR = process.env.RATE_LIMIT_DIR || path$5.join(require$$0$4.tmpdir(), "scanoraai-rate-limits");
+const memoryBuckets = /* @__PURE__ */ new Map();
 function ensureDir$2() {
   try {
     if (!fs$3.existsSync(RATE_DIR)) {
@@ -32799,13 +32958,15 @@ function entryPath(key) {
 function readEntry(key) {
   try {
     const p = entryPath(key);
-    if (!fs$3.existsSync(p)) return null;
-    return JSON.parse(fs$3.readFileSync(p, "utf-8"));
+    if (fs$3.existsSync(p)) {
+      return JSON.parse(fs$3.readFileSync(p, "utf-8"));
+    }
   } catch {
-    return null;
   }
+  return memoryBuckets.get(key) ?? null;
 }
 function writeEntry(key, entry) {
+  memoryBuckets.set(key, entry);
   try {
     ensureDir$2();
     const p = entryPath(key);
@@ -32817,9 +32978,12 @@ function writeEntry(key, entry) {
 }
 function startRateLimitCleanup(intervalMs = 5 * 6e4) {
   const run = () => {
+    const now2 = Date.now();
+    for (const [k, v] of memoryBuckets.entries()) {
+      if (now2 > v.resetAt) memoryBuckets.delete(k);
+    }
     try {
       ensureDir$2();
-      const now2 = Date.now();
       for (const file of fs$3.readdirSync(RATE_DIR)) {
         if (!file.endsWith(".json")) continue;
         try {
@@ -35106,7 +35270,7 @@ function requireCharsets() {
   })(charsets2);
   return charsets2;
 }
-const version$3 = "3.22.3";
+const version$3 = "3.22.4";
 const require$$3 = {
   version: version$3
 };
@@ -44071,7 +44235,7 @@ var text_row = TextRow;
 })(packets, packets.exports);
 var packetsExports = packets.exports;
 const EventEmitter$5 = require$$0$a.EventEmitter;
-const Timers$2 = require$$1$6;
+const Timers$2 = require$$1$5;
 let Command$c = class Command extends EventEmitter$5 {
   constructor() {
     super();
@@ -44120,7 +44284,7 @@ var command = Command$c;
 const PLUGIN_NAME$1 = "sha256_password";
 const crypto$4 = require$$0$8;
 const { xorRotating: xorRotating$1 } = auth_41;
-const Tls$1 = require$$1$7;
+const Tls$1 = require$$1$6;
 const REQUEST_SERVER_KEY_PACKET$1 = Buffer.from([1]);
 const STATE_INITIAL$1 = 0;
 const STATE_WAIT_SERVER_KEY$1 = 1;
@@ -45454,7 +45618,7 @@ function getTextParser$1(_fields, _options, config2) {
 }
 var static_text_parser = getTextParser$1;
 const process$4 = require$$0$9;
-const Timers$1 = require$$1$6;
+const Timers$1 = require$$1$5;
 const Readable$1 = require$$5$1.Readable;
 const Command$9 = command;
 const Packets$8 = packetsExports;
@@ -46769,7 +46933,7 @@ var hasRequiredNamedPlaceholders;
 function requireNamedPlaceholders() {
   if (hasRequiredNamedPlaceholders) return namedPlaceholders.exports;
   hasRequiredNamedPlaceholders = 1;
-  const RE_PARAM = /(?:\?)|(?::(\d+|(?:[a-zA-Z][a-zA-Z0-9_]*)))/g, DQUOTE = 34, SQUOTE = 39, BSLASH = 92;
+  const RE_PARAM = /(?:\?)|(?::(\d+|(?:[a-zA-Z][a-zA-Z0-9_]*)))/g, DQUOTE2 = 34, SQUOTE = 39, BSLASH2 = 92;
   function parse2(query3) {
     let ppos = RE_PARAM.exec(query3);
     let curpos = 0;
@@ -46787,7 +46951,7 @@ function requireNamedPlaceholders() {
       do {
         for (i = curpos, end = ppos.index; i < end; ++i) {
           const chr = query3.charCodeAt(i);
-          if (chr === BSLASH) escape2 = !escape2;
+          if (chr === BSLASH2) escape2 = !escape2;
           else {
             if (escape2) {
               escape2 = false;
@@ -46799,7 +46963,7 @@ function requireNamedPlaceholders() {
                 continue;
               }
               inQuote = false;
-            } else if (!inQuote && (chr === DQUOTE || chr === SQUOTE)) {
+            } else if (!inQuote && (chr === DQUOTE2 || chr === SQUOTE)) {
               inQuote = true;
               qchr = chr;
             }
@@ -46925,8 +47089,8 @@ function requireNamedPlaceholders() {
   return namedPlaceholders.exports;
 }
 const Net = require$$0$c;
-const Tls = require$$1$7;
-const Timers = require$$1$6;
+const Tls = require$$1$6;
+const Timers = require$$1$5;
 const EventEmitter$4 = require$$0$a.EventEmitter;
 const Readable = require$$5$1.Readable;
 const Queue$1 = denque;
@@ -48388,6 +48552,10 @@ let BasePool$2 = class BasePool extends EventEmitter$2 {
         }
       };
     }
+    while (this._connectionQueue.length > 0) {
+      const queuedCallback = this._connectionQueue.shift();
+      process$2.nextTick(() => queuedCallback(new Error("Pool is closed.")));
+    }
     let calledBack = false;
     let closedConnections = 0;
     let connection2;
@@ -48969,7 +49137,7 @@ var hasRequiredServer;
 function requireServer() {
   if (hasRequiredServer) return server;
   hasRequiredServer = 1;
-  const net = require$$0$c;
+  const net2 = require$$0$c;
   const EventEmitter2 = require$$0$a.EventEmitter;
   const Connection3 = connection;
   const ConnectionConfig3 = connection_config;
@@ -48977,7 +49145,7 @@ function requireServer() {
     constructor() {
       super();
       this.connections = [];
-      this._server = net.createServer(this._handleConnection.bind(this));
+      this._server = net2.createServer(this._handleConnection.bind(this));
     }
     _handleConnection(socket) {
       const connectionConfig = new ConnectionConfig3({
@@ -55850,8 +56018,17 @@ function isValidWebUrl(raw) {
   } catch {
     return { valid: false, normalized: "", reason: "Enter a valid website URL (e.g. example.com or https://example.com)." };
   }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return { valid: false, normalized: "", reason: "Only http:// and https:// URLs are supported." };
+  }
+  if (parsed.username || parsed.password) {
+    return { valid: false, normalized: "", reason: "Credentials inside the URL are not allowed." };
+  }
+  if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
+    return { valid: false, normalized: "", reason: "Only standard web ports (80 and 443) are supported." };
+  }
   const hostname3 = parsed.hostname.toLowerCase();
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname3)) {
+  if (hostname3.startsWith("[") || hostname3.includes(":") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname3) || /^0x[0-9a-f]+$/i.test(hostname3) || /^\d+$/.test(hostname3) || /^(0[0-7]+|0x[0-9a-f]+|\d+)(\.(0[0-7]+|0x[0-9a-f]+|\d+)){1,3}$/i.test(hostname3)) {
     return { valid: false, normalized: "", reason: "Enter a domain name, not an IP address (e.g. example.com)." };
   }
   if (!hostname3.includes(".")) {
@@ -56159,6 +56336,122 @@ function evaluatePreScanGate(input) {
     };
   }
   return { go: true };
+}
+class SsrfError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "SsrfError";
+  }
+}
+function ipv4ToInt(ip2) {
+  const parts = ip2.split(".");
+  if (parts.length !== 4) return null;
+  let out = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (n < 0 || n > 255) return null;
+    out = out << 8 | n;
+  }
+  return out >>> 0;
+}
+function isPrivateOrReservedIp(ip2) {
+  const clean2 = ip2.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const version2 = net.isIP(clean2);
+  if (version2 === 0) return true;
+  if (version2 === 4) {
+    const n = ipv4ToInt(clean2);
+    if (n === null) return true;
+    const o1 = n >>> 24 & 255;
+    const o2 = n >>> 16 & 255;
+    if (o1 === 0) return true;
+    if (o1 === 10) return true;
+    if (o1 === 100 && o2 >= 64 && o2 <= 127) return true;
+    if (o1 === 127) return true;
+    if (o1 === 169 && o2 === 254) return true;
+    if (o1 === 172 && o2 >= 16 && o2 <= 31) return true;
+    if (o1 === 192 && o2 === 0 && (n >>> 8 & 255) === 0) return true;
+    if (o1 === 192 && o2 === 168) return true;
+    if (o1 === 198 && (o2 === 18 || o2 === 19)) return true;
+    if (o1 >= 224) return true;
+    return false;
+  }
+  if (clean2 === "::" || clean2 === "::1") return true;
+  if (clean2.startsWith("::ffff:")) {
+    const v4Part = clean2.slice(7);
+    if (net.isIP(v4Part) === 4) return isPrivateOrReservedIp(v4Part);
+    return true;
+  }
+  if (clean2.startsWith("fc") || clean2.startsWith("fd")) return true;
+  if (clean2.startsWith("fe8") || clean2.startsWith("fe9") || clean2.startsWith("fea") || clean2.startsWith("feb")) {
+    return true;
+  }
+  if (clean2.startsWith("ff")) return true;
+  return false;
+}
+async function assertPublicHostname(hostname3) {
+  const cleanHost = hostname3.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!cleanHost || cleanHost === "localhost" || cleanHost.endsWith(".localhost")) {
+    throw new SsrfError("Localhost targets are not allowed.");
+  }
+  if (net.isIP(cleanHost) !== 0) {
+    if (isPrivateOrReservedIp(cleanHost)) {
+      throw new SsrfError("Private or reserved IP targets are not allowed.");
+    }
+    return;
+  }
+  let records;
+  try {
+    records = await dns.lookup(cleanHost, { all: true });
+  } catch {
+    throw new SsrfError(`Could not resolve public IP for host: ${cleanHost}`);
+  }
+  if (!records || records.length === 0) {
+    throw new SsrfError(`No DNS records found for host: ${cleanHost}`);
+  }
+  for (const rec of records) {
+    if (isPrivateOrReservedIp(rec.address)) {
+      throw new SsrfError("Target resolves to a private or reserved IP address.");
+    }
+  }
+}
+async function safeFetch(url2, init = {}) {
+  var _a22;
+  const { maxRedirects = 5, redirect: _ignoredRedirect, ...restInit } = init;
+  let currentUrl = url2;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    let parsed;
+    try {
+      parsed = new URL(currentUrl);
+    } catch {
+      throw new SsrfError("Invalid target URL.");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new SsrfError("Unsupported URL protocol.");
+    }
+    if (parsed.username || parsed.password) {
+      throw new SsrfError("Credentials in URL are not allowed.");
+    }
+    if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
+      throw new SsrfError("Non-standard HTTP/HTTPS ports are not allowed.");
+    }
+    await assertPublicHostname(parsed.hostname);
+    const res2 = await fetch(currentUrl, {
+      ...restInit,
+      redirect: "manual"
+    });
+    if (res2.status >= 300 && res2.status < 400) {
+      const location2 = res2.headers.get("location");
+      if (!location2 || hop >= maxRedirects) {
+        return res2;
+      }
+      void ((_a22 = res2.body) == null ? void 0 : _a22.cancel().catch(() => void 0));
+      currentUrl = new URL(location2, currentUrl).toString();
+      continue;
+    }
+    return res2;
+  }
+  throw new SsrfError("Too many redirects.");
 }
 const COOLDOWN_MS$1 = {
   rate_limit: 6e4,
@@ -57000,11 +57293,10 @@ async function discoverLiveUrl(rawUrl) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), PROBE_LIVENESS_TIMEOUT_MS);
     try {
-      const res2 = await fetch(candidate.url, {
+      const res2 = await safeFetch(candidate.url, {
         method: "HEAD",
         signal: ctrl.signal,
-        headers: { "User-Agent": "ScanoraAI-Audit/3.0 (liveness-probe; +https://scanoraai.com/bot)" },
-        redirect: "follow"
+        headers: { "User-Agent": "ScanoraAI-Audit/3.0 (liveness-probe; +https://scanoraai.com/bot)" }
       });
       clearTimeout(t);
       lastStatus = res2.status;
@@ -57021,6 +57313,10 @@ async function discoverLiveUrl(rawUrl) {
       clearTimeout(t);
       const msg = err instanceof Error ? err.message : String(err);
       const name21 = err instanceof Error ? err.name : "";
+      if (err instanceof SsrfError) {
+        lastFailure = "dns";
+        break;
+      }
       if (name21 === "AbortError") lastFailure = "timeout";
       else if (msg.includes("ENOTFOUND") || msg.includes("EAI_AGAIN") || msg.includes("getaddrinfo")) lastFailure = "dns";
       else if (msg.includes("ECONNREFUSED")) lastFailure = "refused";
@@ -57103,7 +57399,7 @@ async function probeUrl(url2) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const r = await fetch(targetUrl, {
+          const r = await safeFetch(targetUrl, {
             signal: controller.signal,
             headers: {
               "User-Agent": PROBE_USER_AGENT,
@@ -57115,8 +57411,7 @@ async function probeUrl(url2) {
               // inspect logs can still see this is ScanoraAI without our
               // UA tripping default WAF bot rules.
               "X-Audit-Source": "scanoraai"
-            },
-            redirect: "follow"
+            }
           });
           clearTimeout(timeout);
           return r;
@@ -57152,8 +57447,8 @@ async function probeUrl(url2) {
     };
     const [res2, robotsRes, sitemapRes] = await Promise.all([
       fetchMainPageWithRetry(),
-      fetch(`${origin2}/robots.txt`, auxOpts).catch(() => null),
-      fetch(`${origin2}/sitemap.xml`, auxOpts).catch(() => null)
+      safeFetch(`${origin2}/robots.txt`, auxOpts).catch(() => null),
+      safeFetch(`${origin2}/sitemap.xml`, auxOpts).catch(() => null)
     ]);
     clearTimeout(auxTimeout);
     const responseTimeMs = Date.now() - start;
@@ -58088,7 +58383,7 @@ async function handler$_(req2, res2) {
         Promise.resolve().then(() => userSession),
         Promise.resolve().then(() => client),
         Promise.resolve().then(() => schema),
-        import("./bin/index-b9YbU92y.js")
+        import("./bin/index-DZqzmzIF.js")
       ]);
       const sessionUser = await getCurrentUser2(req2);
       if (sessionUser == null ? void 0 : sessionUser.userId) {
@@ -58796,7 +59091,7 @@ async function handler$X(req2, res2) {
       siteAuditUserId = sessionUser.userId;
       const { db: db2 } = await Promise.resolve().then(() => client);
       const { orders: orders2 } = await Promise.resolve().then(() => schema);
-      const { eq: eq2 } = await import("./bin/index-b9YbU92y.js");
+      const { eq: eq2 } = await import("./bin/index-DZqzmzIF.js");
       const orderRows = await db2.select({ id: orders2.id }).from(orders2).where(eq2(orders2.userId, sessionUser.userId)).limit(1);
       siteAuditIsPaid = orderRows.length > 0;
     }
@@ -67732,29 +68027,40 @@ class ParseError extends Error {
 const LF = 10, CR = 13, SPACE = 32;
 function noop$2(_arg) {
 }
-function createParser(callbacks) {
-  if (typeof callbacks == "function")
+function createParser(config2) {
+  if (typeof config2 == "function")
     throw new TypeError(
-      "`callbacks` must be an object, got a function instead. Did you mean `{onEvent: fn}`?"
+      "`config` must be an object, got a function instead. Did you mean `createParser({onEvent: fn})`?"
     );
-  const { onEvent = noop$2, onError = noop$2, onRetry = noop$2, onComment } = callbacks, pendingFragments = [];
-  let isFirstChunk = true, id, data = "", dataLines = 0, eventType;
+  const { onEvent = noop$2, onError = noop$2, onRetry = noop$2, onComment, maxBufferSize } = config2, pendingFragments = [];
+  let pendingFragmentsLength = 0, isFirstChunk = true, id, data = "", dataLines = 0, eventType, terminated = false;
   function feed(chunk) {
+    if (terminated)
+      throw new Error(
+        "Cannot feed parser: it was terminated after exceeding the configured max buffer size. Call `reset()` to resume parsing."
+      );
     if (isFirstChunk && (isFirstChunk = false, chunk.charCodeAt(0) === 239 && chunk.charCodeAt(1) === 187 && chunk.charCodeAt(2) === 191 && (chunk = chunk.slice(3))), pendingFragments.length === 0) {
       const trailing2 = processLines(chunk);
-      trailing2 !== "" && pendingFragments.push(trailing2);
+      trailing2 !== "" && (pendingFragments.push(trailing2), pendingFragmentsLength = trailing2.length), checkBufferSize();
       return;
     }
     if (chunk.indexOf(`
 `) === -1 && chunk.indexOf("\r") === -1) {
-      pendingFragments.push(chunk);
+      pendingFragments.push(chunk), pendingFragmentsLength += chunk.length, checkBufferSize();
       return;
     }
     pendingFragments.push(chunk);
     const input = pendingFragments.join("");
-    pendingFragments.length = 0;
+    pendingFragments.length = 0, pendingFragmentsLength = 0;
     const trailing = processLines(input);
-    trailing !== "" && pendingFragments.push(trailing);
+    trailing !== "" && (pendingFragments.push(trailing), pendingFragmentsLength = trailing.length), checkBufferSize();
+  }
+  function checkBufferSize() {
+    maxBufferSize !== void 0 && (pendingFragmentsLength + data.length <= maxBufferSize || (terminated = true, pendingFragments.length = 0, pendingFragmentsLength = 0, id = void 0, data = "", dataLines = 0, eventType = void 0, onError(
+      new ParseError(`Buffered data exceeded max buffer size of ${maxBufferSize} characters`, {
+        type: "max-buffer-size-exceeded"
+      })
+    )));
   }
   function processLines(chunk) {
     let searchIndex = 0;
@@ -67875,7 +68181,7 @@ ${value}`, dataLines++;
       const incompleteLine = pendingFragments.join("");
       parseLine(incompleteLine, 0, incompleteLine.length);
     }
-    isFirstChunk = true, id = void 0, data = "", dataLines = 0, eventType = void 0, pendingFragments.length = 0;
+    isFirstChunk = true, id = void 0, data = "", dataLines = 0, eventType = void 0, pendingFragments.length = 0, pendingFragmentsLength = 0, terminated = false;
   }
   return { feed, reset };
 }
@@ -67886,7 +68192,7 @@ function isEventPrefix(chunk, i, firstCharCode) {
   return firstCharCode === 101 && chunk.charCodeAt(i + 1) === 118 && chunk.charCodeAt(i + 2) === 101 && chunk.charCodeAt(i + 3) === 110 && chunk.charCodeAt(i + 4) === 116 && chunk.charCodeAt(i + 5) === 58;
 }
 class EventSourceParserStream extends TransformStream {
-  constructor({ onError, onRetry, onComment } = {}) {
+  constructor({ onError, onRetry, onComment, maxBufferSize } = {}) {
     let parser;
     super({
       start(controller) {
@@ -67895,10 +68201,11 @@ class EventSourceParserStream extends TransformStream {
             controller.enqueue(event);
           },
           onError(error2) {
-            onError === "terminate" ? controller.error(error2) : typeof onError == "function" && onError(error2);
+            typeof onError == "function" && onError(error2), (onError === "terminate" || error2.type === "max-buffer-size-exceeded") && controller.error(error2);
           },
           onRetry,
-          onComment
+          onComment,
+          maxBufferSize
         });
       },
       transform(chunk) {
@@ -70259,7 +70566,7 @@ async function* executeTool({
     yield { type: "final", output: await result };
   }
 }
-var VERSION$5 = "3.0.78";
+var VERSION$5 = "3.0.80";
 var googleErrorDataSchema = lazySchema(
   () => zodSchema(
     object$1({
@@ -70608,6 +70915,23 @@ function convertJSONSchemaToOpenAPISchema(jsonSchema2, isRoot = true) {
 function isEmptyObjectSchema(jsonSchema2) {
   return jsonSchema2 != null && typeof jsonSchema2 === "object" && jsonSchema2.type === "object" && (jsonSchema2.properties == null || Object.keys(jsonSchema2.properties).length === 0) && !jsonSchema2.additionalProperties;
 }
+var SKIP_THOUGHT_SIGNATURE_VALIDATOR = "skip_thought_signature_validator";
+function getGoogleProviderOptions(providerOptions, providerOptionsName) {
+  const namespaces = [
+    providerOptionsName,
+    "google",
+    "googleVertex",
+    "vertex"
+  ].filter((namespace, index2, allNamespaces) => {
+    return allNamespaces.indexOf(namespace) === index2;
+  });
+  for (const namespace of namespaces) {
+    const options = providerOptions == null ? void 0 : providerOptions[namespace];
+    if (options != null) {
+      return options;
+    }
+  }
+}
 var dataUrlRegex = /^data:([^;,]+);base64,(.+)$/s;
 function parseBase64DataUrl(value) {
   const match3 = dataUrlRegex.exec(value);
@@ -70715,13 +71039,22 @@ function appendLegacyToolResultParts(parts, toolName, outputValue, toolCallId) {
   }
 }
 function convertToGoogleGenerativeAIMessages(prompt, options) {
-  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
+  var _a22, _b16, _c2, _d2, _e2;
   const systemInstructionParts = [];
   const contents = [];
   let systemMessagesAllowed = true;
   const isGemmaModel = (_a22 = options == null ? void 0 : options.isGemmaModel) != null ? _a22 : false;
-  const providerOptionsName = (_b16 = options == null ? void 0 : options.providerOptionsName) != null ? _b16 : "google";
-  const supportsFunctionResponseParts = (_c2 = options == null ? void 0 : options.supportsFunctionResponseParts) != null ? _c2 : true;
+  const isGemini3Model = (_b16 = options == null ? void 0 : options.isGemini3Model) != null ? _b16 : false;
+  const providerOptionsName = (_c2 = options == null ? void 0 : options.providerOptionsName) != null ? _c2 : "google";
+  const supportsFunctionResponseParts = (_d2 = options == null ? void 0 : options.supportsFunctionResponseParts) != null ? _d2 : true;
+  const onWarning = options == null ? void 0 : options.onWarning;
+  let sentinelInjected = false;
+  const missingSignatureToolNames = [];
+  const injectSkipSignature = (toolName) => {
+    missingSignatureToolNames.push(toolName);
+    sentinelInjected = true;
+    return SKIP_THOUGHT_SIGNATURE_VALIDATOR;
+  };
   for (const { role, content } of prompt) {
     switch (role) {
       case "system": {
@@ -70769,8 +71102,10 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
         contents.push({
           role: "model",
           parts: content.map((part) => {
-            var _a23, _b22, _c22, _d22;
-            const providerOpts = (_d22 = (_a23 = part.providerOptions) == null ? void 0 : _a23[providerOptionsName]) != null ? _d22 : providerOptionsName !== "google" ? (_b22 = part.providerOptions) == null ? void 0 : _b22.google : (_c22 = part.providerOptions) == null ? void 0 : _c22.vertex;
+            const providerOpts = getGoogleProviderOptions(
+              part.providerOptions,
+              providerOptionsName
+            );
             const thoughtSignature = (providerOpts == null ? void 0 : providerOpts.thoughtSignature) != null ? String(providerOpts.thoughtSignature) : void 0;
             switch (part.type) {
               case "text": {
@@ -70804,6 +71139,7 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
               case "tool-call": {
                 const serverToolCallId = (providerOpts == null ? void 0 : providerOpts.serverToolCallId) != null ? String(providerOpts.serverToolCallId) : void 0;
                 const serverToolType = (providerOpts == null ? void 0 : providerOpts.serverToolType) != null ? String(providerOpts.serverToolType) : void 0;
+                const effectiveThoughtSignature = thoughtSignature != null ? thoughtSignature : isGemini3Model ? injectSkipSignature(part.toolName) : void 0;
                 if (serverToolCallId && serverToolType) {
                   return {
                     toolCall: {
@@ -70811,7 +71147,7 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
                       args: typeof part.input === "string" ? JSON.parse(part.input) : part.input,
                       id: serverToolCallId
                     },
-                    thoughtSignature
+                    thoughtSignature: effectiveThoughtSignature
                   };
                 }
                 return {
@@ -70820,7 +71156,7 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
                     name: part.toolName,
                     args: part.input
                   },
-                  thoughtSignature
+                  thoughtSignature: effectiveThoughtSignature
                 };
               }
               case "tool-result": {
@@ -70850,7 +71186,10 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
           if (part.type === "tool-approval-response") {
             continue;
           }
-          const partProviderOpts = (_g2 = (_d2 = part.providerOptions) == null ? void 0 : _d2[providerOptionsName]) != null ? _g2 : providerOptionsName !== "google" ? (_e2 = part.providerOptions) == null ? void 0 : _e2.google : (_f2 = part.providerOptions) == null ? void 0 : _f2.vertex;
+          const partProviderOpts = getGoogleProviderOptions(
+            part.providerOptions,
+            providerOptionsName
+          );
           const serverToolCallId = (partProviderOpts == null ? void 0 : partProviderOpts.serverToolCallId) != null ? String(partProviderOpts.serverToolCallId) : void 0;
           const serverToolType = (partProviderOpts == null ? void 0 : partProviderOpts.serverToolType) != null ? String(partProviderOpts.serverToolType) : void 0;
           if (serverToolCallId && serverToolType) {
@@ -70894,7 +71233,7 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
                 name: part.toolName,
                 response: {
                   name: part.toolName,
-                  content: output.type === "execution-denied" ? (_h2 = output.reason) != null ? _h2 : "Tool execution denied." : output.value
+                  content: output.type === "execution-denied" ? (_e2 = output.reason) != null ? _e2 : "Tool execution denied." : output.value
                 }
               }
             });
@@ -70911,6 +71250,13 @@ function convertToGoogleGenerativeAIMessages(prompt, options) {
   if (isGemmaModel && systemInstructionParts.length > 0 && contents.length > 0 && contents[0].role === "user") {
     const systemText = systemInstructionParts.map((part) => part.text).join("\n\n");
     contents[0].parts.unshift({ text: systemText + "\n\n" });
+  }
+  if (sentinelInjected && onWarning != null) {
+    const uniqueToolNames = Array.from(new Set(missingSignatureToolNames));
+    onWarning({
+      type: "other",
+      message: `Replayed ${missingSignatureToolNames.length} \`functionCall\` part(s) for a Gemini 3 model without a \`thoughtSignature\` (tools: ${uniqueToolNames.map((name21) => `\`${name21}\``).join(", ")}). Injected the documented \`skip_thought_signature_validator\` sentinel to keep the request from failing with HTTP 400. The likely cause is application code that drops \`providerOptions.google.thoughtSignature\` when persisting or serializing assistant tool-call messages. See https://ai.google.dev/gemini-api/docs/thought-signatures.`
+    });
   }
   return {
     systemInstruction: systemInstructionParts.length > 0 && !isGemmaModel ? { parts: systemInstructionParts } : void 0,
@@ -71642,13 +71988,16 @@ var GoogleGenerativeAILanguageModel = class {
     } : void 0;
     const bodyServiceTier = isVertexProvider ? void 0 : googleOptions == null ? void 0 : googleOptions.serviceTier;
     const isGemmaModel = this.modelId.toLowerCase().startsWith("gemma-");
-    const supportsFunctionResponseParts = this.modelId.startsWith("gemini-3");
+    const isGemini3Model = /^gemini-3[.-]/.test(this.modelId);
+    const supportsFunctionResponseParts = isGemini3Model;
     const { contents, systemInstruction } = convertToGoogleGenerativeAIMessages(
       prompt,
       {
         isGemmaModel,
+        isGemini3Model,
         providerOptionsName,
-        supportsFunctionResponseParts
+        supportsFunctionResponseParts,
+        onWarning: (warning) => warnings.push(warning)
       }
     );
     const {
@@ -72812,7 +73161,15 @@ var GoogleGenerativeAIImageModel = class {
       parameters.aspectRatio = aspectRatio;
     }
     if (googleOptions) {
-      Object.assign(parameters, googleOptions);
+      const { googleSearch: imagenGoogleSearch, ...imagenOptions } = googleOptions;
+      if (imagenGoogleSearch != null) {
+        warnings.push({
+          type: "unsupported",
+          feature: "googleSearch",
+          details: "Google Search grounding is only supported on Gemini image models."
+        });
+      }
+      Object.assign(parameters, imagenOptions);
     }
     const body = {
       instances: [{ prompt }],
@@ -72849,7 +73206,7 @@ var GoogleGenerativeAIImageModel = class {
     };
   }
   async doGenerateGemini(options) {
-    var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2;
+    var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2;
     const {
       prompt,
       n,
@@ -72904,12 +73261,18 @@ var GoogleGenerativeAIImageModel = class {
     const languageModelPrompt = [
       { role: "user", content: userContent }
     ];
+    const googleImageOptions = await parseProviderOptions({
+      provider: "google",
+      providerOptions,
+      schema: googleImageModelOptionsSchema
+    });
+    const { googleSearch: _strippedGoogleSearch, ...passthroughGoogleOptions } = (_a22 = providerOptions == null ? void 0 : providerOptions.google) != null ? _a22 : {};
     const languageModel = new GoogleGenerativeAILanguageModel(this.modelId, {
       provider: this.config.provider,
       baseURL: this.config.baseURL,
-      headers: (_a22 = this.config.headers) != null ? _a22 : {},
+      headers: (_b16 = this.config.headers) != null ? _b16 : {},
       fetch: this.config.fetch,
-      generateId: (_b16 = this.config.generateId) != null ? _b16 : generateId
+      generateId: (_c2 = this.config.generateId) != null ? _c2 : generateId
     });
     const result = await languageModel.doGenerate({
       prompt: languageModelPrompt,
@@ -72920,9 +73283,17 @@ var GoogleGenerativeAIImageModel = class {
           imageConfig: aspectRatio ? {
             aspectRatio
           } : void 0,
-          ...(_c2 = providerOptions == null ? void 0 : providerOptions.google) != null ? _c2 : {}
+          ...passthroughGoogleOptions
         }
       },
+      tools: (googleImageOptions == null ? void 0 : googleImageOptions.googleSearch) != null ? [
+        {
+          type: "provider",
+          id: "google.google_search",
+          name: "google_search",
+          args: googleImageOptions.googleSearch
+        }
+      ] : void 0,
       headers,
       abortSignal
     });
@@ -72933,23 +73304,25 @@ var GoogleGenerativeAIImageModel = class {
         images.push(convertToBase64(part.data));
       }
     }
+    const languageModelGoogleMetadata = (_h2 = (_g2 = result.providerMetadata) == null ? void 0 : _g2.google) != null ? _h2 : {};
     return {
       images,
       warnings,
       providerMetadata: {
         google: {
+          ...languageModelGoogleMetadata,
           images: images.map(() => ({}))
         }
       },
       response: {
         timestamp: currentDate,
         modelId: this.modelId,
-        headers: (_g2 = result.response) == null ? void 0 : _g2.headers
+        headers: (_i2 = result.response) == null ? void 0 : _i2.headers
       },
       usage: result.usage ? {
         inputTokens: result.usage.inputTokens.total,
         outputTokens: result.usage.outputTokens.total,
-        totalTokens: ((_h2 = result.usage.inputTokens.total) != null ? _h2 : 0) + ((_i2 = result.usage.outputTokens.total) != null ? _i2 : 0)
+        totalTokens: ((_j2 = result.usage.inputTokens.total) != null ? _j2 : 0) + ((_k2 = result.usage.outputTokens.total) != null ? _k2 : 0)
       } : void 0
     };
   }
@@ -72968,7 +73341,17 @@ var googleImageModelOptionsSchema = lazySchema(
   () => zodSchema(
     object$1({
       personGeneration: _enum(["dont_allow", "allow_adult", "allow_all"]).nullish(),
-      aspectRatio: _enum(["1:1", "3:4", "4:3", "9:16", "16:9"]).nullish()
+      aspectRatio: _enum(["1:1", "3:4", "4:3", "9:16", "16:9"]).nullish(),
+      /**
+       * Enable Google Search grounding for Gemini image models. The value is
+       * forwarded as the args of the `google.tools.googleSearch` provider
+       * tool on the underlying language-model call. Pass `{}` for defaults.
+       *
+       * `generateImage` does not accept a `tools` parameter, so this is the
+       * dedicated escape hatch for grounding image generation the same way
+       * `generateText` does.
+       */
+      googleSearch: googleSearchToolArgsBaseSchema.optional()
     })
   )
 );
@@ -78212,7 +78595,7 @@ async function getVercelRequestId() {
   var _a92;
   return (_a92 = dist$1.getContext().headers) == null ? void 0 : _a92["x-vercel-id"];
 }
-var VERSION$4 = "3.0.118";
+var VERSION$4 = "3.0.125";
 var AI_GATEWAY_PROTOCOL_VERSION = "0.0.1";
 function createGatewayProvider(options = {}) {
   var _a92, _b92;
@@ -80093,7 +80476,7 @@ function detectMediaType({
   }
   return void 0;
 }
-var VERSION$2 = "6.0.188";
+var VERSION$2 = "6.0.197";
 var download2 = async ({
   url: url2,
   maxBytes,
@@ -87778,7 +88161,7 @@ async function safeValidateUIMessages({
                 })
               };
             }
-            if (toolPart.state === "input-available" || toolPart.state === "output-available" || toolPart.state === "output-error" && toolPart.input !== void 0) {
+            if (toolPart.state === "input-available" || toolPart.state === "output-available") {
               await validateTypes({
                 value: toolPart.input,
                 schema: tool2.inputSchema,
@@ -92208,13 +92591,25 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
 async function handler$P(req2, res2) {
-  var _a22;
-  const messages = (_a22 = req2.body) == null ? void 0 : _a22.messages;
-  if (!Array.isArray(messages)) {
+  var _a22, _b16, _c2, _d2;
+  const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+  const rl = checkRateLimit$1(ip2, 20, 10 * 60 * 1e3, "chat-post");
+  if (!rl.allowed) {
+    res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+    return;
+  }
+  const messages = (_d2 = req2.body) == null ? void 0 : _d2.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
     res2.status(400).json({ error: "Missing or invalid messages array" });
     return;
   }
-  const safeMessages = messages.filter((m2) => m2.role === "user" || m2.role === "assistant").map((m2) => ({ role: m2.role, content: m2.content }));
+  const safeMessages = messages.filter(
+    (m2) => Boolean(m2) && (m2.role === "user" || m2.role === "assistant") && typeof m2.content === "string" && m2.content.trim().length > 0
+  ).slice(-16).map((m2) => ({ role: m2.role, content: m2.content.trim().slice(0, 4e3) }));
+  if (safeMessages.length === 0) {
+    res2.status(400).json({ error: "At least one non-empty message is required" });
+    return;
+  }
   try {
     const apiKey = getSecret("GOOGLE_GENERATIVE_AI_API_KEY");
     if (typeof apiKey !== "string" || apiKey.length === 0) {
@@ -94522,7 +94917,8 @@ var webSearchOutputSchema = lazySchema(
       action: discriminatedUnion("type", [
         object$1({
           type: literal("search"),
-          query: string().optional()
+          query: string().optional(),
+          queries: array$1(string()).optional()
         }),
         object$1({
           type: literal("openPage"),
@@ -94820,12 +95216,13 @@ async function convertToOpenAIResponsesInput({
   passThroughUnsupportedFiles = false,
   store,
   hasConversation = false,
+  hasPreviousResponseId = false,
   hasLocalShellTool = false,
   hasShellTool = false,
   hasApplyPatchTool = false,
   customProviderToolNames
 }) {
-  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2, _l2, _m2, _n2, _o2, _p2, _q2;
+  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2, _l2, _m2, _n2, _o2, _p2, _q2, _r2, _s2, _t2, _u2, _v2;
   let input = [];
   const warnings = [];
   const processedApprovalIds = /* @__PURE__ */ new Set();
@@ -94926,6 +95323,7 @@ async function convertToOpenAIResponsesInput({
             }
             case "tool-call": {
               const id = (_f2 = (_c2 = (_b16 = part.providerOptions) == null ? void 0 : _b16[providerOptionsName]) == null ? void 0 : _c2.itemId) != null ? _f2 : (_e2 = (_d2 = part.providerMetadata) == null ? void 0 : _d2[providerOptionsName]) == null ? void 0 : _e2.itemId;
+              const namespace = (_k2 = (_h2 = (_g2 = part.providerOptions) == null ? void 0 : _g2[providerOptionsName]) == null ? void 0 : _h2.namespace) != null ? _k2 : (_j2 = (_i2 = part.providerMetadata) == null ? void 0 : _i2[providerOptionsName]) == null ? void 0 : _j2.namespace;
               if (hasConversation && id != null) {
                 break;
               }
@@ -94949,7 +95347,7 @@ async function convertToOpenAIResponsesInput({
                   type: "tool_search_call",
                   id: id != null ? id : part.toolCallId,
                   execution,
-                  call_id: (_g2 = parsedInput.call_id) != null ? _g2 : null,
+                  call_id: (_l2 = parsedInput.call_id) != null ? _l2 : null,
                   status: "completed",
                   arguments: parsedInput.arguments
                 });
@@ -94962,6 +95360,9 @@ async function convertToOpenAIResponsesInput({
                 break;
               }
               if (store && id != null) {
+                if (hasPreviousResponseId) {
+                  break;
+                }
                 input.push({ type: "item_reference", id });
                 break;
               }
@@ -95032,7 +95433,8 @@ async function convertToOpenAIResponsesInput({
                 call_id: part.toolCallId,
                 name: resolvedToolName,
                 arguments: serializeToolCallArguments2(part.input),
-                id
+                id,
+                ...namespace != null && { namespace }
               });
               break;
             }
@@ -95047,7 +95449,7 @@ async function convertToOpenAIResponsesInput({
                 part.toolName
               );
               if (resolvedResultToolName === "tool_search") {
-                const itemId = (_j2 = (_i2 = (_h2 = part.providerOptions) == null ? void 0 : _h2[providerOptionsName]) == null ? void 0 : _i2.itemId) != null ? _j2 : part.toolCallId;
+                const itemId = (_o2 = (_n2 = (_m2 = part.providerOptions) == null ? void 0 : _m2[providerOptionsName]) == null ? void 0 : _n2.itemId) != null ? _o2 : part.toolCallId;
                 if (store) {
                   input.push({ type: "item_reference", id: itemId });
                 } else if (part.output.type === "json") {
@@ -95088,7 +95490,7 @@ async function convertToOpenAIResponsesInput({
                 break;
               }
               if (store) {
-                const itemId = (_m2 = (_l2 = (_k2 = part.providerOptions) == null ? void 0 : _k2[providerOptionsName]) == null ? void 0 : _l2.itemId) != null ? _m2 : part.toolCallId;
+                const itemId = (_r2 = (_q2 = (_p2 = part.providerOptions) == null ? void 0 : _p2[providerOptionsName]) == null ? void 0 : _q2.itemId) != null ? _r2 : part.toolCallId;
                 input.push({ type: "item_reference", id: itemId });
               } else {
                 warnings.push({
@@ -95105,7 +95507,7 @@ async function convertToOpenAIResponsesInput({
                 schema: openaiResponsesReasoningProviderOptionsSchema
               });
               const reasoningId = providerOptions == null ? void 0 : providerOptions.itemId;
-              if (hasConversation && reasoningId != null) {
+              if ((hasConversation || hasPreviousResponseId) && reasoningId != null) {
                 break;
               }
               if (reasoningId != null) {
@@ -95198,7 +95600,7 @@ async function convertToOpenAIResponsesInput({
           }
           const output = part.output;
           if (output.type === "execution-denied") {
-            const approvalId = (_o2 = (_n2 = output.providerOptions) == null ? void 0 : _n2.openai) == null ? void 0 : _o2.approvalId;
+            const approvalId = (_t2 = (_s2 = output.providerOptions) == null ? void 0 : _s2.openai) == null ? void 0 : _t2.approvalId;
             if (approvalId) {
               continue;
             }
@@ -95272,7 +95674,7 @@ async function convertToOpenAIResponsesInput({
                 outputValue = output.value;
                 break;
               case "execution-denied":
-                outputValue = (_p2 = output.reason) != null ? _p2 : "Tool execution denied.";
+                outputValue = (_u2 = output.reason) != null ? _u2 : "Tool execution denied.";
                 break;
               case "json":
               case "error-json":
@@ -95333,7 +95735,7 @@ async function convertToOpenAIResponsesInput({
               contentValue = output.value;
               break;
             case "execution-denied":
-              contentValue = (_q2 = output.reason) != null ? _q2 : "Tool execution denied.";
+              contentValue = (_v2 = output.reason) != null ? _v2 : "Tool execution denied.";
               break;
             case "json":
             case "error-json":
@@ -95698,6 +96100,7 @@ var openaiResponsesChunkSchema = lazySchema(
               object$1({
                 type: literal("search"),
                 query: string().nullish(),
+                queries: array$1(string()).nullish(),
                 sources: array$1(
                   discriminatedUnion("type", [
                     object$1({ type: literal("url"), url: string() }),
@@ -96050,6 +96453,7 @@ var openaiResponsesResponseSchema = lazySchema(
               object$1({
                 type: literal("search"),
                 query: string().nullish(),
+                queries: array$1(string()).nullish(),
                 sources: array$1(
                   discriminatedUnion("type", [
                     object$1({ type: literal("url"), url: string() }),
@@ -96857,6 +97261,7 @@ var OpenAIResponsesLanguageModel = class {
       passThroughUnsupportedFiles: (_d2 = openaiOptions == null ? void 0 : openaiOptions.passThroughUnsupportedFiles) != null ? _d2 : false,
       store: (_e2 = openaiOptions == null ? void 0 : openaiOptions.store) != null ? _e2 : true,
       hasConversation: (openaiOptions == null ? void 0 : openaiOptions.conversation) != null,
+      hasPreviousResponseId: (openaiOptions == null ? void 0 : openaiOptions.previousResponseId) != null,
       hasLocalShellTool: hasOpenAITool("openai.local_shell"),
       hasShellTool: hasOpenAITool("openai.shell"),
       hasApplyPatchTool: hasOpenAITool("openai.apply_patch"),
@@ -98421,7 +98826,11 @@ function mapWebSearchOutput(action) {
   switch (action.type) {
     case "search":
       return {
-        action: { type: "search", query: (_a22 = action.query) != null ? _a22 : void 0 },
+        action: {
+          type: "search",
+          query: (_a22 = action.query) != null ? _a22 : void 0,
+          ...action.queries != null && { queries: action.queries }
+        },
         // include sources when provided by the Responses API (behind include flag)
         ...action.sources != null && { sources: action.sources }
       };
@@ -98770,7 +99179,7 @@ var OpenAITranscriptionModel = class {
     };
   }
 };
-var VERSION$1 = "3.0.64";
+var VERSION$1 = "3.0.68";
 function createOpenAI(options = {}) {
   var _a22, _b16;
   const baseURL = (_a22 = withoutTrailingSlash(
@@ -111560,7 +111969,7 @@ var __importDefault$1 = commonjsGlobal && commonjsGlobal.__importDefault || func
 };
 Object.defineProperty(agent, "__esModule", { value: true });
 const net_1 = __importDefault$1(require$$0$c);
-const tls_1 = __importDefault$1(require$$1$7);
+const tls_1 = __importDefault$1(require$$1$6);
 const url_1 = __importDefault$1(require$$0$7);
 const assert_1 = __importDefault$1(require$$3$3);
 const debug_1$1 = __importDefault$1(srcExports);
@@ -112214,7 +112623,7 @@ function escapeRegex(regex) {
 followRedirects$1.exports = wrap({ http: http$1, https: https$1 });
 followRedirects$1.exports.wrap = wrap;
 var followRedirectsExports = followRedirects$1.exports;
-/*! Axios v1.16.1 Copyright (c) 2026 Matt Zabriskie and contributors */
+/*! Axios v1.17.0 Copyright (c) 2026 Matt Zabriskie and contributors */
 var FormData$1 = form_data;
 var crypto$1 = require$$0$8;
 var url = require$$0$7;
@@ -112383,7 +112792,7 @@ function merge2(...objs) {
     if (key === "__proto__" || key === "constructor" || key === "prototype") {
       return;
     }
-    const targetKey = caseless && findKey(result, key) || key;
+    const targetKey = caseless && typeof key === "string" && findKey(result, key) || key;
     const existing = hasOwnProperty(result, targetKey) ? result[targetKey] : void 0;
     if (isPlainObject(existing) && isPlainObject(val)) {
       result[targetKey] = merge2(existing, val);
@@ -112396,7 +112805,21 @@ function merge2(...objs) {
     }
   };
   for (let i = 0, l = objs.length; i < l; i++) {
-    objs[i] && forEach(objs[i], assignValue);
+    const source = objs[i];
+    if (!source || isBuffer2(source)) {
+      continue;
+    }
+    forEach(source, assignValue);
+    if (typeof source !== "object" || isArray(source)) {
+      continue;
+    }
+    const symbols = Object.getOwnPropertySymbols(source);
+    for (let j = 0; j < symbols.length; j++) {
+      const symbol21 = symbols[j];
+      if (propertyIsEnumerable.call(source, symbol21)) {
+        assignValue(source[symbol21], symbol21);
+      }
+    }
   }
   return result;
 }
@@ -112521,6 +112944,9 @@ const toCamelCase = (str) => {
 const hasOwnProperty = (({
   hasOwnProperty: hasOwnProperty2
 }) => (obj, prop) => hasOwnProperty2.call(obj, prop))(Object.prototype);
+const {
+  propertyIsEnumerable
+} = Object.prototype;
 const isRegExp2 = kindOfTest("RegExp");
 const reduceDescriptors = (obj, reducer) => {
   const descriptors = Object.getOwnPropertyDescriptors(obj);
@@ -112804,7 +113230,7 @@ class AxiosHeaders {
     function setHeader2(_value, _header, _rewrite) {
       const lHeader = normalizeHeader(_header);
       if (!lHeader) {
-        throw new Error("header name must be a non-empty string");
+        return;
       }
       const key = utils$1.findKey(self2, lHeader);
       if (!key || self2[key] === void 0 || _rewrite === true || _rewrite === void 0 && self2[key] !== false) {
@@ -112820,7 +113246,7 @@ class AxiosHeaders {
       let obj = {}, dest, key;
       for (const entry of header3) {
         if (!utils$1.isArray(entry)) {
-          throw TypeError("Object iterator must return a key-value pair");
+          throw new TypeError("Object iterator must return a key-value pair");
         }
         obj[key = entry[0]] = (dest = obj[key]) ? utils$1.isArray(dest) ? [...dest, entry[1]] : [dest, entry[1]] : entry[1];
       }
@@ -113201,7 +113627,7 @@ function toFormData(obj, formData, options) {
       throw new AxiosError("Object is too deeply nested (" + depth + " levels). Max depth: " + maxDepth, AxiosError.ERR_FORM_DATA_DEPTH_EXCEEDED);
     }
     if (stack.indexOf(value) !== -1) {
-      throw Error("Circular reference detected in " + path3.join("."));
+      throw new Error("Circular reference detected in " + path3.join("."));
     }
     stack.push(value);
     utils$1.forEach(value, function each(el, key) {
@@ -113340,7 +113766,8 @@ var transitionalDefaults = {
   silentJSONParsing: true,
   forcedJSONParsing: true,
   clarifyTimeoutError: false,
-  legacyInterceptorReqResOrdering: true
+  legacyInterceptorReqResOrdering: true,
+  advertiseZstdAcceptEncoding: false
 };
 var URLSearchParams$1 = url.URLSearchParams;
 const ALPHA = "abcdefghijklmnopqrstuvwxyz";
@@ -113682,7 +114109,7 @@ function shouldProxy(hostname3, port) {
 function getEnv(key) {
   return process.env[key.toLowerCase()] || process.env[key.toUpperCase()] || "";
 }
-const VERSION = "1.16.1";
+const VERSION = "1.17.0";
 function parseProtocol(url2) {
   const match3 = /^([-+\w]{1,25}):(?:\/\/)?/.exec(url2);
   return match3 && match3[1] || "";
@@ -113899,10 +114326,10 @@ const formDataToStream = (form, headersHandler, options) => {
     boundary = tag + "-" + platform.generateString(size2, BOUNDARY_ALPHABET)
   } = options || {};
   if (!utils$1.isFormData(form)) {
-    throw TypeError("FormData instance required");
+    throw new TypeError("FormData instance required");
   }
   if (boundary.length < 1 || boundary.length > 70) {
-    throw Error("boundary must be 1-70 characters long");
+    throw new Error("boundary must be 1-70 characters long");
   }
   const boundaryBytes = textEncoder.encode("--" + boundary + CRLF);
   const footerBytes = textEncoder.encode("--" + boundary + "--" + CRLF);
@@ -113945,6 +114372,81 @@ class ZlibHeaderTransformStream extends stream2.Transform {
       }
     }
     this.__transform(chunk, encoding3, callback);
+  }
+}
+class Http2Sessions {
+  constructor() {
+    this.sessions = /* @__PURE__ */ Object.create(null);
+  }
+  getSession(authority, options) {
+    options = Object.assign({
+      sessionTimeout: 1e3
+    }, options);
+    let authoritySessions = this.sessions[authority];
+    if (authoritySessions) {
+      let len = authoritySessions.length;
+      for (let i = 0; i < len; i++) {
+        const [sessionHandle, sessionOptions] = authoritySessions[i];
+        if (!sessionHandle.destroyed && !sessionHandle.closed && util.isDeepStrictEqual(sessionOptions, options)) {
+          return sessionHandle;
+        }
+      }
+    }
+    const session2 = http2.connect(authority, options);
+    let removed;
+    let timer;
+    const removeSession = () => {
+      if (removed) {
+        return;
+      }
+      removed = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      let entries = authoritySessions, len = entries.length, i = len;
+      while (i--) {
+        if (entries[i][0] === session2) {
+          if (len === 1) {
+            delete this.sessions[authority];
+          } else {
+            entries.splice(i, 1);
+          }
+          if (!session2.closed) {
+            session2.close();
+          }
+          return;
+        }
+      }
+    };
+    const originalRequestFn = session2.request;
+    const {
+      sessionTimeout
+    } = options;
+    if (sessionTimeout != null) {
+      let streamsCount = 0;
+      session2.request = function() {
+        const stream3 = originalRequestFn.apply(this, arguments);
+        streamsCount++;
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        stream3.once("close", () => {
+          if (!--streamsCount) {
+            timer = setTimeout(() => {
+              timer = null;
+              removeSession();
+            }, sessionTimeout);
+          }
+        });
+        return stream3;
+      };
+    }
+    session2.once("close", removeSession);
+    let entry = [session2, options];
+    authoritySessions ? authoritySessions.push(entry) : authoritySessions = this.sessions[authority] = [entry];
+    return session2;
   }
 }
 const callbackify = (fn, reducer) => {
@@ -114259,7 +114761,14 @@ const brotliOptions = {
   flush: zlib.constants.BROTLI_OPERATION_FLUSH,
   finishFlush: zlib.constants.BROTLI_OPERATION_FLUSH
 };
+const zstdOptions = {
+  flush: zlib.constants.ZSTD_e_flush,
+  finishFlush: zlib.constants.ZSTD_e_flush
+};
 const isBrotliSupported = utils$1.isFunction(zlib.createBrotliDecompress);
+const isZstdSupported = utils$1.isFunction(zlib.createZstdDecompress);
+const ACCEPT_ENCODING = "gzip, compress, deflate" + (isBrotliSupported ? ", br" : "");
+const ACCEPT_ENCODING_WITH_ZSTD = ACCEPT_ENCODING + (isZstdSupported ? ", zstd" : "");
 const {
   http: httpFollow,
   https: httpsFollow
@@ -114292,6 +114801,18 @@ function getTunnelingAgent(agentOptions, userHttpsAgent) {
     ...agentOptions
   } : agentOptions;
   agent2 = new HttpsProxyAgent2(merged);
+  if (userHttpsAgent && userHttpsAgent.options) {
+    const originTLSOptions = {
+      ...userHttpsAgent.options
+    };
+    const callback = agent2.callback;
+    agent2.callback = function axiosTunnelingAgentCallback(req2, opts) {
+      return callback.call(this, req2, {
+        ...originTLSOptions,
+        ...opts
+      });
+    };
+  }
   agent2[kAxiosInstalledTunnel] = true;
   cache2.set(key, agent2);
   return agent2;
@@ -114299,7 +114820,7 @@ function getTunnelingAgent(agentOptions, userHttpsAgent) {
 const supportedProtocols = platform.protocols.map((protocol2) => {
   return protocol2 + ":";
 });
-const decodeURIComponentSafe = (value) => {
+const decodeURIComponentSafe$1 = (value) => {
   if (!utils$1.isString(value)) {
     return value;
   }
@@ -114313,81 +114834,13 @@ const flushOnFinish = (stream3, [throttled, flush]) => {
   stream3.on("end", flush).on("error", flush);
   return throttled;
 };
-class Http2Sessions {
-  constructor() {
-    this.sessions = /* @__PURE__ */ Object.create(null);
-  }
-  getSession(authority, options) {
-    options = Object.assign({
-      sessionTimeout: 1e3
-    }, options);
-    let authoritySessions = this.sessions[authority];
-    if (authoritySessions) {
-      let len = authoritySessions.length;
-      for (let i = 0; i < len; i++) {
-        const [sessionHandle, sessionOptions] = authoritySessions[i];
-        if (!sessionHandle.destroyed && !sessionHandle.closed && util.isDeepStrictEqual(sessionOptions, options)) {
-          return sessionHandle;
-        }
-      }
-    }
-    const session2 = http2.connect(authority, options);
-    let removed;
-    const removeSession = () => {
-      if (removed) {
-        return;
-      }
-      removed = true;
-      let entries = authoritySessions, len = entries.length, i = len;
-      while (i--) {
-        if (entries[i][0] === session2) {
-          if (len === 1) {
-            delete this.sessions[authority];
-          } else {
-            entries.splice(i, 1);
-          }
-          if (!session2.closed) {
-            session2.close();
-          }
-          return;
-        }
-      }
-    };
-    const originalRequestFn = session2.request;
-    const {
-      sessionTimeout
-    } = options;
-    if (sessionTimeout != null) {
-      let timer;
-      let streamsCount = 0;
-      session2.request = function() {
-        const stream3 = originalRequestFn.apply(this, arguments);
-        streamsCount++;
-        if (timer) {
-          clearTimeout(timer);
-          timer = null;
-        }
-        stream3.once("close", () => {
-          if (!--streamsCount) {
-            timer = setTimeout(() => {
-              timer = null;
-              removeSession();
-            }, sessionTimeout);
-          }
-        });
-        return stream3;
-      };
-    }
-    session2.once("close", removeSession);
-    let entry = [session2, options];
-    authoritySessions ? authoritySessions.push(entry) : authoritySessions = this.sessions[authority] = [entry];
-    return session2;
-  }
-}
 const http2Sessions = new Http2Sessions();
 function dispatchBeforeRedirect(options, responseDetails, requestDetails) {
   if (options.beforeRedirects.proxy) {
     options.beforeRedirects.proxy(options);
+  }
+  if (options.beforeRedirects.auth) {
+    options.beforeRedirects.auth(options);
   }
   if (options.beforeRedirects.config) {
     options.beforeRedirects.config(options, responseDetails, requestDetails);
@@ -114564,6 +115017,7 @@ const http2Transport = {
 var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
   return wrapAsync(async function dispatchHttpRequest(resolve3, reject, onDone) {
     const own2 = (key) => utils$1.hasOwnProp(config2, key) ? config2[key] : void 0;
+    const transitional2 = own2("transitional") || transitionalDefaults;
     let data = own2("data");
     let lookup2 = own2("lookup");
     let family = own2("family");
@@ -114602,7 +115056,6 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
       try {
         abortEmitter.emit("abort", !reason || reason.type ? new CanceledError(null, config2, req2) : reason);
       } catch (err) {
-        console.warn("emit error", err);
       }
     }
     function clearConnectPhaseTimer() {
@@ -114613,7 +115066,6 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
     }
     function createTimeoutError() {
       let timeoutErrorMessage = config2.timeout ? "timeout of " + config2.timeout + "ms exceeded" : "timeout exceeded";
-      const transitional2 = config2.transitional || transitionalDefaults;
       if (config2.timeoutErrorMessage) {
         timeoutErrorMessage = config2.timeoutErrorMessage;
       }
@@ -114771,9 +115223,9 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
       const password = configAuth.password || "";
       auth = username + ":" + password;
     }
-    if (!auth && parsed.username) {
-      const urlUsername = decodeURIComponentSafe(parsed.username);
-      const urlPassword = decodeURIComponentSafe(parsed.password);
+    if (!auth && (parsed.username || parsed.password)) {
+      const urlUsername = decodeURIComponentSafe$1(parsed.username);
+      const urlPassword = decodeURIComponentSafe$1(parsed.password);
       auth = urlUsername + ":" + urlPassword;
     }
     auth && headers.delete("authorization");
@@ -114787,7 +115239,7 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
       customErr.exists = true;
       return reject(customErr);
     }
-    headers.set("Accept-Encoding", "gzip, compress, deflate" + (isBrotliSupported ? ", br" : ""), false);
+    headers.set("Accept-Encoding", utils$1.hasOwnProp(transitional2, "advertiseZstdAcceptEncoding") && transitional2.advertiseZstdAcceptEncoding === true ? ACCEPT_ENCODING_WITH_ZSTD : ACCEPT_ENCODING, false);
     const options = Object.assign(/* @__PURE__ */ Object.create(null), {
       path: path$12,
       method,
@@ -114804,19 +115256,21 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
       http2Options
     });
     !utils$1.isUndefined(lookup2) && (options.lookup = lookup2);
-    if (config2.socketPath) {
-      if (typeof config2.socketPath !== "string") {
+    const socketPath = own2("socketPath");
+    if (socketPath) {
+      if (typeof socketPath !== "string") {
         return reject(new AxiosError("socketPath must be a string", AxiosError.ERR_BAD_OPTION_VALUE, config2));
       }
-      if (config2.allowedSocketPaths != null) {
-        const allowed = Array.isArray(config2.allowedSocketPaths) ? config2.allowedSocketPaths : [config2.allowedSocketPaths];
-        const resolvedSocket = path2.resolve(config2.socketPath);
+      const allowedSocketPaths = own2("allowedSocketPaths");
+      if (allowedSocketPaths != null) {
+        const allowed = Array.isArray(allowedSocketPaths) ? allowedSocketPaths : [allowedSocketPaths];
+        const resolvedSocket = path2.resolve(socketPath);
         const isAllowed = allowed.some((entry) => typeof entry === "string" && path2.resolve(entry) === resolvedSocket);
         if (!isAllowed) {
-          return reject(new AxiosError(`socketPath "${config2.socketPath}" is not permitted by allowedSocketPaths`, AxiosError.ERR_BAD_OPTION_VALUE, config2));
+          return reject(new AxiosError(`socketPath "${socketPath}" is not permitted by allowedSocketPaths`, AxiosError.ERR_BAD_OPTION_VALUE, config2));
         }
       }
-      options.socketPath = config2.socketPath;
+      options.socketPath = socketPath;
     } else {
       options.hostname = parsed.hostname.startsWith("[") ? parsed.hostname.slice(1, -1) : parsed.hostname;
       options.port = parsed.port;
@@ -114844,6 +115298,18 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
         const configBeforeRedirect = own2("beforeRedirect");
         if (configBeforeRedirect) {
           options.beforeRedirects.config = configBeforeRedirect;
+        }
+        if (auth) {
+          const requestOrigin = parsed.origin;
+          const authToRestore = auth;
+          options.beforeRedirects.auth = function beforeRedirectAuth(redirectOptions) {
+            try {
+              if (new URL(redirectOptions.href).origin === requestOrigin) {
+                redirectOptions.auth = authToRestore;
+              }
+            } catch (e) {
+            }
+          };
         }
         transport = isHttpsRequest ? httpsFollow : httpFollow;
       }
@@ -114890,6 +115356,13 @@ var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config2) {
               streams2.push(zlib.createBrotliDecompress(brotliOptions));
               delete res2.headers["content-encoding"];
             }
+            break;
+          case "zstd":
+            if (isZstdSupported) {
+              streams2.push(zlib.createZstdDecompress(zstdOptions));
+              delete res2.headers["content-encoding"];
+            }
+            break;
         }
       }
       responseStream = streams2.length > 1 ? stream2.pipeline(streams2, utils$1.noop) : streams2[0];
@@ -115222,8 +115695,8 @@ function setFormDataHeaders(headers, formHeaders, policy) {
     }
   });
 }
-const encodeUTF8 = (str) => encodeURIComponent(str).replace(/%([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-var resolveConfig = (config2) => {
+const encodeUTF8$1 = (str) => encodeURIComponent(str).replace(/%([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+function resolveConfig(config2) {
   const newConfig = mergeConfig({}, config2);
   const own2 = (key) => utils$1.hasOwnProp(newConfig, key) ? newConfig[key] : void 0;
   const data = own2("data");
@@ -115236,12 +115709,12 @@ var resolveConfig = (config2) => {
   const allowAbsoluteUrls = own2("allowAbsoluteUrls");
   const url2 = own2("url");
   newConfig.headers = headers = AxiosHeaders.from(headers);
-  newConfig.url = buildURL(buildFullPath(baseURL, url2, allowAbsoluteUrls), config2.params, config2.paramsSerializer);
+  newConfig.url = buildURL(buildFullPath(baseURL, url2, allowAbsoluteUrls), own2("params"), own2("paramsSerializer"));
   if (auth) {
-    headers.set("Authorization", "Basic " + btoa((auth.username || "") + ":" + (auth.password ? encodeUTF8(auth.password) : "")));
+    headers.set("Authorization", "Basic " + btoa((auth.username || "") + ":" + (auth.password ? encodeUTF8$1(auth.password) : "")));
   }
   if (utils$1.isFormData(data)) {
-    if (platform.hasStandardBrowserEnv || platform.hasStandardBrowserWebWorkerEnv) {
+    if (platform.hasStandardBrowserEnv || platform.hasStandardBrowserWebWorkerEnv || utils$1.isReactNative(data)) {
       headers.setContentType(void 0);
     } else if (utils$1.isFunction(data.getHeaders)) {
       setFormDataHeaders(headers, data.getHeaders(), own2("formDataHeaderPolicy"));
@@ -115260,7 +115733,7 @@ var resolveConfig = (config2) => {
     }
   }
   return newConfig;
-};
+}
 const isXHRAdapterSupported = typeof XMLHttpRequest !== "undefined";
 var xhrAdapter = isXHRAdapterSupported && function(config2) {
   return new Promise(function dispatchXhrRequest(resolve3, reject) {
@@ -115512,12 +115985,31 @@ const DEFAULT_CHUNK_SIZE = 64 * 1024;
 const {
   isFunction
 } = utils$1;
+const encodeUTF8 = (str) => encodeURIComponent(str).replace(/%([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+const decodeURIComponentSafe = (value) => {
+  if (!utils$1.isString(value)) {
+    return value;
+  }
+  try {
+    return decodeURIComponent(value);
+  } catch (error2) {
+    return value;
+  }
+};
 const test = (fn, ...args) => {
   try {
     return !!fn(...args);
   } catch (e) {
     return false;
   }
+};
+const maybeWithAuthCredentials = (url2) => {
+  const protocolIndex = url2.indexOf("://");
+  let urlToCheck = url2;
+  if (protocolIndex !== -1) {
+    urlToCheck = urlToCheck.slice(protocolIndex + 3);
+  }
+  return urlToCheck.includes("@") || urlToCheck.includes(":");
 };
 const factory = (env2) => {
   const globalObject = utils$1.global !== void 0 && utils$1.global !== null ? utils$1.global : globalThis;
@@ -115622,6 +116114,7 @@ const factory = (env2) => {
     } = resolveConfig(config2);
     const hasMaxContentLength = utils$1.isNumber(maxContentLength) && maxContentLength > -1;
     const hasMaxBodyLength = utils$1.isNumber(maxBodyLength) && maxBodyLength > -1;
+    const own2 = (key) => utils$1.hasOwnProp(config2, key) ? config2[key] : void 0;
     let _fetch = envFetch || fetch;
     responseType = responseType ? (responseType + "").toLowerCase() : "text";
     let composedSignal = composeSignals([signal, cancelToken && cancelToken.toAbortSignal()], timeout);
@@ -115631,6 +116124,36 @@ const factory = (env2) => {
     });
     let requestContentLength;
     try {
+      let auth = void 0;
+      const configAuth = own2("auth");
+      if (configAuth) {
+        const username = configAuth.username || "";
+        const password = configAuth.password || "";
+        auth = {
+          username,
+          password
+        };
+      }
+      if (maybeWithAuthCredentials(url2)) {
+        const parsedURL = new URL(url2, platform.origin);
+        if (!auth && (parsedURL.username || parsedURL.password)) {
+          const urlUsername = decodeURIComponentSafe(parsedURL.username);
+          const urlPassword = decodeURIComponentSafe(parsedURL.password);
+          auth = {
+            username: urlUsername,
+            password: urlPassword
+          };
+        }
+        if (parsedURL.username || parsedURL.password) {
+          parsedURL.username = "";
+          parsedURL.password = "";
+          url2 = parsedURL.href;
+        }
+      }
+      if (auth) {
+        headers.delete("authorization");
+        headers.set("Authorization", "Basic " + btoa(encodeUTF8((auth.username || "") + ":" + (auth.password || ""))));
+      }
       if (hasMaxContentLength && typeof url2 === "string" && url2.startsWith("data:")) {
         const estimated = estimateDataURLDecodedBytes(url2);
         if (estimated > maxContentLength) {
@@ -116002,7 +116525,8 @@ class Axios {
         silentJSONParsing: validators.transitional(validators.boolean),
         forcedJSONParsing: validators.transitional(validators.boolean),
         clarifyTimeoutError: validators.transitional(validators.boolean),
-        legacyInterceptorReqResOrdering: validators.transitional(validators.boolean)
+        legacyInterceptorReqResOrdering: validators.transitional(validators.boolean),
+        advertiseZstdAcceptEncoding: validators.transitional(validators.boolean)
       }, false);
     }
     if (paramsSerializer != null) {
@@ -125493,7 +126017,13 @@ async function handler$B(req2, res2) {
   const sig = Array.isArray(sigHeader) ? sigHeader[0] : sigHeader;
   const rawBody2 = Buffer.isBuffer(req2.body) ? req2.body : Buffer.from(String(req2.body), "utf8");
   const secretLooksReal = webhookSecret && !PLACEHOLDER_RE.test(webhookSecret);
-  if (secretLooksReal) {
+  if (!secretLooksReal) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(JSON.stringify({ event: "webhook.razorpay.secret.missing" }));
+      res2.status(503).json({ error: "Webhook verification secret is not configured." });
+      return;
+    }
+  } else {
     if (!sig) {
       res2.status(400).json({ error: "Missing X-Razorpay-Signature header." });
       return;
@@ -128064,8 +128594,14 @@ function computePropagationConsensus(type3, resolverResults) {
   };
 }
 async function handler$1(req2, res2) {
-  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
+  var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2;
   try {
+    const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+    const rl = checkRateLimit$1(ip2, 30, 10 * 60 * 1e3, "dns-check");
+    if (!rl.allowed) {
+      res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
     const body = req2.body ?? {};
     const domain = sanitizeDomain(body.domain ?? "");
     if (!domain) {
@@ -128116,23 +128652,23 @@ async function handler$1(req2, res2) {
       fetchWaybackDates(domain)
     ]);
     const txtEntry = propagationEntries.find((e) => e.type === "TXT");
-    const primaryTxt = ((_a22 = txtEntry == null ? void 0 : txtEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _a22.records) ?? (await queryDohJson(primaryDoh, domain, "TXT")).records;
+    const primaryTxt = ((_d2 = txtEntry == null ? void 0 : txtEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? (await queryDohJson(primaryDoh, domain, "TXT")).records;
     const spfAnswers = primaryTxt.map((r) => ({ name: domain, type: 16, TTL: r.ttl, data: r.data }));
     const spfAnalysis = analyzeSpf(spfAnswers);
     const dmarcAnswers = dmarcRes.records.map((r) => ({ name: `_dmarc.${domain}`, type: 16, TTL: r.ttl, data: r.data }));
     const dmarcAnalysis = analyzeDmarc(dmarcAnswers);
     const nsEntry = propagationEntries.find((e) => e.type === "NS");
-    const nsRecords = ((_b16 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _b16.records) ?? (await queryDohJson(primaryDoh, domain, "NS")).records;
+    const nsRecords = ((_e2 = nsEntry == null ? void 0 : nsEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? (await queryDohJson(primaryDoh, domain, "NS")).records;
     const mxEntry = propagationEntries.find((e) => e.type === "MX");
-    const mxRecords = ((_c2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _c2.records) ?? (await queryDohJson(primaryDoh, domain, "MX")).records;
+    const mxRecords = ((_f2 = mxEntry == null ? void 0 : mxEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _f2.records) ?? (await queryDohJson(primaryDoh, domain, "MX")).records;
     const caaEntry = propagationEntries.find((e) => e.type === "CAA");
-    const caaRecords = ((_d2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _d2.records) ?? (await queryDohJson(primaryDoh, domain, "CAA")).records;
+    const caaRecords = ((_g2 = caaEntry == null ? void 0 : caaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _g2.records) ?? (await queryDohJson(primaryDoh, domain, "CAA")).records;
     const aaaaEntry = propagationEntries.find((e) => e.type === "AAAA");
-    const aaaaRecords = ((_e2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _e2.records) ?? (await queryDohJson(primaryDoh, domain, "AAAA")).records;
+    const aaaaRecords = ((_h2 = aaaaEntry == null ? void 0 : aaaaEntry.resolvers.find((r) => r.records.length > 0)) == null ? void 0 : _h2.records) ?? (await queryDohJson(primaryDoh, domain, "AAAA")).records;
     const dnssecEnabled = (rdap == null ? void 0 : rdap.dnssecSigned) === true || dsRes.records.length > 0 || propagationEntries.some((e) => e.resolvers.some((r) => r.dnssecValidated));
-    const mtaStsRecord = ((_f2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _f2.data) ?? null;
-    const tlsRptRecord = ((_g2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _g2.data) ?? null;
-    const bimiRecord = ((_h2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _h2.data) ?? null;
+    const mtaStsRecord = ((_i2 = mtaStsRes.records.find((r) => /v=STSv1/i.test(r.data))) == null ? void 0 : _i2.data) ?? null;
+    const tlsRptRecord = ((_j2 = tlsRptRes.records.find((r) => /v=TLSRPTv1/i.test(r.data))) == null ? void 0 : _j2.data) ?? null;
+    const bimiRecord = ((_k2 = bimiRes.records.find((r) => /v=BIMI1/i.test(r.data))) == null ? void 0 : _k2.data) ?? null;
     const aEntry = propagationEntries.find((e) => e.type === "A");
     const aPresent = Boolean(aEntry == null ? void 0 : aEntry.resolvers.some((r) => r.records.length > 0));
     const spfValid = spfAnalysis.present && !spfAnalysis.multipleRecords && spfAnalysis.lookupCount <= 10 && spfAnalysis.policy !== "pass";
@@ -128312,11 +128848,11 @@ async function checkHttpRedirect(domain) {
   const targets = domain.startsWith("www.") ? [domain] : [domain, `www.${domain}`];
   for (const host2 of targets) {
     try {
-      const r = await fetch(`http://${host2}`, {
+      const r = await safeFetch(`http://${host2}`, {
         method: "HEAD",
-        redirect: "manual",
         signal: AbortSignal.timeout(4e3),
-        headers: { "User-Agent": BROWSER_UA }
+        headers: { "User-Agent": BROWSER_UA },
+        maxRedirects: 0
       });
       const loc = r.headers.get("location");
       const redirectsToHttps = r.status >= 300 && r.status < 400 && Boolean(loc && loc.toLowerCase().startsWith("https://"));
@@ -128342,9 +128878,8 @@ async function fetchSecurityHeaders(domain) {
   const candidates = domain.startsWith("www.") ? [`https://${domain}`] : [`https://${domain}`, `https://www.${domain}`];
   for (const url2 of candidates) {
     try {
-      const r = await fetch(url2, {
+      const r = await safeFetch(url2, {
         method: "GET",
-        redirect: "follow",
         signal: AbortSignal.timeout(6e3),
         headers: {
           "User-Agent": BROWSER_UA,
@@ -128364,12 +128899,28 @@ async function fetchSecurityHeaders(domain) {
   return { reachable: false, statusCode: null, headers: {} };
 }
 async function handler(req2, res2) {
+  var _a22, _b16, _c2;
   try {
+    const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
+    const rl = checkRateLimit$1(ip2, 20, 10 * 60 * 1e3, "ssl-check");
+    if (!rl.allowed) {
+      res2.status(429).json({ error: `Rate limit reached. Please wait ${rl.retryAfterSecs} seconds.` });
+      return;
+    }
     const body = req2.body ?? {};
     const domain = sanitizeHost(body.domain ?? "");
     if (!domain) {
       res2.status(400).json({ error: "Please enter a valid domain name (e.g. scanoraai.com)." });
       return;
+    }
+    try {
+      await assertPublicHostname(domain);
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        res2.status(400).json({ error: err.message });
+        return;
+      }
+      throw err;
     }
     const [tlsInfo, httpHeaders, httpRedirect] = await Promise.all([
       inspectTls(domain),
@@ -128476,12 +129027,12 @@ app.use(express$1.json({ limit: "100kb" }));
 app.use(express$1.urlencoded({ extended: true, limit: "100kb" }));
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' https://checkout.razorpay.com https://*.razorpay.com",
+  "script-src 'self' 'unsafe-inline' 'sha256-Iv6OMWdE4Ppec81QpQ0DKqaPJbReiK2Y6TP8XMtJhT8=' https://checkout.razorpay.com https://*.razorpay.com https://img1.wsimg.com https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.googletagservices.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com https://www.googleapis.com",
-  "frame-src 'self' https://api.razorpay.com https://*.razorpay.com",
+  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com https://www.googleapis.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://csi.gstatic.com",
+  "frame-src 'self' https://api.razorpay.com https://*.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com",
   "form-action 'self' https://api.razorpay.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
@@ -128496,8 +129047,7 @@ app.use((req2, res2, next) => {
   res2.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res2.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()");
   res2.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
-  res2.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-  res2.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+  res2.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   const host2 = (req2.hostname || req2.headers.host || "").toLowerCase();
   if (host2.endsWith(".airoapp.ai") || host2 === "airoapp.ai" || host2.startsWith("test.") || host2.startsWith("staging.") || host2.startsWith("dev.")) {
     res2.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -128543,7 +129093,7 @@ async function runDueScheduledAudits() {
   try {
     const { db: dbInst } = await Promise.resolve().then(() => client);
     const { scheduledAudits: tbl } = await Promise.resolve().then(() => schema);
-    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-b9YbU92y.js");
+    const { lte: lte2, eq: eq2, and: and2 } = await import("./bin/index-DZqzmzIF.js");
     const { sendEmail: sendEmail2 } = await Promise.resolve().then(() => email$1);
     const { buildScheduledAuditEmail } = await import("./bin/scheduled-audit-email-ssGJJIqD.js");
     const { user: user2 } = await Promise.resolve().then(() => schema);
@@ -128745,6 +129295,15 @@ function escapeXml(s2) {
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]
   );
 }
+const SCANORA_ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6655342237063251" crossorigin="anonymous"><\/script>';
+const SCANORA_AD_EXCLUDED_PREFIXES = ["/admin", "/login", "/signup", "/forgot-password", "/reset-password", "/checkout", "/cart", "/pricing", "/my-orders", "/credentials", "/profile", "/dashboard", "/audit-results", "/report", "/site-audit", "/self-audit", "/audit-compare", "/internal", "/demo-debug"];
+function shouldInjectScanoraAds(pathname) {
+  const clean2 = (pathname || "/").split("?")[0] || "/";
+  return !SCANORA_AD_EXCLUDED_PREFIXES.some((p) => clean2 === p || clean2.startsWith(`${p}/`));
+}
+app.get("/ads.txt", (_req, res2) => {
+  res2.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=3600").send("google.com, pub-6655342237063251, DIRECT, f08c47fec0942fa0\n");
+});
 app.get("/robots.txt", (req2, res2) => {
   const base = baseUrl(req2);
   const disallowBlock = [
@@ -128938,7 +129497,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BxSrFq6L.js").then((n) => n.a5).then(
+  import("./bin/entry-server-DNwwtbVg.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
@@ -128978,7 +129537,9 @@ if (shouldServeStatic) {
         res2.status(result.status).set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-store").send(fallbackShell);
         return;
       }
-      const out = template.replace("<!--app-head-->", () => result.head).replace("<!--app-html-->", () => result.html);
+      const finalHead = shouldInjectScanoraAds(req2.path) ? `${result.head}
+${SCANORA_ADSENSE_TAG}` : result.head;
+      const out = template.replace("<!--app-head-->", () => finalHead).replace("<!--app-html-->", () => result.html);
       res2.status(result.status).set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-cache").send(out);
     } catch (err) {
       console.error("ssr.render.failed", {
