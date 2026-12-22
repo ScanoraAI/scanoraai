@@ -69,7 +69,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'pro-fix-pdf',
     name: 'Full Fix Plan + White-Label PDF Export',
-    description: 'Unlock all 20+ ranked issues, copy-paste code fixes, Raw JSON/PSI export, and branded PDF report for your audit.',
+    description: 'Unlock every ranked issue identified, copy-paste code fixes, Raw JSON/PSI export, and branded PDF report for your audit.',
     images: [],
     priceId: 'price_pro_fix_pdf',
     amount: 900,
