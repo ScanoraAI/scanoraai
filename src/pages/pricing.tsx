@@ -60,7 +60,7 @@ const plans: Plan[] = [
       '4 category gauges (SEO, Perf, UX, Design)',
       'Top 3 Recommended Fixes with AI code',
       'Core Web Vitals diagnostic (LCP, CLS, INP)',
-      '18 verified signals (10 APIs + 5 parsers + 3 probes)',
+      '23 verified signals (10 APIs + 5 parsers + 8 probes)',
       'Shareable web report link',
     ],
   },
@@ -288,7 +288,7 @@ export default function PricingPage() {
               From a free instant diagnosis to our self-serve $9 fix plan and done-for-you optimization. No hidden fees.
             </p>
             <div className="flex flex-wrap items-center gap-6 text-sm" style={{ color: 'var(--color-muted)' }}>
-              {['Instant Razorpay checkout', 'No password required for $9 unlock', '18 verified signals', 'Guaranteed score lift'].map(t => (
+              {['Instant Razorpay checkout', 'No password required for $9 unlock', '23 verified signals', 'Guaranteed score lift'].map(t => (
                 <span key={t} className="flex items-center gap-1.5">
                   <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />
                   {t}

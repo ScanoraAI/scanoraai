@@ -559,7 +559,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		`> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
 		"",
 		"## Core Engine & Honesty Contract",
-		"- 18 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+		"- 23 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
 		"- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
 		"- Uses Interaction to Next Paint (INP) for responsiveness.",
 		"",

@@ -1568,7 +1568,7 @@ function applyProbeSignals(
       confidence: 'verified',
       scoreDeduction: 18,
     });
-    if (!seo.signals.find(s => s.id === 'missing-meta-desc' && s.scoreDeduction === 18)) {
+    if (!seo.signals.find(s => s.id === 'missing-meta-desc' && s.scoreDeduction === 23)) {
       seo.score = Math.max(8, seo.score - 18);
     }
   }

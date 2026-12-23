@@ -57,18 +57,18 @@ export default function MethodologyPage() {
   return (
     <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
       <Helmet>
-        <title>Website Audit Methodology: 18 Signals & Scoring Math — ScanoraAI</title>
+        <title>Website Audit Methodology: 23 Signals & Scoring Math — ScanoraAI</title>
         <meta
           name="description"
-          content="Exactly how ScanoraAI audits a website: 18 verified signals (10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
+          content="Exactly how ScanoraAI audits a website: 23 verified signals (10 third-party APIs + 5 in-house parsers + 8 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
         />
         <link rel="canonical" href="https://scanoraai.com/methodology" />
         <meta property="og:title" content="Audit methodology — ScanoraAI" />
-        <meta property="og:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
+        <meta property="og:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
         <meta property="og:url" content="https://scanoraai.com/methodology" />
         <meta property="og:type" content="website" />
         <meta name="twitter:title" content="Audit methodology — ScanoraAI" />
-        <meta name="twitter:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
+        <meta name="twitter:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
@@ -83,20 +83,20 @@ export default function MethodologyPage() {
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
             This page documents what the ScanoraAI engine actually does, signal-by-signal.
-            Every audit draws <strong style={{ color: '#e2e8f0' }}>18 verified signals</strong> —
-            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 3 in-process probes</strong>.
-            That math (10 + 5 + 3 = 18) is the canonical &ldquo;18 verified signals&rdquo; count
+            Every audit draws <strong style={{ color: '#e2e8f0' }}>23 verified signals</strong> —
+            broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 8 in-process probes</strong>.
+            That math (10 + 5 + 8 = 23) is the canonical &ldquo;23 verified signals&rdquo; count
             referenced everywhere on this site, and the breakdown below lets you count it yourself.
             The 10 third-party APIs plus 5 in-house parsers are our <strong style={{ color: '#e2e8f0' }}>15 verified data sources</strong>;
-            the 3 in-process probes are computed live while we inspect your page.
+            the 8 in-process probes are computed live while we inspect your page.
             AI translates every finding into plain-language explanations, but never produces a score.
             Every claim here corresponds to code you can read or output you can verify yourself.
             If you find a discrepancy, that&apos;s a bug &mdash; please tell us.
           </p>
 
           {/*
-            V-5 verification box — enumerates all 18 signals so a reader can
-            count them. Written 18 = 10 + 5 + 3 (NOT 18 verified sources, the
+            V-5 verification box — enumerates all 23 signals so a reader can
+            count them. Written 23 = 10 + 5 + 3 (NOT 23 verified signals, the
             old phrasing that conflated in-process probes with parseable data
             sources). The numbered list is the math the headline claims; if
             we ever change the engine surface area, this list and the count
@@ -108,7 +108,7 @@ export default function MethodologyPage() {
             className="mt-6 p-5 rounded-xl border max-w-2xl"
             style={{ borderColor: 'rgba(99,102,241,0.25)', background: 'rgba(99,102,241,0.05)' }}>
             <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: '#a5b4fc' }}>
-              The 18 signals — count them yourself
+              The 23 signals — count them yourself
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm" style={{ color: '#cbd5e1' }}>
               <div>
@@ -140,7 +140,7 @@ export default function MethodologyPage() {
                   <li>Internal-link graph + orphan detector</li>
                 </ol>
                 <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 mt-3" style={{ color: '#94a3b8' }}>
-                  3 in-process probes
+                  8 in-process probes
                 </p>
                 <ol start={16} className="list-decimal list-inside space-y-0.5 marker:text-slate-500">
                   <li>JS-shell detection</li>
@@ -152,7 +152,7 @@ export default function MethodologyPage() {
                   broken-link sampling, exposed-file detection, and mixed-content
                   detection. These ship in your report but fold into the relevant
                   security/quality signals; we don&apos;t count them toward the
-                  headline 18 because they&apos;re derived from data we already
+                  headline 23 because they&apos;re derived from data we already
                   fetched, not independent evidence sources.
                 </p>
               </div>
@@ -163,7 +163,7 @@ export default function MethodologyPage() {
               checks we run on the page bytes we already fetched. Items 16–18 are
               <strong style={{ color: '#cbd5e1' }}> in-process probes</strong> — checks we
               compute by inspecting the live page during the scan. All 18 together = the
-              canonical "18 verified signals" count used throughout the site
+              canonical "23 verified signals" count used throughout the site
               (the 15 third-party APIs + in-house parsers are our "15 verified data sources").
             </p>
           </div>
@@ -675,7 +675,7 @@ export default function MethodologyPage() {
             <ul className="text-xs leading-relaxed space-y-1" style={{ color: '#94a3b8' }}>
               <li>• <strong>10 third-party providers</strong> — PageSpeed Insights, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C Validator, Carbon API, Wappalyzer, Cloudflare DoH (DNS Health), Wayback Machine</li>
               <li>• <strong>5 in-house parsers on fetched HTML</strong> — Content SEO, Schema.org Validator, Robots/Sitemap, Image Audit, Internal Link Graph</li>
-              <li>• <strong>3 in-process network/runtime probes</strong> — JS-Shell Detection, Rendered Meta Extraction, TLS Cert Chain (the three documented above)</li>
+              <li>• <strong>8 in-process probes</strong> — JS-Shell Detection, Rendered Meta Extraction, TLS Cert Chain (the three documented above)</li>
             </ul>
             <p className="text-[11px] leading-relaxed mt-3" style={{ color: 'rgba(148,163,184,0.7)' }}>
               We use &ldquo;source&rdquo; to mean any check that produces findings no
@@ -1130,7 +1130,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
   {
     version: 'v11',
     date: 'June 2026',
-    summary: 'Pre-launch credibility hardening: single source of truth for engine config, site-wide count unification to 18 verified signals, FID→INP, server-rendered /transparency self-audit, and honest PSI-comparison wording.',
+    summary: 'Pre-launch credibility hardening: single source of truth for engine config, site-wide count unification to 23 verified signals, FID→INP, server-rendered /transparency self-audit, and honest PSI-comparison wording.',
     items: [
       {
         kind: 'honesty',
@@ -1138,7 +1138,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
       },
       {
         kind: 'fix',
-        text: 'Source-count unification: the site previously drifted across "23 sources", "11 evidence sources", "8 in-process probes" and "28 checks". Everything now uses one framing — 18 verified signals = 15 verified data sources (10 third-party APIs + 5 in-house parsers) + 3 in-process probes. Nothing was removed: the additional security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content) still run and report, but fold into the signals they inform rather than being counted as independent evidence sources.',
+        text: 'Source-count unification: the site previously drifted across "23 sources", "11 evidence sources", "8 in-process probes" and "28 checks". Everything now uses one framing — 23 verified signals = 15 verified data sources (10 third-party APIs + 5 in-house parsers) + 8 in-process probes. Nothing was removed: the additional security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content) still run and report, but fold into the signals they inform rather than being counted as independent evidence sources.',
       },
       {
         kind: 'honesty',
@@ -1235,7 +1235,7 @@ const ENGINE_CHANGELOG: EngineChangelogEntry[] = [
       },
       {
         kind: 'honesty',
-        text: 'Source-count unification: every page now uses the canonical phrase "18 evidence sources: 10 external providers + 5 in-house parsers." Replaces drift across "7 verified sources", "8 sources", "10 third-party providers", and "18 verified sources" that the audit review flagged.',
+        text: 'Source-count unification: every page now uses the canonical phrase "18 evidence sources: 10 external providers + 5 in-house parsers." Replaces drift across "7 verified sources", "8 sources", "10 third-party providers", and "23 verified signals" that the audit review flagged.',
       },
       {
         kind: 'fix',

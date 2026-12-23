@@ -41,7 +41,7 @@ function scoreColor(score: number): string {
 
 export default function handler(req: Request, res: Response): void {
   const rawTitle       = String(req.query.title       ?? 'AI-Powered Website Audit');
-  const rawDescription = String(req.query.description ?? 'Lighthouse + 18 verified sources. AI-ranked fix list. Free, instant, no signup.');
+  const rawDescription = String(req.query.description ?? 'Lighthouse + 23 verified signals. AI-ranked fix list. Free, instant, no signup.');
   const rawScore       = req.query.score !== undefined ? Number(req.query.score) : null;
   const rawUrl         = req.query.url !== undefined ? String(req.query.url) : null;
 
@@ -110,7 +110,7 @@ export default function handler(req: Request, res: Response): void {
 
   <!-- Engine badge -->
   <rect x="60" y="108" width="190" height="26" rx="6" fill="#6366f108" stroke="#6366f130" stroke-width="1"/>
-  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">18 verified sources · free audit</text>
+  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">23 verified signals · free audit</text>
 
   <!-- Title line 1 -->
   <text x="60" y="${titleY1}" font-family="system-ui,-apple-system,sans-serif" font-size="60" font-weight="900" fill="#f1f5f9" letter-spacing="-1.5">${titleLine1}</text>

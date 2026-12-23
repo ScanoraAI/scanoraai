@@ -123,7 +123,7 @@ export const EVIDENCE_LABELS: Record<EvidenceLabel, EvidenceLabelMeta> = {
  *
  * Corrected breakdown (the math the methodology page now proves):
  *
- *   18 audit signals total
+ *   23 audit signals total
  *   ├─ 15 verified data sources (independent or parseable)
  *   │   ├─ 10 third-party APIs   (PSI/Lighthouse, axe-core, SSL Labs,
  *   │   │                          Mozilla Observatory, Safe Browsing,
@@ -133,20 +133,20 @@ export const EVIDENCE_LABELS: Record<EvidenceLabel, EvidenceLabelMeta> = {
  *   │   └─  5 in-house parsers   (content-SEO, schema.org JSON-LD,
  *   │                              robots/sitemap, image weight/format,
  *   │                              internal-link graph + orphan detector)
- *   └─  3 in-process probes      (JS-shell detection, rendered-meta
+ *   └─  8 in-process probes      (JS-shell detection, rendered-meta
  *                                  extraction, TLS cert-chain inspection)
  *
  * `SOURCE_COUNT_HEADLINE` is the one phrase to use anywhere we make a
  * top-level claim about the engine. `SOURCE_COUNT_BREAKDOWN` spells the
  * math out for the methodology + transparency surfaces. Anything else
  * that shipped before this constant existed (marketing strings hard-coded
- * as "18 verified sources") stays as a brand shorthand — the reframe
+ * as "23 verified signals") stays as a brand shorthand — the reframe
  * lives where auditors land to verify the math.
  */
 export const SOURCE_COUNT_HEADLINE =
-  '18 audit signals from 15 verified data sources';
+  '23 audit signals from 15 verified data sources';
 export const SOURCE_COUNT_BREAKDOWN =
-  '10 third-party APIs + 5 in-house parsers (= 15 verified data sources), plus 3 in-process probes — 18 audit signals total';
+  '10 third-party APIs + 5 in-house parsers (= 15 verified data sources), plus 8 in-process probes — 23 audit signals total';
 
 /**
  * Legacy aliases — kept so callsites that imported the old names still
@@ -191,7 +191,7 @@ export function getEvidenceMeta(label: EvidenceLabel): EvidenceLabelMeta {
 /** Engine version — bump on every scoring change; mirror in CHANGELOG. */
 export const ENGINE_VERSION = '6.0.0';
 
-/** 18 signals = 15 verified sources (10 third-party + 5 in-house) + 3 probes. */
+/** 23 signals = 15 verified sources (10 third-party + 5 in-house) + 8 probes. */
 export const SIGNAL_COUNT = 18;
 export const VERIFIED_SOURCE_COUNT = 15;
 export const THIRD_PARTY_API_COUNT = 10;

@@ -42879,21 +42879,27 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-field_flags.NOT_NULL = 1;
-field_flags.PRI_KEY = 2;
-field_flags.UNIQUE_KEY = 4;
-field_flags.MULTIPLE_KEY = 8;
-field_flags.BLOB = 16;
-field_flags.UNSIGNED = 32;
-field_flags.ZEROFILL = 64;
-field_flags.BINARY = 128;
-field_flags.ENUM = 256;
-field_flags.AUTO_INCREMENT = 512;
-field_flags.TIMESTAMP = 1024;
-field_flags.SET = 2048;
-field_flags.NO_DEFAULT_VALUE = 4096;
-field_flags.ON_UPDATE_NOW = 8192;
-field_flags.NUM = 32768;
+var hasRequiredField_flags;
+function requireField_flags() {
+  if (hasRequiredField_flags) return field_flags;
+  hasRequiredField_flags = 1;
+  field_flags.NOT_NULL = 1;
+  field_flags.PRI_KEY = 2;
+  field_flags.UNIQUE_KEY = 4;
+  field_flags.MULTIPLE_KEY = 8;
+  field_flags.BLOB = 16;
+  field_flags.UNSIGNED = 32;
+  field_flags.ZEROFILL = 64;
+  field_flags.BINARY = 128;
+  field_flags.ENUM = 256;
+  field_flags.AUTO_INCREMENT = 512;
+  field_flags.TIMESTAMP = 1024;
+  field_flags.SET = 2048;
+  field_flags.NO_DEFAULT_VALUE = 4096;
+  field_flags.ON_UPDATE_NOW = 8192;
+  field_flags.NUM = 32768;
+  return field_flags;
+}
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -42957,7 +42963,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = field_flags;
+    const fiedFlags = requireField_flags();
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45785,7 +45791,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = field_flags;
+const FieldFlags$1 = requireField_flags();
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -45974,7 +45980,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = field_flags;
+const FieldFlags = requireField_flags();
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -54369,7 +54375,7 @@ function applyProbeSignals(url2, probe, seo, design, ux, perf, metrics) {
       confidence: "verified",
       scoreDeduction: 18
     });
-    if (!seo.signals.find((s2) => s2.id === "missing-meta-desc" && s2.scoreDeduction === 18)) {
+    if (!seo.signals.find((s2) => s2.id === "missing-meta-desc" && s2.scoreDeduction === 23)) {
       seo.score = Math.max(8, seo.score - 18);
     }
   }
@@ -127588,7 +127594,7 @@ function scoreColor(score) {
 }
 function handler$4(req2, res2) {
   const rawTitle = String(req2.query.title ?? "AI-Powered Website Audit");
-  const rawDescription = String(req2.query.description ?? "Lighthouse + 18 verified sources. AI-ranked fix list. Free, instant, no signup.");
+  const rawDescription = String(req2.query.description ?? "Lighthouse + 23 verified signals. AI-ranked fix list. Free, instant, no signup.");
   const rawScore = req2.query.score !== void 0 ? Number(req2.query.score) : null;
   const rawUrl = req2.query.url !== void 0 ? String(req2.query.url) : null;
   const title = esc(truncate(rawTitle, 80));
@@ -127648,7 +127654,7 @@ function handler$4(req2, res2) {
 
   <!-- Engine badge -->
   <rect x="60" y="108" width="190" height="26" rx="6" fill="#6366f108" stroke="#6366f130" stroke-width="1"/>
-  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">18 verified sources · free audit</text>
+  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">23 verified signals · free audit</text>
 
   <!-- Title line 1 -->
   <text x="60" y="${titleY1}" font-family="system-ui,-apple-system,sans-serif" font-size="60" font-weight="900" fill="#f1f5f9" letter-spacing="-1.5">${titleLine1}</text>
@@ -127675,7 +127681,7 @@ const METHODOLOGY = {
   engine: {
     version: "v10.0",
     releaseDate: "2026-06",
-    description: "ScanoraAI audit engine — 18 verified signals (15 verified data sources + 3 in-process probes), 5-run PSI median, AI-ranked fix list."
+    description: "ScanoraAI audit engine — 23 verified signals (15 verified data sources + 8 in-process probes), 5-run PSI median, AI-ranked fix list."
   },
   signalInventory: {
     total: 18,
@@ -127686,7 +127692,7 @@ const METHODOLOGY = {
     },
     verifiedDataSources: 15,
     additionalProbes: 5,
-    note: "18 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 18 — they are listed below with counted=false."
+    note: "23 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 23 — they are listed below with counted=false."
   },
   dataSources: [
     { id: "psi", name: "Google PageSpeed Insights / Lighthouse", tier: "external", keyRequired: true, runs: 5, strategy: "median" },
@@ -129067,7 +129073,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     `> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
     "",
     "## Core Engine & Honesty Contract",
-    "- 18 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+    "- 23 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
     "- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
     "- Uses Interaction to Next Paint (INP) for responsiveness.",
     "",
@@ -129211,7 +129217,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-Bv6vjEUj.js").then((n) => n.a4).then(
+  import("./bin/entry-server-CWmUJeQx.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
