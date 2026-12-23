@@ -24,7 +24,7 @@ export const engineConfig = {
 
   // ─── Source & Signal Counts ─────────────────────────────────────────
   /** Total audit signals the engine emits per scan. */
-  signalCount: 18,
+  signalCount: 23,
   /** Independently verifiable data sources (third-party + in-house). */
   verifiedDataSources: 15,
   /** Third-party APIs called per scan. */
