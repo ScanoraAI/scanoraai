@@ -1,7 +1,7 @@
 /**
  * EngineTransparencySection — "The Most Accurate Audit Engine Ever Built"
  *
- * World-class showcase of 18 verified sources with icons, one-line
+ * World-class showcase of 23 verified signals with icons, one-line
  * descriptions, and Verified/Estimated badges. Includes a transparency
  * note and a "View Sample Full Report" CTA.
  */
@@ -404,7 +404,7 @@ export default function EngineTransparencySection() {
               className="text-sm leading-relaxed mx-auto mb-5"
               style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}
             >
-              18 verified signals — 10 third-party APIs + 5 in-house parsers + 3 in-process probes.
+              23 verified signals — 10 third-party APIs + 5 in-house parsers + 8 in-process probes.
               Every result is independently verifiable. No black boxes.
             </p>
             {/* Transparency note */}

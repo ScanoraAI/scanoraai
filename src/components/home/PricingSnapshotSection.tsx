@@ -88,7 +88,7 @@ export default function PricingSnapshotSection({
                 '5-run median PSI performance score',
                 '4 category gauges (SEO, Perf, UX, Design)',
                 'Top 3 Recommended Fixes with AI code',
-                '18 verified signals (10 APIs + 5 parsers + 3 probes)',
+                '23 verified signals (10 APIs + 5 parsers + 8 probes)',
                 'Shareable audit report link',
               ].map((text) => (
                 <li key={text} className="flex items-start gap-2 text-sm" style={{ color: 'var(--color-ink-2)' }}>

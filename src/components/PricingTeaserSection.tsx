@@ -43,7 +43,7 @@ const PLANS = [
       { icon: BarChart3, text: '5-run median PSI performance score', highlight: false },
       { icon: Globe, text: '4 category gauges (SEO, Perf, UX, Design)', highlight: false },
       { icon: TrendingUp, text: 'Top 3 Recommended Fixes with AI code', highlight: true },
-      { icon: Code2, text: '18 verified signals (10 APIs + 5 parsers + 3 probes)', highlight: false },
+      { icon: Code2, text: '23 verified signals (10 APIs + 5 parsers + 8 probes)', highlight: false },
       { icon: Sparkles, text: 'Shareable audit report link', highlight: false },
     ],
     cta: 'Run Free Audit Now',

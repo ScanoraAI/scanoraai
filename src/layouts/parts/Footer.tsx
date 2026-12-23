@@ -98,7 +98,7 @@ export default function Footer() {
                 Your competitors are outranking you right now
               </h2>
               <p className="text-base mb-2" style={{ color: 'var(--color-ink-2)' }}>
-                Free AI audit in seconds: Lighthouse plus 18 verified signals, ranked fix list, no account, no card.
+                Free AI audit in seconds: Lighthouse plus 23 verified signals, ranked fix list, no account, no card.
               </p>
               <p className="text-sm flex items-center gap-2" style={{ color: 'var(--color-muted)' }}>
                 <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />

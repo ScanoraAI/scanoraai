@@ -11,11 +11,11 @@
  *
  * Canonical source-count math (verified against src/lib/providers/):
  *
- *   18 audit signals total
+ *   23 audit signals total
  *   ├─ 15 verified data sources
  *   │   ├─ 10 third-party APIs
  *   │   └─  5 in-house parsers
- *   └─  3 in-process probes
+ *   └─  8 in-process probes
  */
 
 export const engineConfig = {
@@ -100,7 +100,7 @@ export const SOURCE_TRUST_STRIP = `${engineConfig.trustStripSources.join(' · ')
 /** e.g. "18-source engine" */
 export const SOURCE_ENGINE_LABEL = `${engineConfig.signalCount}-source engine`;
 
-/** e.g. "18 audit signals checked" */
+/** e.g. "23 audit signals checked" */
 export const SIGNAL_COUNT_LABEL = `${engineConfig.signalCount} audit signals checked`;
 
 /** e.g. "60+ issue categories" */

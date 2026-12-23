@@ -607,7 +607,7 @@ export default function HomePage() {
           "name": "ScanoraAI",
           "url": "https://scanoraai.com/",
           "logo": "https://scanoraai.com/icons/icon-512.svg",
-          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 18 verified signals across 15 independent data sources.",
+          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 23 verified signals across 15 independent data sources.",
           "foundingDate": "2025",
           "founder": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "contactPoint": {
@@ -1034,7 +1034,7 @@ export default function HomePage() {
               but the SSR'd HTML always shows the content at opacity:1. */}
           {/* ── Top status bar (Darkroom hairline strip) ── */}
           <div className="flex items-center justify-between gap-4 mb-10 pb-3 border-b flex-wrap text-sm" style={{ borderColor: 'var(--color-rule)', color: 'var(--color-muted)' }}>
-            <span>Lighthouse plus 18 verified signals (5-run median)</span>
+            <span>Lighthouse plus 23 verified signals (5-run median)</span>
             <span>100% free, no card, no signup</span>
             <Link to="/methodology" className="underline underline-offset-4 transition-colors hover:text-[var(--color-accent)]" style={{ color: 'var(--color-ink-2)' }}>
               Open methodology

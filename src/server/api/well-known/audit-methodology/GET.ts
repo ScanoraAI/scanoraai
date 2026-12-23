@@ -16,7 +16,7 @@ const METHODOLOGY = {
     version: 'v10.0',
     releaseDate: '2026-06',
     description:
-      'ScanoraAI audit engine — 18 verified signals (15 verified data sources + 3 in-process probes), 5-run PSI median, AI-ranked fix list.',
+      'ScanoraAI audit engine — 23 verified signals (15 verified data sources + 8 in-process probes), 5-run PSI median, AI-ranked fix list.',
   },
   signalInventory: {
     total: 18,
@@ -28,7 +28,7 @@ const METHODOLOGY = {
     verifiedDataSources: 15,
     additionalProbes: 5,
     note:
-      '18 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 18 — they are listed below with counted=false.',
+      '23 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 23 — they are listed below with counted=false.',
   },
   dataSources: [
     { id: 'psi',              name: 'Google PageSpeed Insights / Lighthouse', tier: 'external', keyRequired: true,  runs: 5, strategy: 'median' },

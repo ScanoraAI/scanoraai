@@ -1,5 +1,5 @@
 /**
- * TrustStripSection — "18 verified data sources" proof band.
+ * TrustStripSection — "23 verified signals" proof band.
  *
  * Upgraded from a simple text strip to a scannable source grid with
  * category grouping, verified badges, and a CTA. Sits between the
@@ -70,10 +70,10 @@ export default function TrustStripSection({ onAuditClick }: TrustStripSectionPro
             className="text-xl font-black mb-2"
             style={{ color: '#e2e8f0', letterSpacing: '-0.02em' }}
           >
-            18 verified signals. Every audit.
+            23 verified signals. Every audit.
           </h2>
           <p className="text-sm" style={{ color: 'rgba(148,163,184,0.55)' }}>
-            Not estimates. Not cached data. Live checks from 18 verified signals on every scan.
+            Not estimates. Not cached data. Live checks from 23 verified signals on every scan.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function TrustStripSection({ onAuditClick }: TrustStripSectionPro
               Verified Sources
             </div>
             <div className="text-[10px]" style={{ color: 'rgba(148,163,184,0.5)' }}>
-              10 third-party APIs<br />5 in-house parsers<br />3 in-process probes
+              10 third-party APIs<br />5 in-house parsers<br />8 in-process probes
             </div>
           </div>
         </div>
