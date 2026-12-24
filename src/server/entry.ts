@@ -586,6 +586,16 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		`- Guide — How to Improve LCP Score: ${base}/blog/improve-lcp-score`,
 		`- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
 		`- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
+		`- Dated self-audit proof: ${base}/examples`,
+		`- About (solo-built in India): ${base}/about`,
+		`- Contact: ${base}/contact`,
+		"",
+		"## FAQ",
+		"- Is the audit free? Yes. No signup and no card for the free audit with Top 3 fixes.",
+		"- Is it a real audit? Yes. Live Lighthouse/PageSpeed runs plus 23 verified signals; unavailable sources are disclosed, scores are not fabricated.",
+		"- How long does it take? Typically 30 seconds to a few minutes depending on site complexity.",
+		"- Do I need coding knowledge? No. Fixes include plain-English explanations and copy-paste code; done-for-you is optional.",
+		"- Who builds ScanoraAI? It is solo-built and operated in India; support is via the contact page.",
 		"",
 	].join("\n");
 	res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(content);
