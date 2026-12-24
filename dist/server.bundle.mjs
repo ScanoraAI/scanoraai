@@ -56583,24 +56583,19 @@ function extractRenderedMeta(audits, cats) {
   const pageTitle = ((_a22 = titleAudit == null ? void 0 : titleAudit.displayValue) == null ? void 0 : _a22.trim()) ?? null;
   const descAudit = audits["meta-description"];
   const metaDescription = ((_b16 = descAudit == null ? void 0 : descAudit.displayValue) == null ? void 0 : _b16.trim()) ?? null;
-  const canonicalAudit = audits["canonical"];
-  const hasCanonical = (canonicalAudit == null ? void 0 : canonicalAudit.score) === 1;
-  const viewportAudit = audits["viewport"];
-  const hasViewportMeta = (viewportAudit == null ? void 0 : viewportAudit.score) === 1;
+  const auditPass = (a) => a == null || a.score == null ? void 0 : a.score === 1;
+  const auditFail = (a) => a == null || a.score == null ? void 0 : a.score < 1;
+  const hasCanonical = auditPass(audits["canonical"]);
+  const hasViewportMeta = auditPass(audits["viewport"]);
   const crawlableAudit = audits["is-crawlable"];
-  const robotsNoindex = (crawlableAudit == null ? void 0 : crawlableAudit.score) === 0;
-  const hreflangAudit = audits["hreflang"];
-  const hasHreflang = (hreflangAudit == null ? void 0 : hreflangAudit.score) === 1;
-  const schemaAudit = audits["structured-data"];
-  const hasSchema = (schemaAudit == null ? void 0 : schemaAudit.score) === 1;
-  const tapAudit = audits["tap-targets"];
-  const hasTapTargetIssues = tapAudit != null && tapAudit.score != null && tapAudit.score < 1;
-  const langAudit = audits["html-has-lang"];
-  const hasLang = (langAudit == null ? void 0 : langAudit.score) === 1;
-  const altAudit = audits["image-alt"];
-  const hasImagesWithoutAlt = altAudit != null && altAudit.score != null && altAudit.score < 1;
+  const robotsNoindex = crawlableAudit == null || crawlableAudit.score == null ? void 0 : crawlableAudit.score === 0;
+  const hasHreflang = auditPass(audits["hreflang"]);
+  const hasSchema = auditPass(audits["structured-data"]);
+  const hasTapTargetIssues = auditFail(audits["tap-targets"]);
+  const hasLang = auditPass(audits["html-has-lang"]);
+  const hasImagesWithoutAlt = auditFail(audits["image-alt"]);
   const headingAudit = audits["heading-order"];
-  const hasH1 = headingAudit != null;
+  const hasH1 = headingAudit == null ? void 0 : true;
   return {
     ...pageTitle !== null ? { pageTitle } : {},
     ...metaDescription !== null ? { metaDescription } : {},
@@ -118634,7 +118629,7 @@ async function handler$I(req2, res2) {
     `We received your managed rebuild request for ${safeWebsite} — thanks for trusting us with it.`,
     ``,
     `What happens next:`,
-    `  • Within 24 hours, our team reviews your audit and current site.`,
+    `  • Within 24 hours, we review your audit and current site.`,
     `  • You'll get a personalised proposal with scope, timeline, and pricing.`,
     `  • If you say yes, we start work and ship within 7-14 days.`,
     ``,
@@ -118657,7 +118652,7 @@ async function handler$I(req2, res2) {
       </p>
       <h2 style="font-size:14px;font-weight:700;color:#0f172a;margin:24px 0 12px;">What happens next</h2>
       <ol style="font-size:14px;line-height:1.7;color:#334155;padding-left:20px;margin:0 0 24px;">
-        <li>Within <strong>24 hours</strong>, our team reviews your audit and current site.</li>
+        <li>Within <strong>24 hours</strong>, we review your audit and current site.</li>
         <li>You'll get a personalised proposal with scope, timeline, and pricing.</li>
         <li>If you say yes, we start work and ship within <strong>7–14 days</strong>.</li>
       </ol>
@@ -126635,7 +126630,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .cta{background:#6366f1;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;display:inline-block;font-weight:600;font-size:14px}
 .footer{margin-top:28px;font-size:12px;color:#64748b;text-align:center}
 </style></head><body><div class="container">
-<div class="header"><h1>Work has begun on your site</h1><p>Our team is now rebuilding ${order.siteUrl}</p></div>
+<div class="header"><h1>Work has begun on your site</h1><p>Work has started rebuilding ${order.siteUrl}</p></div>
 <div class="card">
 <p style="margin:0 0 10px">Hi ${order.customerName ?? "there"},</p>
 <p style="margin:0 0 10px">We've received your credentials and started the rebuild. Most projects complete within 3–5 business days.</p>
@@ -129079,7 +129074,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     "",
     "## Pricing (Self-Serve Razorpay Ladder)",
     "- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
-    "- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all 20+ ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
+    "- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
     "- Weekly Score Shield + Agency White-Label Pass ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited white-label client PDFs.",
     "- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
     "",
@@ -129211,7 +129206,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-CWmUJeQx.js").then((n) => n.a4).then(
+  import("./bin/entry-server-C0RuEAqJ.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

@@ -571,7 +571,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		"",
 		"## Pricing (Self-Serve Razorpay Ladder)",
 		"- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
-		"- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all 20+ ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
+		"- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
 		"- Weekly Score Shield + Agency White-Label Pass ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited white-label client PDFs.",
 		"- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
 		"",

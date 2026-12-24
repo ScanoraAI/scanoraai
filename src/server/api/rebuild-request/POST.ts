@@ -74,7 +74,7 @@ export default async function handler(req: Request, res: Response) {
     `We received your managed rebuild request for ${safeWebsite} — thanks for trusting us with it.`,
     ``,
     `What happens next:`,
-    `  • Within 24 hours, our team reviews your audit and current site.`,
+    `  • Within 24 hours, we review your audit and current site.`,
     `  • You'll get a personalised proposal with scope, timeline, and pricing.`,
     `  • If you say yes, we start work and ship within 7-14 days.`,
     ``,
@@ -98,7 +98,7 @@ export default async function handler(req: Request, res: Response) {
       </p>
       <h2 style="font-size:14px;font-weight:700;color:#0f172a;margin:24px 0 12px;">What happens next</h2>
       <ol style="font-size:14px;line-height:1.7;color:#334155;padding-left:20px;margin:0 0 24px;">
-        <li>Within <strong>24 hours</strong>, our team reviews your audit and current site.</li>
+        <li>Within <strong>24 hours</strong>, we review your audit and current site.</li>
         <li>You'll get a personalised proposal with scope, timeline, and pricing.</li>
         <li>If you say yes, we start work and ship within <strong>7–14 days</strong>.</li>
       </ol>

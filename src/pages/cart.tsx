@@ -897,7 +897,7 @@ export default function CartPage() {
                       </div>
 
                       <textarea
-                        placeholder="Any notes for our team? (optional)"
+                        placeholder="Any notes for us? (optional)"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         rows={3}

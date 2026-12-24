@@ -59,7 +59,7 @@ const fadeUp: Variants = {
 function RebuildPricingCard() {
   const tiers = [
     { name: 'Free Audit',    price: '$0',        desc: '5-run median Lighthouse score + Top 3 fixes', accent: '#10b981', highlight: false },
-    { name: 'Full Fix Plan', price: '$9',        desc: 'All 20+ ranked fixes + white-label PDF export', accent: '#00e5ff', highlight: true, badge: 'Popular' },
+    { name: 'Full Fix Plan', price: '$9',        desc: 'All ranked fixes + white-label PDF export', accent: '#00e5ff', highlight: true, badge: 'Popular' },
     { name: 'Site Optimization', price: '$499',  desc: 'Done For You · top 10 issues fixed in 5 days', accent: '#6366F1', highlight: false },
   ];
 

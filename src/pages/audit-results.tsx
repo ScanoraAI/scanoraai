@@ -3311,7 +3311,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                         Unlock all {result.recommendations.length} fixes + PDF export
                       </h2>
                       <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                        Instant self-serve unlock for $9 (₹699) with full code fixes, or hire our team for $499 to optimize everything.
+                        Instant self-serve unlock for $9 (₹699) with full code fixes, or have it done for you for $499 to optimize everything.
                       </p>
                       <div className="space-y-2">
                         <motion.button
@@ -3655,7 +3655,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                       <p className="text-xs font-semibold mb-2" style={{ color: '#818cf8' }}>Skip the manual work</p>
                       <h2 className="text-sm font-bold text-foreground mb-2">Let us implement all {result.recommendations.length} recommendations</h2>
                       <p className="text-xs text-muted-foreground mb-1 leading-relaxed">
-                        Our team applies every fix on ScanoraAI — no developer, no guesswork.
+                        Every fix is applied for you — no developer, no guesswork.
                       </p>
                       <p className="text-xs mb-3" style={{ color: '#64748b' }}>
                         Typical turnaround: 3–5 business days

@@ -62,7 +62,7 @@ const PLANS = [
     tagline: 'All issues unlocked + white-label PDF',
     features: [
       { icon: Zap, text: 'Everything in Free Audit', highlight: false },
-      { icon: Code2, text: 'Full 20+ issue action plan with code fixes', highlight: true },
+      { icon: Code2, text: 'Full prioritized issue action plan with code fixes', highlight: true },
       { icon: FileText, text: 'White-label client-ready PDF report export', highlight: true },
       { icon: BarChart3, text: 'Raw JSON & PSI diagnostic payloads', highlight: false },
       { icon: Sparkles, text: 'Instant checkout — no password needed', highlight: false },

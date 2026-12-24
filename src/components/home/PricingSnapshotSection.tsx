@@ -137,7 +137,7 @@ export default function PricingSnapshotSection({
             <ul className="flex flex-col gap-2.5 flex-1">
               {[
                 'Everything in Free Audit',
-                'Full 20+ issue action plan with code fixes',
+                'Full prioritized issue action plan with code fixes',
                 'White-label client-ready PDF report export',
                 'Raw JSON and PSI diagnostic payloads',
                 'Copy-paste code fixes with selectors',
@@ -218,7 +218,7 @@ export default function PricingSnapshotSection({
             <ul className="flex flex-col gap-2.5 flex-1">
               {[
                 'Everything in Full Fix Plan + PDF',
-                'Top 10 issues fixed directly by our team',
+                'Top 10 issues fixed directly for you',
                 'Speed and Core Web Vitals optimization',
                 'Delivered in 5 business days',
                 '1 round revisions plus post-fix audit report',

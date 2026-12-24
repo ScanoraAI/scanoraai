@@ -1433,7 +1433,7 @@ export default function InstantFixesSection({ onAuditClick }: { onAuditClick: ()
           >
             Paste your URL. Get a real Lighthouse audit. Then{' '}
             <span style={{ color: '#e2e8f0', fontWeight: 800 }}>copy-paste the exact code fix</span>
-            {' '}for each issue — or hand it all to our team for a guaranteed +30 pt lift.
+            {' '}for each issue — or hand it all over for a guaranteed +30 pt lift.
           </motion.p>
 
           {/* Value prop sub-line */}

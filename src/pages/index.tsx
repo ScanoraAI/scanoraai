@@ -685,7 +685,7 @@ export default function HomePage() {
             {
               "@type": "Question",
               "name": "Do I need any coding knowledge?",
-              "acceptedAnswer": { "@type": "Answer", "text": "None at all. Every issue is explained in plain English with clear fix instructions. If you choose the managed rebuild, our team handles everything — no code or developer needed on your end." }
+              "acceptedAnswer": { "@type": "Answer", "text": "None at all. Every issue is explained in plain English with clear fix instructions. If you choose the managed rebuild, we handle everything — no code or developer needed on your end." }
             }
           ]
         })}</script>
