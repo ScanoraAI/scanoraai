@@ -18,6 +18,8 @@ import AuditResultsPage    from './pages/audit-results';
 import SiteAuditPage       from './pages/site-audit';
 import PricingPage         from './pages/pricing';
 import ExamplesPage        from './pages/examples';
+import SampleAuditPage    from './pages/sample-audit';
+import ChangelogPage       from './pages/changelog';
 import AboutPage           from './pages/about';
 import ContactPage         from './pages/contact';
 import DashboardPage       from './pages/dashboard';
@@ -104,6 +106,8 @@ export const routes: RouteObject[] = [
   { path: '/report/:token',       element: <ReportPage />,            errorElement: <RouteError /> },
   { path: '/pricing',             element: <PricingPage />,           errorElement: <RouteError /> },
   { path: '/examples',            element: <ExamplesPage />,          errorElement: <RouteError /> },
+  { path: '/sample-audit',       element: <SampleAuditPage />,      errorElement: <RouteError /> },
+  { path: '/changelog',           element: <ChangelogPage />,         errorElement: <RouteError /> },
   { path: '/about',               element: <AboutPage />,             errorElement: <RouteError /> },
   { path: '/contact',             element: <ContactPage />,           errorElement: <RouteError /> },
   { path: '/dashboard',           element: <DashboardPage />,         errorElement: <RouteError /> },

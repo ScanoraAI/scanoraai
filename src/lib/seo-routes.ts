@@ -33,6 +33,8 @@ export const seoRoutes: SeoRoute[] = [
 	{ path: '/ssl-check',                          lastmod: '2026-12-05' },
 	{ path: '/pricing',                            lastmod: '2026-12-24' },
 	{ path: '/examples',                           lastmod: '2026-12-24' },
+	{ path: '/sample-audit',                      lastmod: '2026-12-24' },
+	{ path: '/changelog',                          lastmod: '2026-12-24' },
 	{ path: '/blog',                               lastmod: '2026-12-03' },
 	{ path: '/blog/what-is-core-web-vitals',       lastmod: '2026-05-12' },
 	{ path: '/blog/improve-lcp-score',             lastmod: '2026-05-20' },

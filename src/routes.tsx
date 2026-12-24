@@ -11,6 +11,8 @@ import SslCheckPage from './pages/ssl-check';
 
 // Lazy-load secondary pages to reduce initial bundle execution
 const ExamplesPage        = lazy(() => import('./pages/examples'));
+const SampleAuditPage    = lazy(() => import('./pages/sample-audit'));
+const ChangelogPage       = lazy(() => import('./pages/changelog'));
 const AboutPage           = lazy(() => import('./pages/about'));
 const ContactPage         = lazy(() => import('./pages/contact'));
 const DashboardPage       = lazy(() => import('./pages/dashboard'));
@@ -116,6 +118,8 @@ export const routes: RouteObject[] = [
   { path: '/report/:token',       element: withSuspense(<ReportPage />),          errorElement: <RouteError /> },
   { path: '/pricing',             element: withSuspense(<PricingPage />),         errorElement: <RouteError /> },
   { path: '/examples',            element: withSuspense(<ExamplesPage />),        errorElement: <RouteError /> },
+  { path: '/sample-audit',       element: withSuspense(<SampleAuditPage />),    errorElement: <RouteError /> },
+  { path: '/changelog',           element: withSuspense(<ChangelogPage />),       errorElement: <RouteError /> },
   { path: '/about',               element: withSuspense(<AboutPage />),           errorElement: <RouteError /> },
   { path: '/contact',             element: withSuspense(<ContactPage />),         errorElement: <RouteError /> },
   { path: '/dashboard',           element: withSuspense(<DashboardPage />),       errorElement: <RouteError /> },
