@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: 'Is the audit really free? Any hidden costs?',
-    a: "The audit is completely free — no account required, no credit card. You can run a full analysis (all 23 data sources) and read your entire report at no cost. Managed rebuilds, where our team rebuilds your site with every issue resolved, start at $499 one-time.",
+    a: "The audit is completely free — no account required, no credit card. You can run a full analysis (all 23 data sources) and read your entire report at no cost. Managed rebuilds, where we rebuild your site with every issue resolved, start at $499 one-time.",
     accent: '#10b981',
     tag: 'Pricing',
   },
@@ -61,7 +61,7 @@ const FAQS = [
   },
   {
     q: 'Do I need any coding knowledge?',
-    a: "None at all. Every issue is run through AI for a plain-language explanation — what's wrong, why it matters, and the exact code to fix it. If you choose the managed rebuild, our team handles everything for you — no code, no developer needed on your end.",
+    a: "None at all. Every issue is run through AI for a plain-language explanation — what's wrong, why it matters, and the exact code to fix it. If you choose the managed rebuild, we handle everything for you — no code, no developer needed on your end.",
     accent: '#6366F1',
     tag: 'No-code',
   },

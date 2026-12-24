@@ -285,7 +285,7 @@ export default function MyOrdersPage() {
                   <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-4 flex items-center gap-3">
                     <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
                     <p className="text-green-300 text-sm">
-                      Credentials received {fmtDate(order.credentialsSubmittedAt)}. Our team will start work shortly.
+                      Credentials received {fmtDate(order.credentialsSubmittedAt)}. Work will start shortly.
                     </p>
                   </div>
                 )}
@@ -294,7 +294,7 @@ export default function MyOrdersPage() {
                   <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-lg p-4 flex items-center gap-3">
                     <Hammer className="w-4 h-4 text-indigo-400 shrink-0" />
                     <p className="text-indigo-300 text-sm">
-                      Our team is rebuilding your site. We'll email you when it's ready for review.
+                      Your site is being rebuilt. We'll email you when it's ready for review.
                     </p>
                   </div>
                 )}

@@ -609,7 +609,7 @@ export default function AboutPage() {
             <span className="font-bold text-white text-base">Powered by ScanoraAI</span>
           </div>
           <p className="text-sm leading-relaxed mb-6" style={{ color: '#94a3b8' }}>
-            ScanoraAI is an independent platform — not a reseller, not a frontend for another tool. Our AI engine runs real Lighthouse audits, generates prioritized fix plans, and delivers optional managed rebuilds entirely in-house. When a managed rebuild is requested, our team handles everything from audit to launch.
+            ScanoraAI is an independent platform — not a reseller, not a frontend for another tool. Our AI engine runs real Lighthouse audits, generates prioritized fix plans, and delivers optional managed rebuilds entirely in-house. When a managed rebuild is requested, we handle everything from audit to launch.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             {['Real Lighthouse data', 'AI-generated fix plans', 'Managed rebuilds', 'No developer needed'].map(f => (

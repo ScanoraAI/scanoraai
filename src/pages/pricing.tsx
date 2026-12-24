@@ -112,7 +112,7 @@ const plans: Plan[] = [
     name: 'Site Optimization',
     price: '$499',
     priceNote: 'one-time · Done For You · INR equiv. at checkout',
-    description: 'We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Handled end-to-end by our team.',
+    description: 'We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Handled end-to-end for you.',
     color: '#34d399',
     cardBg: 'linear-gradient(160deg, rgba(16,185,129,0.20) 0%, rgba(5,150,105,0.10) 60%, rgba(15,23,42,0.95) 100%)',
     border: 'rgba(52,211,153,0.38)',
@@ -152,7 +152,7 @@ const compareRows: CompareRow[] = [
   { feature: 'White-label PDF report export', free: false, fixPlan: '1 Report', shield: 'Unlimited', optimization: true },
   { feature: 'Raw JSON & PSI diagnostic payloads', free: false, fixPlan: true, shield: true, optimization: true },
   { feature: 'Weekly monitoring & score regression alerts', free: false, fixPlan: false, shield: true, optimization: false },
-  { feature: 'Issues fixed directly on your site by our team', free: false, fixPlan: false, shield: false, optimization: 'Top 10' },
+  { feature: 'Issues fixed directly on your site for you', free: false, fixPlan: false, shield: false, optimization: 'Top 10' },
   { feature: 'Turnaround time', free: 'Instant', fixPlan: 'Instant', shield: 'Instant', optimization: '5 days' },
   { feature: 'Post-fix verification audit', free: false, fixPlan: false, shield: true, optimization: true },
 ];
@@ -174,7 +174,7 @@ const faqs = [
   },
   {
     q: 'What is the $499 Site Optimization service?',
-    a: 'A done-for-you service where our engineering team takes your audit results and fixes the top 10 highest-impact SEO, Core Web Vitals, and UX issues directly on your live website within 5 business days.',
+    a: 'A done-for-you service where we take your audit results and fixes the top 10 highest-impact SEO, Core Web Vitals, and UX issues directly on your live website within 5 business days.',
   },
   {
     q: 'Is the Free Audit really free?',

@@ -21,7 +21,7 @@ const fixPlanFeatures = [
 ];
 
 const optimizationFeatures = [
-  'Top 10 issues fixed directly by our team',
+  'Top 10 issues fixed directly for you',
   'Speed & Core Web Vitals optimization',
   'SEO on-page fixes & mobile responsiveness',
   'Delivered in 5 business days with guarantee',
@@ -142,7 +142,7 @@ export default function UpgradeModal({ open, onClose, auditScore, reportId }: Up
                     </p>
                   ) : (
                     <p className="text-xs text-gray-400">
-                      Unlock every issue identified and PDF export for $9, or let our engineering team optimize your site.
+                      Unlock every issue identified and PDF export for $9, or let us optimize your site.
                     </p>
                   )}
                 </div>

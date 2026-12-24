@@ -48,7 +48,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .cta{background:#6366f1;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;display:inline-block;font-weight:600;font-size:14px}
 .footer{margin-top:28px;font-size:12px;color:#64748b;text-align:center}
 </style></head><body><div class="container">
-<div class="header"><h1>Work has begun on your site</h1><p>Our team is now rebuilding ${order.siteUrl}</p></div>
+<div class="header"><h1>Work has begun on your site</h1><p>Work has started rebuilding ${order.siteUrl}</p></div>
 <div class="card">
 <p style="margin:0 0 10px">Hi ${order.customerName ?? 'there'},</p>
 <p style="margin:0 0 10px">We've received your credentials and started the rebuild. Most projects complete within 3–5 business days.</p>

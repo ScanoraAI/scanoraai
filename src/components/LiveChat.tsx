@@ -55,14 +55,14 @@ const QUICK_ACTIONS: QuickAction[] = [
     label: '🚀 Tell me about the AI rebuild',
     reply: 'Tell me about the AI rebuild',
     botResponse: [
-      { text: "After your audit, ScanoraAI generates a prioritized fix plan and — if you choose the managed rebuild — our team takes over completely." },
+      { text: "After your audit, ScanoraAI generates a prioritized fix plan and — if you choose the managed rebuild — we take over completely." },
       { text: "We rebuild your site from scratch — resolving every flagged issue, optimizing for speed and SEO, and delivering a production-ready site. No developer needed.", link: { label: 'See rebuild plans →', href: '/pricing' } },
     ],
   },
   {
     label: '📧 Talk to a human',
     reply: 'I want to talk to a human',
-    botResponse: { text: "Totally understand! Our team typically replies within a few hours. Drop your email below and we'll get back to you shortly — or head to our Contact page for more options." },
+    botResponse: { text: "Totally understand! We typically reply within a few hours. Drop your email below and we'll get back to you shortly — or head to our Contact page for more options." },
   },
 ];
 
@@ -144,7 +144,7 @@ const RESPONSE_RULES: ResponseRule[] = [
   // Shareable / share report
   {
     keywords: ['share', 'shareable', 'link', 'send report', 'share report', 'share results'],
-    response: { text: "Every audit generates a shareable link you can send to your team, client, or developer. Just click the Share button on your results page — no login required for the recipient." },
+    response: { text: "Every audit generates a shareable link you can send to ywe, client, or developer. Just click the Share button on your results page — no login required for the recipient." },
   },
   // PDF / export / download
   {
@@ -216,10 +216,10 @@ function matchResponse(input: string): BotLine | BotLine[] | null {
 }
 
 const FALLBACK_RESPONSES: BotLine[] = [
-  { text: "That's a great question! I might not have the full answer, but our team does. Head to the Contact page and we'll get back to you quickly.", link: { label: 'Contact Us →', href: '/contact' } },
+  { text: "That's a great question! I might not have the full answer, but we do. Head to the Contact page and we'll get back to you quickly.", link: { label: 'Contact Us →', href: '/contact' } },
   { text: "I'm not sure about that one — but you can find answers on our Pricing and About pages, or drop us a message on the Contact page.", link: { label: 'Contact Us →', href: '/contact' } },
   { text: "Good question! That's a bit outside my knowledge. Try the Contact page and a real human will help you out.", link: { label: 'Contact Us →', href: '/contact' } },
-  { text: "I want to make sure you get the right answer — our team on the Contact page can help with that one.", link: { label: 'Contact Us →', href: '/contact' } },
+  { text: "I want to make sure you get the right answer — we can help via the Contact page with that one.", link: { label: 'Contact Us →', href: '/contact' } },
 ];
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -508,7 +508,7 @@ export default function LiveChat() {
     }).catch(() => { /* best effort */ });
     sendBotSequence([
       { text: `Perfect, thanks! I've noted ${email}.` },
-      { text: "Our team will reach out within a few hours. In the meantime, feel free to run a free audit on the homepage — it only takes 10–25 seconds!" },
+      { text: "We will reach out within a few hours. In the meantime, feel free to run a free audit on the homepage — it only takes 10–25 seconds!" },
     ], 300);
     setShowEmail(false);
   }

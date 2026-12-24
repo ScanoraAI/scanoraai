@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: 'How does the managed rebuild work?',
-    a: 'After your audit, you can request a Managed Rebuild — our team rebuilds your site using the findings, fixing every issue identified. Alternatively, you can use the step-by-step guidance to fix issues yourself.',
+    a: 'After your audit, you can request a Managed Rebuild — we rebuild your site using the findings, fixing every issue identified. Alternatively, you can use the step-by-step guidance to fix issues yourself.',
   },
   {
     q: 'Can I audit a site I don\'t own?',

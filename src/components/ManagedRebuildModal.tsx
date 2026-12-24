@@ -156,7 +156,7 @@ export default function ManagedRebuildModal({ open, onClose, plan }: Props) {
                         <div className="flex flex-col gap-2">
                           {[
                             { n: '1', text: 'We review your site and audit findings' },
-                            { n: '2', text: 'Our team rebuilds your site with AI-optimized code' },
+                            { n: '2', text: 'Your site is rebuilt with AI-optimized code' },
                             { n: '3', text: 'We optimize SEO, performance, and UX' },
                             { n: '4', text: 'You review, approve, and we launch' },
                           ].map(s => (
@@ -346,12 +346,12 @@ export default function ManagedRebuildModal({ open, onClose, plan }: Props) {
                       </motion.div>
                       <h2 className="text-2xl font-bold text-white mb-2">Request Received!</h2>
                       <p className="text-sm mb-6" style={{ color: 'rgba(148,163,184,0.75)' }}>
-                        Thanks, <strong className="text-white">{form.name || 'there'}</strong>. Our team will review your site and reach out to <strong className="text-white">{form.email}</strong> within 24 hours to confirm scope and pricing ($499 optimization or $1,499 full rebuild).
+                        Thanks, <strong className="text-white">{form.name || 'there'}</strong>. Your site will be reviewed and we will reach out to <strong className="text-white">{form.email}</strong> within 24 hours to confirm scope and pricing ($499 optimization or $1,499 full rebuild).
                       </p>
                       <div className="rounded-xl border p-4 mb-6 text-left"
                         style={{ borderColor: 'rgba(16,185,129,0.2)', background: 'rgba(16,185,129,0.04)' }}>
                         <p className="text-xs font-semibold mb-2" style={{ color: '#10b981' }}>What to expect</p>
-                        {['Intro call to align on goals, scope, and tier', 'Full audit review with our team', 'Optimization or full rebuild — your choice', 'Post-launch support included'].map(s => (
+                        {['Intro call to align on goals, scope, and tier', 'Full audit review', 'Optimization or full rebuild — your choice', 'Post-launch support included'].map(s => (
                           <div key={s} className="flex items-center gap-2 mt-1.5">
                             <CheckCircle2 size={11} style={{ color: '#10b981' }} />
                             <span className="text-xs" style={{ color: '#94a3b8' }}>{s}</span>

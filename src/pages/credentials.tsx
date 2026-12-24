@@ -88,7 +88,7 @@ export default function CredentialsPage() {
           </div>
           <h1 className="text-2xl font-bold text-white mb-3">Credentials received securely</h1>
           <p className="text-slate-400 mb-6">
-            Your site access details have been encrypted and stored. Our team has been notified and will begin work shortly.
+            Your site access details have been encrypted and stored. Work will begin shortly.
           </p>
           <div className="bg-[#1a1a2e] border border-[#2d2d4e] rounded-xl p-5 text-left space-y-2 text-sm text-slate-400">
             <div className="flex items-center gap-2"><Lock className="w-4 h-4 text-indigo-400" /><span>Credentials encrypted with AES-256-GCM</span></div>
