@@ -13,10 +13,7 @@ export interface OwnSiteProof {
 }
 
 export const OWN_SITE_PROOF: OwnSiteProof[] = [
-  // scanoraai.com: the 22 Dec 2026 site-audit crawl scored the homepage 82,
-  // but that is a crawl page score with no standalone report URL, so it is
-  // not published here until a dated single-site run is recorded.
-  { domain: 'scanoraai.com', label: 'Our own product site', auditedOn: null, overallScore: null, reportUrl: null, note: 'Dated self-audit run pending publication.' },
+  { domain: 'scanoraai.com', label: 'Our own product site', auditedOn: '2026-12-24', overallScore: 74, reportUrl: 'https://scanoraai.com/report/WUVmsPHWsyg2YYa5', note: 'Free single-site audit run 24 Dec 2026: overall 74/100, Grade C. We publish our own score even when it is not flattering.' },
   { domain: 'ignitejk.in', label: 'Our own exam-prep site', auditedOn: '2026-12-22', overallScore: 81, reportUrl: 'https://scanoraai.com/report/3PYk5RF2eZdevmzF', note: 'Free single-site audit run 22 Dec 2026: overall 81/100, Grade B.' },
 ];
 
