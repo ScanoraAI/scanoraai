@@ -256,7 +256,7 @@ function variance(values: number[]): number {
 // the *post-JS* DOM. We extract these signals and surface them as `renderedMeta`
 // so the probe can override raw-HTML-derived values for JS-framework sites.
 
-function extractRenderedMeta(
+export function extractRenderedMeta(
   audits: Record<string, PsiAudit>,
   cats: { seo?: PsiCategory; accessibility?: PsiCategory },
 ): LighthouseMetrics['renderedMeta'] {
@@ -268,42 +268,34 @@ function extractRenderedMeta(
   const descAudit = audits['meta-description'];
   const metaDescription = descAudit?.displayValue?.trim() ?? null;
 
-  // canonical: score=1 means valid canonical present
-  const canonicalAudit = audits['canonical'];
-  const hasCanonical = canonicalAudit?.score === 1;
+  // Honesty rule: a missing / unscored Lighthouse audit is UNKNOWN, not
+  // false. Returning false here overrides the raw-HTML probe for
+  // JS-rendered sites and fabricates criticals (e.g. "viewport meta
+  // missing" on imaginaire.co.uk, 24 Dec 2026, where the tag is present
+  // but PSI returned no viewport audit). Undefined lets the probe win.
+  const auditPass = (a: PsiAudit | undefined): boolean | undefined =>
+    a == null || a.score == null ? undefined : a.score === 1;
+  const auditFail = (a: PsiAudit | undefined): boolean | undefined =>
+    a == null || a.score == null ? undefined : a.score < 1;
 
-  // viewport: score=1 means valid viewport meta present
-  const viewportAudit = audits['viewport'];
-  const hasViewportMeta = viewportAudit?.score === 1;
-
-  // robots-txt / is-crawlable: score=0 means noindex or blocked
+  const hasCanonical = auditPass(audits['canonical']);
+  const hasViewportMeta = auditPass(audits['viewport']);
+  // is-crawlable: score=0 means noindex or blocked
   const crawlableAudit = audits['is-crawlable'];
-  const robotsNoindex = crawlableAudit?.score === 0;
-
-  // hreflang: score=1 means valid hreflang present
-  const hreflangAudit = audits['hreflang'];
-  const hasHreflang = hreflangAudit?.score === 1;
-
-  // structured-data: score=1 means valid structured data present
-  const schemaAudit = audits['structured-data'];
-  const hasSchema = schemaAudit?.score === 1;
-
-  // tap-targets: score < 1 means some targets are too small
-  const tapAudit = audits['tap-targets'];
-  const hasTapTargetIssues = tapAudit != null && tapAudit.score != null && tapAudit.score < 1;
-
-  // html-has-lang: score=1 means <html lang="..."> present
-  const langAudit = audits['html-has-lang'];
-  const hasLang = langAudit?.score === 1;
-
-  // image-alt: score=1 means all images have alt text
-  const altAudit = audits['image-alt'];
-  const hasImagesWithoutAlt = altAudit != null && altAudit.score != null && altAudit.score < 1;
+  const robotsNoindex =
+    crawlableAudit == null || crawlableAudit.score == null
+      ? undefined
+      : crawlableAudit.score === 0;
+  const hasHreflang = auditPass(audits['hreflang']);
+  const hasSchema = auditPass(audits['structured-data']);
+  const hasTapTargetIssues = auditFail(audits['tap-targets']);
+  const hasLang = auditPass(audits['html-has-lang']);
+  const hasImagesWithoutAlt = auditFail(audits['image-alt']);
 
   // heading-order / document has h1: use 'document-title' presence as proxy;
   // Lighthouse doesn't expose a direct h1 count but 'heading-order' score hints
   const headingAudit = audits['heading-order'];
-  const hasH1 = headingAudit != null; // present = headings exist
+  const hasH1 = headingAudit == null ? undefined : true; // present = headings exist
 
   return {
     ...(pageTitle !== null ? { pageTitle } : {}),
