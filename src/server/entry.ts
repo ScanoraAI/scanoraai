@@ -587,6 +587,8 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		`- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
 		`- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
 		`- Dated self-audit proof: ${base}/examples`,
+		`- Sample audit report (a real audit of our own site, published as-is): ${base}/sample-audit`,
+		`- Changelog (what shipped, with the pull request behind it): ${base}/changelog`,
 		`- About (solo-built in India): ${base}/about`,
 		`- Contact: ${base}/contact`,
 		"",
