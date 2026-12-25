@@ -1,196 +1,152 @@
 /**
- * HowItWorksSection — 4-step "from URL to fixes" explainer.
- *
- * Extracted from src/pages/index.tsx as part of the index.tsx parse-budget
- * reduction sweep (~3,134 line file). Fully self-contained: no closures over
- * HomePage state. Safe to render anywhere.
+ * HowItWorksSection — Bold numbered 4-step workflow with huge outlined numerals
+ * and spotlight hover bento cards.
  */
 import { motion } from 'motion/react';
 import { Zap, Globe, BarChart2, Code2 } from 'lucide-react';
-import { RevealSection, SpotlightCard } from '@/components/ui/motion-primitives';
+import { RevealSection } from '@/components/ui/motion-primitives';
+
+const STEPS = [
+  {
+    step: '01',
+    icon: Globe,
+    title: 'Paste your URL',
+    desc: 'Drop in any live website address. No account, no plugin, no card — your scan kicks off in a single click.',
+    color: '#818cf8',
+    meta: 'Instant start',
+  },
+  {
+    step: '02',
+    icon: Zap,
+    title: 'Live 5-run median scan',
+    desc: 'Hits Google PageSpeed Insights directly plus 23 verified signals across security, SEO, accessibility, DNS, and CWV.',
+    color: '#22d3ee',
+    meta: 'Never cached',
+  },
+  {
+    step: '03',
+    icon: BarChart2,
+    title: 'Ranked by real impact',
+    desc: 'Every finding comes with a plain-English explanation, evidence source label, and priority ordering.',
+    color: '#a5b4fc',
+    meta: '23 signals',
+  },
+  {
+    step: '04',
+    icon: Code2,
+    title: 'Fix DIY or Done For You',
+    desc: 'Copy-paste code snippets yourself for free, unlock the full PDF plan for $9, or hand off top fixes for $499.',
+    color: '#34d399',
+    meta: '$0 to $499',
+  },
+] as const;
 
 export default function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="relative py-14 overflow-hidden"
+      className="bx-section-rule relative py-20 sm:py-24 overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, #03040e 0%, #060818 100%)',
+        background: 'linear-gradient(180deg, #05070f 0%, #080d1e 100%)',
         scrollMarginTop: '96px',
       }}
     >
+      <div className="bx-dot-bg" aria-hidden="true" />
       <div
-        className="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+        className="bx-mega-ghost"
         style={{
-          backgroundImage:
-            'linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
+          fontSize: 'clamp(6rem, 20vw, 17rem)',
+          top: '0.15em',
+          right: '-2%',
         }}
-      />
-      {/* Ambient glow */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 50% at 50% 50%, rgba(99,102,241,0.07) 0%, transparent 70%)',
-        }}
-      />
+      >
+        PROCESS
+      </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <RevealSection className="text-center mb-10">
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 text-xs font-bold uppercase tracking-widest"
-            style={{
-              background: 'rgba(99,102,241,0.12)',
-              border: '1px solid rgba(99,102,241,0.3)',
-              color: '#818cf8',
-            }}
-          >
-            <Zap size={11} fill="currentColor" /> How It Works
-          </div>
-          <h2
-            className="text-3xl md:text-4xl font-black text-white mb-3"
-            style={{ letterSpacing: '-0.02em' }}
-          >
-            From URL to fixes in{' '}
-            <span
-              style={{
-                background: 'linear-gradient(90deg, #6366f1, #a763f1)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              30s to a few minutes
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
+        <RevealSection className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <span className="bx-eyebrow mb-4">
+              <Zap size={12} fill="currentColor" /> How It Works
             </span>
-          </h2>
-          <p
-            className="text-sm"
-            style={{
-              color: 'rgba(148,163,184,0.7)',
-              maxWidth: '52ch',
-              margin: '0 auto',
-            }}
-          >
-            No sign-up. No fluff. Lighthouse + 23 verified signals, AI-explained
-            fixes, copy-paste code. Timing depends on site complexity.
+            <h2
+              className="bx-display"
+              style={{ fontSize: 'clamp(3rem, 7vw, 5.8rem)', color: '#f8fafc' }}
+            >
+              From URL to fixes in{' '}
+              <span className="bx-grad-electric">4 clear steps.</span>
+            </h2>
+          </div>
+          <p className="text-sm sm:text-base leading-relaxed max-w-md" style={{ color: '#a5b4cf' }}>
+            Simple sites finish in ~30 seconds; heavy SPAs take up to 5 minutes because five Lighthouse runs are averaged for stability.
           </p>
         </RevealSection>
 
-        {/* Steps grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {(
-            [
-              {
-                step: '01',
-                icon: <Globe size={22} />,
-                title: 'Paste your URL',
-                desc: 'Enter any live URL. No account, no install — scan starts in one click.',
-                color: '#6366f1',
-                glow: 'rgba(99,102,241,0.25)',
-              },
-              {
-                step: '02',
-                icon: <Zap size={22} />,
-                title: 'Live Lighthouse run',
-                desc: "We hit Google's PageSpeed API directly. Fresh data every time — never cached.",
-                color: '#00e5ff',
-                glow: 'rgba(0,229,255,0.2)',
-              },
-              {
-                step: '03',
-                icon: <BarChart2 size={22} />,
-                title: 'AI ranks every fix',
-                desc: 'Each issue explained in plain English, sorted by the impact it has on your rankings.',
-                color: '#a763f1',
-                glow: 'rgba(167,99,241,0.25)',
-              },
-              {
-                step: '04',
-                icon: <Code2 size={22} />,
-                title: 'Fix it yourself or let us',
-                desc: 'Copy-paste code snippets for DIY fixes, or hand it off for a full AI-powered rebuild.',
-                color: '#22c55e',
-                glow: 'rgba(34,197,94,0.2)',
-              },
-            ] as const
-          ).map((s, i) => (
-            <motion.div
-              key={s.step}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: i * 0.1 }}
-              whileHover={{ y: -5 }}
-              className="relative flex"
-            >
-              <SpotlightCard
-                spotlightColor={s.glow}
-                className="relative flex flex-col gap-4 p-6 rounded-2xl w-full"
-                style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  backdropFilter: 'blur(12px)',
-                  boxShadow: `0 0 0 1px rgba(255,255,255,0.04), 0 8px 32px rgba(0,0,0,0.4)`,
-                }}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {STEPS.map((s, i) => {
+            const Icon = s.icon;
+            return (
+              <motion.div
+                key={s.step}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.45, delay: i * 0.08 }}
+                className="flex"
               >
-                {/* Step number */}
                 <div
-                  className="absolute top-4 right-5 text-[11px] font-black"
-                  style={{
-                    color: 'rgba(255,255,255,0.1)',
-                    letterSpacing: '0.05em',
+                  className="bx-card bx-card-topline w-full p-6 flex flex-col justify-between gap-6"
+                  style={
+                    {
+                      '--bx-line-color': `${s.color}cc`,
+                      '--bx-step-color': `${s.color}99`,
+                    } as React.CSSProperties
+                  }
+                  onMouseMove={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty('--bx-mx', `${e.clientX - r.left}px`);
+                    e.currentTarget.style.setProperty('--bx-my', `${e.clientY - r.top}px`);
                   }}
                 >
-                  {s.step}
-                </div>
-
-                {/* Icon */}
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{
-                    background: `rgba(${
-                      s.color === '#6366f1'
-                        ? '99,102,241'
-                        : s.color === '#00e5ff'
-                        ? '0,229,255'
-                        : s.color === '#a763f1'
-                        ? '167,99,241'
-                        : '34,197,94'
-                    },0.12)`,
-                    border: `1px solid ${s.color}30`,
-                    color: s.color,
-                    boxShadow: `0 0 20px ${s.glow}`,
-                  }}
-                >
-                  {s.icon}
-                </div>
-
-                {/* Text */}
-                <div>
-                  <div className="text-sm font-bold text-white mb-1.5">
-                    {s.title}
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="bx-step-num" aria-hidden="true">
+                      {s.step}
+                    </span>
+                    <span
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: `${s.color}1a`,
+                        border: `1px solid ${s.color}48`,
+                        color: s.color,
+                        boxShadow: `0 0 24px ${s.color}28`,
+                      }}
+                    >
+                      <Icon size={20} />
+                    </span>
                   </div>
-                  <div
-                    className="text-xs leading-relaxed"
-                    style={{ color: 'rgba(148,163,184,0.75)' }}
-                  >
-                    {s.desc}
+
+                  <div>
+                    <span
+                      className="inline-block text-[10px] font-bold uppercase tracking-[0.14em] mb-2"
+                      style={{ color: s.color }}
+                    >
+                      {s.meta}
+                    </span>
+                    <h3
+                      className="bx-display-tight text-[1.95rem] mb-2"
+                      style={{ color: '#f8fafc' }}
+                    >
+                      {s.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed" style={{ color: '#a5b4cf' }}>
+                      {s.desc}
+                    </p>
                   </div>
                 </div>
-              </SpotlightCard>
-
-              {/* Connector arrow (not on last) */}
-              {i < 3 && (
-                <div
-                  className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 z-10 text-xs"
-                  style={{ color: 'rgba(99,102,241,0.4)' }}
-                >
-                  ›
-                </div>
-              )}
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

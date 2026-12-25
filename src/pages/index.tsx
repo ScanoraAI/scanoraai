@@ -720,154 +720,189 @@ export default function HomePage() {
         <DemoModal open={demoOpen} onClose={() => setDemoOpen(false)} />
       </Suspense>
 
-      <main id="main-content" role="main" aria-label="ScanoraAI — Fix Your Website in Seconds with AI">
+      <main id="main-content" role="main" aria-label="ScanoraAI — Fix Your Website in Seconds with AI" className="bx-scope">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
-          className="relative flex flex-col items-center justify-start px-6 pt-12 pb-8 border-b"
-          style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
+          className="relative flex flex-col items-center justify-start px-4 sm:px-6 pt-8 sm:pt-12 pb-10 sm:pb-14 overflow-x-clip"
+          style={{ background: 'var(--bx-bg)' }}>
 
-        {/* On mobile: single fade-in wrapper */}
+        {/* Atmospheric aurora + technical grid + ghost mega-word */}
+        <div className="bx-aurora" aria-hidden="true">
+          <div className="bx-aurora-blob bx-aurora-1" />
+          <div className="bx-aurora-blob bx-aurora-2" />
+        </div>
+        <div className="bx-grid-bg" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="bx-mega-ghost hidden md:block"
+          style={{
+            fontSize: 'clamp(10rem, 26vw, 24rem)',
+            top: '0.18em',
+            left: '50%',
+            transform: 'translateX(-50%)',
+          }}
+        >
+          AUDIT
+        </div>
+
+        {/* On mobile: compact, bold, URL input + CTA above fold */}
         {isMobile ?
-          <div className="relative z-10 max-w-3xl mx-auto text-left">
+          <div className="relative z-10 w-full max-w-xl mx-auto text-left">
+            <div className="flex items-center gap-2 flex-wrap mb-4">
+              <span className="bx-eyebrow bx-eyebrow-cyan">
+                <Zap size={11} fill="currentColor" /> 23 Verified Signals
+              </span>
+              <span className="text-xs font-semibold" style={{ color: '#94a3b8' }}>
+                Solo-built in India
+              </span>
+            </div>
 
             {/* Headline */}
-            <h1 className="hm-display mb-4"
-            style={{ fontSize: 'clamp(3rem, 11vw, 4.75rem)', color: 'var(--color-ink)' }}>
-              Fix Your Website in Seconds
+            <h1
+              className="bx-display mb-3"
+              style={{ fontSize: 'clamp(3.6rem, 15.5vw, 5.2rem)', color: '#f8fafc' }}
+            >
+              Fix Your Website{' '}
+              <span className="bx-grad-shimmer block">In Seconds.</span>
             </h1>
 
             {/* Subheadline */}
-            <p className="mb-6 max-w-md leading-relaxed text-base"
-            style={{ color: 'var(--color-ink-2)' }}>
-              Paste any URL for a real Google Lighthouse audit and ranked fix plan. Free, no signup, no card.
+            <p className="mb-5 leading-relaxed text-[15px]" style={{ color: '#b7c5dd' }}>
+              Paste any URL for real Google Lighthouse scores, 5-run median accuracy, and fixes ranked by impact. Free — no signup, no card.
             </p>
 
             {/* URL Input */}
-            <div id="hero-input" className="max-w-xl mx-auto mb-4">
-              <div className="relative">
-                <div className="relative flex flex-col sm:flex-row gap-2 p-2.5 border"
-                style={{
-                  background: 'var(--color-paper-2)',
-                  borderColor: auditError ? 'var(--color-error)' : inputFocused ? 'var(--color-accent)' : 'var(--color-rule)',
-                }}>
-                  {/* Wrap input + submit in a form so Enter submits exactly
-                      once, screen readers announce search semantics, and we
-                      don't need a duplicate onKeyDown handler that would
-                      double-fire the audit (Enter → handler + form submit).
-
-                      a11y note (post-launch tracking): className="flex flex-col md:flex-row w-full gap-3"
-                      removes this <form> from the CSS box tree but is
-                      supposed to leave it in the accessibility tree.
-                      VoiceOver on iOS 15 and below has a documented bug
-                      that strips the role from elements with display:contents.
-                      Users on those devices may lose the search-form
-                      landmark. Fix: replace `contents` with the parent's
-                      flex layout applied directly on the form, with a
-                      @supports(display:contents) progressive enhancement.
-                      Tracked for the first post-launch a11y sweep. */}
+            <div id="hero-input" className="w-full mb-4">
+              <div
+                className="bx-pill-shell"
+                data-focused={inputFocused ? 'true' : 'false'}
+                data-error={auditError ? 'true' : 'false'}
+              >
+                <div className="bx-pill-inner">
                   <form
                     role="search"
                     aria-label="Audit URL"
                     action="/api/audit"
                     method="POST"
                     onSubmit={(e) => { e.preventDefault(); handleRunAudit(); }}
-                    className="flex flex-col md:flex-row w-full gap-3"
+                    className="flex flex-col w-full gap-2.5"
                   >
-                  <div className="relative flex-1">
-                    <Globe size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: inputFocused ? '#00e5ff' : '#64748b', filter: inputFocused ? 'drop-shadow(0 0 5px rgba(0,229,255,0.7))' : 'none', transition: 'color 0.2s, filter 0.2s' }} />
-                    <input type="text" value={url}
-                    id="hero-url-input"
-                    name="url"
-                    aria-label="Enter your website URL to audit"
-                    onChange={(e) => {setUrl(e.target.value);if (auditError) setAuditError(null);}}
-                    onFocus={() => setInputFocused(true)}
-                    onBlur={(e) => {
-                      setInputFocused(false);
-                      // Auto-prefix https:// on blur if user typed a bare domain
-                      const v = e.target.value.trim();
-                      if (v && !/^https?:\/\//i.test(v) && !v.includes(' ')) {
-                        setUrl(`https://${v}`);
-                      }
-                    }}
-                    placeholder="yoursite.com" autoComplete="url" spellCheck={false}
-                    className="w-full pl-11 pr-4 py-4 rounded-xl text-base font-medium text-foreground outline-none bg-transparent"
-                    style={{ caretColor: '#00e5ff' }} />
-                  </div>
-                  <button
-                  type="submit" disabled={auditState === 'scanning' || auditState === 'complete'}
-                  className="hm-btn hm-btn-primary px-6 whitespace-nowrap disabled:opacity-70 flex-shrink-0"
-                  style={{ minWidth: 200 }}>
-                    {auditState === 'scanning' ? <><Loader2 size={16} className="motion-safe:animate-spin" /> Scanning…</> : <><Zap size={16} /> Analyze My Site Free</>}
-                  </button>
+                    <div className="relative flex-1 flex items-center">
+                      <Globe
+                        size={18}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        style={{ color: inputFocused ? '#22d3ee' : '#94a3b8', transition: 'color 0.2s' }}
+                      />
+                      <input
+                        type="text"
+                        value={url}
+                        id="hero-url-input"
+                        name="url"
+                        aria-label="Enter your website URL to audit"
+                        onChange={(e) => { setUrl(e.target.value); if (auditError) setAuditError(null); }}
+                        onFocus={() => setInputFocused(true)}
+                        onBlur={(e) => {
+                          setInputFocused(false);
+                          const v = e.target.value.trim();
+                          if (v && !/^https?:\/\//i.test(v) && !v.includes(' ')) {
+                            setUrl(`https://${v}`);
+                          }
+                        }}
+                        placeholder="yoursite.com"
+                        autoComplete="url"
+                        spellCheck={false}
+                        className="bx-url-input pl-11 pr-3 py-3.5 min-h-[48px]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={auditState === 'scanning' || auditState === 'complete'}
+                      className="bx-btn-primary w-full min-h-[52px]"
+                    >
+                      {auditState === 'scanning' ? (
+                        <><Loader2 size={17} className="motion-safe:animate-spin" /> Scanning…</>
+                      ) : (
+                        <><Zap size={17} fill="currentColor" /> Analyze My Site Free</>
+                      )}
+                    </button>
                   </form>
                 </div>
-                {/* Site-audit mode toggle */}
-                <div className="flex items-center gap-2 mt-2 pl-1">
-                  <button
-                    type="button"
-                    onClick={() => setSiteAuditMode((v) => !v)}
-                    className="flex items-center gap-2 text-xs transition-colors select-none"
-                    style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
-                    <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
-                    style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
-                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-transform"
-                      style={{
-                        left: siteAuditMode ? '14px' : '2px',
-                        background: siteAuditMode ? '#818cf8' : '#475569',
-                      }} />
-                    </div>
-                    <span>
-                      {siteAuditMode
-                        ? 'Site audit — up to 10 pages (slower, ~5–10 min)'
-                        : 'Single-page audit (fast, ~30s–5 min)'}
-                    </span>
-                  </button>
-                </div>
               </div>
+
+              {/* Site-audit mode toggle */}
+              <div className="flex items-center gap-2 mt-3 pl-1">
+                <button
+                  type="button"
+                  onClick={() => setSiteAuditMode((v) => !v)}
+                  aria-pressed={siteAuditMode}
+                  className="flex items-center gap-2 text-xs font-medium min-h-[36px] select-none"
+                  style={{ color: siteAuditMode ? '#a5b4fc' : '#94a3b8' }}
+                >
+                  <div
+                    className="relative w-8 h-[18px] rounded-full transition-colors flex-shrink-0"
+                    style={{
+                      background: siteAuditMode ? 'rgba(91,115,255,0.6)' : 'rgba(255,255,255,0.1)',
+                      border: '1px solid rgba(124,140,255,0.38)',
+                    }}
+                  >
+                    <div
+                      className="absolute top-[2px] w-3 h-3 rounded-full transition-all"
+                      style={{
+                        left: siteAuditMode ? '16px' : '2px',
+                        background: siteAuditMode ? '#e0e7ff' : '#94a3b8',
+                      }}
+                    />
+                  </div>
+                  <span>
+                    {siteAuditMode
+                      ? 'Site audit — up to 10 pages (~5–10 min)'
+                      : 'Single-page audit (fast, ~30s–5 min)'}
+                  </span>
+                </button>
+              </div>
+
               <AnimatePresence>
                 {auditError &&
-                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2.5 pl-1">
+                  <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2.5 pl-1">
                     {auditError.includes("PageSpeed servers") ?
-                  <div className="flex items-start gap-3 px-3 py-2.5 rounded-xl"
-                  style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)' }}>
+                      <div className="flex items-start gap-3 px-3.5 py-3 rounded-2xl"
+                        style={{ background: 'rgba(91,115,255,0.12)', border: '1px solid rgba(124,140,255,0.3)' }}>
                         <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-                    style={{ background: 'rgba(99,102,241,0.15)' }}>
-                          <Zap size={13} style={{ color: '#818cf8' }} />
+                          style={{ background: 'rgba(91,115,255,0.2)' }}>
+                          <Zap size={13} style={{ color: '#a5b4fc' }} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold mb-0.5" style={{ color: '#c7d2fe' }}>Google PageSpeed is busy</p>
-                          <p className="text-xs leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
+                          <p className="text-xs font-semibold mb-0.5" style={{ color: '#e0e7ff' }}>Google PageSpeed is busy</p>
+                          <p className="text-xs leading-relaxed" style={{ color: '#cbd5e1' }}>
                             Your site is reachable — Google's servers are just under load. Real Lighthouse scores require their API.
                           </p>
                           <button
-                        onClick={() => {setAuditError(null);handleRunAudit();}}
-                        className="mt-1.5 text-xs font-semibold flex items-center gap-1"
-                        style={{ color: '#818cf8' }}>
-                        
-                            <ArrowRight size={10} /> Retry with Lighthouse now
+                            onClick={() => { setAuditError(null); handleRunAudit(); }}
+                            className="mt-2 text-xs font-bold flex items-center gap-1 min-h-[36px]"
+                            style={{ color: '#67e8f9' }}
+                          >
+                            <ArrowRight size={12} /> Retry with Lighthouse now
                           </button>
                         </div>
                       </div> :
-
-                  <div className="flex items-start gap-2">
-                        <AlertCircle size={13} className="flex-shrink-0 mt-0.5" style={{ color: '#f87171' }} />
+                      <div className="flex items-start gap-2">
+                        <AlertCircle size={14} className="flex-shrink-0 mt-0.5" style={{ color: '#f87171' }} />
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs" style={{ color: '#f87171' }}>{auditError}</p>
+                          <p className="text-xs font-medium" style={{ color: '#fca5a5' }}>{auditError}</p>
                           {isRetryableError &&
-                      <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>Clear and try again</button>
-                      }
+                            <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-1 underline underline-offset-2 min-h-[32px]" style={{ color: '#a5b4fc' }}>Clear and try again</button>
+                          }
                         </div>
                       </div>
-                  }
+                    }
                   </motion.div>
                 }
               </AnimatePresence>
 
               {/* Example URL chips */}
               <div className="mt-3 flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold" style={{ color: 'rgba(148,163,184,0.4)' }}>Try:</span>
+                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>Try:</span>
                 {[
                   { label: 'google.com', url: 'https://google.com' },
                   { label: 'nytimes.com', url: 'https://nytimes.com' },
@@ -878,113 +913,38 @@ export default function HomePage() {
                     key={example}
                     type="button"
                     onClick={() => { setUrl(example); setAuditError(null); }}
-                    className="text-xs px-2.5 py-1 border transition-colors"
-                    style={{
-                      background: 'var(--color-paper-2)',
-                      borderColor: 'var(--color-rule)',
-                      color: 'var(--color-ink-2)',
-                    }}
+                    className="bx-chip"
                   >
                     {label}
                   </button>
                 ))}
               </div>
-
-              {/* Trust bar — glowing pill badges */}
-              <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
-                {[
-                { icon: <CheckCircle2 size={11} />, text: '100% Free', color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.28)' },
-                { icon: <Shield size={11} />, text: 'No Card', color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.22)' },
-                { icon: <Zap size={11} fill="currentColor" />, text: `${siteClaims.engine.sourcesCount} Verified Signals`, color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)' },
-                { icon: <TrendingUp size={11} />, text: 'Open Methodology', color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
-                { icon: <Clock size={11} />, text: `~${siteClaims.speed.auditDeliverySeconds}s typical audit`, color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)' }].
-                map((item) =>
-                <span key={item.text} className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
-                style={{ color: item.color, background: item.bg, border: `1px solid ${item.border}` }}>
-                    {item.icon}
-                    {item.text}
-                  </span>
-                )}
-              </div>
             </div>
 
-            {/* Secondary CTA */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-3 flex-wrap justify-center">
-                <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
+            {/* Secondary CTAs */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-6">
+              <button
+                type="button"
                 onClick={() => setDemoOpen(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border text-sm font-semibold transition-colors shine"
-                style={{
-                  borderColor: 'rgba(0,229,255,0.2)',
-                  color: '#67e8f9',
-                  background: 'rgba(0,229,255,0.04)',
-                  transition: 'border-color 0.15s ease, background 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(0,229,255,0.4)';
-                  e.currentTarget.style.background = 'rgba(0,229,255,0.08)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(0,229,255,0.2)';
-                  e.currentTarget.style.background = 'rgba(0,229,255,0.04)';
-                }}>
-                  <Zap size={14} style={{ color: '#a763f1' }} />
-                  See a Live Demo
-                  <ArrowRight size={14} />
-                </motion.button>
-                <a
-                  href="/audit-results?url=https://web.dev"
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold"
-                  style={{
-                    borderColor: 'rgba(99,102,241,0.22)',
-                    border: '1px solid rgba(99,102,241,0.22)',
-                    color: '#a5b4fc',
-                    background: 'rgba(99,102,241,0.05)',
-                    transition: 'border-color 0.15s ease, background 0.15s ease',
-                    textDecoration: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(99,102,241,0.45)';
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(99,102,241,0.1)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(99,102,241,0.22)';
-                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(99,102,241,0.05)';
-                  }}
-                >
-                  <Eye size={13} style={{ color: '#818cf8' }} />
-                  See a real report
-                </a>
-              </div>
-              <span className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>No account needed · Results in 30 seconds to 5 minutes · No card ever</span>
+                className="bx-btn-ghost flex-1 min-h-[46px] text-sm"
+              >
+                <Eye size={15} style={{ color: '#22d3ee' }} /> Live Demo
+              </button>
+              <a
+                href="/audit-results?url=https://web.dev"
+                className="bx-btn-ghost flex-1 min-h-[46px] text-sm"
+              >
+                <ArrowRight size={15} style={{ color: '#a5b4fc' }} /> Real Report
+              </a>
             </div>
 
-            {/* Scroll nudge */}
-            <div className="mt-8 flex flex-col items-center gap-3">
-              <div className="flex flex-col items-center gap-1.5">
-                <span className="text-xs" style={{ color: '#64748b', fontSize: '11px' }}>See how it works</span>
-                <ArrowRight size={14} className="rotate-90" style={{ color: '#00e5ff', opacity: 0.5 }} />
-              </div>
-
-              {/* How it works — 3-step mini-flow */}
-              <div className="flex items-center gap-0 mt-2 flex-wrap justify-center">
-                {[
-                  { step: '1', label: 'Paste URL', color: '#00e5ff' },
-                  { step: '2', label: 'AI Scans', color: '#6366F1' },
-                  { step: '3', label: 'Get Fix List', color: '#a763f1' },
-                ].map((s, i) => (
-                  <div key={s.step} className="flex items-center">
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-                      style={{ background: `${s.color}12`, border: `1px solid ${s.color}28`, color: s.color }}>
-                      <span className="w-4 h-4 rounded-full flex items-center justify-center text-xs font-black"
-                        style={{ background: s.color, color: '#000' }}>{s.step}</span>
-                      {s.label}
-                    </div>
-                    {i < 2 && <ArrowRight size={10} className="mx-1" style={{ color: 'rgba(255,255,255,0.15)' }} />}
-                  </div>
-                ))}
-              </div>
+            {/* Sample Audit Visual below fold on mobile */}
+            <div className="mb-6">
+              <AuditPreviewPanel />
             </div>
+
+            {/* Big number stat band */}
+            <TrustStatsBar />
           </div> : (
 
           /* ── DESKTOP HERO — A/B/C tested ── */
@@ -1024,250 +984,245 @@ export default function HomePage() {
             setSiteAuditMode={setSiteAuditMode}
             onPrimaryClick={() => {trackAB('hero_c_primary_cta');handleRunAudit();}} />
           </Suspense> : ( <>
-          {/* Variant A — Fix Your Website in Seconds with AI */}
+          {/* Variant A — BOLD Asymmetric Bento Hero */}
           <div className="relative z-10 w-full max-w-[1380px] mx-auto">
 
-          {/* ── Top status bar ── */}
-          {/* NOTE: initial opacity removed (production audit C-?) — content
-              must be visible at SSR time even if JS hydration is slow.
-              We keep a small y-offset entrance via animate-only for polish,
-              but the SSR'd HTML always shows the content at opacity:1. */}
-          {/* ── Top status bar (Darkroom hairline strip) ── */}
-          <div className="flex items-center justify-between gap-4 mb-10 pb-3 border-b flex-wrap text-sm" style={{ borderColor: 'var(--color-rule)', color: 'var(--color-muted)' }}>
-            <span>Lighthouse plus 23 verified signals (5-run median)</span>
-            <span>100% free, no card, no signup</span>
-            <Link to="/methodology" className="underline underline-offset-4 transition-colors hover:text-[var(--color-accent)]" style={{ color: 'var(--color-ink-2)' }}>
-              Open methodology
-            </Link>
-          </div>
+            {/* ── Top signal rail ── */}
+            <div
+              className="flex items-center justify-between gap-4 mb-8 pb-3.5 border-b flex-wrap text-xs sm:text-sm"
+              style={{ borderColor: 'rgba(124,140,255,0.2)', color: '#94a3b8' }}
+            >
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="bx-eyebrow bx-eyebrow-cyan">
+                  <span className="w-2 h-2 rounded-full bg-cyan-300 motion-safe:animate-pulse" />
+                  {siteClaims.engine.sourcesCount} Verified Signals
+                </span>
+                <span className="hidden sm:inline font-medium" style={{ color: '#cbd5e1' }}>
+                  5-run Lighthouse median · Solo-built in India
+                </span>
+              </div>
+              <div className="flex items-center gap-5">
+                <Link to="/self-audit" className="font-semibold transition-colors hover:text-cyan-300" style={{ color: '#cbd5e1' }}>
+                  Self-audit: 74/100
+                </Link>
+                <Link to="/methodology" className="font-semibold underline underline-offset-4 transition-colors hover:text-cyan-300" style={{ color: '#a5b4fc' }}>
+                  Open methodology
+                </Link>
+              </div>
+            </div>
 
-          {/* ── Main two-column grid ── */}
-          <div className="grid grid-cols-[1fr_0.88fr] gap-8 items-start pb-4">
+            {/* ── Asymmetric Bento Grid ── */}
+            <div className="grid grid-cols-[1.14fr_0.86fr] gap-10 xl:gap-14 items-center pb-10">
 
-            {/* ══════════════════════════════════════════════════════════════
-                   LEFT COLUMN — headline, subheadline, giant input, trust bar
-                ══════════════════════════════════════════════════════════════ */}
-            <div className="flex flex-col pt-2">
-
-              {/* ── Headline ── */}
-              <div className="mb-6">
+              {/* LEFT COLUMN — Mega Display Type + Oversized Pill Input */}
+              <div className="flex flex-col min-w-0">
                 <h1
-                  className="hm-display text-left"
-                  style={{ fontSize: 'clamp(3.25rem, 5.5vw, 5.75rem)', color: 'var(--color-ink)' }}
+                  className="bx-display text-left mb-5"
+                  style={{ fontSize: 'clamp(4.4rem, 8.2vw, 7.8rem)', color: '#f8fafc' }}
                 >
-                  Fix Your Website in Seconds
+                  Fix Your<br />
+                  Website{' '}
+                  <span className="bx-grad-shimmer inline-block">In Seconds.</span>
                 </h1>
-              </div>
 
-              {/* ── Subheadline ── */}
-              <div className="mb-8 text-left">
                 <p
-                  className="leading-relaxed text-lg"
-                  style={{ color: 'var(--color-ink-2)', maxWidth: 500 }}
+                  className="mb-8 text-left leading-relaxed text-lg xl:text-[1.22rem] max-w-[540px]"
+                  style={{ color: '#b7c5dd' }}
                 >
-                  Paste any URL for a real Google Lighthouse audit and ranked fix plan. Free, no signup, no card.
+                  Paste any live URL for a real Google Lighthouse audit, Core Web Vitals, and copy-paste fixes ranked by impact.{' '}
+                  <strong style={{ color: '#f1f5ff' }}>100% free — no account, no card.</strong>
                 </p>
-              </div>
 
-              {/* ══════════════════════════════════════════════════════════
-                     URL INPUT — the hero's primary conversion element
-                  ══════════════════════════════════════════════════════════ */}
-              <div id="hero-input" className="mb-5">
-                <div className="relative">
+                {/* ── Oversized Glowing Pill URL Input ── */}
+                <div id="hero-input" className="mb-5">
                   <div
-                    className="sc-spotlight relative border"
-                    style={{ borderColor: inputFocused ? 'var(--color-accent)' : 'var(--color-rule)', background: 'var(--color-paper-2)' }}
-                    onMouseMove={(e) => {
-                      const r = e.currentTarget.getBoundingClientRect();
-                      e.currentTarget.style.setProperty('--sc-mx', ((e.clientX - r.left) / r.width).toFixed(3));
-                      e.currentTarget.style.setProperty('--sc-my', ((e.clientY - r.top) / r.height).toFixed(3));
-                    }}
+                    className="bx-pill-shell"
+                    data-focused={inputFocused ? 'true' : 'false'}
+                    data-error={auditError ? 'true' : 'false'}
                   >
-
                     <form
                       role="search"
                       aria-label="Audit URL"
                       action="/api/audit"
                       method="POST"
                       onSubmit={(e) => { e.preventDefault(); handleRunAudit(); }}
-                      className="relative flex flex-col md:flex-row items-stretch md:items-center gap-3 p-3 md:p-4"
-                      style={{ background: 'var(--color-paper-2)' }}>
-
-                      {/* Globe icon — animated, glowing */}
-                      <motion.div
-                        className="flex-shrink-0 relative w-[72px] h-[72px] rounded-2xl flex items-center justify-center"
-                        animate={inputFocused ? { scale: [1, 1.05, 1] } : { scale: 1 }}
-                        transition={{ duration: 2.5, repeat: inputFocused ? Infinity : 0, ease: 'easeInOut' as const }}
+                      className="bx-pill-inner flex items-center gap-3"
+                    >
+                      <div
+                        className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all"
                         style={{
-                          background: inputFocused
-                            ? 'linear-gradient(135deg, rgba(0,229,255,0.18), rgba(99,102,241,0.18))'
-                            : 'rgba(255,255,255,0.04)',
-                          border: `2px solid ${inputFocused ? 'rgba(99,102,241,0.7)' : 'rgba(255,255,255,0.1)'}`,
-                          boxShadow: inputFocused
-                            ? '0 0 24px rgba(99,102,241,0.45), inset 0 0 16px rgba(0,229,255,0.12)'
-                            : '0 0 0 1px rgba(255,255,255,0.02)',
-                          transition: 'background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease'
-                        }}>
-                        <Globe size={34}
+                          background: inputFocused ? 'rgba(34,211,238,0.16)' : 'rgba(255,255,255,0.05)',
+                          border: `1px solid ${inputFocused ? 'rgba(34,211,238,0.55)' : 'rgba(148,163,184,0.2)'}`,
+                        }}
+                      >
+                        <Globe
+                          size={22}
                           style={{
-                            color: inputFocused ? '#7dd3fc' : '#64748b',
-                            filter: inputFocused ? 'drop-shadow(0 0 10px rgba(0,229,255,0.6))' : 'none',
-                            transition: 'color 0.3s, filter 0.3s'
-                          }} />
-                        {/* Pulse ring on focus */}
-                        {inputFocused && (
-                          <motion.span
-                            className="absolute inset-0 rounded-2xl pointer-events-none"
-                            style={{ border: '2px solid rgba(0,229,255,0.45)' }}
-                            animate={{ scale: [1, 1.18], opacity: [0.6, 0] }}
-                            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' as const }} />
-                        )}
-                      </motion.div>
-
-                      {/* Text input — larger font, more presence */}
-                      <input
-                          type="text"
-                          id="hero-url-input-desktop"
-                          name="url"
-                          aria-label="Enter your website URL to audit"
-                          value={url}
-                          onChange={(e) => {setUrl(e.target.value);if (auditError) setAuditError(null);}}
-                          onFocus={() => setInputFocused(true)}
-                          onBlur={(e) => {
-                            setInputFocused(false);
-                            const v = e.target.value.trim();
-                            if (v && !/^https?:\/\//i.test(v) && !v.includes(' ')) {
-                              setUrl(`https://${v}`);
-                            }
+                            color: inputFocused ? '#22d3ee' : '#94a3b8',
+                            transition: 'color 0.2s',
                           }}
-                          // Enter is handled by the wrapping <form>'s onSubmit.
-                          // No onKeyDown=Enter handler here — that would fire
-                          // handleRunAudit() once for the keypress and a
-                          // second time when the form submits, double-firing
-                          // the audit API call.
-                          placeholder="yoursite.com"
-                          autoComplete="url"
-                          spellCheck={false}
-                          className="flex-1 py-2 text-[1.75rem] text-foreground outline-none bg-transparent font-semibold placeholder:text-slate-500"
-                          style={{ caretColor: 'var(--color-accent)', minWidth: 0, letterSpacing: '-0.035em' }} />
+                        />
+                      </div>
 
-
-                      {/* CTA button — Hallmark Darkroom safelight primary */}
-                      <button
-                          type="submit"
-                          disabled={auditState === 'scanning' || auditState === 'complete'}
-                          className="hm-btn hm-btn-primary flex-shrink-0 px-8 py-5 text-xl whitespace-nowrap disabled:opacity-60"
-                          style={{ minWidth: 240 }}>
-
-                        {auditState === 'scanning' ?
-                          <><Loader2 size={20} className="animate-spin" /><span>Scanning…</span></> :
-
-                          <><Zap size={18} /><span>Analyze My Site Free</span></>
+                      <input
+                        type="text"
+                        id="hero-url-input-desktop"
+                        name="url"
+                        aria-label="Enter your website URL to audit"
+                        value={url}
+                        onChange={(e) => { setUrl(e.target.value); if (auditError) setAuditError(null); }}
+                        onFocus={() => setInputFocused(true)}
+                        onBlur={(e) => {
+                          setInputFocused(false);
+                          const v = e.target.value.trim();
+                          if (v && !/^https?:\/\//i.test(v) && !v.includes(' ')) {
+                            setUrl(`https://${v}`);
                           }
+                        }}
+                        placeholder="yoursite.com"
+                        autoComplete="url"
+                        spellCheck={false}
+                        className="bx-url-input py-3"
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={auditState === 'scanning' || auditState === 'complete'}
+                        className="bx-btn-primary flex-shrink-0 px-7 min-h-[58px] text-base whitespace-nowrap"
+                        style={{ minWidth: 230 }}
+                      >
+                        {auditState === 'scanning' ? (
+                          <><Loader2 size={18} className="motion-safe:animate-spin" /><span>Scanning…</span></>
+                        ) : (
+                          <><Zap size={17} fill="currentColor" /><span>Analyze My Site Free</span></>
+                        )}
                       </button>
                     </form>
                   </div>
+
+                  {/* Inline error */}
+                  <AnimatePresence>
+                    {auditError &&
+                      <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 pl-3">
+                        {auditError.includes("PageSpeed servers") ?
+                          <div className="flex items-start gap-3 px-4 py-3 rounded-2xl"
+                            style={{ background: 'rgba(91,115,255,0.12)', border: '1px solid rgba(124,140,255,0.32)' }}>
+                            <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                              style={{ background: 'rgba(91,115,255,0.22)' }}>
+                              <Zap size={13} style={{ color: '#a5b4fc' }} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-semibold mb-0.5" style={{ color: '#e0e7ff' }}>Google PageSpeed is busy</p>
+                              <p className="text-xs leading-relaxed" style={{ color: '#cbd5e1' }}>
+                                Your site is reachable — Google's servers are just under load. Real Lighthouse scores require their API.
+                              </p>
+                              <button
+                                onClick={() => { setAuditError(null); handleRunAudit(); }}
+                                className="mt-1.5 text-xs font-bold flex items-center gap-1"
+                                style={{ color: '#67e8f9' }}
+                              >
+                                <ArrowRight size={11} /> Retry with Lighthouse now
+                              </button>
+                            </div>
+                          </div> :
+                          <div className="flex items-start gap-2">
+                            <AlertCircle size={14} className="flex-shrink-0 mt-0.5" style={{ color: '#f87171' }} />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-medium" style={{ color: '#fca5a5' }}>{auditError}</p>
+                              {isRetryableError &&
+                                <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-0.5 underline underline-offset-2" style={{ color: '#a5b4fc' }}>
+                                  Clear and try again
+                                </button>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </motion.div>
+                    }
+                  </AnimatePresence>
+
+                  {/* Toggle + Try chips */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-2">
+                    <button
+                      type="button"
+                      onClick={() => setSiteAuditMode((v) => !v)}
+                      aria-pressed={siteAuditMode}
+                      aria-label={siteAuditMode
+                        ? 'Switch to single-page audit'
+                        : 'Switch to site audit, up to 10 pages'}
+                      className="flex items-center gap-2 text-xs font-semibold transition-colors select-none cursor-pointer"
+                      style={{ color: siteAuditMode ? '#a5b4fc' : '#94a3b8' }}
+                    >
+                      <div
+                        className="relative w-8 h-[18px] rounded-full transition-colors flex-shrink-0"
+                        style={{
+                          background: siteAuditMode ? 'rgba(91,115,255,0.65)' : 'rgba(255,255,255,0.1)',
+                          border: '1px solid rgba(124,140,255,0.38)',
+                        }}
+                      >
+                        <div
+                          className="absolute top-[2px] w-3 h-3 rounded-full transition-all"
+                          style={{
+                            left: siteAuditMode ? '16px' : '2px',
+                            background: siteAuditMode ? '#f8fafc' : '#94a3b8',
+                          }}
+                        />
+                      </div>
+                      <span>
+                        {siteAuditMode
+                          ? 'Site audit — up to 10 pages (~5–10 min)'
+                          : 'Single-page audit (fast, ~30s–5 min)'}
+                      </span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-bold uppercase tracking-wider mr-1" style={{ color: '#94a3b8' }}>Try:</span>
+                      {[
+                        { label: 'google.com', url: 'https://google.com' },
+                        { label: 'nytimes.com', url: 'https://nytimes.com' },
+                        { label: 'shopify.com', url: 'https://shopify.com' },
+                        { label: 'github.com', url: 'https://github.com' },
+                      ].map(({ label, url: example }) => (
+                        <button
+                          key={example}
+                          type="button"
+                          onClick={() => { setUrl(example); setAuditError(null); }}
+                          className="bx-chip"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Inline error */}
-                <AnimatePresence>
-                  {auditError &&
-                    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 pl-1">
-                      {auditError.includes("PageSpeed servers") ?
-                      <div className="flex items-start gap-3 px-4 py-3 rounded-xl"
-                      style={{ background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.18)' }}>
-                          <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-                        style={{ background: 'rgba(99,102,241,0.14)' }}>
-                            <Zap size={13} style={{ color: '#818cf8' }} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold mb-0.5" style={{ color: '#c7d2fe' }}>Google PageSpeed is busy</p>
-                            <p className="text-xs leading-relaxed" style={{ color: 'rgba(148,163,184,0.7)' }}>
-                              Your site is reachable — Google's servers are just under load. Real Lighthouse scores require their API.
-                            </p>
-                            <button onClick={() => {setAuditError(null);handleRunAudit();}}
-                          className="mt-1.5 text-xs font-semibold flex items-center gap-1" style={{ color: '#818cf8' }}>
-                              <ArrowRight size={10} /> Retry with Lighthouse now
-                            </button>
-                          </div>
-                        </div> :
-
-                      <div className="flex items-start gap-2">
-                          <AlertCircle size={13} className="flex-shrink-0 mt-0.5" style={{ color: '#f87171' }} />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs" style={{ color: '#f87171' }}>{auditError}</p>
-                            {isRetryableError &&
-                          <button onClick={() => { setAuditError(null); try { sessionStorage.removeItem('scanora_active_job'); } catch { /* ignore */ } }} className="text-xs mt-0.5 underline underline-offset-2" style={{ color: 'rgba(129,140,248,0.7)' }}>
-                                Clear and try again
-                              </button>
-                          }
-                          </div>
-                        </div>
-                      }
-                    </motion.div>
-                    }
-                </AnimatePresence>
-
-                {/* Site-audit mode toggle — single-page (default) vs up to 10 pages */}
-                <div className="mt-3 flex items-center gap-2 pl-1">
+                {/* ── Secondary actions & assurances ── */}
+                <div className="flex items-center gap-4 flex-wrap mt-2 mb-6">
                   <button
                     type="button"
-                    onClick={() => setSiteAuditMode((v) => !v)}
-                    aria-pressed={siteAuditMode}
-                    aria-label={siteAuditMode
-                      ? 'Switch to single-page audit'
-                      : 'Switch to site audit, up to 10 pages'}
-                    className="flex items-center gap-2 text-xs transition-colors select-none"
-                    style={{ color: siteAuditMode ? '#818cf8' : '#64748b' }}>
-                    <div className="relative w-7 h-4 rounded-full transition-colors flex-shrink-0"
-                      style={{ background: siteAuditMode ? 'rgba(99,102,241,0.5)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(99,102,241,0.3)' }}>
-                      <div className="absolute top-0.5 w-3 h-3 rounded-full transition-transform"
-                        style={{
-                          left: siteAuditMode ? '14px' : '2px',
-                          background: siteAuditMode ? '#818cf8' : '#475569',
-                        }} />
-                    </div>
-                    <span>
-                      {siteAuditMode
-                        ? 'Site audit — up to 10 pages (slower, ~5–10 min)'
-                        : 'Single-page audit (fast, ~30s–5 min)'}
-                    </span>
+                    onClick={() => setDemoOpen(true)}
+                    className="bx-btn-ghost"
+                  >
+                    <Eye size={15} style={{ color: '#22d3ee' }} />
+                    See a Live Demo
+                    <ArrowRight size={14} />
                   </button>
+                  <a
+                    href="/audit-results?url=https://web.dev"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold px-2 py-2 transition-colors hover:text-cyan-300"
+                    style={{ color: '#cbd5e1' }}
+                  >
+                    View sample report <ArrowRight size={13} style={{ color: '#818cf8' }} />
+                  </a>
                 </div>
 
-                {/* ── Example URL chips ── */}
-                <div className="mt-3 flex items-center gap-2 flex-wrap pl-1">
-                  <span className="text-xs" style={{ color: 'var(--color-muted)' }}>Try:</span>
+                {/* ── Honest mini-checks ── */}
+                <div className="flex items-center gap-x-5 gap-y-2 flex-wrap text-xs font-semibold" style={{ color: '#94a3b8' }}>
                   {[
-                    { label: 'google.com', url: 'https://google.com' },
-                    { label: 'nytimes.com', url: 'https://nytimes.com' },
-                    { label: 'shopify.com', url: 'https://shopify.com' },
-                    { label: 'github.com', url: 'https://github.com' },
-                  ].map(({ label, url: example }) => (
-                    <button
-                      key={example}
-                      type="button"
-                      onClick={() => { setUrl(example); setAuditError(null); }}
-                      className="text-xs px-2.5 py-1 border transition-colors"
-                      style={{
-                        background: 'var(--color-paper-2)',
-                        borderColor: 'var(--color-rule)',
-                        color: 'var(--color-ink-2)',
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* ── Trust bar — Darkroom hairline strip ── */}
-                <div className="mt-5 flex items-center gap-5 flex-wrap text-xs" style={{ color: 'var(--color-muted)' }}>
-                  {[
-                    { icon: <CheckCircle2 size={13} style={{ color: 'var(--color-accent)' }} />, text: '100% Free' },
-                    { icon: <Shield size={13} style={{ color: 'var(--color-accent)' }} />, text: 'No Card Required' },
-                    { icon: <Zap size={13} style={{ color: 'var(--color-accent)' }} />, text: `${siteClaims.engine.sourcesCount} Verified Signals` },
-                    { icon: <TrendingUp size={13} style={{ color: 'var(--color-accent)' }} />, text: 'Open Methodology' },
-                    { icon: <Clock size={13} style={{ color: 'var(--color-accent)' }} />, text: 'Fast results' },
+                    { icon: <CheckCircle2 size={13} style={{ color: '#34d399' }} />, text: 'Free forever' },
+                    { icon: <Shield size={13} style={{ color: '#22d3ee' }} />, text: 'No card required' },
+                    { icon: <TrendingUp size={13} style={{ color: '#818cf8' }} />, text: 'Fixes ranked by impact' },
+                    { icon: <Clock size={13} style={{ color: '#fbbf24' }} />, text: `~${siteClaims.speed.auditDeliverySeconds}s simple sites` },
                   ].map((item) => (
                     <span key={item.text} className="inline-flex items-center gap-1.5">
                       {item.icon}{item.text}
@@ -1276,68 +1231,32 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* ── Secondary CTA row ── */}
+              {/* RIGHT COLUMN — Live-feeling Sample Score Panel */}
               <motion.div
-                  initial={false}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5, delay: 0.58 }}
-                  className="flex items-center gap-4 mb-5">
-                  
-                <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setDemoOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold"
-                    style={{ border: '1px solid rgba(0,229,255,0.18)', color: '#67e8f9', background: 'rgba(0,229,255,0.04)', transition: 'border-color 0.15s, background 0.15s' }}
-                    onMouseEnter={(e) => {e.currentTarget.style.borderColor = 'rgba(0,229,255,0.4)';e.currentTarget.style.background = 'rgba(0,229,255,0.08)';}}
-                    onMouseLeave={(e) => {e.currentTarget.style.borderColor = 'rgba(0,229,255,0.18)';e.currentTarget.style.background = 'rgba(0,229,255,0.04)';}}>
-                    
-                  <Eye size={14} style={{ color: '#a763f1' }} />
-                  See a Live Demo
-                  <ArrowRight size={13} />
-                </motion.button>
-                <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
-                  <Shield size={11} style={{ color: '#10b981' }} />
-                  No account · No card · Instant results
-                </span>
-              </motion.div>
-
-            </div>
-
-            {/* ══════════════════════════════════════════════════════════════
-                   RIGHT COLUMN — enlarged Before/After morph + floating badges
-                ══════════════════════════════════════════════════════════════ */}
-            <motion.div
                 initial={false}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                className="relative flex flex-col gap-3"
-                style={{ marginTop: '-4px' }}>
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                className="relative flex flex-col min-w-0"
+              >
+                <div
+                  className="absolute -inset-6 rounded-[36px] pointer-events-none -z-10"
+                  style={{
+                    background: 'radial-gradient(ellipse at 50% 45%, rgba(91,115,255,0.22) 0%, rgba(34,211,238,0.12) 45%, transparent 72%)',
+                    filter: 'blur(28px)',
+                  }}
+                />
+                <AuditPreviewPanel />
+              </motion.div>
 
-              {/* Subtle static radial glow */}
-              <div className="absolute inset-0 pointer-events-none -z-10"
-                style={{
-                  background: 'radial-gradient(ellipse at 50% 45%, rgba(0,242,254,0.08) 0%, rgba(168,85,247,0.06) 45%, transparent 72%)',
-                }} />
+            </div>{/* end grid */}
 
-              {/* ── Before/After morph — clean focal preview ── */}
-              <AuditPreviewPanel />
-            </motion.div>
-
-          </div>{/* end grid */}
-
-          {/* ── Scroll nudge removed ── */}
-
-        </div>
-
-        {/* ── TrustStatsBar — below hero grid ── */}
-        <div className="w-full pb-10 px-6 max-w-[1380px] mx-auto" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="w-full">
-            <Suspense fallback={null}>
-              <TrustStatsBar />
-            </Suspense>
+            {/* ── Big-number stat band ── */}
+            <div className="pt-4">
+              <Suspense fallback={null}>
+                <TrustStatsBar />
+              </Suspense>
+            </div>
           </div>
-        </div>
       </>
     ))
 
@@ -1420,6 +1339,70 @@ export default function HomePage() {
         </AnimatePresence>
       </section>
 
+      {/* ── HERO VALUE MARQUEE STRIP ─────────────────────────────────────── */}
+      <div
+        aria-label="Key product facts"
+        className="relative py-4 border-y overflow-hidden"
+        style={{
+          background: 'linear-gradient(90deg, #070b18 0%, #0d142b 50%, #070b18 100%)',
+          borderColor: 'rgba(124,140,255,0.22)',
+        }}
+      >
+        <div className="bx-marquee" style={{ '--bx-marquee-dur': '34s' } as React.CSSProperties}>
+          <div className="bx-marquee-track items-center">
+            {[
+              '23 VERIFIED SIGNALS',
+              '5-RUN LIGHTHOUSE MEDIAN',
+              'FREE AUDIT — $0 FOREVER',
+              'NO SIGNUP · NO CARD',
+              'CRUX FIELD DATA',
+              'COPY-PASTE CODE FIXES',
+              'SELF-AUDIT 74/100 PUBLISHED',
+              'SOLO-BUILT IN INDIA',
+              'OPEN METHODOLOGY',
+            ].map((item) => (
+              <span
+                key={item}
+                className="bx-ticker-item px-5 font-bold tracking-[0.06em] uppercase"
+                style={{
+                  fontFamily: '"Sofia Sans Extra Condensed", ui-sans-serif, sans-serif',
+                  fontSize: 'clamp(1.25rem, 2.2vw, 1.65rem)',
+                  color: '#dbeafe',
+                }}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee', boxShadow: '0 0 10px #22d3ee' }} />
+                {item}
+              </span>
+            ))}
+            {[
+              '23 VERIFIED SIGNALS',
+              '5-RUN LIGHTHOUSE MEDIAN',
+              'FREE AUDIT — $0 FOREVER',
+              'NO SIGNUP · NO CARD',
+              'CRUX FIELD DATA',
+              'COPY-PASTE CODE FIXES',
+              'SELF-AUDIT 74/100 PUBLISHED',
+              'SOLO-BUILT IN INDIA',
+              'OPEN METHODOLOGY',
+            ].map((item) => (
+              <span
+                key={`dup-${item}`}
+                aria-hidden="true"
+                className="bx-ticker-item bx-marquee-dup px-5 font-bold tracking-[0.06em] uppercase"
+                style={{
+                  fontFamily: '"Sofia Sans Extra Condensed", ui-sans-serif, sans-serif',
+                  fontSize: 'clamp(1.25rem, 2.2vw, 1.65rem)',
+                  color: '#dbeafe',
+                }}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ background: '#5b73ff', boxShadow: '0 0 10px #5b73ff' }} />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* ── RECENT AUDITS (logged-in users only) ─────────────────────────── */}
       <div className="section-offscreen">
         <RecentAuditsWidget onReaudit={(u) => { setUrl(u); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
@@ -1451,25 +1434,44 @@ export default function HomePage() {
       </div>
 
       {/* ── DNS PROPAGATION & HISTORY TOOL ────────────────────────────────── */}
-      <section className="section-offscreen py-16 px-4 sm:px-6 border-t border-b" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }} data-sc-chapter="pending" aria-label="DNS Propagation and DNS History Checker">
-        <div className="max-w-5xl mx-auto p-6 sm:p-8 border flex flex-col md:flex-row items-start md:items-center justify-between gap-6" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper)' }}>
-          <div className="max-w-xl">
-            <p className="text-sm mb-2 flex items-center gap-2" style={{ color: 'var(--color-accent)' }}>
-              <Globe size={14} /> Free infrastructure tool
-            </p>
-            <h2 className="hm-display text-4xl sm:text-5xl mb-2" style={{ color: 'var(--color-ink)' }}>
-              Check Global DNS Propagation and History
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>
-              Verify A, AAAA, MX, TXT, NS, and CNAME propagation across Cloudflare, Google, Quad9, and DNS.SB, plus trace SSL certificate history, SPF/DMARC, and DNSSEC posture.
-            </p>
-          </div>
-          <Link
-            to="/dns-check"
-            className="hm-btn hm-btn-primary px-6 shrink-0"
+      <section
+        className="section-offscreen bx-section-rule py-16 px-4 sm:px-6"
+        style={{ background: 'linear-gradient(180deg, #060914 0%, #05070f 100%)' }}
+        data-sc-chapter="pending"
+        aria-label="DNS Propagation and DNS History Checker"
+      >
+        <div className="max-w-6xl mx-auto">
+          <div
+            className="bx-card bx-card-topline p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8"
+            style={{ '--bx-line-color': '#22d3ee' } as React.CSSProperties}
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty('--bx-mx', `${e.clientX - r.left}px`);
+              e.currentTarget.style.setProperty('--bx-my', `${e.clientY - r.top}px`);
+            }}
           >
-            Check DNS Propagation
-          </Link>
+            <div className="max-w-2xl">
+              <span className="bx-eyebrow bx-eyebrow-cyan mb-4">
+                <Globe size={12} /> Free Infrastructure Tool
+              </span>
+              <h2
+                className="bx-display mb-3"
+                style={{ fontSize: 'clamp(2.6rem, 5.2vw, 4.4rem)', color: '#f8fafc' }}
+              >
+                Check Global DNS Propagation{' '}
+                <span className="bx-grad-electric">&amp; History.</span>
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#a5b4cf' }}>
+                Verify A, AAAA, MX, TXT, NS, and CNAME propagation across Cloudflare, Google, Quad9, and DNS.SB, plus trace SSL certificate history, SPF/DMARC, and DNSSEC posture.
+              </p>
+            </div>
+            <Link
+              to="/dns-check"
+              className="bx-btn-primary px-8 min-h-[54px] whitespace-nowrap shrink-0 w-full sm:w-auto"
+            >
+              Check DNS Propagation <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1478,49 +1480,99 @@ export default function HomePage() {
         <FaqSection faqRef={faqRef} fadeUp={fadeUp} stagger={stagger} />
       </div>
 
+      {/* ── FINAL CTA MEGA-SECTION ───────────────────────────────────────── */}
+      <section className="bx-section-rule py-16 sm:py-24 px-4 sm:px-6" style={{ background: 'var(--bx-bg)' }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="bx-final-cta px-6 py-14 sm:px-12 sm:py-20 text-center">
+            <div
+              aria-hidden="true"
+              className="bx-mega-ghost"
+              style={{
+                fontSize: 'clamp(7rem, 22vw, 19rem)',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                WebkitTextStrokeColor: 'rgba(34,211,238,0.09)',
+              }}
+            >
+              START
+            </div>
+            <div className="relative z-10 max-w-3xl mx-auto">
+              <span className="bx-eyebrow bx-eyebrow-emerald mb-6">
+                <CheckCircle size={12} /> Free Forever · Solo-Built in India
+              </span>
+              <h2
+                className="bx-display mb-5"
+                style={{ fontSize: 'clamp(3.2rem, 8.2vw, 6.6rem)', color: '#f8fafc' }}
+              >
+                See What&rsquo;s Slowing{' '}
+                <span className="bx-grad-shimmer">Your Site Down.</span>
+              </h2>
+              <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: '#c7d2e8' }}>
+                Start with a free 23-signal audit. Unlock the full fix plan &amp; white-label PDF for $9 anytime, or automate weekly checks for $29/mo.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => { scrollTo('hero-input'); trackCTAClick('final_mega_cta'); }}
+                  className="bx-btn-primary px-9 min-h-[56px] w-full sm:w-auto text-base"
+                >
+                  <Zap size={17} fill="currentColor" /> Run Free Audit Now
+                </button>
+                <Link
+                  to="/pricing"
+                  className="bx-btn-ghost px-8 min-h-[56px] w-full sm:w-auto"
+                >
+                  Compare Plans ($0–$499) <ArrowRight size={15} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       </main>
 
-      {/* ── Sticky CTA Bar — premium floating pill ─────────────────────────── */}
+      {/* ── Sticky CTA Bar — electric floating pill ────────────────────────── */}
       <AnimatePresence>
         {showStickyBar && auditState !== 'scanning' &&
         <motion.div
           initial={{ y: 100, opacity: 0, scale: 0.95 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 100, opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.45, ease: [0.34, 1.56, 0.64, 1] }}
-          className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4"
-          style={{ pointerEvents: 'none' }}>
-          
-            <div
-            className="relative flex items-center gap-4 px-5 py-3 border"
-            style={{
-              background: 'var(--color-paper-2)',
-              borderColor: 'var(--color-rule)',
-              pointerEvents: 'auto'
-            }}>
-              <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
-                  Real Lighthouse data and ranked fixes
-                </span>
-                <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                  Free audit, no card, no signup
-                </span>
-              </div>
-              <button
-              onClick={() => { scrollTo('hero-input'); trackCTAClick('sticky_cta_bar'); }}
-              className="hm-btn hm-btn-primary px-5 whitespace-nowrap">
-                <Zap size={13} />
-                <span>Analyze My Site Free</span>
-              </button>
-              <button
-              onClick={() => setShowStickyBar(false)}
-              className="w-8 h-8 border flex items-center justify-center text-xs shrink-0 transition-colors"
-              style={{ color: 'var(--color-muted)', background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}
-              aria-label="Dismiss">
-                ✕
-              </button>
+          transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
+          className="fixed bottom-4 sm:bottom-6 left-0 right-0 z-50 flex justify-center px-3"
+          style={{ pointerEvents: 'none' }}
+        >
+          <div
+            className="bx-sticky-pill flex items-center gap-3 sm:gap-4 pl-4 sm:pl-6 pr-2 py-2 max-w-full"
+            style={{ pointerEvents: 'auto' }}
+          >
+            <div className="hidden sm:flex flex-col">
+              <span className="text-sm font-bold" style={{ color: '#f8fafc' }}>
+                23 signals · real Lighthouse data
+              </span>
+              <span className="text-xs" style={{ color: '#94a3b8' }}>
+                Free audit · no card · no signup
+              </span>
             </div>
-          </motion.div>
+            <button
+              onClick={() => { scrollTo('hero-input'); trackCTAClick('sticky_cta_bar'); }}
+              className="bx-btn-primary px-5 min-h-[44px] text-sm whitespace-nowrap"
+            >
+              <Zap size={14} fill="currentColor" />
+              <span>Analyze Free</span>
+            </button>
+            <button
+              onClick={() => setShowStickyBar(false)}
+              className="w-11 h-11 rounded-full flex items-center justify-center text-sm shrink-0 transition-colors hover:bg-white/10"
+              style={{ color: '#cbd5e1', border: '1px solid rgba(148,163,184,0.22)' }}
+              aria-label="Dismiss"
+            >
+              ✕
+            </button>
+          </div>
+        </motion.div>
         }
       </AnimatePresence>
 
