@@ -470,7 +470,7 @@ export default function ExamplesPage() {
   }
 
   return (
-    <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
+    <main className="bx-scope bx-page bx-page--examples min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Audit Examples — ScanoraAI | Before & After Website Improvements</title>
         <meta name="description" content="See real before-and-after audit examples: SEO scores from 38→97, LCP from 8.2s→1.1s, and 14 critical issues fixed. Lighthouse + 23 verified signals + AI." />
@@ -513,35 +513,30 @@ export default function ExamplesPage() {
       </Helmet>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden py-16 text-center">
-        {/* Grid bg */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-          }} />
-        {/* Radial glow */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 70% 50% at 50% 0%, rgba(99,102,241,0.12) 0%, transparent 70%)' }} />
+      <section className="bx-page-hero bx-page-hero-grid px-4 sm:px-6 text-center">
+        <div className="bx-aurora" aria-hidden="true">
+          <div className="bx-aurora-blob bx-aurora-1" />
+          <div className="bx-aurora-blob bx-aurora-2" />
+        </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative z-10 max-w-2xl mx-auto"
+          className="relative z-10 max-w-3xl mx-auto"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold mb-6"
+          <div className="bx-eyebrow mb-6"
             style={{ borderColor: 'rgba(245,158,11,0.4)', background: 'rgba(245,158,11,0.08)', color: '#fbbf24' }}>
-            <AlertTriangle size={11} />
+            <AlertTriangle size={12} />
             Illustrative examples — not real client data
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          <h1 className="bx-display bx-hero-title mb-4">
             Audit Patterns.{' '}
-            <span style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span className="bx-grad-shimmer">
               Real Improvements.
             </span>
           </h1>
-          <p className="text-base max-w-xl mx-auto mb-3" style={{ color: 'rgba(148,163,184,0.75)' }}>
+          <p className="bx-hero-sub mx-auto mb-5">
             Five representative case studies showing the types of issues ScanoraAI surfaces and the improvements possible after an AI-powered managed rebuild.
           </p>
           {/* Prominent disclaimer */}
@@ -555,20 +550,20 @@ export default function ExamplesPage() {
 
           {/* Aggregate stats */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.5 }}
-            className="inline-grid grid-cols-3 gap-px rounded-2xl overflow-hidden border"
-            style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(99,102,241,0.12)' }}
+            className="inline-grid grid-cols-3 gap-px rounded-2xl overflow-hidden border max-w-full"
+            style={{ borderColor: 'rgba(129,140,248,0.28)', background: 'rgba(91,115,255,0.18)' }}
           >
             {[
               { value: '5', label: 'Case studies' },
               { value: '90+', label: 'Avg. score after' },
               { value: '< 2 s', label: 'Avg. load after' },
             ].map((stat) => (
-              <div key={stat.label} className="px-6 py-3 text-center" style={{ background: '#0d0f1a' }}>
-                <p className="text-lg font-bold text-white">{stat.value}</p>
-                <p className="text-xs uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.75)' }}>{stat.label}</p>
+              <div key={stat.label} className="px-4 sm:px-7 py-3.5 text-center" style={{ background: '#080d1a' }}>
+                <p className="bx-display text-2xl sm:text-3xl font-bold text-white tabular-nums">{stat.value}</p>
+                <p className="text-[11px] uppercase tracking-wider mt-0.5" style={{ color: '#93a3bf' }}>{stat.label}</p>
               </div>
             ))}
           </motion.div>

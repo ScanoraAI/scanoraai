@@ -48,17 +48,10 @@ export default function ResetPasswordPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center py-16 px-4"
-      style={{ background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.18) 0%, transparent 70%), #0d0f1a' }}
+      className="bx-scope bx-page bx-page--auth min-h-screen flex items-center justify-center py-12 sm:py-16 px-4"
     >
       <div
-        className="w-full max-w-md rounded-2xl p-8 sm:p-10"
-        style={{
-          background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(99,102,241,0.22)',
-          boxShadow: '0 24px 80px rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(16px)',
-        }}
+        className="bx-auth-card w-full max-w-md p-6 sm:p-10"
       >
         <div className="flex justify-center mb-6">
           <div
@@ -71,7 +64,7 @@ export default function ResetPasswordPage() {
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold text-center text-white mb-1">Set new password</h2>
+        <h2 className="bx-display text-3xl sm:text-4xl text-center text-white mb-1">Set new password</h2>
         <p className="text-slate-400 text-sm text-center mb-8">
           Choose a strong password for your account.
         </p>

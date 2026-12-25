@@ -55,7 +55,7 @@ const SECTIONS = [
 
 export default function MethodologyPage() {
   return (
-    <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
+    <div className="bx-scope bx-page bx-page--methodology min-h-screen" style={{ background: 'var(--bx-bg)', color: '#e2e8f0' }}>
       <Helmet>
         <title>Website Audit Methodology: 23 Signals & Scoring Math — ScanoraAI</title>
         <meta
@@ -71,17 +71,16 @@ export default function MethodologyPage() {
         <meta name="twitter:description" content="23 verified signals: 10 third-party APIs + 5 in-house parsers + 8 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
       </Helmet>
 
-      <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         {/* Hero */}
-        <div className="mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold mb-4"
-            style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8' }}>
-            <Shield size={11} /> Audit methodology v11.0
+        <div className="bx-page-hero bx-page-hero-grid mb-12 rounded-3xl px-5 sm:px-8 border border-indigo-400/15">
+          <div className="bx-eyebrow bx-eyebrow-cyan mb-5">
+            <Shield size={12} /> Audit methodology v11.0
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
+          <h1 className="bx-display bx-hero-title mb-4">
             How we audit a website
           </h1>
-          <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
+          <p className="bx-hero-sub">
             This page documents what the ScanoraAI engine actually does, signal-by-signal.
             Every audit draws <strong style={{ color: '#e2e8f0' }}>23 verified signals</strong> —
             broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 8 in-process probes</strong>.

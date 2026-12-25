@@ -165,26 +165,19 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
 
   if (isPending) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0d0f1a]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500" />
+      <div className="bx-scope bx-page bx-page--auth min-h-screen flex items-center justify-center" style={{ background: 'var(--bx-bg)' }}>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#22d3ee]" />
       </div>
     );
   }
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center py-16 px-4"
-      style={{ background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.18) 0%, transparent 70%), #0d0f1a' }}
+      className="bx-scope bx-page bx-page--auth min-h-screen flex items-center justify-center py-12 sm:py-16 px-4"
     >
       {/* Card */}
       <div
-        className="w-full max-w-md rounded-2xl p-8 sm:p-10"
-        style={{
-          background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(99,102,241,0.22)',
-          boxShadow: '0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.08)',
-          backdropFilter: 'blur(16px)',
-        }}
+        className="bx-auth-card w-full max-w-md p-6 sm:p-10"
       >
         {/* Logo mark */}
         <div className="flex justify-center mb-6">
@@ -201,7 +194,7 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold text-center text-white mb-1">
+        <h2 className="bx-display text-3xl sm:text-4xl text-center text-white mb-1">
           {showEmail ? (isLogin ? 'Welcome back' : 'Create your account') : 'Welcome'}
         </h2>
         <p className="text-slate-400 text-sm text-center mb-8">

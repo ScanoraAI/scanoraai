@@ -1,0 +1,795 @@
+/* ==========================================================================
+   ScanoraAI — All-Pages Redesign Extension ("Electric Signal Lab")
+   Loaded immediately AFTER src/styles/bold.css.
+   Extends .bx-scope tokens & primitives to every remaining page via .bx-page
+   plus lightweight page modifiers (.bx-page--*) and shared chrome (.bx-header,
+   .bx-footer).
+
+   Zero external assets. Fully SSR-safe (no opacity:0 initial content).
+   GPU-only hover/motion (transform/opacity). Strict prefers-reduced-motion.
+   Mobile-first down to 360px with safe-area padding & zero horizontal overflow.
+   ========================================================================== */
+
+/* ── Page Root Scope ──────────────────────────────────────────────────────── */
+.bx-page {
+  min-height: 100vh;
+  background-color: var(--bx-bg, #05070f);
+  color: var(--bx-ink, #f1f5ff);
+  font-family: var(--bx-font-body, "Barlow", ui-sans-serif, system-ui, sans-serif);
+  position: relative;
+  overflow-x: clip;
+  min-width: 0;
+  overflow-wrap: break-word;
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+
+  /* Align shadcn / Tailwind CSS variables with Electric Signal Lab */
+  --background: 228 50% 4%;
+  --foreground: 224 100% 97%;
+  --card: 226 48% 8%;
+  --card-foreground: 224 100% 97%;
+  --popover: 226 48% 8%;
+  --popover-foreground: 224 100% 97%;
+  --primary: 231 100% 68%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 188 86% 53%;
+  --secondary-foreground: 228 50% 4%;
+  --muted: 224 38% 14%;
+  --muted-foreground: 218 27% 66%;
+  --border: 228 45% 24%;
+  --input: 228 45% 22%;
+  --ring: 188 86% 53%;
+
+  /* Concentric radii scale */
+  --bx-r-outer: 22px;
+  --bx-r-card: 18px;
+  --bx-r-inner: 12px;
+  --bx-r-pill: 9999px;
+
+  /* Layered surface shadows */
+  --bx-shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 48px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(91, 115, 255, 0.06);
+  --bx-shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px rgba(0, 0, 0, 0.52),
+    0 0 36px rgba(91, 115, 255, 0.14);
+}
+
+/* Override any stale darkroom/amber base tokens inside .bx-page */
+.bx-page {
+  --color-paper: var(--bx-bg, #05070f);
+  --color-paper-2: var(--bx-bg-2, #080d1a);
+  --color-paper-3: var(--bx-bg-3, #0d1426);
+  --color-ink: var(--bx-ink, #f1f5ff);
+  --color-ink-2: var(--bx-ink-2, #c7d2e8);
+  --color-muted: var(--bx-muted, #93a3bf);
+  --color-rule: var(--bx-border, rgba(129, 140, 248, 0.16));
+  --color-accent: var(--bx-accent-bright, #7c8cff);
+  --color-accent-ink: #ffffff;
+  --color-focus: var(--bx-cyan, #22d3ee);
+}
+
+/* Prevent horizontal blowout inside flex/grid children */
+.bx-page :is(main, section, article, aside, header, div) {
+  min-width: 0;
+}
+
+.bx-page :is(p, li, h1, h2, h3, h4, dd, dt, blockquote, figcaption, td, th) {
+  overflow-wrap: break-word;
+}
+
+.bx-page :is(a, code) {
+  overflow-wrap: anywhere;
+}
+
+.bx-page pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--bx-r-inner);
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  background: rgba(4, 7, 16, 0.92);
+}
+
+/* ── Display Typography (safely beats @layer base !important on Inter) ──── */
+.bx-page .bx-display,
+.bx-page .bx-display-tight,
+.bx-page .bx-hero-title,
+.bx-page .bx-section-title,
+.bx-page .bx-stat-num,
+.bx-page .bx-step-num,
+.bx-page .bx-tier-price,
+.bx-page .bx-score-hero-num,
+.bx-page h1.bx-display {
+  font-family: var(--bx-font-display, "Sofia Sans Extra Condensed", ui-sans-serif, system-ui, sans-serif) !important;
+  text-transform: uppercase;
+}
+
+.bx-page .bx-display {
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.bx-page .bx-display-tight {
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: 0.004em;
+  text-wrap: balance;
+}
+
+/* ── Page Hero Shell ──────────────────────────────────────────────────────── */
+.bx-page-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(2.75rem, 6vw, 5.25rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3.25rem);
+  background:
+    radial-gradient(ellipse 80% 55% at 18% 0%, rgba(91, 115, 255, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 50% at 86% 8%, rgba(34, 211, 238, 0.12) 0%, transparent 62%);
+}
+
+.bx-page-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bx-page-hero-grid {
+  position: relative;
+}
+
+.bx-page-hero-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(124, 140, 255, 0.048) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 140, 255, 0.048) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 25%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 25%, #000 30%, transparent 100%);
+  z-index: 0;
+}
+
+.bx-page-hero::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 88%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(91, 115, 255, 0.45),
+    rgba(34, 211, 238, 0.35),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.bx-hero-title {
+  font-size: clamp(2.55rem, 7.2vw, 5.5rem) !important;
+  font-weight: 700;
+  line-height: 0.9 !important;
+  letter-spacing: -0.01em !important;
+  color: #f8fafc;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.bx-hero-sub {
+  font-family: var(--bx-font-body, "Barlow", ui-sans-serif, system-ui, sans-serif);
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  line-height: 1.62;
+  color: var(--bx-ink-2, #c7d2e8);
+  max-width: 48rem;
+}
+
+.bx-section-title {
+  font-size: clamp(1.85rem, 4.2vw, 3.1rem) !important;
+  font-weight: 700;
+  line-height: 0.95 !important;
+  letter-spacing: -0.005em !important;
+  color: #f8fafc;
+}
+
+/* Keep eyebrow pills clean on narrow viewports (360px) */
+.bx-page .bx-eyebrow {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: left;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+
+/* ── Section Cadence ──────────────────────────────────────────────────────── */
+.bx-page-band {
+  position: relative;
+  padding-top: clamp(2.25rem, 4.5vw, 4rem);
+  padding-bottom: clamp(2.25rem, 4.5vw, 4rem);
+}
+
+.bx-page-band + .bx-page-band {
+  border-top: 1px solid var(--bx-border, rgba(129, 140, 248, 0.14));
+}
+
+.bx-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 3vw, 1.5rem);
+  padding-right: clamp(1rem, 3vw, 1.5rem);
+}
+
+.bx-container-wide {
+  max-width: 88rem;
+}
+
+/* ── Premium Cards & Panels ───────────────────────────────────────────────── */
+.bx-panel {
+  position: relative;
+  border-radius: var(--bx-r-outer);
+  background: linear-gradient(155deg, rgba(14, 20, 38, 0.9) 0%, rgba(7, 10, 22, 0.96) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  box-shadow: var(--bx-shadow-card);
+  overflow: hidden;
+  transition: border-color 220ms ease, box-shadow 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bx-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at 20% 0%,
+    rgba(91, 115, 255, 0.11),
+    rgba(34, 211, 238, 0.05) 38%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  z-index: 0;
+}
+
+.bx-panel:hover {
+  border-color: rgba(124, 140, 255, 0.38);
+  box-shadow: var(--bx-shadow-card-hover);
+}
+
+.bx-panel:hover::before {
+  opacity: 1;
+}
+
+.bx-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bx-panel-static:hover {
+  transform: none;
+}
+
+.bx-card-sm {
+  border-radius: var(--bx-r-card);
+  background: linear-gradient(160deg, rgba(12, 18, 36, 0.88) 0%, rgba(6, 9, 20, 0.95) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+
+.bx-stat-card {
+  border-radius: var(--bx-r-card);
+  background: linear-gradient(155deg, rgba(15, 22, 44, 0.92) 0%, rgba(7, 10, 22, 0.96) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  padding: 1.15rem 1.2rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+
+.bx-stat-card .bx-stat-value {
+  font-family: var(--bx-font-display) !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 0.92;
+  color: #f8fafc;
+}
+
+/* Soft surface normalization inside .bx-page so Tailwind bg-slate-900 / bg-white/[0.03] harmonize */
+.bx-page :is(.bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-slate-900\/50, .bg-slate-900\/60, .bg-slate-900\/70, .bg-slate-900\/80) {
+  border-color: rgba(129, 140, 248, 0.18);
+}
+
+/* Elevate unreadable dark muted copy to AA contrast on #05070f */
+.bx-page .text-slate-600 {
+  color: #93a3bf !important;
+}
+
+.bx-page .text-gray-500,
+.bx-page .text-gray-600 {
+  color: #93a3bf !important;
+}
+
+/* ── Prose / Legal / Long-form Readability ────────────────────────────────── */
+.bx-prose {
+  max-width: 68ch;
+  color: var(--bx-ink-2, #c7d2e8);
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+
+.bx-prose :is(h2, h3, h4) {
+  color: #f8fafc;
+  letter-spacing: -0.015em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.bx-prose h2 {
+  font-family: var(--bx-font-display) !important;
+  text-transform: uppercase;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 0.98;
+}
+
+.bx-prose h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.bx-prose p + p {
+  margin-top: 1rem;
+}
+
+.bx-prose ul,
+.bx-prose ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+  padding-left: 1.35rem;
+}
+
+.bx-prose li + li {
+  margin-top: 0.45rem;
+}
+
+.bx-prose a {
+  color: #67e8f9;
+  text-decoration: underline;
+  text-decoration-color: rgba(34, 211, 238, 0.45);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.bx-prose a:hover {
+  color: #ecfeff;
+  text-decoration-color: #22d3ee;
+}
+
+/* ── Tables & Data Grids ──────────────────────────────────────────────────── */
+.bx-scroll-x {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--bx-r-card);
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  background: linear-gradient(180deg, rgba(10, 15, 30, 0.92), rgba(6, 9, 20, 0.96));
+}
+
+.bx-page table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bx-page table th {
+  color: #c7d2e8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bx-page table :is(th, td) {
+  border-color: rgba(129, 140, 248, 0.14);
+}
+
+.bx-page table tbody tr:hover td {
+  background-color: rgba(91, 115, 255, 0.045);
+}
+
+/* ── Forms & Inputs (iOS zoom-safe 16px, >=48px fields, cyan focus) ───────── */
+.bx-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea
+) {
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: var(--bx-r-inner);
+  color: var(--bx-ink, #f1f5ff);
+  caret-color: var(--bx-cyan, #22d3ee);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.bx-page textarea {
+  min-height: 112px;
+  line-height: 1.55;
+}
+
+.bx-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea
+)::placeholder {
+  color: #7b8ba8;
+}
+
+.bx-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea
+):focus-visible,
+.bx-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea
+):focus {
+  outline: 2px solid var(--bx-cyan, #22d3ee);
+  outline-offset: 0;
+  border-color: rgba(34, 211, 238, 0.65) !important;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16);
+}
+
+/* Override small Tailwind text-xs/text-sm inputs on touch devices to stop iOS zoom */
+@media (max-width: 767px) {
+  .bx-page :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),
+    select,
+    textarea
+  ) {
+    font-size: 16px !important;
+  }
+}
+
+/* Tap target comfort */
+.bx-page .bx-tap,
+.bx-page .bx-btn-primary,
+.bx-page .bx-btn-ghost {
+  min-height: 44px;
+}
+
+.bx-page button[type="submit"] {
+  min-height: 48px;
+}
+
+/* ── Changelog Timeline Rail ──────────────────────────────────────────────── */
+.bx-page--changelog .bx-timeline {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .bx-page--changelog .bx-timeline {
+    padding-left: 2.5rem;
+  }
+}
+
+.bx-page--changelog .bx-timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.45rem;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(34, 211, 238, 0.85) 0%,
+    rgba(91, 115, 255, 0.55) 55%,
+    rgba(129, 140, 248, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.bx-page--changelog .bx-timeline-item {
+  position: relative;
+}
+
+.bx-page--changelog .bx-timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  left: -1.62rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--bx-bg, #05070f);
+  border: 2px solid var(--bx-cyan, #22d3ee);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16), 0 0 14px rgba(34, 211, 238, 0.5);
+  z-index: 2;
+}
+
+@media (min-width: 640px) {
+  .bx-page--changelog .bx-timeline-item::before {
+    left: -2.37rem;
+  }
+}
+
+/* ── Sample Audit Score Hero ──────────────────────────────────────────────── */
+.bx-page--sample-audit .bx-score-hero {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(124, 140, 255, 0.32);
+  background:
+    radial-gradient(ellipse 70% 80% at 8% 12%, rgba(91, 115, 255, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 70% at 92% 88%, rgba(34, 211, 238, 0.16) 0%, transparent 60%),
+    linear-gradient(155deg, rgba(13, 19, 38, 0.96) 0%, rgba(6, 9, 20, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 72px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+}
+
+.bx-score-hero-num {
+  font-size: clamp(3.5rem, 11vw, 6.2rem) !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.85 !important;
+}
+
+/* ── Dashboard / Account Density & Layout Shell ───────────────────────────── */
+.bx-dash-shell {
+  background-color: var(--bx-bg, #05070f) !important;
+  color: var(--bx-ink, #f1f5ff) !important;
+}
+
+.bx-dash-shell .bx-dash-sidebar {
+  background: linear-gradient(180deg, rgba(8, 12, 26, 0.98) 0%, rgba(5, 7, 15, 0.99) 100%) !important;
+  border-color: rgba(129, 140, 248, 0.18) !important;
+  color: var(--bx-ink, #f1f5ff) !important;
+}
+
+.bx-dash-shell .bx-dash-header {
+  background: rgba(8, 12, 26, 0.92) !important;
+  border-color: rgba(129, 140, 248, 0.18) !important;
+  color: var(--bx-ink, #f1f5ff) !important;
+}
+
+.bx-page--dashboard,
+.bx-page--profile,
+.bx-page--orders,
+.bx-page--credentials {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 10% 0%, rgba(91, 115, 255, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 35% at 92% 4%, rgba(34, 211, 238, 0.08) 0%, transparent 60%);
+}
+
+/* Scrollable tab rows on mobile for dashboard/profile/orders */
+.bx-page :is(.bx-tab-rail, [role="tablist"]) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.bx-page :is(.bx-tab-rail, [role="tablist"])::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Auth, Cart & Checkout Shells ─────────────────────────────────────────── */
+.bx-page--auth,
+.bx-page--checkout {
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 12%, rgba(91, 115, 255, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 50% at 84% 84%, rgba(34, 211, 238, 0.14) 0%, transparent 62%),
+    var(--bx-bg, #05070f);
+}
+
+.bx-page--cart {
+  background:
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(91, 115, 255, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(34, 211, 238, 0.1) 0%, transparent 60%),
+    var(--bx-bg, #05070f);
+}
+
+.bx-auth-card {
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(13, 19, 38, 0.94) 0%, rgba(6, 9, 20, 0.98) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 80px rgba(0, 0, 0, 0.58),
+    0 0 48px rgba(91, 115, 255, 0.1);
+}
+
+/* ── Shared Chrome: Header & Footer Cohesion ──────────────────────────────── */
+.bx-header {
+  background: rgba(5, 7, 15, 0.88);
+  border-bottom: 1px solid rgba(129, 140, 248, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f1f5ff;
+  font-family: var(--bx-font-body, "Barlow", ui-sans-serif, system-ui, sans-serif);
+}
+
+.bx-header-scrolled {
+  background: rgba(5, 7, 15, 0.95);
+  border-bottom-color: rgba(124, 140, 255, 0.28);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.bx-header .sc-progress-bar {
+  background: linear-gradient(90deg, #5b73ff 0%, #818cf8 55%, #22d3ee 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+.bx-header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
+  font-family: var(--bx-font-body, "Barlow", ui-sans-serif, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #ffffff;
+  background: linear-gradient(125deg, #4f46e5 0%, #5b73ff 52%, #06b6d4 100%);
+  border: 1px solid rgba(165, 180, 252, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 24px rgba(79, 70, 229, 0.42);
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.bx-header-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 10px 30px rgba(91, 115, 255, 0.52),
+    0 0 24px rgba(34, 211, 238, 0.24);
+}
+
+.bx-header :is(a, button):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.bx-footer {
+  background-color: #05070f;
+  color: #f1f5ff;
+  border-top: 1px solid rgba(129, 140, 248, 0.18);
+  font-family: var(--bx-font-body, "Barlow", ui-sans-serif, system-ui, sans-serif);
+  overflow-x: clip;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bx-footer-display {
+  font-family: var(--bx-font-display, "Sofia Sans Extra Condensed", ui-sans-serif, system-ui, sans-serif) !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+
+.bx-footer :is(a, button):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.bx-footer-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #f1f5ff;
+  background: rgba(11, 16, 32, 0.9);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  caret-color: #22d3ee;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.bx-footer-input::placeholder {
+  color: #7b8ba8;
+}
+
+.bx-footer-input:focus {
+  outline: 2px solid #22d3ee;
+  outline-offset: 0;
+  border-color: rgba(34, 211, 238, 0.65);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16);
+}
+
+@media (max-width: 767px) {
+  .bx-footer nav a,
+  .bx-footer nav button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* ── Mobile Hardening (360px - 420px) ─────────────────────────────────────── */
+@media (max-width: 420px) {
+  .bx-hero-title {
+    font-size: clamp(2.25rem, 11.2vw, 3.1rem) !important;
+    line-height: 0.93 !important;
+  }
+
+  .bx-page .bx-btn-primary,
+  .bx-page .bx-btn-ghost {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    max-width: 100%;
+  }
+
+  .bx-page .bx-panel,
+  .bx-page .bx-auth-card {
+    border-radius: 18px;
+  }
+
+  .bx-header-inner {
+    height: 68px;
+  }
+}
+
+/* ── Strict Reduced Motion Neutralisation ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .bx-page *,
+  .bx-page *::before,
+  .bx-page *::after,
+  .bx-header,
+  .bx-header *,
+  .bx-footer,
+  .bx-footer * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bx-page .bx-panel:hover,
+  .bx-page .bx-card:hover,
+  .bx-header-cta:hover {
+    transform: none !important;
+  }
+
+  .bx-page .bx-panel:hover::before {
+    opacity: 0 !important;
+  }
+
+  .bx-header .sc-progress-bar {
+    display: none !important;
+  }
+}
+
+/* ── Print Safeguard (Sample Audit / Reports) ─────────────────────────────── */
+@media print {
+  .bx-page {
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+  .bx-page .bx-aurora,
+  .bx-page .bx-grid-bg {
+    display: none !important;
+  }
+}
+
+/* Mobile polish pass (screenshot-verified 2026-12-25) */
+@media (max-width: 480px) {
+  .bx-page h1 { font-size: clamp(2.35rem, 11.5vw, 3.1rem) !important; overflow-wrap: normal; word-break: normal; hyphens: none; }
+  .bx-page--changelog .bx-timeline-item h2 { flex: 1 1 100%; order: 3; }
+  .bx-page--changelog .bx-timeline { padding-left: 1.35rem; }
+}

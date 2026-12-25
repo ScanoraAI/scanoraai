@@ -137,7 +137,7 @@ export default function MyOrdersPage() {
   useEffect(() => { void load(); }, []);
 
   return (
-    <div className="min-h-screen bg-[#0d0f1a] py-12 px-4">
+    <div className="bx-scope bx-page bx-page--orders min-h-screen py-10 sm:py-12 px-4" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>My Orders — ScanoraAI</title>
         <meta name="robots" content="noindex" />
@@ -147,17 +147,17 @@ export default function MyOrdersPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-              <Package className="w-7 h-7 text-indigo-400" />
+            <h1 className="bx-display text-4xl sm:text-5xl text-white flex items-center gap-3">
+              <Package className="w-7 h-7 text-[#22d3ee] shrink-0" />
               My Orders
             </h1>
-            <p className="text-slate-400 mt-1 text-sm">Track the progress of your site rebuild requests.</p>
+            <p className="text-[#c7d2e8] mt-1 text-sm">Track the progress of your site rebuild requests.</p>
           </div>
           <Button
             variant="outline"
             onClick={() => void load()}
             disabled={state.kind === 'loading'}
-            className="border-[#2d2d4e] bg-[#1a1a2e] text-slate-300 hover:bg-[#22223a] hover:text-white"
+            className="bx-btn-ghost border-indigo-400/25 bg-[#0b1020]/80 text-[#c7d2e8] hover:text-white"
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${state.kind === 'loading' ? 'animate-spin' : ''}`} />
             Refresh
@@ -166,14 +166,14 @@ export default function MyOrdersPage() {
 
         {/* Body */}
         {state.kind === 'loading' && (
-          <div className="bg-[#1a1a2e] border border-[#2d2d4e] rounded-xl p-12 text-center">
-            <div className="w-8 h-8 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-slate-400 text-sm">Loading your orders…</p>
+          <div className="bx-panel p-12 text-center">
+            <div className="w-8 h-8 border-2 border-indigo-500/30 border-t-[#22d3ee] rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-[#93a3bf] text-sm">Loading your orders…</p>
           </div>
         )}
 
         {state.kind === 'unauthorized' && (
-          <div className="bg-[#1a1a2e] border border-[#2d2d4e] rounded-xl p-10 text-center">
+          <div className="bx-panel p-8 sm:p-10 text-center">
             <div className="w-16 h-16 rounded-full bg-indigo-500/10 flex items-center justify-center mx-auto mb-4">
               <Lock className="w-8 h-8 text-indigo-400" />
             </div>

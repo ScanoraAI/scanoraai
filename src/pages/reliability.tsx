@@ -191,7 +191,7 @@ const SLA_CARDS: SlaCard[] = [
 
 export default function ReliabilityPage() {
   return (
-    <main className="min-h-screen" style={{ background: '#0f0f1a', color: '#e2e8f0' }}>
+    <main className="bx-scope bx-page bx-page--reliability min-h-screen" style={{ background: 'var(--bx-bg)', color: '#e2e8f0' }}>
       <Helmet>
         <title>Reliability & data sources — ScanoraAI</title>
         <meta
@@ -206,20 +206,20 @@ export default function ReliabilityPage() {
         />
       </Helmet>
 
-      <div className="max-w-5xl mx-auto px-6 py-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <motion.header
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: 'easeOut' as const }}
-          className="mb-12"
+          className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 mb-12"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] mb-3" style={{ color: '#a763f1' }}>
+          <p className="bx-eyebrow bx-eyebrow-cyan mb-4">
             Reliability
           </p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: '#f1f5f9' }}>
+          <h1 className="bx-display bx-hero-title mb-4">
             What we measure, and what happens when a source fails
           </h1>
-          <p className="text-lg leading-relaxed max-w-3xl" style={{ color: '#cbd5e1' }}>
+          <p className="bx-hero-sub">
             The audit engine pulls from 10 third-party APIs, 5 in-house parsers, and 8 in-process probes (23 verified signals total; the 10 APIs + 5 parsers are our 15 verified data sources). Each external provider has its own quota, throttling
             policy, and failure mode. We never invent a number to cover a gap — when a source is
             unavailable, the audit says so. This page is the public receipt for that contract.
@@ -228,7 +228,7 @@ export default function ReliabilityPage() {
 
         {/* SLA cards */}
         <section className="mb-16" aria-labelledby="sla-heading">
-          <h2 id="sla-heading" className="text-2xl font-semibold mb-6" style={{ color: '#f1f5f9' }}>
+          <h2 id="sla-heading" className="bx-section-title mb-6">
             Operational targets
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -237,8 +237,7 @@ export default function ReliabilityPage() {
               return (
                 <div
                   key={card.metric}
-                  className="p-5 rounded-xl"
-                  style={{ background: '#1a1a2e', border: '1px solid #2d2d4e' }}
+                  className="bx-panel p-5"
                 >
                   <div className="flex items-center gap-3 mb-2">
                     <Icon size={20} style={{ color: '#a763f1' }} />
@@ -263,10 +262,10 @@ export default function ReliabilityPage() {
 
         {/* Provider table */}
         <section className="mb-16" aria-labelledby="providers-heading">
-          <h2 id="providers-heading" className="text-2xl font-semibold mb-2" style={{ color: '#f1f5f9' }}>
+          <h2 id="providers-heading" className="bx-section-title mb-2">
             Per-provider reliability
           </h2>
-          <p className="text-sm mb-6" style={{ color: '#94a3b8' }}>
+          <p className="text-sm mb-6" style={{ color: '#93a3bf' }}>
             For each provider: the quota or rate limit, how we throttle our own calls, and exactly what
             the audit looks like when the source is unavailable.
           </p>
@@ -275,8 +274,7 @@ export default function ReliabilityPage() {
             {PROVIDERS.map((p) => (
               <article
                 key={p.name}
-                className="p-5 rounded-xl"
-                style={{ background: '#1a1a2e', border: '1px solid #2d2d4e' }}
+                className="bx-panel p-5"
               >
                 <header className="flex items-start justify-between flex-wrap gap-2 mb-3">
                   <div>

@@ -113,25 +113,25 @@ export default function Dashboard({
   } = main;
 
   return (
-    <div className={cn("flex h-screen bg-gray-50/50", className)}>
+    <div className={cn("bx-scope bx-page bx-dash-shell flex min-h-screen", className)}>
       {/* Sidebar */}
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-0",
+        "bx-dash-sidebar fixed inset-y-0 left-0 z-50 w-64 border-r border-indigo-400/20 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-0",
         sidebarOpen ? "translate-x-0" : "-translate-x-full",
         sidebarClassName
       )}>
         <div className="flex h-full flex-col">
           {/* Sidebar Header */}
-          <div className="flex h-14 items-center justify-between px-4 border-b">
+          <div className="flex h-14 items-center justify-between px-4 border-b border-indigo-400/15">
             {logo.href ? (
-              <a href={logo.href} className="flex items-center gap-2 font-semibold">
+              <a href={logo.href} className="flex items-center gap-2 font-semibold text-white">
                 {logo.image && (
                   <img src={logo.image} alt={logo.text} className="h-6 w-6" />
                 )}
                 {logo.text && <span>{logo.text}</span>}
               </a>
             ) : (
-              <div className="flex items-center gap-2 font-semibold">
+              <div className="flex items-center gap-2 font-semibold text-white">
                 {logo.image && (
                   <img src={logo.image} alt={logo.text} className="h-6 w-6" />
                 )}
@@ -141,7 +141,7 @@ export default function Dashboard({
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden"
+              className="lg:hidden text-[#c7d2e8] hover:text-white"
               onClick={() => setSidebarOpen(false)}
             >
               <X className="h-4 w-4" />
@@ -159,16 +159,16 @@ export default function Dashboard({
                       key={index}
                       href={item.href}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 min-h-[44px] text-sm transition-colors",
                         item.active
-                          ? "bg-gray-100 text-gray-900"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                          ? "bg-indigo-500/15 text-white border border-indigo-400/30"
+                          : "text-[#93a3bf] hover:bg-indigo-500/10 hover:text-white"
                       )}
                     >
-                      {Icon && <Icon className="h-4 w-4" />}
-                      <span className="flex-1">{item.title}</span>
+                      {Icon && <Icon className="h-4 w-4 shrink-0" />}
+                      <span className="flex-1 truncate">{item.title}</span>
                       {item.badge !== undefined && (
-                        <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gray-200 px-1 text-xs">
+                        <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-500/20 text-[#67e8f9] px-1.5 text-xs tabular-nums">
                           {item.badge}
                         </span>
                       )}
@@ -180,7 +180,7 @@ export default function Dashboard({
 
             {navigation.secondary && navigation.secondary.length > 0 && (
               <>
-                <div className="my-4 border-t" />
+                <div className="my-4 border-t border-indigo-400/15" />
                 <div className="space-y-1">
                   {navigation.secondary.map((item, index) => {
                     const Icon = item.icon;
@@ -188,10 +188,10 @@ export default function Dashboard({
                       <a
                         key={index}
                         href={item.href}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-[#93a3bf] transition-colors hover:bg-indigo-500/10 hover:text-white"
                       >
-                        {Icon && <Icon className="h-4 w-4" />}
-                        <span>{item.title}</span>
+                        {Icon && <Icon className="h-4 w-4 shrink-0" />}
+                        <span className="truncate">{item.title}</span>
                       </a>
                     );
                   })}
@@ -202,7 +202,7 @@ export default function Dashboard({
 
           {/* Sidebar Footer */}
           {sidebarFooter && (
-            <div className="border-t p-4">
+            <div className="border-t border-indigo-400/15 p-4">
               {sidebarFooter}
             </div>
           )}
@@ -212,23 +212,23 @@ export default function Dashboard({
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         {/* Header */}
         <header className={cn(
-          "flex h-14 items-center gap-4 border-b bg-white px-4 lg:px-6",
+          "bx-dash-header flex h-14 items-center gap-3 border-b border-indigo-400/18 px-4 lg:px-6",
           headerClassName
         )}>
           {/* Mobile menu button */}
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden min-w-[44px] min-h-[44px] text-[#c7d2e8] hover:text-white"
             onClick={() => setSidebarOpen(true)}
           >
             <Menu className="h-5 w-5" />
@@ -236,13 +236,13 @@ export default function Dashboard({
 
           {/* Search */}
           {search.enabled && (
-            <div className="flex-1 max-w-md">
+            <div className="flex-1 max-w-md min-w-0">
               <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#93a3bf]" />
                 <input
                   type="search"
                   placeholder={search.placeholder}
-                  className="w-full rounded-lg border bg-gray-50 pl-8 pr-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-gray-200"
+                  className="w-full rounded-xl border border-indigo-400/20 bg-[#05070f]/80 pl-9 pr-3 py-2 text-sm text-[#f1f5ff] outline-none"
                 />
               </div>
             </div>

@@ -830,13 +830,13 @@ export default function DashboardPage() {
   }
 
   if (isPending || dbLoading) return (
-    <main className="min-h-screen flex items-center justify-center" style={{ background: '#0d0f1a' }}>
-      <div className="text-sm" style={{ color: '#94a3b8' }}>Loading your audits…</div>
+    <main className="bx-scope bx-page bx-page--dashboard min-h-screen flex items-center justify-center" style={{ background: 'var(--bx-bg)' }}>
+      <div className="text-sm" style={{ color: '#93a3bf' }}>Loading your audits…</div>
     </main>
   );
 
   return (
-    <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
+    <main className="bx-scope bx-page bx-page--dashboard min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Dashboard — ScanoraAI</title>
         <meta name="description" content="View your saved audits, track score history, and compare sites side by side." />
@@ -857,32 +857,25 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Page header ── */}
-      <div className="relative overflow-hidden border-b" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-        {/* Grid texture */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }} />
-        <div className="relative z-10 max-w-5xl mx-auto px-4 py-10">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}
+      <div className="bx-page-hero bx-page-hero-grid border-b" style={{ borderColor: 'rgba(129,140,248,0.16)', paddingTop: '2.25rem', paddingBottom: '2rem' }}>
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
+          <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}
             className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                  style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', boxShadow: '0 0 16px rgba(99,102,241,0.3)' }}>
-                  <LayoutDashboard size={16} color="white" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ background: 'linear-gradient(135deg, #5b73ff, #22d3ee)', boxShadow: '0 0 22px rgba(91,115,255,0.35)' }}>
+                  <LayoutDashboard size={18} color="white" />
                 </div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Dashboard</h1>
+                <h1 className="bx-display text-4xl sm:text-5xl text-white">Dashboard</h1>
               </div>
-              <p className="text-sm" style={{ color: '#94a3b8' }}>
+              <p className="text-sm" style={{ color: '#c7d2e8' }}>
                 Your saved audits, score history, and site comparisons.
               </p>
             </div>
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white shrink-0 transition-transform hover:scale-[1.02]"
-              style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)' }}
+              className="bx-btn-primary text-sm shrink-0 w-full sm:w-auto"
             >
               Run New Audit →
             </Link>

@@ -258,17 +258,17 @@ export default function DnsCheckPage() {
         })}</script>
       </Helmet>
 
-      <main className="min-h-screen pt-12 pb-20 px-4 sm:px-6" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
+      <main className="bx-scope bx-page bx-page--dns-check min-h-screen pt-10 sm:pt-12 pb-20 px-4 sm:px-6" style={{ background: 'var(--bx-bg)', color: 'var(--bx-ink)' }}>
         <div className="max-w-5xl mx-auto">
           {/* Header */}
-          <div className="mb-10 border-b pb-8" style={{ borderColor: 'var(--color-rule)' }}>
-            <p className="text-xs uppercase tracking-[0.16em] mb-3 font-semibold" style={{ color: 'var(--color-accent)' }}>
+          <div className="bx-page-hero bx-page-hero-grid mb-8 rounded-3xl px-5 sm:px-8 border border-indigo-400/15">
+            <p className="bx-eyebrow bx-eyebrow-cyan mb-4">
               Global DNS Resolvers · Email Security · Zone Health · CT Logs
             </p>
-            <h1 className="hm-display text-5xl sm:text-7xl mb-3" style={{ color: 'var(--color-ink)' }}>
+            <h1 className="bx-display bx-hero-title mb-3">
               DNS Propagation and History
             </h1>
-            <p className="text-base max-w-2xl" style={{ color: 'var(--color-ink-2)' }}>
+            <p className="bx-hero-sub">
               Verify global record consensus across 7 resolvers, audit SPF (10-lookup limit), DKIM selectors, DMARC, MTA-STS, DNSSEC, WHOIS/RDAP, subdomains, and SSL certificate history.
             </p>
           </div>
@@ -279,8 +279,7 @@ export default function DnsCheckPage() {
               e.preventDefault();
               void runCheck();
             }}
-            className="border p-4 sm:p-5 mb-8"
-            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
+            className="bx-panel p-4 sm:p-5 mb-8"
           >
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -320,7 +319,7 @@ export default function DnsCheckPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="hm-btn hm-btn-primary px-6 whitespace-nowrap disabled:opacity-60"
+                className="bx-btn-primary px-6 whitespace-nowrap disabled:opacity-60"
               >
                 {loading ? 'Checking…' : 'Check DNS'}
               </button>
@@ -390,7 +389,7 @@ export default function DnsCheckPage() {
                           borderColor: score >= 80 ? 'var(--color-success)' : score >= 50 ? 'var(--color-accent)' : 'var(--color-error)',
                         }}
                       >
-                        <span className="hm-display text-2xl leading-none" style={{ color: score >= 80 ? 'var(--color-success)' : score >= 50 ? 'var(--color-accent)' : 'var(--color-error)' }}>
+                        <span className="bx-display text-2xl leading-none" style={{ color: score >= 80 ? 'var(--color-success)' : score >= 50 ? 'var(--bx-cyan)' : 'var(--color-error)' }}>
                           {grade}
                         </span>
                         <span className="text-[10px] font-mono num mt-0.5" style={{ color: 'var(--color-muted)' }}>{score}/100</span>
@@ -588,13 +587,13 @@ export default function DnsCheckPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/audit-results?url=${encodeURIComponent(`https://${data.domain}`)}`)}
-                      className="hm-btn hm-btn-primary w-full text-sm"
+                      className="bx-btn-primary w-full text-sm"
                     >
                       <Zap size={14} /> Run 18-Signal Audit <ArrowRight size={14} />
                     </button>
                     <Link
                       to={`/ssl-check?domain=${encodeURIComponent(data.domain)}`}
-                      className="hm-btn w-full text-sm"
+                      className="bx-btn-ghost w-full text-sm"
                     >
                       <KeyRound size={14} /> Check SSL &amp; Headers
                     </Link>
@@ -859,7 +858,7 @@ export default function DnsCheckPage() {
                       <button
                         type="submit"
                         disabled={watchLoading}
-                        className="hm-btn !min-h-[42px] px-4 text-xs"
+                        className="bx-btn-ghost !min-h-[42px] px-4 text-xs"
                       >
                         {watchLoading ? 'Saving…' : 'Notify Me'}
                       </button>
@@ -880,7 +879,7 @@ export default function DnsCheckPage() {
                   <button
                     type="button"
                     onClick={handleUpgradeShield}
-                    className="hm-btn hm-btn-primary w-full text-sm"
+                    className="bx-btn-primary w-full text-sm"
                   >
                     Start Weekly Shield ($29/mo) →
                   </button>

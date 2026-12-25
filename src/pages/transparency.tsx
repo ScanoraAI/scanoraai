@@ -231,26 +231,24 @@ export default function TransparencyPage() {
         })}</script>
       </Helmet>
 
-      <main style={{ background: '#0d0f1a', minHeight: '100vh' }}>
-        <div className="max-w-3xl mx-auto px-4 py-16 space-y-16">
+      <main className="bx-scope bx-page bx-page--transparency min-h-screen" style={{ background: 'var(--bx-bg)' }}>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14 sm:space-y-16">
 
           {/* ── Hero ── */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="space-y-4"
+            className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 space-y-5"
           >
-            <div className="flex items-center gap-2">
-              <Shield size={16} style={{ color: '#6366F1' }} />
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#6366F1' }}>
-                Radical transparency
-              </span>
+            <div className="bx-eyebrow bx-eyebrow-cyan">
+              <Shield size={12} />
+              Radical transparency
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight">
+            <h1 className="bx-display bx-hero-title">
               How ScanoraAI scores your site
             </h1>
-            <p className="text-base leading-relaxed" style={{ color: '#64748b' }}>
+            <p className="bx-hero-sub">
               No black boxes. We document every data source, every scoring algorithm, and every
               known limitation. We also run a full audit on our own site every 7 days and publish
               the results here — including issues we haven't fixed yet.
@@ -269,8 +267,8 @@ export default function TransparencyPage() {
               <div className="w-1 h-5 rounded-full" style={{ background: '#6366F1' }} />
               <h2 className="text-xl font-bold text-white">ScanoraAI audits itself</h2>
             </div>
-            <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>
-              We run a full ScanoraAI audit on <strong style={{ color: '#94a3b8' }}>scanoraai.com</strong> every
+            <p className="text-sm leading-relaxed" style={{ color: '#c7d2e8' }}>
+              We run a full ScanoraAI audit on <strong style={{ color: '#f8fafc' }}>scanoraai.com</strong> every
               7 days and publish the results here. This includes issues we haven't fixed yet — and why.
               The honesty is the product.
             </p>
