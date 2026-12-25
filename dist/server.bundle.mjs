@@ -129562,7 +129562,7 @@ if (shouldServeStatic) {
       setHeaders(res2, filePath) {
         res2.set(
           "Cache-Control",
-          filePath.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache"
+          filePath.includes("/assets/") ? "public, max-age=31536000, immutable" : filePath.includes("/fonts/") ? "public, max-age=604800" : "no-cache"
         );
       }
     })
