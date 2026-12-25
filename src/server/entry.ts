@@ -720,7 +720,12 @@ if (shouldServeStatic) {
 					"Cache-Control",
 					filePath.includes("/assets/")
 						? "public, max-age=31536000, immutable"
-						: "no-cache",
+						: filePath.includes("/fonts/")
+							// Self-hosted fonts: stable (unhashed) filenames, so a bounded
+							// max-age rather than immutable — a changed font must reach
+							// returning visitors within a week.
+							? "public, max-age=604800"
+							: "no-cache",
 				);
 			},
 		}),
