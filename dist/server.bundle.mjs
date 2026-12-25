@@ -118859,8 +118859,8 @@ async function handler$M(_req, res2) {
   res2.status(dbOk ? 200 : 503).json({
     status: status3,
     version: "1.0.0",
-    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || gitHead().sha || "unknown",
-    buildTime: process.env.BUILD_TIME || gitHead().at || "unknown",
+    commitSha: gitHead().sha || process.env.GIT_SHA || process.env.COMMIT_SHA || "unknown",
+    buildTime: gitHead().at || process.env.BUILD_TIME || "unknown",
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     startedAt,
     uptimeSeconds: uptimeSec,
