@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { HelpCircle, Zap, RefreshCw, TrendingUp } from 'lucide-react';
 import { engineConfig } from '@/lib/engine-config';
+import { SpotlightCard } from '@/components/ui/motion-primitives';
 
 export function TrustStatsBar() {
   return (
@@ -12,7 +13,8 @@ export function TrustStatsBar() {
       className="grid grid-cols-1 md:grid-cols-[0.6fr_1fr] gap-4 md:gap-6 items-stretch w-full"
     >
       {/* ── LEFT: Why 23? Trust Card ── */}
-      <div
+      <SpotlightCard
+        spotlightColor="rgba(99,102,241,0.22)"
         className="p-4 rounded-lg border flex flex-col justify-between"
         style={{
           background: 'rgba(129,197,248,0.04)',
@@ -38,13 +40,14 @@ export function TrustStatsBar() {
         >
           Learn more →
         </a>
-      </div>
+      </SpotlightCard>
 
       {/* ── RIGHT: Speed + Scope Stats ── */}
       <div className="flex flex-col gap-2.5 w-full min-w-0">
         {/* Top row: 23 Sources + 30s + 28 Checks */}
         <div className="grid grid-cols-3 gap-2.5 w-full">
-          <div
+          <SpotlightCard
+            spotlightColor="rgba(163,230,53,0.18)"
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
             style={{
               background: 'rgba(163,230,53,0.05)',
@@ -57,8 +60,9 @@ export function TrustStatsBar() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(163,230,53,0.7)' }}>
               Sources
             </p>
-          </div>
-          <div
+          </SpotlightCard>
+          <SpotlightCard
+            spotlightColor="rgba(249,115,22,0.18)"
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
             style={{
               background: 'rgba(249,115,22,0.05)',
@@ -71,8 +75,9 @@ export function TrustStatsBar() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(249,115,22,0.7)' }}>
               Typical Scan
             </p>
-          </div>
-          <div
+          </SpotlightCard>
+          <SpotlightCard
+            spotlightColor="rgba(99,102,241,0.22)"
             className="p-3.5 rounded-lg border flex flex-col items-center justify-center"
             style={{
               background: 'rgba(99,102,241,0.05)',
@@ -85,12 +90,13 @@ export function TrustStatsBar() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'rgba(99,102,241,0.7)' }}>
               Signals
             </p>
-          </div>
+          </SpotlightCard>
         </div>
 
         {/* Bottom row: Dual differentiators + Real CrUX */}
         <div className="grid grid-cols-3 gap-2.5 w-full">
-          <div
+          <SpotlightCard
+            spotlightColor="rgba(52,168,83,0.18)"
             className="p-3 rounded-lg border flex items-center gap-2"
             style={{
               background: 'rgba(52,168,83,0.05)',
@@ -106,8 +112,9 @@ export function TrustStatsBar() {
                 Stable scoring
               </p>
             </div>
-          </div>
-          <div
+          </SpotlightCard>
+          <SpotlightCard
+            spotlightColor="rgba(236,72,153,0.18)"
             className="p-3 rounded-lg border flex items-center gap-2"
             style={{
               background: 'rgba(236,72,153,0.05)',
@@ -123,8 +130,9 @@ export function TrustStatsBar() {
                 By impact
               </p>
             </div>
-          </div>
-          <div
+          </SpotlightCard>
+          <SpotlightCard
+            spotlightColor="rgba(251,191,36,0.18)"
             className="p-3 rounded-lg border flex items-center gap-2"
             style={{
               background: 'rgba(251,191,36,0.05)',
@@ -140,7 +148,7 @@ export function TrustStatsBar() {
                 Field data
               </p>
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </motion.div>

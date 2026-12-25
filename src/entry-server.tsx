@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { HelmetProvider } from 'react-helmet-async';
 import type { HelmetServerState } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'motion/react';
 import { CartProvider } from './contexts/cart-context';
 import {
   Outlet,
@@ -111,9 +112,11 @@ export async function render(url: string, host: string | null = null): Promise<R
         <SSRDataProvider value={ssrData}>
           <HelmetProvider context={helmetContext}>
             <QueryClientProvider client={queryClient}>
-              <CartProvider>
-                <StaticRouterProvider router={router} context={context} hydrate={false} />
-              </CartProvider>
+              <MotionConfig reducedMotion="user">
+                <CartProvider>
+                  <StaticRouterProvider router={router} context={context} hydrate={false} />
+                </CartProvider>
+              </MotionConfig>
             </QueryClientProvider>
           </HelmetProvider>
         </SSRDataProvider>

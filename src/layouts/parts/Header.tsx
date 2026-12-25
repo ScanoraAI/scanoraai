@@ -400,9 +400,11 @@ export default function Header() {
                   >
                     {item.label}
                     {isActive && (
-                      <span
+                      <motion.span
+                        layoutId="header-active-nav"
                         className="absolute bottom-0 left-3.5 right-3.5 h-[2px]"
                         style={{ background: 'var(--color-accent)' }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}
                   </Link>

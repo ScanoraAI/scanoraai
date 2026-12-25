@@ -10,6 +10,7 @@ import { CheckCircle2, Shield, Zap, FileText, Sparkles, Wrench } from 'lucide-re
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/contexts/use-cart';
 import { CART_PRODUCTS } from '@/lib/evidence-labels';
+import { RevealSection, SpotlightCard } from '@/components/ui/motion-primitives';
 
 interface PricingSnapshotSectionProps {
   onAuditClick: () => void;
@@ -43,7 +44,7 @@ export default function PricingSnapshotSection({
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
         {/* Header */}
-        <div className="mb-12 max-w-2xl">
+        <RevealSection className="mb-12 max-w-2xl">
           <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
             Simple, self-serve pricing
           </p>
@@ -57,7 +58,7 @@ export default function PricingSnapshotSection({
           <p className="text-base leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>
             Free instant audit with 5-run PSI score and Top 3 fixes. Unlock full code fixes and PDF for $9, automate weekly scans, or hire us to optimize everything.
           </p>
-        </div>
+        </RevealSection>
 
         {/* 4-Column Pricing Grid — 1px rules, zero radius */}
         <div
@@ -65,7 +66,7 @@ export default function PricingSnapshotSection({
           style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper)' }}
         >
           {/* 1. Free Audit ($0) */}
-          <div
+          <SpotlightCard
             className="flex flex-col gap-5 p-6 border-b lg:border-b-0 md:border-r"
             style={{ borderColor: 'var(--color-rule)' }}
           >
@@ -104,14 +105,15 @@ export default function PricingSnapshotSection({
             >
               Run Free Audit
             </button>
-          </div>
+          </SpotlightCard>
 
           {/* 2. Full Fix Plan + PDF ($9) — Safelight featured */}
-          <div
+          <SpotlightCard
+            spotlightColor="color-mix(in srgb, var(--color-accent) 18%, transparent)"
             className="flex flex-col gap-5 p-6 border-b lg:border-b-0 lg:border-r relative"
             style={{
               borderColor: 'var(--color-rule)',
-              background: 'var(--color-paper-3)',
+              background: 'color-mix(in srgb, var(--color-accent) 12%, transparent)',
               borderTop: '2px solid var(--color-accent)',
             }}
           >
@@ -155,10 +157,10 @@ export default function PricingSnapshotSection({
             >
               Unlock Fix Plan ($9)
             </button>
-          </div>
+          </SpotlightCard>
 
           {/* 3. Weekly Shield ($29/mo) */}
-          <div
+          <SpotlightCard
             className="flex flex-col gap-5 p-6 border-b md:border-b-0 md:border-r"
             style={{ borderColor: 'var(--color-rule)' }}
           >
@@ -197,10 +199,10 @@ export default function PricingSnapshotSection({
             >
               Start Weekly Shield ($29)
             </button>
-          </div>
+          </SpotlightCard>
 
           {/* 4. Site Optimization ($499) */}
-          <div className="flex flex-col gap-5 p-6">
+          <SpotlightCard className="flex flex-col gap-5 p-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
                 <Wrench size={13} style={{ color: 'var(--color-accent)' }} />
@@ -236,7 +238,7 @@ export default function PricingSnapshotSection({
             >
               Get Started ($499)
             </button>
-          </div>
+          </SpotlightCard>
         </div>
 
         {/* Guarantee strip */}
