@@ -77,7 +77,7 @@ function UserMenu() {
     return (
       <Link
         to="/login"
-        className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+        className="hidden md:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[13px] font-semibold rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors"
       >
         <User className="w-4 h-4" />
         Sign in
