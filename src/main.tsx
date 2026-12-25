@@ -6,6 +6,7 @@ import { MotionConfig } from 'motion/react';
 import App from './App';
 import { SSRHostProvider } from './lib/ssr-host-context';
 import '@fontsource-variable/inter';
+import './styles/fonts.css';
 import './styles/globals.css';
 import './styles/bold.css';
 import './styles/pages.css';

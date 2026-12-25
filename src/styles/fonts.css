@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Self-hosted fonts — no third-party request.
+
+   Sofia Sans Extra Condensed (display) + Barlow (body) were previously loaded
+   from fonts.googleapis.com as a render-blocking stylesheet on two extra
+   origins. They are now served from this origin as woff2, subset to the
+   characters this site actually uses (ASCII + the accented and typographic
+   glyphs found in src/ and index.html), with font-display: swap.
+
+   Weights are the ones the stylesheets use: Barlow 400/500/600/700,
+   Sofia Sans Extra Condensed 400/600/700. Heavier weights (800/900) were never
+   served by the Google link either; the browser synthesises them from 700.
+
+   Regenerate with:
+     pyftsubset <family>-<weight>.ttf --unicodes-file=unicodes.txt \
+       --flavor=woff2 --layout-features='*' --output-file=<name>.woff2
+   ========================================================================== */
+
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("/fonts/sofia-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("/fonts/sofia-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("/fonts/sofia-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
