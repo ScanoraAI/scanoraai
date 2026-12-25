@@ -21,28 +21,28 @@ export default function TermsPage() {
         <meta name="twitter:description" content="ScanoraAI Terms of Service — the rules and conditions for using our website audit platform." />
       </Helmet>
 
-      <div className="min-h-screen py-16 px-4" style={{ background: '#0d0f1a' }}>
-        <div className="container mx-auto max-w-2xl">
+      <div className="bx-scope bx-page bx-page--terms min-h-screen py-12 sm:py-16 px-4" style={{ background: 'var(--bx-bg)' }}>
+        <div className="container mx-auto max-w-3xl">
 
           {/* Back */}
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-[#93a3bf] hover:text-white transition-colors mb-6 min-h-[44px]">
             <ArrowLeft size={14} /> Back to Home
           </Link>
 
           {/* Header */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
-              <FileText size={18} style={{ color: '#818cf8' }} />
+          <div className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 flex items-center gap-4 mb-10">
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              style={{ background: 'rgba(91,115,255,0.14)', border: '1px solid rgba(124,140,255,0.32)' }}>
+              <FileText size={20} style={{ color: '#22d3ee' }} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">Terms of Service</h1>
-              <p className="text-xs text-muted-foreground">Last updated: May 2026</p>
+              <h1 className="bx-display text-4xl sm:text-5xl text-white">Terms of Service</h1>
+              <p className="text-xs text-[#93a3bf] mt-1">Last updated: May 2026</p>
             </div>
           </div>
 
           {/* Content */}
-          <div className="space-y-8 text-sm leading-relaxed" style={{ color: 'rgba(148,163,184,0.8)' }}>
+          <div className="bx-prose bx-panel bx-panel-static p-6 sm:p-9 space-y-6 max-w-none">
 
             <section>
               <h2 className="text-base font-bold text-foreground mb-3">1. Acceptance of Terms</h2>

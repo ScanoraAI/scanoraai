@@ -380,8 +380,7 @@ export default function CartPage() {
 
   return (
     <div
-      className="min-h-screen py-12 px-4"
-      style={{ background: '#080B11' }}
+      className="bx-scope bx-page bx-page--cart min-h-screen py-10 sm:py-12 px-4"
     >
       <Helmet>
         <title>Checkout — ScanoraAI</title>
@@ -437,7 +436,7 @@ export default function CartPage() {
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white mb-2">
+            <h1 className="bx-display text-3xl sm:text-4xl text-white mb-2">
               {cart[0]?.name || 'Unlock Full Fix Plan + White-Label PDF Export'}
             </h1>
             <p className="text-xs text-gray-400 mb-6 leading-relaxed">
@@ -611,7 +610,7 @@ export default function CartPage() {
                 <motion.div key="cart" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                   <div className="flex items-center gap-3 mb-6">
                     <ShoppingCart size={22} className="text-indigo-400" />
-                    <h1 className="text-2xl font-bold text-white">Your cart</h1>
+                    <h1 className="bx-display text-3xl sm:text-4xl text-white">Your cart</h1>
                     <span className="ml-auto text-sm text-gray-400">{cartCount} {cartCount === 1 ? 'item' : 'items'}</span>
                   </div>
 

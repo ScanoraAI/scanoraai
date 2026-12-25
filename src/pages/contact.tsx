@@ -190,7 +190,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
+    <main className="bx-scope bx-page bx-page--contact min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Contact — ScanoraAI | Get in Touch</title>
         <meta name="description" content="Contact the ScanoraAI team. Questions about your audit, partnership enquiries, or bug reports — we respond within 24 hours." />
@@ -233,35 +233,30 @@ export default function ContactPage() {
       </Helmet>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden py-14 text-center">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[280px]"
-            style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.1) 0%, transparent 70%)', filter: 'blur(50px)' }} />
-        </div>
+      <section className="bx-page-hero bx-page-hero-grid px-4 sm:px-6 text-center">
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative z-10 max-w-xl mx-auto"
+          className="relative z-10 max-w-2xl mx-auto"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold mb-6"
-            style={{ borderColor: 'rgba(99,102,241,0.35)', background: 'rgba(99,102,241,0.1)', color: '#818cf8' }}>
-            <Mail size={11} /> Contact
+          <div className="bx-eyebrow bx-eyebrow-cyan mb-6">
+            <Mail size={12} /> Contact
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          <h1 className="bx-display bx-hero-title mb-4">
             Get in{' '}
-            <span style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span className="bx-grad-shimmer">
               touch
             </span>
           </h1>
-          <p className="text-base" style={{ color: 'rgba(148,163,184,0.75)' }}>
+          <p className="bx-hero-sub mx-auto">
             Questions, partnerships, or bug reports — use the form below.
           </p>
         </motion.div>
       </section>
 
       {/* ── Form + sidebar ── */}
-      <section className="px-4 pb-16 max-w-7xl mx-auto grid md:grid-cols-2 gap-8">
+      <section className="px-4 sm:px-6 pb-16 pt-4 max-w-7xl mx-auto grid md:grid-cols-2 gap-8">
 
         {/* Contact form */}
         <motion.div

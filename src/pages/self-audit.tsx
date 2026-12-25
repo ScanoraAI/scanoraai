@@ -566,38 +566,33 @@ export default function SelfAuditPage() {
         </script>
       </Helmet>
 
-      <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
-        <div className="container mx-auto max-w-5xl px-4 py-12">
+      <div className="bx-scope bx-page bx-page--self-audit min-h-screen" style={{ background: 'var(--bx-bg)', color: '#e2e8f0' }}>
+        <div className="container mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-12">
 
           {/* ── Header ── */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-10">
+            className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 mb-10">
             <div className="flex items-center gap-2 mb-4">
-              <Link to="/" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <Link to="/" className="text-xs text-[#93a3bf] hover:text-white transition-colors min-h-[36px] inline-flex items-center">
                 ← Home
               </Link>
-              <span style={{ color: '#334155' }}>/</span>
-              <span className="text-xs" style={{ color: '#64748b' }}>Sample Report</span>
+              <span style={{ color: '#64748b' }}>/</span>
+              <span className="text-xs" style={{ color: '#93a3bf' }}>Sample Report</span>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
-              style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)', color: '#10b981' }}>
+            <div className="bx-eyebrow bx-eyebrow-emerald mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
               Real engine output — not a mock
             </div>
 
-            <h1 className="font-black tracking-tight mb-3"
-              style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)', letterSpacing: '-0.04em' }}>
-              <span style={{ color: '#f1f5f9' }}>ScanoraAI auditing </span>
-              <span style={{
-                background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 50%, #c084fc 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-              }}>itself</span>
+            <h1 className="bx-display bx-hero-title mb-4">
+              <span style={{ color: '#f8fafc' }}>ScanoraAI auditing </span>
+              <span className="bx-grad-shimmer">itself</span>
             </h1>
-            <p className="text-sm leading-relaxed max-w-2xl mb-4" style={{ color: 'rgba(148,163,184,0.8)' }}>
+            <p className="bx-hero-sub mb-4">
               This is a real audit of <strong style={{ color: '#e2e8f0' }}>test.scanoraai.com</strong> run
               through our own engine on {scannedDate} — the same engine, same data sources, same scoring
               you get when you audit any site here. Every score links to the source provider so you can

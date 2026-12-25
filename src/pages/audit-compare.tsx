@@ -171,7 +171,7 @@ export default function AuditComparePage() {
   }, [prevId, currId]);
 
   return (
-    <main className="min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
+    <main className="bx-scope bx-page bx-page--audit-compare min-h-screen" style={{ background: 'var(--bx-bg)', color: 'var(--bx-ink)' }}>
       <Helmet>
         <title>Compare Website Audit Reports Side-by-Side — ScanoraAI</title>
         <meta
@@ -180,22 +180,24 @@ export default function AuditComparePage() {
         />
       </Helmet>
 
-      <div className="max-w-5xl mx-auto px-6 py-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <Link
           to="/profile"
-          className="inline-flex items-center gap-1.5 text-sm mb-6 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm mb-6 min-h-[44px] hover:underline"
           style={{ color: '#a5b4fc' }}
         >
           <ArrowLeft size={14} />
           Back to profile
         </Link>
 
-        <h1 className="hm-display text-5xl sm:text-6xl mb-2" style={{ color: 'var(--color-ink)' }}>
-          Audit comparison
-        </h1>
-        <p className="text-base mb-6" style={{ color: 'var(--color-ink-2)' }}>
-          Compare any two 16-character ScanoraAI report IDs side-by-side to see resolved issues, regressions, and score changes.
-        </p>
+        <div className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 mb-8">
+          <h1 className="bx-display bx-hero-title mb-3">
+            Audit comparison
+          </h1>
+          <p className="bx-hero-sub">
+            Compare any two 16-character ScanoraAI report IDs side-by-side to see resolved issues, regressions, and score changes.
+          </p>
+        </div>
 
         {(!prevId || !currId) && (
           <form
@@ -207,8 +209,7 @@ export default function AuditComparePage() {
               };
               setParams({ prev: extractId(prevInput), curr: extractId(currInput) });
             }}
-            className="mt-4 p-6 border space-y-4"
-            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
+            className="mt-4 bx-panel p-5 sm:p-6 space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -241,7 +242,7 @@ export default function AuditComparePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="submit"
-                className="hm-btn hm-btn-primary px-6"
+                className="bx-btn-primary px-6"
               >
                 Compare Reports
               </button>

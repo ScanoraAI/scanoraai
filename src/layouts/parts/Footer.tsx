@@ -88,27 +88,27 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="border-t relative" style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)' }}>
+    <footer className="bx-footer bx-scope relative" style={{ background: '#05070f', borderColor: 'rgba(129,140,248,0.18)' }}>
       {/* ── Pre-footer CTA strip ── */}
-      <div className="border-b" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
-        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-12">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-            <div>
-              <h2 className="hm-display text-4xl sm:text-5xl mb-2" style={{ color: 'var(--color-ink)' }}>
+      <div className="border-b" style={{ borderColor: 'rgba(129,140,248,0.16)', background: 'radial-gradient(ellipse 70% 90% at 15% 0%, rgba(91,115,255,0.14), transparent 65%), #080d1a' }}>
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-10 sm:py-12">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 sm:gap-8">
+            <div className="min-w-0">
+              <h2 className="bx-footer-display text-3xl sm:text-5xl mb-2" style={{ color: '#f8fafc' }}>
                 Your competitors are outranking you right now
               </h2>
-              <p className="text-base mb-2" style={{ color: 'var(--color-ink-2)' }}>
+              <p className="text-sm sm:text-base mb-2" style={{ color: '#c7d2e8' }}>
                 Free AI audit in seconds: Lighthouse plus 23 verified signals, ranked fix list, no account, no card.
               </p>
-              <p className="text-sm flex items-center gap-2" style={{ color: 'var(--color-muted)' }}>
-                <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />
+              <p className="text-sm flex items-center gap-2" style={{ color: '#93a3bf' }}>
+                <CheckCircle2 size={14} style={{ color: '#22d3ee', flexShrink: 0 }} />
                 +30 pt score lift guaranteed on managed rebuilds or we redo it free
               </p>
             </div>
             <a
               href="/#hero-input"
               onClick={(e) => { e.preventDefault(); if (isHome) { scrollToSection('hero-input'); } else { window.location.href = '/#hero-input'; } }}
-              className="hm-btn hm-btn-primary px-8 flex-shrink-0"
+              className="bx-btn-primary px-7 flex-shrink-0 w-full sm:w-auto"
             >
               <Zap size={15} />
               <span>Audit My Site Free</span>
@@ -118,36 +118,36 @@ export default function Footer() {
       </div>
 
       {/* ── Newsletter subscribe ── */}
-      <div className="border-b" style={{ borderColor: 'var(--color-rule)' }}>
-        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-12">
+      <div className="border-b" style={{ borderColor: 'rgba(129,140,248,0.14)' }}>
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-10 sm:py-12">
           <div className="max-w-xl">
-            <h3 className="hm-title text-2xl mb-2" style={{ color: 'var(--color-ink)' }}>
+            <h3 className="bx-footer-display text-2xl sm:text-3xl mb-2" style={{ color: '#f8fafc' }}>
               Audit tips, SEO insights and product updates
             </h3>
-            <p className="text-sm mb-5" style={{ color: 'var(--color-muted)' }}>
+            <p className="text-sm mb-5" style={{ color: '#93a3bf' }}>
               No spam. Unsubscribe anytime. One email per week at most.
             </p>
 
             {subState === 'success' ? (
-              <div className="flex items-center gap-2 px-4 py-3 border text-sm"
-                style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-accent)', color: 'var(--color-ink)' }}>
-                <CheckCircle2 size={15} style={{ color: 'var(--color-accent)' }} />
+              <div className="flex items-center gap-2 px-4 py-3 rounded-xl border text-sm"
+                style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.38)', color: '#f1f5ff' }}>
+                <CheckCircle2 size={15} style={{ color: '#34d399', flexShrink: 0 }} />
                 {subMsg}
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} method="post" action="/api/newsletter/subscribe" noValidate className="flex flex-col sm:flex-row gap-2">
+              <form onSubmit={handleSubscribe} method="post" action="/api/newsletter/subscribe" noValidate className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="hm-input flex-1"
+                  className="bx-footer-input flex-1"
                 />
                 <button
                   type="submit"
                   disabled={subState === 'loading'}
-                  className="hm-btn hm-btn-primary px-6 flex-shrink-0"
+                  className="bx-btn-primary px-6 flex-shrink-0"
                   style={{ opacity: subState === 'loading' ? 0.7 : 1 }}
                 >
                   {subState === 'loading' ? 'Subscribing…' : 'Subscribe'}
@@ -155,29 +155,29 @@ export default function Footer() {
               </form>
             )}
             {subState === 'error' && (
-              <p className="text-xs mt-2" style={{ color: 'var(--color-error)' }}>{subMsg}</p>
+              <p className="text-xs mt-2" style={{ color: '#f87171' }}>{subMsg}</p>
             )}
           </div>
         </div>
       </div>
 
       {/* ── Main footer index columns ── */}
-      <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-14">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div className="container mx-auto px-4 sm:px-6 max-w-[1440px] py-12 sm:py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
 
           {/* Brand column */}
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2 md:col-span-2">
             <Link to="/" className="inline-block mb-5 transition-opacity hover:opacity-85">
               <Logo size="md" className="text-foreground" />
             </Link>
-            <p className="text-sm max-w-sm leading-relaxed mb-6" style={{ color: 'var(--color-ink-2)' }}>
+            <p className="text-sm max-w-sm leading-relaxed mb-6" style={{ color: '#c7d2e8' }}>
               ScanoraAI is a website intelligence platform. Instant Lighthouse audits, ranked fix plans, and optional managed rebuilds without requiring a developer.
             </p>
 
             <div className="flex flex-col gap-2">
               {trustSignals.map(signal => (
-                <span key={signal} className="flex items-center gap-2 text-sm" style={{ color: 'var(--color-muted)' }}>
-                  <CheckCircle2 size={13} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+                <span key={signal} className="flex items-center gap-2 text-sm" style={{ color: '#93a3bf' }}>
+                  <CheckCircle2 size={13} style={{ color: '#22d3ee', flexShrink: 0 }} />
                   {signal}
                 </span>
               ))}
@@ -186,20 +186,20 @@ export default function Footer() {
 
           {/* Product links */}
           <div>
-            <p className="text-sm font-semibold mb-4" style={{ color: 'var(--color-ink)' }}>
+            <p className="text-sm font-semibold uppercase tracking-wider mb-4" style={{ color: '#f8fafc' }}>
               Product
             </p>
-            <nav aria-label="Product links" className="flex flex-col gap-2.5">
+            <nav aria-label="Product links" className="flex flex-col gap-2">
               {productLinks.map(({ label, action, href }) => (
                 action ? (
                   <button key={label} type="button" onClick={action}
-                    className="text-sm w-fit text-left bg-transparent border-0 p-0 cursor-pointer transition-colors hover:underline"
-                    style={{ color: 'var(--color-muted)' }}
+                    className="text-sm w-fit text-left bg-transparent border-0 p-0 cursor-pointer transition-colors hover:text-[#67e8f9] hover:underline"
+                    style={{ color: '#93a3bf' }}
                   >{label}</button>
                 ) : (
                   <Link key={label} to={href!}
-                    className="text-sm w-fit transition-colors hover:underline"
-                    style={{ color: 'var(--color-muted)' }}
+                    className="text-sm w-fit transition-colors hover:text-[#67e8f9] hover:underline"
+                    style={{ color: '#93a3bf' }}
                   >{label}</Link>
                 )
               ))}
@@ -208,24 +208,24 @@ export default function Footer() {
 
           {/* Company + Legal */}
           <div>
-            <p className="text-sm font-semibold mb-4" style={{ color: 'var(--color-ink)' }}>
+            <p className="text-sm font-semibold uppercase tracking-wider mb-4" style={{ color: '#f8fafc' }}>
               Company
             </p>
-            <nav aria-label="Company links" className="flex flex-col gap-2.5">
+            <nav aria-label="Company links" className="flex flex-col gap-2">
               {companyLinks.map(({ label, href }) => (
                 <Link key={label} to={href}
-                  className="text-sm w-fit transition-colors hover:underline"
-                  style={{ color: 'var(--color-muted)' }}
+                  className="text-sm w-fit transition-colors hover:text-[#67e8f9] hover:underline"
+                  style={{ color: '#93a3bf' }}
                 >{label}</Link>
               ))}
-              <div className="pt-4 mt-2 border-t" style={{ borderColor: 'var(--color-rule)' }}>
-                <p className="text-sm font-semibold mb-3" style={{ color: 'var(--color-ink)' }}>Legal</p>
-                <Link to="/privacy" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Privacy Policy</Link>
-                <Link to="/terms" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Terms of Service</Link>
-                <Link to="/guarantee" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Guarantee</Link>
-                <Link to="/transparency" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Transparency</Link>
-                <Link to="/benchmark" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Engine Benchmark</Link>
-                <Link to="/reliability" className="block text-sm py-1 w-fit hover:underline" style={{ color: 'var(--color-muted)' }}>Reliability</Link>
+              <div className="pt-4 mt-2 border-t" style={{ borderColor: 'rgba(129,140,248,0.16)' }}>
+                <p className="text-sm font-semibold uppercase tracking-wider mb-3" style={{ color: '#f8fafc' }}>Legal</p>
+                <Link to="/privacy" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Privacy Policy</Link>
+                <Link to="/terms" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Terms of Service</Link>
+                <Link to="/guarantee" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Guarantee</Link>
+                <Link to="/transparency" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Transparency</Link>
+                <Link to="/benchmark" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Engine Benchmark</Link>
+                <Link to="/reliability" className="block text-sm py-1 w-fit hover:text-[#67e8f9] hover:underline" style={{ color: '#93a3bf' }}>Reliability</Link>
               </div>
             </nav>
           </div>
@@ -233,11 +233,11 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
-          style={{ borderColor: 'var(--color-rule)' }}>
-          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+          style={{ borderColor: 'rgba(129,140,248,0.16)' }}>
+          <p className="text-sm" style={{ color: '#93a3bf' }}>
             © {currentYear} ScanoraAI. All rights reserved.
           </p>
-          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+          <p className="text-sm" style={{ color: '#93a3bf' }}>
             Smarter audits. Faster fixes. Powered by ScanoraAI.
           </p>
         </div>

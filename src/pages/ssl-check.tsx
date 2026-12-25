@@ -165,16 +165,16 @@ export default function SslCheckPage() {
         })}</script>
       </Helmet>
 
-      <main className="min-h-screen pt-12 pb-20 px-4 sm:px-6" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
+      <main className="bx-scope bx-page bx-page--ssl-check min-h-screen pt-10 sm:pt-12 pb-20 px-4 sm:px-6" style={{ background: 'var(--bx-bg)', color: 'var(--bx-ink)' }}>
         <div className="max-w-5xl mx-auto">
-          <div className="mb-10 border-b pb-8" style={{ borderColor: 'var(--color-rule)' }}>
-            <p className="text-xs uppercase tracking-[0.16em] mb-3 font-semibold" style={{ color: 'var(--color-accent)' }}>
+          <div className="bx-page-hero bx-page-hero-grid mb-8 rounded-3xl px-5 sm:px-8 border border-indigo-400/15">
+            <p className="bx-eyebrow bx-eyebrow-cyan mb-4">
               Live TLS Certificate · Cipher Suite · HSTS &amp; Security Headers
             </p>
-            <h1 className="hm-display text-5xl sm:text-7xl mb-3" style={{ color: 'var(--color-ink)' }}>
+            <h1 className="bx-display bx-hero-title mb-3">
               SSL and Security Headers
             </h1>
-            <p className="text-base max-w-2xl" style={{ color: 'var(--color-ink-2)' }}>
+            <p className="bx-hero-sub">
               Verify TLS certificate validity, expiry countdown, SAN coverage, HTTP-to-HTTPS redirect enforcement, and 7 browser security headers in real time.
             </p>
           </div>
@@ -184,8 +184,7 @@ export default function SslCheckPage() {
               e.preventDefault();
               void runCheck();
             }}
-            className="border p-4 sm:p-5 mb-8"
-            style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
+            className="bx-panel p-4 sm:p-5 mb-8"
           >
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -202,7 +201,7 @@ export default function SslCheckPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="hm-btn hm-btn-primary px-6 whitespace-nowrap disabled:opacity-60"
+                className="bx-btn-primary px-6 whitespace-nowrap disabled:opacity-60"
               >
                 {loading ? 'Scanning…' : 'Check SSL and Headers'}
               </button>
@@ -218,8 +217,7 @@ export default function SslCheckPage() {
                     setDomainInput(sample);
                     void runCheck(sample);
                   }}
-                  className="px-2.5 py-1 border transition-colors hover:border-[var(--color-accent)]"
-                  style={{ background: 'var(--color-paper)', borderColor: 'var(--color-rule)', color: 'var(--color-ink-2)' }}
+                  className="px-3 py-1.5 min-h-[36px] rounded-full border border-indigo-400/25 bg-[#080d1a] text-[#c7d2e8] transition-colors hover:border-cyan-400/55 hover:text-white"
                 >
                   {sample}
                 </button>
@@ -245,7 +243,7 @@ export default function SslCheckPage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="sc-spotlight border p-6 flex items-center gap-5" style={{ background: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}>
                   <div
-                    className="w-20 h-20 flex items-center justify-center hm-display text-4xl shrink-0 border"
+                    className="w-20 h-20 flex items-center justify-center rounded-2xl bx-display text-4xl shrink-0 border"
                     style={{
                       borderColor: data.score >= 80 ? 'var(--color-success)' : data.score >= 50 ? 'var(--color-accent)' : 'var(--color-error)',
                       background: 'var(--color-paper)',
@@ -399,7 +397,7 @@ export default function SslCheckPage() {
                       <button
                         type="submit"
                         disabled={alertLoading}
-                        className="hm-btn !min-h-[40px] px-3.5 text-xs shrink-0"
+                        className="bx-btn-ghost !min-h-[40px] px-3.5 text-xs shrink-0"
                       >
                         {alertLoading ? '…' : 'Notify Me'}
                       </button>
@@ -421,20 +419,20 @@ export default function SslCheckPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/audit-results?url=${encodeURIComponent(`https://${data.domain}`)}`)}
-                      className="hm-btn hm-btn-primary w-full text-sm"
+                      className="bx-btn-primary w-full text-sm"
                     >
                       Run Full Audit <ArrowRight size={13} />
                     </button>
                     <div className="grid grid-cols-2 gap-2">
                       <Link
                         to={`/dns-check?domain=${encodeURIComponent(data.domain)}`}
-                        className="hm-btn !min-h-[38px] text-xs"
+                        className="bx-btn-ghost !min-h-[38px] text-xs"
                       >
                         <Globe size={12} /> DNS Check
                       </Link>
                       <Link
                         to="/audit-compare"
-                        className="hm-btn !min-h-[38px] text-xs"
+                        className="bx-btn-ghost !min-h-[38px] text-xs"
                       >
                         <GitCompare size={12} /> Compare
                       </Link>
@@ -455,7 +453,7 @@ export default function SslCheckPage() {
                   <button
                     type="button"
                     onClick={handleUpgradeShield}
-                    className="hm-btn hm-btn-primary w-full text-sm"
+                    className="bx-btn-primary w-full text-sm"
                   >
                     Start Weekly Shield →
                   </button>

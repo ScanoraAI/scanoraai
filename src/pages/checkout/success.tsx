@@ -100,13 +100,13 @@ export default function CheckoutSuccess() {
   // VERIFYING STATE - Show loading spinner
   if (verification === 'verifying') {
     return (
-      <div className="min-h-screen bg-[#080B11] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-[#0D121F] border border-white/10 rounded-2xl shadow-2xl p-8 text-center">
-          <div className="w-16 h-16 bg-cyan-500/10 border border-cyan-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+      <div className="bx-scope bx-page bx-page--checkout min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="bx-auth-card max-w-md w-full p-8 text-center">
+          <div className="w-16 h-16 bg-cyan-500/10 border border-cyan-500/25 rounded-full flex items-center justify-center mx-auto mb-6">
             <div className="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">{t('stripe.verifying_payment_title')}</h1>
-          <p className="text-slate-400">{t('stripe.verifying_payment_message')}</p>
+          <h1 className="bx-display text-4xl text-white mb-2">{t('stripe.verifying_payment_title')}</h1>
+          <p className="text-[#c7d2e8] text-sm">{t('stripe.verifying_payment_message')}</p>
         </div>
       </div>
     );
@@ -115,9 +115,9 @@ export default function CheckoutSuccess() {
   // FAILED or NO_SESSION STATE - Show error
   if (verification === 'failed' || verification === 'no_session') {
     return (
-      <div className="min-h-screen bg-[#080B11] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-[#0D121F] border border-white/10 rounded-2xl shadow-2xl p-8 text-center">
-          <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+      <div className="bx-scope bx-page bx-page--checkout min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="bx-auth-card max-w-md w-full p-8 text-center">
+          <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/25 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg
               className="w-8 h-8 text-amber-400"
               fill="none"
@@ -132,24 +132,24 @@ export default function CheckoutSuccess() {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">{t('stripe.payment_failed_title')}</h1>
-          <p className="text-slate-400 mb-6">{errorMessage}</p>
+          <h1 className="bx-display text-4xl text-white mb-2">{t('stripe.payment_failed_title')}</h1>
+          <p className="text-[#c7d2e8] text-sm mb-6">{errorMessage}</p>
           <div className="space-y-3">
             <Link
               to="/pricing"
-              className="block w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              className="bx-btn-primary w-full text-sm"
             >
               View Pricing &amp; Try Again
             </Link>
             <Link
               to="/"
-              className="block w-full bg-white/10 text-slate-200 py-3 px-4 rounded-lg font-medium hover:bg-white/15 transition-colors"
+              className="bx-btn-ghost w-full text-sm"
             >
               {t('stripe.btn_return_home')}
             </Link>
           </div>
           {sessionId && (
-            <p className="mt-6 text-xs text-gray-400">{t('stripe.reference_label')}: {sessionId.slice(0, 20)}...</p>
+            <p className="mt-6 text-xs text-[#93a3bf] break-all">{t('stripe.reference_label')}: {sessionId.slice(0, 20)}...</p>
           )}
         </div>
       </div>
@@ -158,16 +158,16 @@ export default function CheckoutSuccess() {
 
   // VERIFIED STATE - Payment confirmed! Show success
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="bx-scope bx-page bx-page--checkout min-h-screen flex items-center justify-center px-4 py-12">
       <Helmet>
         <title>Payment Successful — ScanoraAI</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
+      <div className="bx-auth-card max-w-md w-full p-8 text-center">
         {/* Success Icon */}
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div className="w-16 h-16 bg-emerald-500/15 border border-emerald-400/35 rounded-full flex items-center justify-center mx-auto mb-6">
           <svg
-            className="w-8 h-8 text-green-600"
+            className="w-8 h-8 text-emerald-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -176,29 +176,29 @@ export default function CheckoutSuccess() {
           </svg>
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('stripe.payment_success_title')}</h1>
+        <h1 className="bx-display text-4xl text-white mb-2">{t('stripe.payment_success_title')}</h1>
 
-        <p className="text-gray-600 mb-6">
+        <p className="text-[#c7d2e8] text-sm mb-6">
           {t('stripe.payment_success_message')}
         </p>
 
         {/* Order details from verified session */}
         {details && (
-          <div className="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+          <div className="bx-card-sm p-4 mb-6 text-left space-y-1.5">
             {details.customerName && (
-              <p className="text-sm text-gray-600">
-                <span className="font-medium">{t('stripe.detail_name_label')}:</span> {details.customerName}
+              <p className="text-sm text-[#c7d2e8]">
+                <span className="font-medium text-white">{t('stripe.detail_name_label')}:</span> {details.customerName}
               </p>
             )}
             {details.amountTotal != null && details.currency && (
-              <p className="text-sm text-gray-600">
-                <span className="font-medium">{t('stripe.detail_total_label')}:</span>{' '}
+              <p className="text-sm text-[#c7d2e8]">
+                <span className="font-medium text-white">{t('stripe.detail_total_label')}:</span>{' '}
                 {formatPrice(details.amountTotal, details.currency)}
               </p>
             )}
-            <p className="text-sm text-gray-600">
-              <span className="font-medium">{t('stripe.detail_status_label')}:</span>{' '}
-              <span className="text-green-600 font-medium">{t('stripe.detail_status_verified')}</span>
+            <p className="text-sm text-[#c7d2e8]">
+              <span className="font-medium text-white">{t('stripe.detail_status_label')}:</span>{' '}
+              <span className="text-emerald-400 font-semibold">{t('stripe.detail_status_verified')}</span>
             </p>
           </div>
         )}
@@ -206,21 +206,21 @@ export default function CheckoutSuccess() {
         <div className="space-y-3">
           <Link
             to="/"
-            className="block w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            className="bx-btn-primary w-full text-sm"
           >
             {t('stripe.btn_return_home')}
           </Link>
 
           <Link
             to="/pricing"
-            className="block w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+            className="bx-btn-ghost w-full text-sm"
           >
             {t('stripe.btn_continue_shopping')}
           </Link>
         </div>
 
         {sessionId && (
-          <p className="mt-6 text-xs text-gray-400">{t('stripe.order_reference_label')}: {sessionId.slice(0, 20)}...</p>
+          <p className="mt-6 text-xs text-[#93a3bf] break-all">{t('stripe.order_reference_label')}: {sessionId.slice(0, 20)}...</p>
         )}
       </div>
     </div>

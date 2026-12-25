@@ -54,7 +54,7 @@ function scoreColor(score: number): string {
 
 export default function SampleAuditPage() {
   return (
-    <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
+    <div className="bx-scope bx-page bx-page--sample-audit min-h-screen" style={{ background: 'var(--bx-bg)', color: '#e2e8f0' }}>
       <Helmet>
         <title>Sample audit report: a real ScanoraAI audit of our own site</title>
         <meta
@@ -70,74 +70,67 @@ export default function SampleAuditPage() {
         <meta name="twitter:description" content="A real audit of our own services site, published as-is: 76/100 overall, design 65, LCP 1.0s." />
       </Helmet>
 
-      <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
-        <div className="mb-10">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold mb-4"
-            style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399' }}
-          >
-            <FileText size={11} /> Real audit · our own domain · published as-is
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 mb-10">
+          <div className="bx-eyebrow bx-eyebrow-emerald mb-5">
+            <FileText size={12} /> Real audit · our own domain · published as-is
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
+          <h1 className="bx-display bx-hero-title mb-4">
             What a ScanoraAI report actually looks like
           </h1>
-          <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
-            This is a real audit of <strong style={{ color: '#e2e8f0' }}>dev.scanoraai.com</strong>, our own services
+          <p className="bx-hero-sub">
+            This is a real audit of <strong style={{ color: '#f8fafc' }}>dev.scanoraai.com</strong>, our own services
             site, run through the same public audit anyone can use. It is published here unedited, including the score
             that needs work. No client data, no illustrative numbers, nothing simulated.
           </p>
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12px]" style={{ color: '#94a3b8' }}>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12px]" style={{ color: '#93a3bf' }}>
             <span>Scanned {SCAN.scannedAt}</span>
             <span>Probe region: {SCAN.region}</span>
             <span>Lighthouse + 23 sources</span>
-            <span className="font-mono">fingerprint {SCAN.fingerprint}</span>
+            <span className="font-mono break-all">fingerprint {SCAN.fingerprint}</span>
           </div>
         </div>
 
         {/* Score panel */}
-        <section
-          className="rounded-2xl border p-6 mb-8"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}
-        >
+        <section className="bx-score-hero p-6 sm:p-8 mb-10">
           <div className="flex flex-wrap items-end gap-8">
             <div>
-              <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#94a3b8' }}>Overall</p>
-              <p className="text-5xl font-bold leading-none" style={{ color: scoreColor(SCAN.overall) }}>
+              <p className="text-[11px] uppercase tracking-[0.14em] mb-1.5 font-semibold" style={{ color: '#93a3bf' }}>Overall</p>
+              <p className="bx-score-hero-num" style={{ color: scoreColor(SCAN.overall) }}>
                 {SCAN.overall}
-                <span className="text-lg font-medium" style={{ color: '#64748b' }}>/100</span>
+                <span className="text-2xl sm:text-3xl font-medium ml-1" style={{ color: '#93a3bf' }}>/100</span>
               </p>
-              <p className="text-sm mt-2" style={{ color: '#94a3b8' }}>Grade {SCAN.grade} · Needs work</p>
+              <p className="text-sm mt-2" style={{ color: '#c7d2e8' }}>Grade {SCAN.grade} · Needs work</p>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 flex-1 min-w-[260px]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 flex-1 min-w-0 sm:min-w-[260px]">
               {SCAN.categories.map((c) => (
-                <div key={c.label}>
-                  <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#94a3b8' }}>{c.label}</p>
-                  <p className="text-2xl font-bold" style={{ color: scoreColor(c.score) }}>{c.score}</p>
+                <div key={c.label} className="rounded-xl border border-indigo-400/15 bg-[#05070f]/55 p-3.5">
+                  <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#93a3bf' }}>{c.label}</p>
+                  <p className="bx-display text-3xl sm:text-4xl tabular-nums leading-none" style={{ color: scoreColor(c.score) }}>{c.score}</p>
                 </div>
               ))}
             </div>
           </div>
-          <p className="text-[12px] mt-5 leading-relaxed" style={{ color: '#64748b' }}>
+          <p className="text-[12px] mt-5 leading-relaxed" style={{ color: '#93a3bf' }}>
             Categories start at 100 and lose points per verified finding. Design is the weakest at 65, and the report
             says so on its own summary line rather than burying it.
           </p>
         </section>
 
         {/* Vitals */}
-        <section className="mb-8">
-          <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">
-            <Gauge size={18} style={{ color: '#818cf8' }} /> Core Web Vitals, as measured
+        <section className="mb-10">
+          <h2 className="bx-section-title mb-4 flex items-center gap-2">
+            <Gauge size={22} style={{ color: '#22d3ee' }} /> Core Web Vitals, as measured
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {SCAN.vitals.map((v) => (
               <div
                 key={v.label}
-                className="rounded-xl border p-4"
-                style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.015)' }}
+                className="bx-stat-card"
               >
-                <p className="text-[11px] uppercase tracking-wider" style={{ color: '#94a3b8' }}>{v.label}</p>
-                <p className="text-xl font-bold mt-1" style={{ color: '#e2e8f0' }}>{v.value}</p>
-                <p className="text-[11px] mt-1 leading-snug" style={{ color: '#64748b' }}>{v.note}</p>
+                <p className="text-[11px] uppercase tracking-wider" style={{ color: '#93a3bf' }}>{v.label}</p>
+                <p className="bx-stat-value mt-1">{v.value}</p>
+                <p className="text-[11px] mt-1 leading-snug" style={{ color: '#93a3bf' }}>{v.note}</p>
               </div>
             ))}
           </div>
@@ -234,31 +227,28 @@ export default function SampleAuditPage() {
           </p>
         </section>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold"
-            style={{ background: '#6366f1', color: '#fff' }}
+            className="bx-btn-primary text-sm"
           >
             Run this on your own site <ArrowRight size={15} />
           </Link>
           <Link
             to="/methodology"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border"
-            style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1' }}
+            className="bx-btn-ghost text-sm"
           >
             How the scores are computed
           </Link>
           <Link
             to="/transparency"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border"
-            style={{ borderColor: 'rgba(255,255,255,0.12)', color: '#cbd5e1' }}
+            className="bx-btn-ghost text-sm"
           >
             Our own scores and limits
           </Link>
         </div>
 
-        <p className="text-[11px] mt-8 leading-relaxed" style={{ color: '#475569' }}>
+        <p className="text-[12px] mt-8 leading-relaxed" style={{ color: '#93a3bf' }}>
           Source: a single ScanoraAI audit of {SCAN.url}, {SCAN.scannedAt}, probe region {SCAN.region}, fingerprint{' '}
           {SCAN.fingerprint}. If the site changes, a later run will score differently and this page will be replaced
           with the newer run rather than edited.

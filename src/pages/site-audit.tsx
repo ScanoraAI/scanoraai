@@ -360,24 +360,24 @@ export default function SiteAuditPage() {
         <meta name="twitter:description" content="Crawl up to 10 pages free and find the issues affecting your whole site." />
       </Helmet>
 
-      <div className="min-h-screen" style={{ background: '#0a0c14' }}>
+      <div className="bx-scope bx-page bx-page--site-audit min-h-screen" style={{ background: 'var(--bx-bg)' }}>
         {/* Header */}
-        <div className="border-b px-4 py-3 sticky top-[76px] md:top-[88px] z-30"
-        style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(10,12,20,0.95)', backdropFilter: 'blur(12px)' }}>
+        <div className="border-b px-4 py-3 sticky top-[68px] md:top-[84px] z-30"
+        style={{ borderColor: 'rgba(129,140,248,0.18)', background: 'rgba(5,7,15,0.92)', backdropFilter: 'blur(12px)' }}>
           <div className="container mx-auto max-w-5xl flex items-center gap-3">
             <button onClick={() => navigate('/')}
-              className="flex items-center gap-1.5 text-xs hover:text-white transition-colors"
-              style={{ color: '#64748b' }}>
+              className="flex items-center gap-1.5 text-xs hover:text-white transition-colors min-h-[40px]"
+              style={{ color: '#93a3bf' }}>
               <ArrowLeft size={14} />
               New audit
             </button>
-            <div className="flex-1 flex items-center gap-2">
-              <Layers size={14} style={{ color: '#6366f1' }} />
-              <span className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <div className="flex-1 flex items-center gap-2 min-w-0">
+              <Layers size={14} style={{ color: '#22d3ee', flexShrink: 0 }} />
+              <span className="text-sm font-semibold truncate" style={{ color: '#f1f5ff' }}>
                 Site Audit
               </span>
               {jobStatus && (
-                <span className="text-xs" style={{ color: '#64748b' }}>
+                <span className="text-xs truncate hidden sm:inline" style={{ color: '#93a3bf' }}>
                   — {shortUrl(jobStatus.rootUrl ?? '')}
                 </span>
               )}
@@ -399,11 +399,12 @@ export default function SiteAuditPage() {
 
           {/* Landing state — no job yet */}
           {!jobId && !error && (
-            <div className="rounded-2xl border p-8 text-center"
-            style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(13,15,26,0.6)' }}>
-              <Layers size={32} className="mx-auto mb-3" style={{ color: '#6366f1' }} />
-              <h1 className="text-2xl font-black mb-2" style={{ color: '#e2e8f0' }}>Audit your whole site</h1>
-              <p className="text-sm mb-6 max-w-xl mx-auto" style={{ color: '#94a3b8' }}>
+            <div className="bx-page-hero bx-page-hero-grid bx-panel p-6 sm:p-10 text-center">
+              <div className="bx-eyebrow bx-eyebrow-cyan mb-5">
+                <Layers size={12} /> Multi-page crawler
+              </div>
+              <h1 className="bx-display bx-hero-title mb-3">Audit your whole site</h1>
+              <p className="bx-hero-sub mx-auto mb-7">
                 Paste your URL and we crawl up to 10 pages free — site-wide issues that
                 affect every page, plus per-page SEO, performance, UX and design scores.
                 No signup, no card.

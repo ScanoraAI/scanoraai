@@ -65,7 +65,7 @@ const timeline = [
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen" style={{ background: '#0d0f1a' }}>
+    <main className="bx-scope bx-page bx-page--about min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>About — ScanoraAI | Built by Imaan</title>
         <meta name="description" content="ScanoraAI is a solo-built AI website audit tool by Imaan. Real Lighthouse data, AI-ranked fixes, and managed rebuilds. Our mission: make every site fast and findable." />
@@ -121,43 +121,29 @@ export default function AboutPage() {
       </Helmet>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden py-20 text-center">
-        {/* Ambient glow */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px]"
-            style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.16) 0%, transparent 65%)', filter: 'blur(60px)' }} />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px]"
-            style={{ background: 'radial-gradient(ellipse, rgba(167,99,241,0.1) 0%, transparent 65%)', filter: 'blur(50px)' }} />
+      <section className="bx-page-hero bx-page-hero-grid px-4 sm:px-6 text-center">
+        <div className="bx-aurora" aria-hidden="true">
+          <div className="bx-aurora-blob bx-aurora-1" />
+          <div className="bx-aurora-blob bx-aurora-2" />
         </div>
-        {/* Top glow line */}
-        <div className="absolute inset-x-0 top-0 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.5), rgba(167,99,241,0.4), transparent)' }} />
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative z-10 max-w-3xl mx-auto"
+          className="relative z-10 max-w-4xl mx-auto"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-bold mb-8 shine"
-            style={{
-              borderColor: 'rgba(99,102,241,0.4)',
-              background: 'rgba(99,102,241,0.1)',
-              color: '#a5b4fc',
-              boxShadow: '0 0 20px rgba(99,102,241,0.15)',
-              letterSpacing: '0.02em',
-            }}>
-            <Globe size={11} /> Our mission
+          <div className="bx-eyebrow bx-eyebrow-cyan mb-7">
+            <Globe size={12} /> Our mission
           </div>
 
-          <h1 className="font-bold text-white mb-6 leading-tight"
-            style={{ fontSize: 'clamp(2.25rem, 6vw, 3.75rem)', letterSpacing: '-0.035em' }}>
+          <h1 className="bx-display bx-hero-title mb-6">
             Every website deserves to{' '}
-            <span className="text-shimmer">
+            <span className="bx-grad-shimmer">
               perform at its best.
             </span>
           </h1>
-          <p className="text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: '#94a3b8' }}>
+          <p className="bx-hero-sub mx-auto">
             ScanoraAI was built to close the gap between "website exists" and "website works." Most sites are losing traffic, customers, and revenue to fixable problems — we make fixing them instant.
           </p>
         </motion.div>
@@ -167,21 +153,20 @@ export default function AboutPage() {
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="relative z-10 max-w-7xl mx-auto mt-12 rounded-2xl overflow-hidden border shine"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(11,13,23,0.98)' }}
+          className="bx-panel relative z-10 max-w-7xl mx-auto mt-12 overflow-hidden"
         >
           {/* Header bar */}
-          <div className="flex items-center gap-2 px-5 py-3.5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(8,10,18,0.9)' }}>
+          <div className="flex items-center gap-2 px-5 py-3.5 border-b" style={{ borderColor: 'rgba(129,140,248,0.16)', background: 'rgba(8,10,18,0.9)' }}>
             <div className="flex gap-1.5">
               <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(239,68,68,0.4)' }} />
               <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(245,158,11,0.4)' }} />
               <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(16,185,129,0.4)' }} />
             </div>
-            <span className="text-xs font-mono ml-2" style={{ color: '#64748b' }}>Scanora Engine — System Architecture</span>
+            <span className="text-xs font-mono ml-2" style={{ color: '#93a3bf' }}>Scanora Engine — System Architecture</span>
           </div>
 
           {/* Diagram body */}
-          <div className="p-8">
+          <div className="p-5 sm:p-8">
             {/* Input row */}
             <div className="flex justify-center mb-6">
               <div className="px-5 py-2.5 rounded-lg border text-sm font-mono font-semibold" style={{ background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.3)', color: '#a5b4fc' }}>

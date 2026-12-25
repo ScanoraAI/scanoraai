@@ -73,44 +73,44 @@ export default function CredentialsPage() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-[#0d0f1a] flex items-center justify-center px-4">
+      <div className="bx-scope bx-page bx-page--credentials min-h-screen flex items-center justify-center px-4 py-12" style={{ background: 'var(--bx-bg)' }}>
         <Helmet>
           <title>Credentials Received — ScanoraAI</title>
           <meta name="robots" content="noindex" />
         </Helmet>
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={false}
           animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full text-center"
+          className="max-w-md w-full text-center bx-auth-card p-8"
         >
-          <div className="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-400" />
+          <div className="w-20 h-20 rounded-full bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-10 h-10 text-emerald-400" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-3">Credentials received securely</h1>
-          <p className="text-slate-400 mb-6">
+          <h1 className="bx-display text-4xl text-white mb-3">Credentials received securely</h1>
+          <p className="text-[#c7d2e8] mb-6 text-sm">
             Your site access details have been encrypted and stored. Work will begin shortly.
           </p>
-          <div className="bg-[#1a1a2e] border border-[#2d2d4e] rounded-xl p-5 text-left space-y-2 text-sm text-slate-400">
-            <div className="flex items-center gap-2"><Lock className="w-4 h-4 text-indigo-400" /><span>Credentials encrypted with AES-256-GCM</span></div>
-            <div className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-green-400" /><span>Operator notified — work begins soon</span></div>
-            <div className="flex items-center gap-2"><AlertCircle className="w-4 h-4 text-amber-400" /><span>Credentials auto-expire after 90 days</span></div>
+          <div className="bx-card-sm p-5 text-left space-y-2.5 text-sm text-[#c7d2e8]">
+            <div className="flex items-center gap-2"><Lock className="w-4 h-4 text-[#22d3ee] shrink-0" /><span>Credentials encrypted with AES-256-GCM</span></div>
+            <div className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" /><span>Operator notified — work begins soon</span></div>
+            <div className="flex items-center gap-2"><AlertCircle className="w-4 h-4 text-amber-400 shrink-0" /><span>Credentials auto-expire after 90 days</span></div>
           </div>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <a
               href="/my-orders"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors"
+              className="bx-btn-primary text-sm"
             >
               Track my order →
             </a>
             <a
               href="/"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-[#1a1a2e] border border-[#2d2d4e] hover:bg-[#22223a] text-slate-200 font-medium text-sm transition-colors"
+              className="bx-btn-ghost text-sm"
             >
               Back to home
             </a>
           </div>
-          <p className="mt-6 text-sm text-slate-500">
-            Questions? Email <a href="mailto:admin@scanoraai.com" className="text-indigo-400 hover:underline">admin@scanoraai.com</a>
+          <p className="mt-6 text-sm text-[#93a3bf]">
+            Questions? Email <a href="mailto:admin@scanoraai.com" className="text-[#67e8f9] hover:underline">admin@scanoraai.com</a>
           </p>
         </motion.div>
       </div>
@@ -118,7 +118,7 @@ export default function CredentialsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0d0f1a] py-12 px-4">
+    <div className="bx-scope bx-page bx-page--credentials min-h-screen py-10 sm:py-12 px-4" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Send Site Access — ScanoraAI</title>
         <meta name="robots" content="noindex" />
@@ -127,16 +127,16 @@ export default function CredentialsPage() {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -16 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-10"
         >
-          <div className="inline-flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/20 rounded-full px-4 py-1.5 text-indigo-300 text-sm mb-4">
+          <div className="bx-eyebrow bx-eyebrow-cyan mb-4">
             <Lock className="w-3.5 h-3.5" />
             End-to-end encrypted
           </div>
-          <h1 className="text-3xl font-bold text-white mb-3">Send us your site access</h1>
-          <p className="text-slate-400 max-w-lg mx-auto">
+          <h1 className="bx-display bx-hero-title mb-3">Send us your site access</h1>
+          <p className="bx-hero-sub mx-auto">
             All credentials are encrypted with AES-256-GCM before storage. They are never included in emails and are only accessible to the ScanoraAI operator.
           </p>
         </motion.div>

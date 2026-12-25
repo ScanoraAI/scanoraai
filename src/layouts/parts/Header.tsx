@@ -347,15 +347,11 @@ export default function Header() {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b transition-colors duration-200"
-        style={{
-          background: 'var(--color-paper)',
-          borderColor: 'var(--color-rule)',
-        }}
+        className={`bx-header sticky top-0 z-50 transition-colors duration-200${scrolled ? ' bx-header-scrolled' : ''}`}
       >
         <div ref={progressRef} className="sc-progress-bar" aria-hidden="true" />
         <div className="container mx-auto px-4 sm:px-6 max-w-[1440px]">
-          <div className="flex h-[76px] md:h-[84px] items-center justify-between">
+          <div className="bx-header-inner flex h-[76px] md:h-[84px] items-center justify-between gap-2">
 
             {/* Logo */}
             <Link
@@ -371,8 +367,7 @@ export default function Header() {
               {/* Live Demo */}
               <button
                 onClick={handleDemoClick}
-                className="px-3.5 py-2 text-[14px] font-normal transition-colors"
-                style={{ color: 'var(--color-ink-2)' }}
+                className="px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
               >
                 Live Demo
               </button>
@@ -384,8 +379,7 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
-                      style={{ color: 'var(--color-ink-2)' }}
+                      className="relative px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
                     >
                       {item.label}
                     </button>
@@ -395,15 +389,16 @@ export default function Header() {
                   <Link
                     key={item.to}
                     to={item.to!}
-                    className="relative px-3.5 py-2 text-[14px] font-normal transition-colors"
-                    style={{ color: isActive ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
+                    className={`relative px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors hover:text-white hover:bg-indigo-500/10 ${
+                      isActive ? 'text-white' : 'text-[#c7d2e8]'
+                    }`}
                   >
                     {item.label}
                     {isActive && (
                       <motion.span
                         layoutId="header-active-nav"
-                        className="absolute bottom-0 left-3.5 right-3.5 h-[2px]"
-                        style={{ background: 'var(--color-accent)' }}
+                        className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full"
+                        style={{ background: 'linear-gradient(90deg, #5b73ff, #22d3ee)' }}
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}
@@ -417,7 +412,7 @@ export default function Header() {
               <a
                 href="#hero-input"
                 onClick={handleAuditClick}
-                className="hm-btn hm-btn-primary text-base px-5"
+                className="bx-header-cta whitespace-nowrap"
               >
                 <Zap size={14} />
                 <span>Analyze My Site Free</span>
@@ -426,15 +421,14 @@ export default function Header() {
               {/* Cart Icon (Desktop) */}
               <Link
                 to="/cart"
-                className="relative p-2.5 transition-colors border"
-                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
+                className="relative p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-indigo-400/25 bg-[#0b1020]/70 text-[#c7d2e8] hover:text-white hover:border-cyan-400/50 transition-colors"
                 aria-label={`Cart with ${cartCount} items`}
               >
                 <ShoppingCart size={18} />
                 {cartCount > 0 && (
                   <span
-                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
-                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                    className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold text-[#05070f]"
+                    style={{ background: '#22d3ee' }}
                   >
                     {cartCount}
                   </span>
@@ -445,19 +439,18 @@ export default function Header() {
             </div>
 
             {/* Mobile toggle & cart */}
-            <div className="md:hidden flex items-center gap-2">
+            <div className="md:hidden flex items-center gap-2 shrink-0">
               {/* Cart Icon (Mobile) */}
               <Link
                 to="/cart"
-                className="relative p-2.5 transition-colors border"
-                style={{ color: 'var(--color-ink-2)', borderColor: 'var(--color-rule)' }}
+                className="relative p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-indigo-400/25 bg-[#0b1020]/80 text-[#c7d2e8] hover:text-white hover:border-cyan-400/50 transition-colors"
                 aria-label={`Cart with ${cartCount} items`}
               >
                 <ShoppingCart size={18} />
                 {cartCount > 0 && (
                   <span
-                    className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center text-[10px] font-bold"
-                    style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
+                    className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold text-[#05070f]"
+                    style={{ background: '#22d3ee' }}
                   >
                     {cartCount}
                   </span>
@@ -466,11 +459,11 @@ export default function Header() {
 
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2.5 border transition-colors"
+                className="md:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border transition-colors"
                 style={{
-                  color: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-ink-2)',
-                  background: 'var(--color-paper-2)',
-                  borderColor: isMobileMenuOpen ? 'var(--color-accent)' : 'var(--color-rule)',
+                  color: isMobileMenuOpen ? '#22d3ee' : '#c7d2e8',
+                  background: isMobileMenuOpen ? 'rgba(34,211,238,0.1)' : 'rgba(11,16,32,0.85)',
+                  borderColor: isMobileMenuOpen ? 'rgba(34,211,238,0.55)' : 'rgba(129,140,248,0.25)',
                 }}
                 aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={isMobileMenuOpen}
@@ -662,11 +655,7 @@ export default function Header() {
                 <a
                   href="#hero-input"
                   onClick={handleAuditClick}
-                  className="btn-shimmer shine w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
-                  style={{
-                    background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                    boxShadow: '0 0 28px rgba(99,102,241,0.45), inset 0 1px 0 rgba(255,255,255,0.18)',
-                  }}
+                  className="bx-btn-primary w-full flex items-center justify-center gap-2 py-3.5 rounded-full text-sm font-bold text-white"
                 >
                   <Zap size={13} fill="white" />
                   Get My Free AI Audit

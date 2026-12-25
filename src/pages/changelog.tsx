@@ -132,7 +132,7 @@ const ENTRIES: Entry[] = [
 
 export default function ChangelogPage() {
   return (
-    <div className="min-h-screen" style={{ background: '#0d0f1a', color: '#e2e8f0' }}>
+    <div className="bx-scope bx-page bx-page--changelog min-h-screen" style={{ background: 'var(--bx-bg)', color: '#e2e8f0' }}>
       <Helmet>
         <title>Changelog — what shipped on ScanoraAI</title>
         <meta
@@ -148,71 +148,63 @@ export default function ChangelogPage() {
         <meta name="twitter:description" content="What shipped, when, and the pull request behind it." />
       </Helmet>
 
-      <div className="max-w-4xl mx-auto px-5 py-12 sm:py-16">
-        <div className="mb-10">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold mb-4"
-            style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8' }}
-          >
-            <History size={11} /> Product changelog
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="bx-page-hero bx-page-hero-grid rounded-3xl px-5 sm:px-8 border border-indigo-400/15 mb-12">
+          <div className="bx-eyebrow bx-eyebrow-cyan mb-5">
+            <History size={12} /> Product changelog
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
+          <h1 className="bx-display bx-hero-title mb-4">
             What changed, and when
           </h1>
-          <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
+          <p className="bx-hero-sub">
             Every entry below maps to a commit or a pull request in the public repository. Entries include the things
             we removed, not only the things we added. Engine scoring changes are tracked separately in the{' '}
-            <Link to="/methodology#changelog" className="underline" style={{ color: '#a5b4fc' }}>
+            <Link to="/methodology#changelog" className="underline" style={{ color: '#67e8f9' }}>
               engine changelog
             </Link>
             .
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="bx-timeline space-y-4">
           {ENTRIES.map((e) => (
             <article
               key={e.date + e.title}
-              className="rounded-xl border p-5"
-              style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.015)' }}
+              className="bx-timeline-item bx-panel p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-center gap-3 mb-2">
-                <time className="text-[12px] font-mono" style={{ color: '#94a3b8' }}>{e.date}</time>
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-2">
+                <time className="text-[12px] font-mono tabular-nums" style={{ color: '#93a3bf' }}>{e.date}</time>
                 <span
-                  className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded"
+                  className="text-[10px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full"
                   style={{ background: TAG_STYLE[e.tag].bg, color: TAG_STYLE[e.tag].color }}
                 >
                   {e.tag}
                 </span>
-                <h2 className="text-sm font-semibold flex-1 min-w-[200px]">{e.title}</h2>
+                <h2 className="text-base font-semibold text-white flex-1 min-w-0 sm:min-w-[200px]">{e.title}</h2>
                 {e.pr && (
                   <a
                     href={e.pr.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] font-mono underline"
-                    style={{ color: '#818cf8' }}
+                    className="text-[11px] font-mono underline shrink-0"
+                    style={{ color: '#67e8f9' }}
                   >
                     PR #{e.pr.number}
                   </a>
                 )}
               </div>
-              <p className="text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>{e.body}</p>
+              <p className="text-sm leading-relaxed" style={{ color: '#c7d2e8' }}>{e.body}</p>
             </article>
           ))}
         </div>
 
-        <div
-          className="mt-8 rounded-xl border p-5 flex flex-wrap items-center gap-4"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}
-        >
-          <p className="text-sm flex-1 min-w-[220px]" style={{ color: '#cbd5e1' }}>
+        <div className="mt-10 bx-panel p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <p className="text-sm flex-1 min-w-0" style={{ color: '#c7d2e8' }}>
             See the engine's own scores, including the ones we have not fixed yet.
           </p>
           <Link
             to="/sample-audit"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
-            style={{ background: '#6366f1', color: '#fff' }}
+            className="bx-btn-primary text-sm shrink-0 w-full sm:w-auto"
           >
             Read a real audit report <ArrowRight size={14} />
           </Link>

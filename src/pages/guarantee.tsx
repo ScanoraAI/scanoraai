@@ -28,38 +28,30 @@ export default function GuaranteePage() {
         })}</script>
       </Helmet>
 
-      <main className="min-h-screen" style={{ background: '#080a14', color: '#f1f5f9' }}>
+      <main className="bx-scope bx-page bx-page--guarantee min-h-screen" style={{ background: 'var(--bx-bg)', color: '#f1f5ff' }}>
 
         {/* ── Hero ── */}
-        <section className="pt-24 pb-16 px-4 text-center relative overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none"
-            style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(16,185,129,0.08) 0%, transparent 70%)' }} />
+        <section className="bx-page-hero bx-page-hero-grid px-4 sm:px-6 text-center">
           <div className="container mx-auto max-w-3xl relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-6"
-              style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399' }}>
+            <div className="bx-eyebrow bx-eyebrow-emerald mb-6">
               <Shield size={12} /> Managed Rebuild Guarantee
             </div>
-            <h1 className="font-black tracking-tight mb-4"
-              style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)', letterSpacing: '-0.05em', lineHeight: 1.1 }}>
-              <span style={{ color: '#f1f5f9' }}>+30 Points.</span>{' '}
+            <h1 className="bx-display bx-hero-title mb-5">
+              <span style={{ color: '#f8fafc' }}>+30 Points.</span>{' '}
               <span style={{
-                background: 'linear-gradient(135deg, #10b981 0%, #34d399 100%)',
+                background: 'linear-gradient(115deg, #10b981 0%, #34d399 55%, #22d3ee 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               }}>Guaranteed.</span>
             </h1>
-            <p className="text-lg leading-relaxed mb-2" style={{ color: 'rgba(148,163,184,0.8)', maxWidth: '52ch', margin: '0 auto 0.5rem' }}>
+            <p className="bx-hero-sub mx-auto mb-2">
               Every managed rebuild comes with a 30-day results guarantee. If your Core Web Vitals score doesn't improve by at least 30 points, we redo the entire project at no charge.
             </p>
-            <p className="text-sm mb-8" style={{ color: 'rgba(148,163,184,0.45)' }}>
+            <p className="text-sm mb-8" style={{ color: '#93a3bf' }}>
               Applies to managed rebuilds only — not the free audit or DIY fix plans.
             </p>
             <button
               onClick={() => navigate('/pricing')}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-black text-white"
-              style={{
-                background: 'linear-gradient(135deg, #10b981, #059669)',
-                boxShadow: '0 0 32px rgba(16,185,129,0.35)',
-              }}
+              className="bx-btn-primary"
             >
               <Zap size={14} fill="white" /> See Rebuild Plans <ArrowRight size={14} />
             </button>
@@ -69,7 +61,7 @@ export default function GuaranteePage() {
         {/* ── What the guarantee covers ── */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-4xl">
-            <h2 className="text-2xl font-black text-center mb-10" style={{ letterSpacing: '-0.04em' }}>
+            <h2 className="bx-section-title text-center mb-10">
               What the guarantee covers
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -94,8 +86,7 @@ export default function GuaranteePage() {
                 },
               ].map(item => (
                 <div key={item.title}
-                  className="rounded-2xl p-6"
-                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                  className="bx-panel p-6">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
                     style={{ background: `${item.color}18`, color: item.color }}>
                     {item.icon}
@@ -172,11 +163,7 @@ export default function GuaranteePage() {
             </p>
             <button
               onClick={() => navigate('/pricing')}
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-sm font-black text-white"
-              style={{
-                background: 'linear-gradient(135deg, #6366F1, #a763f1)',
-                boxShadow: '0 0 32px rgba(99,102,241,0.35)',
-              }}
+              className="bx-btn-primary"
             >
               View Rebuild Plans <ArrowRight size={14} />
             </button>

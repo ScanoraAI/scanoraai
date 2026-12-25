@@ -27,15 +27,15 @@ export default function BlogIndexPage() {
         })}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gray-950 text-gray-100">
+      <div className="bx-scope bx-page bx-page--blog min-h-screen text-gray-100" style={{ background: 'var(--bx-bg)' }}>
         {/* Header */}
-        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-            <Link to="/" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors mb-6 inline-block">
+        <div className="bx-page-hero bx-page-hero-grid border-b border-indigo-400/15">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <Link to="/" className="text-xs text-[#67e8f9] hover:text-white transition-colors mb-5 inline-flex items-center min-h-[40px]">
               ← Back to ScanoraAI
             </Link>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">Blog</h1>
-            <p className="text-gray-400 text-base sm:text-lg max-w-xl">
+            <h1 className="bx-display bx-hero-title mb-3">Blog</h1>
+            <p className="bx-hero-sub">
               Practical guides on Core Web Vitals, technical SEO, and page speed — written by the ScanoraAI team.
             </p>
           </div>
@@ -48,40 +48,40 @@ export default function BlogIndexPage() {
               <Link
                 key={post.slug}
                 to={'/blog/' + post.slug}
-                className="block group rounded-xl border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] hover:border-indigo-500/30 transition-all duration-200 p-6 sm:p-7"
+                className="block group bx-panel p-6 sm:p-7"
               >
                 <div className="flex flex-wrap gap-2 mb-3">
                   {post.tags.map(tag => (
-                    <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                    <span key={tag} className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/12 text-[#a5b4fc] border border-indigo-400/25">
                       {tag}
                     </span>
                   ))}
                 </div>
-                <h2 className="text-lg sm:text-xl font-semibold text-white group-hover:text-indigo-300 transition-colors mb-2 leading-snug">
+                <h2 className="text-lg sm:text-xl font-semibold text-white group-hover:text-[#67e8f9] transition-colors mb-2 leading-snug">
                   {post.title}
                 </h2>
-                <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <p className="text-[#c7d2e8] text-sm leading-relaxed mb-4">
                   {post.description}
                 </p>
-                <div className="flex items-center gap-3 text-xs text-gray-500">
+                <div className="flex items-center gap-3 text-xs text-[#93a3bf]">
                   <span>{formatDate(post.date)}</span>
                   <span>·</span>
                   <span>{post.readingTime} min read</span>
-                  <span className="ml-auto text-indigo-400 group-hover:translate-x-1 transition-transform duration-150 text-sm">→</span>
+                  <span className="ml-auto text-[#22d3ee] group-hover:translate-x-1 transition-transform duration-150 text-sm">→</span>
                 </div>
               </Link>
             ))}
           </div>
 
           {/* CTA */}
-          <div className="mt-14 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-7 sm:p-8 text-center">
-            <h2 className="text-lg sm:text-xl font-semibold text-white mb-2">See how your site scores right now</h2>
-            <p className="text-gray-400 text-sm mb-5 max-w-md mx-auto">
+          <div className="mt-14 bx-panel p-7 sm:p-9 text-center">
+            <h2 className="bx-section-title mb-2">See how your site scores right now</h2>
+            <p className="text-[#c7d2e8] text-sm mb-6 max-w-md mx-auto">
               Free audit in 60 seconds — LCP, INP, CLS, mobile, structured data, and more.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+              className="bx-btn-primary text-sm"
             >
               Run a Free Audit →
             </Link>

@@ -292,18 +292,20 @@ export default function ProfilePage() {
     : '?';
 
   return (
-    <div className="min-h-screen bg-[#0d0f1a] py-12 px-4">
+    <div className="bx-scope bx-page bx-page--profile min-h-screen py-10 sm:py-12 px-4" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>My Profile — ScanoraAI</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-1 flex items-center gap-3">
-          <UserIcon className="w-7 h-7 text-indigo-400" />
-          My Profile
-        </h1>
-        <p className="text-slate-400 mb-8 text-sm">Manage your account details and review your activity.</p>
+        <div className="mb-8">
+          <h1 className="bx-display text-4xl sm:text-5xl text-white mb-1 flex items-center gap-3">
+            <UserIcon className="w-7 h-7 text-[#22d3ee] shrink-0" />
+            My Profile
+          </h1>
+          <p className="text-[#c7d2e8] text-sm">Manage your account details and review your activity.</p>
+        </div>
 
         {/* Email verification banner */}
         {state.kind === 'ok' && !state.profile.emailVerified && (
@@ -327,9 +329,9 @@ export default function ProfilePage() {
         )}
 
         {state.kind === 'loading' && (
-          <div className="bg-[#1a1a2e] border border-[#2d2d4e] rounded-xl p-12 text-center">
-            <Loader2 className="w-6 h-6 text-indigo-400 animate-spin mx-auto mb-3" />
-            <p className="text-slate-400 text-sm">Loading your profile…</p>
+          <div className="bx-panel p-12 text-center">
+            <Loader2 className="w-6 h-6 text-[#22d3ee] animate-spin mx-auto mb-3" />
+            <p className="text-[#93a3bf] text-sm">Loading your profile…</p>
           </div>
         )}
 

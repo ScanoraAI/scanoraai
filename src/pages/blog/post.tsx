@@ -66,15 +66,15 @@ export default function BlogPostPage() {
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gray-950 text-gray-100">
+      <div className="bx-scope bx-page bx-page--blog-post min-h-screen text-gray-100" style={{ background: 'var(--bx-bg)' }}>
         {/* Top nav */}
-        <div className="border-b border-white/5 bg-gray-950/80 backdrop-blur-sm sticky top-[76px] md:top-[88px] z-20">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 text-xs text-gray-500">
-            <Link to="/" className="hover:text-indigo-400 transition-colors">ScanoraAI</Link>
+        <div className="border-b border-indigo-400/15 bg-[#05070f]/90 backdrop-blur-sm sticky top-[68px] md:top-[84px] z-20">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2.5 text-xs text-[#93a3bf]">
+            <Link to="/" className="hover:text-[#67e8f9] transition-colors shrink-0">ScanoraAI</Link>
             <span>/</span>
-            <Link to="/blog" className="hover:text-indigo-400 transition-colors">Blog</Link>
+            <Link to="/blog" className="hover:text-[#67e8f9] transition-colors shrink-0">Blog</Link>
             <span>/</span>
-            <span className="text-gray-400 truncate max-w-[180px] sm:max-w-none">{post.title}</span>
+            <span className="text-[#c7d2e8] truncate">{post.title}</span>
           </div>
         </div>
 
@@ -83,21 +83,21 @@ export default function BlogPostPage() {
           {/* Tags */}
           <div className="flex flex-wrap gap-2 mb-5">
             {post.tags.map(tag => (
-              <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <span key={tag} className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/12 text-[#a5b4fc] border border-indigo-400/25">
                 {tag}
               </span>
             ))}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+          <h1 className="bx-display text-4xl sm:text-5xl lg:text-6xl text-white mb-4">
             {post.title}
           </h1>
 
-          <p className="text-gray-400 text-base sm:text-lg mb-6 leading-relaxed">
+          <p className="bx-hero-sub mb-6">
             {post.description}
           </p>
 
-          <div className="flex items-center gap-3 text-xs text-gray-500 mb-10 pb-8 border-b border-white/6">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#93a3bf] mb-10 pb-8 border-b border-indigo-400/15">
             <span>ScanoraAI Team</span>
             <span>·</span>
             <span>{formatDate(post.date)}</span>
@@ -107,29 +107,29 @@ export default function BlogPostPage() {
 
           {/* Body */}
           <div
-            className="prose prose-invert prose-sm sm:prose-base max-w-none
+            className="bx-prose prose prose-invert prose-sm sm:prose-base max-w-none
               prose-headings:text-white prose-headings:font-semibold
               prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4
               prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3
-              prose-p:text-gray-300 prose-p:leading-7
-              prose-li:text-gray-300 prose-li:leading-7
-              prose-a:text-indigo-400 prose-a:no-underline hover:prose-a:underline
+              prose-p:text-[#c7d2e8] prose-p:leading-7
+              prose-li:text-[#c7d2e8] prose-li:leading-7
+              prose-a:text-[#67e8f9] prose-a:no-underline hover:prose-a:underline
               prose-strong:text-white
-              prose-code:text-emerald-400 prose-code:bg-white/5 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
-              prose-pre:bg-white/5 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg
-              prose-ol:text-gray-300 prose-ul:text-gray-300"
+              prose-code:text-[#67e8f9] prose-code:bg-indigo-500/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+              prose-pre:bg-[#040710] prose-pre:border prose-pre:border-indigo-400/20 prose-pre:rounded-xl
+              prose-ol:text-[#c7d2e8] prose-ul:text-[#c7d2e8]"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
           {/* CTA */}
-          <div className="mt-14 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-7 text-center">
-            <h2 className="text-lg font-semibold text-white mb-2">Run a free audit on your site</h2>
-            <p className="text-gray-400 text-sm mb-5">
+          <div className="mt-14 bx-panel p-7 sm:p-8 text-center">
+            <h2 className="bx-section-title mb-2">Run a free audit on your site</h2>
+            <p className="text-[#c7d2e8] text-sm mb-6">
               See your LCP, INP, CLS, mobile score, structured data, and more in 60 seconds.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+              className="bx-btn-primary text-sm"
             >
               Run a Free Audit →
             </Link>
@@ -138,20 +138,20 @@ export default function BlogPostPage() {
 
         {/* Related posts */}
         {related.length > 0 && (
-          <div className="border-t border-white/5 bg-white/[0.01]">
+          <div className="border-t border-indigo-400/15">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-5">Related Articles</h2>
+              <h2 className="text-xs font-semibold text-[#93a3bf] uppercase tracking-wider mb-5">Related Articles</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {related.map(p => (
                   <Link
                     key={p.slug}
                     to={'/blog/' + p.slug}
-                    className="block group rounded-xl border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] hover:border-indigo-500/30 transition-all duration-200 p-5"
+                    className="block group bx-panel p-5"
                   >
-                    <h3 className="text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors mb-2 leading-snug">
+                    <h3 className="text-sm font-semibold text-white group-hover:text-[#67e8f9] transition-colors mb-2 leading-snug">
                       {p.title}
                     </h3>
-                    <p className="text-xs text-gray-500">{p.readingTime} min read</p>
+                    <p className="text-xs text-[#93a3bf]">{p.readingTime} min read</p>
                   </Link>
                 ))}
               </div>

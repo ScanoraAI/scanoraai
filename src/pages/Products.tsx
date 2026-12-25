@@ -142,18 +142,18 @@ export default function Products() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="bx-scope bx-page bx-page--products min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400"></div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="bg-red-50 text-red-600 p-4 rounded-lg">
+      <div className="bx-scope bx-page bx-page--products min-h-screen flex items-center justify-center px-4">
+        <div className="bx-panel border-red-500/35 text-red-300 p-6 max-w-md w-full">
           <p className="font-medium">{t('stripe.error_loading_products')}</p>
-          <p className="text-sm">{error}</p>
+          <p className="text-sm mt-1 text-red-200/80">{error}</p>
         </div>
       </div>
     );
@@ -161,10 +161,10 @@ export default function Products() {
 
   if (products.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('stripe.no_products_title')}</h2>
-          <p className="text-gray-600">{t('stripe.no_products_message')}</p>
+      <div className="bx-scope bx-page bx-page--products min-h-screen flex items-center justify-center px-4">
+        <div className="text-center bx-panel p-8 max-w-md w-full">
+          <h2 className="text-xl font-semibold text-white mb-2">{t('stripe.no_products_title')}</h2>
+          <p className="text-[#93a3bf]">{t('stripe.no_products_message')}</p>
         </div>
       </div>
     );
@@ -182,12 +182,12 @@ export default function Products() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#080B11] text-white py-12 px-4 sm:px-6 lg:px-8">
+      <div className="bx-scope bx-page bx-page--products min-h-screen text-white py-12 px-4 sm:px-6 lg:px-8" style={{ background: 'var(--bx-bg)' }}>
         {/* Cart Button - Links to /cart page */}
         {ENABLE_CART && (
           <Link
             to="/cart"
-            className="fixed top-24 right-4 z-40 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition-colors"
+            className="fixed top-24 right-4 z-40 bx-btn-primary rounded-full p-4 min-w-[52px] min-h-[52px]"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -207,16 +207,16 @@ export default function Products() {
         )}
 
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h1 className="text-3xl font-bold text-white">{t('stripe.page_title')}</h1>
-            <p className="mt-2 text-slate-400">{t('stripe.page_subtitle')}</p>
+          <div className="bx-page-hero bx-page-hero-grid text-center mb-12 rounded-3xl px-5 sm:px-8 border border-indigo-400/15">
+            <h1 className="bx-display bx-hero-title">{t('stripe.page_title')}</h1>
+            <p className="mt-3 bx-hero-sub mx-auto">{t('stripe.page_subtitle')}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {products.map((product) => (
               <div
                 key={product.id}
-                className="bg-[#0D121F] border border-white/10 rounded-2xl shadow-lg hover:border-cyan-500/30 transition-all overflow-hidden"
+                className="bx-panel"
               >
                 {/* Product Image */}
                 <div
