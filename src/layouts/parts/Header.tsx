@@ -363,11 +363,11 @@ export default function Header() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Main navigation">
+            <nav className="hidden md:flex items-center gap-1 shrink-0" role="navigation" aria-label="Main navigation">
               {/* Live Demo */}
               <button
                 onClick={handleDemoClick}
-                className="px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
+                className="whitespace-nowrap px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
               >
                 Live Demo
               </button>
@@ -379,7 +379,7 @@ export default function Header() {
                     <button
                       key={item.label}
                       onClick={() => { setIsMobileMenuOpen(false); scrollToSection(item.anchor!); }}
-                      className="relative px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
+                      className="relative whitespace-nowrap px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-[14px] font-medium rounded-lg transition-colors text-[#c7d2e8] hover:text-white hover:bg-indigo-500/10"
                     >
                       {item.label}
                     </button>
@@ -389,7 +389,7 @@ export default function Header() {
                   <Link
                     key={item.to}
                     to={item.to!}
-                    className={`relative px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors hover:text-white hover:bg-indigo-500/10 ${
+                    className={`relative whitespace-nowrap px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-[14px] font-medium rounded-lg transition-colors hover:text-white hover:bg-indigo-500/10 ${
                       isActive ? 'text-white' : 'text-[#c7d2e8]'
                     }`}
                   >
@@ -397,7 +397,7 @@ export default function Header() {
                     {isActive && (
                       <motion.span
                         layoutId="header-active-nav"
-                        className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full"
+                        className="absolute bottom-0 left-2.5 right-2.5 xl:left-3.5 xl:right-3.5 h-[2px] rounded-full"
                         style={{ background: 'linear-gradient(90deg, #5b73ff, #22d3ee)' }}
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
