@@ -20,11 +20,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
 
 /** The running checkout's own HEAD, read straight out of .git.
  *
- *  The label used to come only from the environment, and on this host the
- *  Passenger environment wins over .env (app.cjs only fills keys that are not
- *  already set) and does not inherit SetEnv from the docroot .htaccess, so the
- *  reported SHA could go stale forever. Reading .git means the label always
- *  matches what is actually deployed, with no panel or env step to forget. */
+ *  The deployed checkout is the truth, so it wins over the environment: on this
+ *  host the Passenger environment carries a GIT_SHA that no file on the account
+ *  can override (app.cjs only fills keys that are not already set, and Passenger
+ *  does not inherit SetEnv from the docroot .htaccess), which is how this label
+ *  went stale. Reading .git means it always matches what is actually deployed,
+ *  with no panel or env step to forget. */
 function gitHead(): { sha: string; at: string } {
   try {
     const here = dirname(fileURLToPath(import.meta.url));
@@ -84,8 +85,8 @@ export default async function handler(_req: Request, res: Response): Promise<voi
   res.status(dbOk ? 200 : 503).json({
     status,
     version: '1.0.0',
-    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || gitHead().sha || 'unknown',
-    buildTime: process.env.BUILD_TIME || gitHead().at || 'unknown',
+    commitSha: gitHead().sha || process.env.GIT_SHA || process.env.COMMIT_SHA || 'unknown',
+    buildTime: gitHead().at || process.env.BUILD_TIME || 'unknown',
     timestamp: new Date().toISOString(),
     startedAt,
     uptimeSeconds: uptimeSec,
