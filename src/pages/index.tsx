@@ -1020,7 +1020,7 @@ export default function HomePage() {
                   className="bx-display text-left mb-5"
                   style={{ fontSize: 'clamp(4.4rem, 8.2vw, 7.8rem)', color: '#f8fafc' }}
                 >
-                  Fix Your<br />
+                  Fix Your <br />
                   Website{' '}
                   <span className="bx-grad-shimmer inline-block">In Seconds.</span>
                 </h1>
