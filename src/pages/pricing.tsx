@@ -1,28 +1,16 @@
 import { useState } from 'react';
-import { motion, type Variants } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Helmet } from 'react-helmet-async';
 import {
   CheckCircle2, Minus, Zap, ArrowRight, Shield,
   Sparkles, BarChart2, Wrench, ChevronDown,
-  Globe, FileText, Lock, RefreshCw,
+  FileText,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/contexts/use-cart';
 import { trackPricingCTA } from '@/lib/analytics';
 import { siteClaims } from '@/lib/site-claims';
-import { CART_PRODUCTS, PRICING, type CartProduct } from '@/lib/evidence-labels';
-
-// ── Animation variants ────────────────────────────────────────────────────────
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
-};
-
-const stagger: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
-};
+import { CART_PRODUCTS, PRICING } from '@/lib/evidence-labels';
 
 // ── Plans ─────────────────────────────────────────────────────────────────────
 
@@ -69,9 +57,9 @@ const plans: Plan[] = [
     price: '$9',
     priceNote: `one-time · ${PRICING.proFixPdf.labelINR}`,
     description: 'Instant self-serve unlock for developers and site owners who want the complete fix plan and client-ready export.',
-    color: '#00e5ff',
+    color: '#22d3ee',
     cardBg: 'linear-gradient(160deg, rgba(0,229,255,0.18) 0%, rgba(99,102,241,0.14) 60%, rgba(15,23,42,0.95) 100%)',
-    border: 'rgba(0,229,255,0.45)',
+    border: 'rgba(34,211,238,0.55)',
     badge: 'POPULAR',
     highlight: true,
     cta: 'Unlock Full Fix Plan — $9',
@@ -92,9 +80,9 @@ const plans: Plan[] = [
     price: '$29',
     priceNote: `/month · ${PRICING.weeklyAgencyShield.labelINR}/mo`,
     description: 'Automated weekly health audits, score regression alerts, and unlimited white-label PDF passes for freelancers & agencies.',
-    color: '#c084fc',
+    color: '#a78bfa',
     cardBg: 'linear-gradient(160deg, rgba(167,99,241,0.22) 0%, rgba(126,34,206,0.12) 60%, rgba(15,23,42,0.95) 100%)',
-    border: 'rgba(192,132,252,0.42)',
+    border: 'rgba(167,139,250,0.42)',
     badge: 'Agency Pass',
     cta: 'Start Weekly Shield — $29/mo',
     ctaAction: 'cart',
@@ -112,7 +100,7 @@ const plans: Plan[] = [
     name: 'Site Optimization',
     price: '$499',
     priceNote: 'one-time · Done For You · INR equiv. at checkout',
-    description: 'We optimize your existing site — fixing the top SEO, performance, and UX issues from your audit. Handled end-to-end for you.',
+    description: 'Done-for-you optimization on your existing site — fixing the top SEO, performance, and UX issues from your audit.',
     color: '#34d399',
     cardBg: 'linear-gradient(160deg, rgba(16,185,129,0.20) 0%, rgba(5,150,105,0.10) 60%, rgba(15,23,42,0.95) 100%)',
     border: 'rgba(52,211,153,0.38)',
@@ -162,7 +150,7 @@ const compareRows: CompareRow[] = [
 const faqs = [
   {
     q: 'What is included in the $9 Full Fix Plan + PDF?',
-    a: 'You get immediate access to every issue identified by our 18-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a white-label client-ready PDF report.',
+    a: 'You get immediate access to every issue identified by the 23-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a white-label client-ready PDF report.',
   },
   {
     q: 'How does the express checkout work?',
@@ -170,11 +158,11 @@ const faqs = [
   },
   {
     q: 'What is the Weekly Shield plan?',
-    a: 'Designed for agencies and active site managers. ScanoraAI runs an automated audit every 7 days, alerts you if Core Web Vitals or SEO scores regress, and allows you to generate unlimited white-label reports with your own brand details.',
+    a: 'Built for freelancers and active site managers. ScanoraAI runs an automated audit every 7 days, alerts you if Core Web Vitals or SEO scores regress, and lets you generate unlimited white-label reports with your own brand details.',
   },
   {
     q: 'What is the $499 Site Optimization service?',
-    a: 'A done-for-you service where we take your audit results and fixes the top 10 highest-impact SEO, Core Web Vitals, and UX issues directly on your live website within 5 business days.',
+    a: 'A done-for-you service where the top 10 highest-impact SEO, Core Web Vitals, and UX issues from your audit are fixed directly on your live website within 5 business days.',
   },
   {
     q: 'Is the Free Audit really free?',
@@ -184,16 +172,24 @@ const faqs = [
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function Cell({ value }: { value: CellVal }) {
-  if (value === true) return <CheckCircle2 size={15} style={{ color: '#10b981' }} className="mx-auto" />;
-  if (value === false) return <Minus size={13} style={{ color: 'rgba(148,163,184,0.2)' }} className="mx-auto" />;
-  return <span className="text-xs font-semibold" style={{ color: '#94a3b8' }}>{value}</span>;
+function Cell({ value, featured = false }: { value: CellVal; featured?: boolean }) {
+  if (value === true) {
+    return <CheckCircle2 size={16} style={{ color: featured ? '#22d3ee' : '#34d399' }} className="mx-auto" />;
+  }
+  if (value === false) {
+    return <Minus size={14} style={{ color: 'rgba(148,163,184,0.3)' }} className="mx-auto" />;
+  }
+  return (
+    <span className="text-xs font-bold tabular-nums" style={{ color: featured ? '#e0f2fe' : '#cbd5e1' }}>
+      {value}
+    </span>
+  );
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function PricingPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const navigate = useNavigate();
   const { clearCart, addItem, addToCart } = useCart();
 
@@ -220,7 +216,7 @@ export default function PricingPage() {
   }
 
   return (
-    <main className="min-h-screen" style={{ background: '#080B11' }}>
+    <main className="bx-scope min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Pricing — ScanoraAI | 4-Tier Self-Serve & Managed Audit Plans</title>
         <meta name="description" content="Free AI website audit ($0), instant Fix Plan + PDF ($9), Weekly Agency Shield ($29/mo), and Site Optimization ($499). Clear self-serve pricing powered by Razorpay." />
@@ -273,196 +269,409 @@ export default function PricingPage() {
         })}</script>
       </Helmet>
 
-      <div className="relative min-h-screen" style={{ background: 'var(--color-paper)', color: 'var(--color-ink)' }}>
+      {/* ── Hero ── */}
+      <section className="relative pt-14 sm:pt-20 pb-12 sm:pb-14 px-4 sm:px-6 overflow-hidden">
+        <div className="bx-aurora" aria-hidden="true">
+          <div className="bx-aurora-blob bx-aurora-1" />
+          <div className="bx-aurora-blob bx-aurora-2" />
+        </div>
+        <div className="bx-grid-bg" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="bx-mega-ghost"
+          style={{
+            fontSize: 'clamp(7rem, 23vw, 21rem)',
+            top: '0.12em',
+            left: '50%',
+            transform: 'translateX(-50%)',
+          }}
+        >
+          PRICING
+        </div>
 
-        {/* ── Hero ── */}
-        <section className="pt-16 pb-12 px-4 sm:px-6 border-b" style={{ borderColor: 'var(--color-rule)' }}>
-          <div className="max-w-7xl mx-auto">
-            <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
-              Simple, transparent self-serve pricing
-            </p>
-            <h1 className="hm-display text-5xl sm:text-7xl mb-4" style={{ color: 'var(--color-ink)' }}>
-              Audit free. Fix at your own pace.
-            </h1>
-            <p className="text-base sm:text-lg mb-6 max-w-2xl leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>
-              From a free instant diagnosis to our self-serve $9 fix plan and done-for-you optimization. No hidden fees.
-            </p>
-            <div className="flex flex-wrap items-center gap-6 text-sm" style={{ color: 'var(--color-muted)' }}>
-              {['Instant Razorpay checkout', 'No password required for $9 unlock', '23 verified signals', 'Guaranteed score lift'].map(t => (
-                <span key={t} className="flex items-center gap-1.5">
-                  <CheckCircle2 size={14} style={{ color: 'var(--color-accent)' }} />
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Plans grid (4-tier ladder) ── */}
-        <section className="px-4 sm:px-6 py-16">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 border" style={{ borderColor: 'var(--color-rule)', background: 'var(--color-paper-2)' }}>
-              {plans.map((plan, idx) => {
-                const Icon = plan.icon;
-                return (
-                  <div
-                    key={plan.name}
-                    className={`relative flex flex-col ${idx < 3 ? 'border-b xl:border-b-0 xl:border-r' : ''}`}
-                    style={{
-                      background: plan.highlight ? 'var(--color-paper-3)' : 'var(--color-paper)',
-                      borderColor: 'var(--color-rule)',
-                      borderTop: plan.highlight ? '2px solid var(--color-accent)' : undefined,
-                    }}
-                  >
-                    <div className="p-6 flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <div className="flex items-center gap-2">
-                          <Icon size={15} style={{ color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)' }} />
-                          <h2 className="hm-title text-xl" style={{ color: 'var(--color-ink)' }}>{plan.name}</h2>
-                        </div>
-                        {plan.badge && (
-                          <span
-                            className="px-2 py-0.5 text-xs border"
-                            style={{
-                              borderColor: plan.highlight ? 'var(--color-accent)' : 'var(--color-rule)',
-                              color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)',
-                            }}
-                          >
-                            {plan.badge}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mb-4">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <span className="hm-display text-4xl sm:text-5xl xl:text-4xl 2xl:text-5xl whitespace-nowrap" style={{ color: 'var(--color-ink)' }}>{plan.price}</span>
-                          <span className="text-sm min-w-0" style={{ color: 'var(--color-muted)' }}>{plan.priceNote}</span>
-                        </div>
-                        <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--color-ink-2)' }}>{plan.description}</p>
-                      </div>
-
-                      <div className="h-px w-full my-4" style={{ background: 'var(--color-rule)' }} />
-
-                      <ul className="space-y-2.5 mb-6 flex-1">
-                        {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-                            <CheckCircle2 size={14} style={{ color: plan.highlight ? 'var(--color-accent)' : 'var(--color-muted)', flexShrink: 0, marginTop: 3 }} />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <button
-                        onClick={() => handleCta(plan)}
-                        className={`hm-btn w-full ${plan.highlight ? 'hm-btn-primary' : ''}`}
-                      >
-                        {plan.cta}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Comparison table ── */}
-        <section className="px-4 py-20 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-          <div className="max-w-5xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="text-center mb-12"
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="max-w-4xl">
+            <span className="bx-eyebrow bx-eyebrow-cyan mb-5">
+              <Sparkles size={12} /> Solo-Built in India · Transparent Pricing
+            </span>
+            <h1
+              className="bx-display mb-5"
+              style={{ fontSize: 'clamp(3.6rem, 8.6vw, 7.6rem)', color: '#f8fafc' }}
             >
-              <h2 className="text-3xl md:text-4xl font-black mb-3 text-white" style={{ letterSpacing: '-0.035em' }}>
-                Compare plans
-              </h2>
-              <p className="text-base" style={{ color: '#64748b' }}>Full 4-tier breakdown at a glance.</p>
-            </motion.div>
-
-            <div className="overflow-x-auto rounded-2xl" style={{ border: '1px solid rgba(99,102,241,0.15)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ background: 'rgba(99,102,241,0.08)', borderBottom: '1px solid rgba(99,102,241,0.15)' }}>
-                    <th className="text-left px-5 py-4 font-semibold" style={{ color: '#64748b', width: '36%' }}>Feature</th>
-                    <th className="px-4 py-4 text-center font-bold text-xs" style={{ color: '#60a5fa' }}>Free ($0)</th>
-                    <th className="px-4 py-4 text-center font-bold text-xs" style={{ color: '#00e5ff' }}>Fix Plan ($9)</th>
-                    <th className="px-4 py-4 text-center font-bold text-xs" style={{ color: '#c084fc' }}>Weekly Shield ($29/mo)</th>
-                    <th className="px-4 py-4 text-center font-bold text-xs" style={{ color: '#34d399' }}>Optimization ($499)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {compareRows.map((row, i) => (
-                    <tr key={row.feature}
-                      style={{ borderBottom: i < compareRows.length - 1 ? '1px solid rgba(99,102,241,0.07)' : 'none', background: i % 2 === 0 ? 'transparent' : 'rgba(99,102,241,0.02)' }}>
-                      <td className="px-5 py-3.5 text-sm" style={{ color: '#94a3b8' }}>{row.feature}</td>
-                      <td className="px-4 py-3.5 text-center"><Cell value={row.free} /></td>
-                      <td className="px-4 py-3.5 text-center"><Cell value={row.fixPlan} /></td>
-                      <td className="px-4 py-3.5 text-center"><Cell value={row.shield} /></td>
-                      <td className="px-4 py-3.5 text-center"><Cell value={row.optimization} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+              Audit free.{' '}
+              <span className="bx-grad-shimmer">Fix at your pace.</span>
+            </h1>
+            <p className="text-base sm:text-xl max-w-2xl leading-relaxed mb-8" style={{ color: '#c7d2e8' }}>
+              Start with a free 23-signal audit. Unlock the complete fix plan &amp; PDF for $9 once, monitor weekly for $29/mo, or book $499 Done For You optimization.
+            </p>
           </div>
-        </section>
 
-        {/* ── FAQ ── */}
-        <section className="px-4 py-20 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-          <div className="max-w-2xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-12">
-              <h2 className="text-3xl font-black mb-3 text-white" style={{ letterSpacing: '-0.035em' }}>Frequently asked</h2>
-            </motion.div>
-            <div className="flex flex-col gap-3">
-              {faqs.map((faq, i) => (
-                <div key={faq.q} className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(99,102,241,0.15)', background: openFaq === i ? 'rgba(99,102,241,0.07)' : 'rgba(99,102,241,0.03)' }}>
-                  <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-                    <span className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>{faq.q}</span>
-                    <ChevronDown size={16} style={{ color: '#64748b', transform: openFaq === i ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
-                  </button>
-                  {openFaq === i && (
-                    <div className="px-5 pb-4">
-                      <p className="text-sm leading-relaxed" style={{ color: '#94a3b8' }}>{faq.a}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+          {/* Assurance pills */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {[
+              { label: 'Instant Razorpay checkout', color: '#22d3ee' },
+              { label: 'No password for $9 unlock', color: '#818cf8' },
+              { label: '23 verified signals', color: '#34d399' },
+              { label: 'Fixes ranked by impact', color: '#fbbf24' },
+            ].map((item) => (
+              <span
+                key={item.label}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                style={{
+                  background: 'rgba(13, 19, 38, 0.85)',
+                  border: '1px solid rgba(124, 140, 255, 0.24)',
+                  color: '#e2e8f0',
+                }}
+              >
+                <CheckCircle2 size={14} style={{ color: item.color }} />
+                {item.label}
+              </span>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ── Bottom CTA ── */}
-        <section className="px-4 py-20 border-t" style={{ borderColor: 'rgba(99,102,241,0.1)' }}>
-          <div className="max-w-2xl mx-auto text-center">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: '#6ee7b7' }}>
-                <Shield size={12} />
-                Instant Self-Serve or Done-For-You
-              </div>
-              <h2 className="text-3xl md:text-4xl font-black mb-4 text-white" style={{ letterSpacing: '-0.04em' }}>
-                Start with a free audit.{' '}
-                <span style={{ background: 'linear-gradient(135deg, #00F2FE, #6366F1, #A855F7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  Unlock fixes anytime.
-                </span>
-              </h2>
-              <p className="text-base mb-8" style={{ color: '#64748b' }}>
-                No signup. No card. See your 5-run median scores, then unlock the full fix plan for $9 or hire us for $499.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <motion.a
-                  href="/#hero-input"
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-sm font-black text-white"
-                  style={{ background: 'linear-gradient(135deg, #00F2FE 0%, #6366F1 50%, #A855F7 100%)', boxShadow: '0 0 32px rgba(99,102,241,0.4)' }}
+      {/* ── Plans grid (4-tier ladder — $9 highlighted card surfaces first on mobile) ── */}
+      <section className="relative px-4 sm:px-6 pb-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+            {plans.map((plan) => {
+              const Icon = plan.icon;
+              return (
+                <div
+                  key={plan.name}
+                  className={`bx-tier p-6 sm:p-7 ${plan.highlight ? 'bx-tier-featured order-first xl:order-none' : ''}`}
                 >
-                  <Zap size={14} fill="white" />
+                  {plan.highlight && (
+                    <div
+                      className="absolute top-0 left-0 right-0 h-[3px]"
+                      style={{ background: 'linear-gradient(90deg, #5b73ff, #22d3ee, #5b73ff)' }}
+                    />
+                  )}
+
+                  <div className="flex flex-col items-start gap-3 mb-5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                        style={{
+                          background: `${plan.color}1c`,
+                          border: `1px solid ${plan.color}48`,
+                          color: plan.color,
+                        }}
+                      >
+                        <Icon size={17} />
+                      </span>
+                      <h2
+                        className="bx-display-tight text-[1.7rem] leading-[0.98] break-normal"
+                        style={{ color: '#f8fafc' }}
+                      >
+                        {plan.name}
+                      </h2>
+                    </div>
+                    {plan.badge && (
+                      <span
+                        className={plan.highlight ? 'bx-badge-glow flex-shrink-0' : 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0'}
+                        style={
+                          plan.highlight
+                            ? undefined
+                            : {
+                                background: `${plan.color}18`,
+                                border: `1px solid ${plan.color}42`,
+                                color: plan.color,
+                              }
+                        }
+                      >
+                        {plan.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mb-5">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span
+                        className={`bx-tier-price ${plan.highlight ? 'bx-grad-electric' : ''}`}
+                        style={plan.highlight ? undefined : { color: '#f8fafc' }}
+                      >
+                        {plan.price}
+                      </span>
+                      <span className="text-xs sm:text-sm font-medium" style={{ color: '#94a3b8' }}>
+                        {plan.priceNote}
+                      </span>
+                    </div>
+                    <p className="text-sm mt-3 leading-relaxed" style={{ color: '#b7c5dd' }}>
+                      {plan.description}
+                    </p>
+                  </div>
+
+                  <div className="h-px w-full mb-5" style={{ background: 'rgba(124,140,255,0.18)' }} />
+
+                  <ul className="space-y-3 mb-7 flex-1">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-sm" style={{ color: plan.highlight ? '#f1f5ff' : '#cbd5e1' }}>
+                        <CheckCircle2
+                          size={15}
+                          style={{ color: plan.color, flexShrink: 0, marginTop: 2 }}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    onClick={() => handleCta(plan)}
+                    className={`w-full mt-auto ${plan.highlight ? 'bx-btn-primary min-h-[52px]' : 'bx-btn-ghost min-h-[48px]'}`}
+                  >
+                    {plan.cta}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Assurance Marquee Strip ── */}
+      <div
+        aria-label="Checkout and product guarantees"
+        className="py-4 border-y overflow-hidden"
+        style={{
+          background: 'linear-gradient(90deg, #070b18 0%, #0d142b 50%, #070b18 100%)',
+          borderColor: 'rgba(124,140,255,0.2)',
+        }}
+      >
+        <div className="bx-marquee" style={{ '--bx-marquee-dur': '36s' } as React.CSSProperties}>
+          <div className="bx-marquee-track items-center">
+            {[
+              'FREE AUDIT $0 FOREVER',
+              'ONE-TIME $9 FULL FIX PLAN + PDF',
+              'WEEKLY SHIELD $29/MO',
+              'DONE FOR YOU $499',
+              'RAZORPAY EXPRESS CHECKOUT',
+              'NO ACCOUNT REQUIRED FOR $9',
+              '23 VERIFIED SIGNALS',
+              'SOLO-BUILT IN INDIA',
+            ].map((item) => (
+              <span
+                key={item}
+                className="bx-ticker-item px-5 font-bold uppercase tracking-[0.06em]"
+                style={{
+                  fontFamily: '"Sofia Sans Extra Condensed", ui-sans-serif, sans-serif',
+                  fontSize: 'clamp(1.25rem, 2.2vw, 1.6rem)',
+                  color: '#dbeafe',
+                }}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee', boxShadow: '0 0 8px #22d3ee' }} />
+                {item}
+              </span>
+            ))}
+            {[
+              'FREE AUDIT $0 FOREVER',
+              'ONE-TIME $9 FULL FIX PLAN + PDF',
+              'WEEKLY SHIELD $29/MO',
+              'DONE FOR YOU $499',
+              'RAZORPAY EXPRESS CHECKOUT',
+              'NO ACCOUNT REQUIRED FOR $9',
+              '23 VERIFIED SIGNALS',
+              'SOLO-BUILT IN INDIA',
+            ].map((item) => (
+              <span
+                key={`dup-${item}`}
+                aria-hidden="true"
+                className="bx-ticker-item bx-marquee-dup px-5 font-bold uppercase tracking-[0.06em]"
+                style={{
+                  fontFamily: '"Sofia Sans Extra Condensed", ui-sans-serif, sans-serif',
+                  fontSize: 'clamp(1.25rem, 2.2vw, 1.6rem)',
+                  color: '#dbeafe',
+                }}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ background: '#5b73ff', boxShadow: '0 0 8px #5b73ff' }} />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Comparison table ── */}
+      <section className="bx-section-rule px-4 sm:px-6 py-20 relative overflow-hidden">
+        <div className="max-w-6xl mx-auto relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.45 }}
+            className="text-center mb-12"
+          >
+            <span className="bx-eyebrow mb-4">Side-By-Side</span>
+            <h2
+              className="bx-display mb-3"
+              style={{ fontSize: 'clamp(2.8rem, 6vw, 4.8rem)', color: '#f8fafc' }}
+            >
+              Compare <span className="bx-grad-electric">every tier.</span>
+            </h2>
+            <p className="text-sm sm:text-base" style={{ color: '#94a3b8' }}>
+              Full 4-tier breakdown at a glance.
+            </p>
+          </motion.div>
+
+          <div className="bx-table-wrap">
+            <table className="bx-table text-sm">
+              <thead>
+                <tr style={{ background: 'rgba(91,115,255,0.08)' }}>
+                  <th className="text-left font-bold uppercase tracking-wider text-xs" style={{ color: '#94a3b8', width: '36%' }}>
+                    Feature
+                  </th>
+                  <th className="text-center font-bold text-xs uppercase tracking-wider" style={{ color: '#93c5fd' }}>
+                    Free ($0)
+                  </th>
+                  <th className="text-center font-extrabold text-xs uppercase tracking-wider bx-col-featured" style={{ color: '#22d3ee' }}>
+                    Fix Plan ($9)
+                  </th>
+                  <th className="text-center font-bold text-xs uppercase tracking-wider" style={{ color: '#c4b5fd' }}>
+                    Weekly Shield ($29/mo)
+                  </th>
+                  <th className="text-center font-bold text-xs uppercase tracking-wider" style={{ color: '#6ee7b7' }}>
+                    Optimization ($499)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows.map((row) => (
+                  <tr key={row.feature}>
+                    <td className="text-sm font-medium" style={{ color: '#dbeafe' }}>
+                      {row.feature}
+                    </td>
+                    <td className="text-center"><Cell value={row.free} /></td>
+                    <td className="text-center bx-col-featured"><Cell value={row.fixPlan} featured /></td>
+                    <td className="text-center"><Cell value={row.shield} /></td>
+                    <td className="text-center"><Cell value={row.optimization} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section className="bx-section-rule px-4 sm:px-6 py-20 relative overflow-hidden">
+        <div className="max-w-3xl mx-auto relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.45 }}
+            className="text-center mb-12"
+          >
+            <span className="bx-eyebrow mb-4">Billing &amp; Delivery</span>
+            <h2
+              className="bx-display"
+              style={{ fontSize: 'clamp(2.8rem, 6vw, 4.6rem)', color: '#f8fafc' }}
+            >
+              Frequently <span className="bx-grad-electric">asked.</span>
+            </h2>
+          </motion.div>
+
+          <div className="flex flex-col gap-3">
+            {faqs.map((faq, i) => {
+              const isOpen = openFaq === i;
+              return (
+                <div
+                  key={faq.q}
+                  className="rounded-2xl overflow-hidden transition-colors"
+                  style={{
+                    border: `1px solid ${isOpen ? 'rgba(34,211,238,0.55)' : 'rgba(124,140,255,0.18)'}`,
+                    background: isOpen
+                      ? 'linear-gradient(155deg, rgba(34,211,238,0.1) 0%, rgba(8,12,26,0.98) 100%)'
+                      : 'rgba(10,15,30,0.82)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 min-h-[60px] text-left cursor-pointer"
+                  >
+                    <span className="text-sm sm:text-base font-bold" style={{ color: isOpen ? '#f8fafc' : '#dbeafe' }}>
+                      {faq.q}
+                    </span>
+                    <span
+                      className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: isOpen ? 'rgba(34,211,238,0.18)' : 'rgba(255,255,255,0.06)',
+                        color: isOpen ? '#22d3ee' : '#cbd5e1',
+                        transform: isOpen ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 0.22s ease',
+                      }}
+                    >
+                      <ChevronDown size={16} />
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24 }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <div className="px-5 pb-5">
+                          <div className="h-px mb-3" style={{ background: 'linear-gradient(90deg, rgba(34,211,238,0.55), transparent)' }} />
+                          <p className="text-sm leading-relaxed" style={{ color: '#c7d2e8' }}>
+                            {faq.a}
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Bottom Mega CTA ── */}
+      <section className="bx-section-rule px-4 sm:px-6 py-20">
+        <div className="max-w-5xl mx-auto">
+          <div className="bx-final-cta px-6 py-14 sm:px-12 sm:py-20 text-center">
+            <div
+              aria-hidden="true"
+              className="bx-mega-ghost bx-mega-ghost-cyan"
+              style={{
+                fontSize: 'clamp(7rem, 22vw, 18rem)',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+              }}
+            >
+              FREE
+            </div>
+            <div className="relative z-10 max-w-2xl mx-auto">
+              <span className="bx-eyebrow bx-eyebrow-emerald mb-5">
+                <Shield size={12} /> Self-Serve or Done For You
+              </span>
+              <h2
+                className="bx-display mb-4"
+                style={{ fontSize: 'clamp(3rem, 7.2vw, 5.8rem)', color: '#f8fafc' }}
+              >
+                Start with a free audit.{' '}
+                <span className="bx-grad-shimmer">Unlock fixes anytime.</span>
+              </h2>
+              <p className="text-sm sm:text-base mb-8 leading-relaxed" style={{ color: '#c7d2e8' }}>
+                No signup. No card. See your 5-run median scores first, then unlock the full fix plan for $9 or book $499 Site Optimization.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
+                <a
+                  href="/#hero-input"
+                  className="bx-btn-primary px-8 min-h-[54px] w-full sm:w-auto"
+                >
+                  <Zap size={16} fill="currentColor" />
                   Run Free Audit Now
-                </motion.a>
-                <motion.button
+                </a>
+                <button
+                  type="button"
                   onClick={() => {
                     trackPricingCTA('bottom-cta-unlock-pdf');
                     clearCart();
@@ -476,20 +685,17 @@ export default function PricingPage() {
                     });
                     navigate('/cart?express=1');
                   }}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-sm font-bold"
-                  style={{ background: 'transparent', border: '1px solid rgba(0,229,255,0.35)', color: '#00e5ff' }}
+                  className="bx-btn-ghost px-8 min-h-[54px] w-full sm:w-auto"
+                  style={{ borderColor: 'rgba(34,211,238,0.45)', color: '#a5f3fc' }}
                 >
                   Unlock Full Fix Plan + PDF ($9)
-                  <ArrowRight size={14} />
-                </motion.button>
+                  <ArrowRight size={15} />
+                </button>
               </div>
-            </motion.div>
+            </div>
           </div>
-        </section>
-
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

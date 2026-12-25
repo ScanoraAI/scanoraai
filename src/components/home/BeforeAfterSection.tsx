@@ -1,12 +1,25 @@
 /**
- * BeforeAfterSection — "This is what a fixed website looks like"
- * Extracted from index.tsx to reduce parse budget.
- * Self-contained: accepts no props.
+ * BeforeAfterSection — Illustrative transformation showcase.
+ * Clearly labeled as a simulated example — never real customer data.
  */
 import { motion, type Variants, useReducedMotion } from 'motion/react';
-import { Zap } from 'lucide-react';
+import { Zap, ArrowRight, AlertTriangle } from 'lucide-react';
 import { useMobile } from '@/lib/use-mobile';
 import BeforeAfterSlider from '@/components/BeforeAfterSlider';
+
+const METRICS = [
+  { label: 'SEO Score', before: 38, after: 97, delta: '+59 pts', color: '#22d3ee' },
+  { label: 'Load Time', before: '4.2s', after: '1.1s', delta: '−74%', color: '#34d399' },
+  { label: 'Mobile Score', before: 41, after: 98, delta: '+57 pts', color: '#818cf8' },
+  { label: 'Accessibility', before: 52, after: 97, delta: '+45 pts', color: '#fbbf24' },
+] as const;
+
+const BARS = [
+  { label: 'SEO', before: 22, after: 97, color: '#22d3ee' },
+  { label: 'Performance', before: 38, after: 94, color: '#34d399' },
+  { label: 'Mobile', before: 41, after: 98, color: '#818cf8' },
+  { label: 'Accessibility', before: 52, after: 97, color: '#fbbf24' },
+] as const;
 
 export default function BeforeAfterSection() {
   const isMobile = useMobile();
@@ -15,358 +28,182 @@ export default function BeforeAfterSection() {
   const fadeUp: Variants = prefersReducedMotion
     ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0 } }
     : {
-        hidden: { opacity: 0, y: isMobile ? 12 : 28 },
-        visible: { opacity: 1, y: 0, transition: { duration: isMobile ? 0.3 : 0.55, ease: 'easeOut' as const } },
+        hidden: { opacity: 0, y: isMobile ? 12 : 24 },
+        visible: { opacity: 1, y: 0, transition: { duration: isMobile ? 0.3 : 0.45, ease: 'easeOut' as const } },
       };
   const stagger: Variants = {
     hidden: {},
-    visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : isMobile ? 0.05 : 0.1 } },
+    visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : isMobile ? 0.04 : 0.08 } },
   };
 
   return (
-    <section id="before-after" className="section-offscreen py-14 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #020308 0%, #060a18 100%)', scrollMarginTop: '96px', contentVisibility: 'auto', containIntrinsicSize: 'auto 1000px' }}>
-      <div className="neon-divider absolute top-0 left-0 right-0 pointer-events-none" />
-      <div className="absolute inset-0 pointer-events-none">
-        <div style={{ position: 'absolute', top: '20%', left: '15%', width: 500, height: 400, background: 'radial-gradient(ellipse, rgba(0,229,255,0.07) 0%, transparent 70%)', filter: 'blur(60px)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', top: '30%', right: '10%', width: 400, height: 350, background: 'radial-gradient(ellipse, rgba(255,0,255,0.07) 0%, transparent 70%)', filter: 'blur(60px)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', width: 600, height: 200, background: 'radial-gradient(ellipse, rgba(99,102,241,0.06) 0%, transparent 70%)', filter: 'blur(60px)', borderRadius: '50%' }} />
+    <section
+      id="before-after"
+      className="section-offscreen bx-section-rule py-20 sm:py-24 relative overflow-hidden"
+      style={{
+        background: 'linear-gradient(180deg, #080d1e 0%, #05070f 100%)',
+        scrollMarginTop: '96px',
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 950px',
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="bx-mega-ghost bx-mega-ghost-cyan"
+        style={{
+          fontSize: 'clamp(6rem, 21vw, 18rem)',
+          top: '0.1em',
+          left: '-2%',
+        }}
+      >
+        IMPACT
       </div>
-      <div className="absolute inset-0 cyber-grid-bg opacity-20 pointer-events-none" />
 
-      <div className="container mx-auto max-w-7xl px-4">
-        <motion.div variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }}>
-          <motion.div variants={fadeUp} className="text-center mb-8">
-            <span className="section-label-glow mx-auto mb-4"
-              style={{ color: '#00e5ff', background: 'rgba(0,229,255,0.07)', border: '1px solid rgba(0,229,255,0.22)', boxShadow: '0 0 20px rgba(0,229,255,0.12)' }}>
-              <Zap size={9} fill="currentColor" /> See the Transformation
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        <motion.div variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 'some' }}>
+          {/* Header */}
+          <motion.div variants={fadeUp} className="text-center max-w-3xl mx-auto mb-10">
+            <span className="bx-eyebrow mb-4">
+              <Zap size={12} fill="currentColor" /> Illustrative Transformation
             </span>
-            <h2 className="font-black tracking-tight leading-tight mb-4"
-              style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', letterSpacing: '-0.048em' }}>
-              <span style={{ color: '#f1f5f9' }}>This is what a </span>
-              <span style={{
-                background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 45%, #c084fc 75%, #ff00ff 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                filter: 'drop-shadow(0 0 24px rgba(0,229,255,0.4))',
-              }}>fixed website looks like</span>
+            <h2
+              className="bx-display mb-4"
+              style={{ fontSize: 'clamp(3rem, 7.2vw, 5.8rem)', color: '#f8fafc' }}
+            >
+              This is what a{' '}
+              <span className="bx-grad-shimmer">fixed site looks like.</span>
             </h2>
-            <p className="text-sm mx-auto leading-relaxed mb-3" style={{ color: 'rgba(148,163,184,0.6)', maxWidth: '52ch' }}>
-              Compare side-by-side. Your results will vary based on your site&rsquo;s current state.
+            <p className="text-sm sm:text-base leading-relaxed mb-5" style={{ color: '#a5b4cf' }}>
+              Side-by-side sample comparison. Actual outcomes depend on your starting codebase, hosting, and third-party scripts.
             </p>
-            {/* Prominent simulated-data disclosure (production audit requirement —
-                buyers must not mistake illustrative numbers for real customer data) */}
-            <p className="text-sm font-bold mx-auto inline-flex items-center gap-2 px-4 py-2 rounded-full"
-              style={{ color: '#fbbf24', background: 'rgba(245,158,11,0.12)', border: '1.5px solid rgba(245,158,11,0.4)', boxShadow: '0 0 20px rgba(245,158,11,0.08)' }}
+            <p
+              className="text-xs sm:text-sm font-bold inline-flex items-center gap-2 px-4 py-2 rounded-full"
+              style={{
+                color: '#fcd34d',
+                background: 'rgba(245,158,11,0.12)',
+                border: '1px solid rgba(245,158,11,0.42)',
+              }}
               role="note"
-              aria-label="Simulated example — not real customer data">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              Simulated Example &mdash; Not Real Customer Data
+              aria-label="Simulated example — not real customer data"
+            >
+              <AlertTriangle size={14} aria-hidden="true" />
+              Simulated Example — Not Real Customer Data
             </p>
           </motion.div>
 
-          {/* Interactive slider */}
-          <motion.div variants={fadeUp} className="mb-6 max-w-5xl mx-auto relative">
-            <div className="absolute -inset-3 rounded-3xl pointer-events-none"
-              style={{ background: 'linear-gradient(135deg, rgba(0,229,255,0.12), rgba(99,102,241,0.1), rgba(255,0,255,0.1))', filter: 'blur(20px)' }} />
-            <div className="relative rounded-2xl overflow-hidden"
-              style={{ border: '1px solid rgba(99,102,241,0.3)', boxShadow: '0 0 60px rgba(0,229,255,0.1), 0 0 40px rgba(255,0,255,0.08)' }}>
-              <motion.div
-                className="absolute left-0 right-0 h-[2px] z-20 pointer-events-none"
-                style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.8), rgba(192,132,252,0.9), rgba(0,229,255,0.8), transparent)', boxShadow: '0 0 16px rgba(0,229,255,0.6), 0 0 8px rgba(192,132,252,0.5)' }}
-                animate={{ top: ['0%', '100%'] }}
-                transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' as const, repeatDelay: 1.5 }} />
-              <BeforeAfterSlider />
-            </div>
-          </motion.div>
-
-          {/* Transformation metric strip */}
-          <motion.div variants={fadeUp}
-            className="rounded-2xl px-6 py-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4"
-            style={{ background: 'rgba(4,5,16,0.9)', border: '1px solid rgba(99,102,241,0.22)', backdropFilter: 'blur(24px)', boxShadow: '0 0 60px rgba(99,102,241,0.08), 0 0 30px rgba(0,229,255,0.04)' }}>
-            <div className="col-span-2 md:col-span-4 text-center pb-2 border-b mb-1" style={{ borderColor: 'rgba(245,158,11,0.15)' }}>
-              <span className="text-[10px] font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5"
-                style={{ color: '#fbbf24', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.22)' }}>
-                Illustrative example — not measured customer data. Your results will vary.
-              </span>
-            </div>
-            {[
-              { label: 'SEO Score', before: '38', after: '97', delta: '+155%', color: '#00e5ff' },
-              { label: 'Load Time', before: '4.2s', after: '1.1s', delta: '−74%', color: '#10b981' },
-              { label: 'Mobile Score', before: '41', after: '98', delta: '+139%', color: '#c084fc' },
-              { label: 'Accessibility', before: '52', after: '97', delta: '+87%', color: '#fbbf24' },
-            ].map((m) =>
-              <div key={m.label} className="flex flex-col items-center text-center gap-1.5 py-2">
-                <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.45)' }}>{m.label}</p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-sm font-bold line-through" style={{ color: 'rgba(248,113,113,0.55)' }}>{m.before}</span>
-                  <svg width="14" height="8" viewBox="0 0 14 8" fill="none"><path d="M1 4h12M9 1l3 3-3 3" stroke={m.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" /></svg>
-                  <span className="text-lg font-black" style={{ color: m.color, textShadow: `0 0 16px ${m.color}80` }}>{m.after}</span>
+          {/* Big Metric Delta Band */}
+          <motion.div variants={fadeUp} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+            {METRICS.map((m) => (
+              <div
+                key={m.label}
+                className="bx-card bx-card-topline p-5 text-center"
+                style={{ '--bx-line-color': m.color } as React.CSSProperties}
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty('--bx-mx', `${e.clientX - r.left}px`);
+                  e.currentTarget.style.setProperty('--bx-my', `${e.clientY - r.top}px`);
+                }}
+              >
+                <p className="text-xs font-bold uppercase tracking-[0.14em] mb-2" style={{ color: '#94a3b8' }}>
+                  {m.label}
+                </p>
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <span className="text-base font-bold line-through tabular-nums" style={{ color: '#f87171' }}>
+                    {m.before}
+                  </span>
+                  <ArrowRight size={14} style={{ color: m.color }} />
+                  <span
+                    className="font-bold tabular-nums leading-none"
+                    style={{
+                      fontFamily: '"Sofia Sans Extra Condensed", ui-sans-serif, sans-serif',
+                      fontSize: '3.2rem',
+                      color: m.color,
+                      textShadow: `0 0 22px ${m.color}44`,
+                    }}
+                  >
+                    {m.after}
+                  </span>
                 </div>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full"
-                  style={{ background: `${m.color}12`, color: m.color, border: `1px solid ${m.color}35`, boxShadow: `0 0 16px ${m.color}25` }}>
+                <span
+                  className="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tabular-nums"
+                  style={{
+                    background: `${m.color}1a`,
+                    color: m.color,
+                    border: `1px solid ${m.color}44`,
+                  }}
+                >
                   {m.delta}
                 </span>
               </div>
-            )}
+            ))}
           </motion.div>
 
-          {/* Before / After detail cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* BEFORE */}
-            <motion.div variants={fadeUp} className="rounded-2xl border overflow-hidden group relative"
-              style={{ borderColor: 'rgba(239,68,68,0.35)', boxShadow: '0 0 40px rgba(239,68,68,0.06)' }}>
-              <div className="absolute inset-0 pointer-events-none rounded-2xl transition-all duration-300 group-hover:opacity-100 opacity-0"
-                style={{ boxShadow: '0 0 40px rgba(239,68,68,0.15) inset' }} />
-              <div className="px-5 py-3.5 flex items-center justify-between border-b"
-                style={{ background: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.2)' }}>
-                <div className="flex items-center gap-2.5">
-                  <motion.div className="w-2.5 h-2.5 rounded-full" style={{ background: '#ef4444' }}
-                    animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.5, repeat: Infinity }} />
-                  <span className="text-sm font-black" style={{ color: '#f87171', textShadow: '0 0 12px rgba(239,68,68,0.4)' }}>Before Audit</span>
-                </div>
-                <span className="text-xs font-black px-3 py-1 rounded-full"
-                  style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', boxShadow: '0 0 12px rgba(239,68,68,0.2)' }}>
-                  Overall: 38/100
+          {/* Interactive Comparison Frame (mobile-safeguarded via .bx-ba-wrap) */}
+          <motion.div
+            variants={fadeUp}
+            className="bx-ba-wrap bx-card p-4 sm:p-6 mb-8 max-w-5xl mx-auto"
+            style={{
+              borderColor: 'rgba(124,140,255,0.34)',
+              boxShadow: '0 26px 80px rgba(0,0,0,0.55), 0 0 50px rgba(91,115,255,0.14)',
+            }}
+          >
+            <BeforeAfterSlider />
+          </motion.div>
+
+          {/* Score Comparison Bars */}
+          <motion.div variants={fadeUp} className="bx-card p-6 sm:p-8 max-w-5xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
+              <h3 className="bx-display-tight text-[2rem]" style={{ color: '#f8fafc' }}>
+                Sample Score Comparison
+              </h3>
+              <div className="flex items-center gap-4 text-xs font-semibold">
+                <span className="flex items-center gap-2" style={{ color: '#cbd5e1' }}>
+                  <span className="w-3 h-2 rounded-full" style={{ background: '#ef4444' }} /> Before
+                </span>
+                <span className="flex items-center gap-2" style={{ color: '#cbd5e1' }}>
+                  <span className="w-3 h-2 rounded-full" style={{ background: 'linear-gradient(90deg, #5b73ff, #22d3ee)' }} /> After (sample)
                 </span>
               </div>
-              <div className="p-5" style={{ background: 'rgba(12,4,4,0.8)' }}>
-                <div className="rounded-xl overflow-hidden border mb-4" style={{ borderColor: 'rgba(239,68,68,0.15)', background: '#0e0707' }}>
-                  <div className="px-3 py-2 flex items-center gap-2 border-b" style={{ borderColor: 'rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.5)' }}>
-                    <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#ef4444' }} />
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#f59e0b' }} />
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#22c55e' }} />
-                    </div>
-                    <div className="flex-1 h-4 rounded flex items-center px-2" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                      <span className="text-[9px] font-mono" style={{ color: 'rgba(255,255,255,0.18)' }}>http://oldsite.com</span>
-                    </div>
-                  </div>
-                  <div className="p-3 space-y-2.5">
-                    <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-                      <span className="text-[9px] font-bold" style={{ color: 'rgba(255,255,255,0.35)' }}>ACME CORP INC.</span>
-                      <div className="flex gap-1.5">
-                        {['Home', 'About', 'Services', 'Blog', 'FAQ', 'Contact', 'Login'].map((n) =>
-                          <span key={n} className="text-[7px]" style={{ color: 'rgba(255,255,255,0.18)' }}>{n}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="rounded p-2.5" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                      <p className="text-[9px] font-bold mb-1" style={{ color: 'rgba(255,255,255,0.22)' }}>Welcome to Our Website!!</p>
-                      <p className="text-[7px] leading-relaxed mb-2" style={{ color: 'rgba(255,255,255,0.12)' }}>We provide services for all your needs. Please contact us today for more information about the things that we do and offer to our valued customers.</p>
-                      <div className="inline-flex items-center px-2 py-1 rounded" style={{ background: 'rgba(180,30,30,0.4)', border: '1px solid rgba(239,68,68,0.3)' }}>
-                        <span className="text-[8px] font-bold" style={{ color: '#f87171' }}>CLICK HERE</span>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[
-                        { t: 'Service 1', d: 'Lorem ipsum dolor sit amet consectetur.' },
-                        { t: 'Service 2', d: 'Lorem ipsum dolor sit amet consectetur.' },
-                        { t: 'Service 3', d: 'Lorem ipsum dolor sit amet consectetur.' },
-                      ].map(({ t, d }) =>
-                        <div key={t} className="rounded p-2" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                          <div className="w-full h-6 rounded mb-1.5" style={{ background: 'rgba(255,255,255,0.04)' }} />
-                          <p className="text-[8px] font-semibold mb-0.5" style={{ color: 'rgba(255,255,255,0.25)' }}>{t}</p>
-                          <p className="text-[7px] leading-tight" style={{ color: 'rgba(255,255,255,0.1)' }}>{d}</p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1 pt-0.5">
-                      {[
-                        { t: '✗ Missing meta title', c: '#ef4444' },
-                        { t: '✗ Low contrast text', c: '#ef4444' },
-                        { t: '✗ 4.2s load time', c: '#f59e0b' },
-                        { t: '✗ Not mobile-friendly', c: '#ef4444' },
-                        { t: '✗ No structured data', c: '#f59e0b' },
-                        { t: '✗ No HTTPS', c: '#ef4444' },
-                      ].map(({ t, c }) =>
-                        <span key={t} className="text-[7px] font-semibold px-1.5 py-0.5 rounded"
-                          style={{ background: `${c}12`, color: c, border: `1px solid ${c}22` }}>{t}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[{ l: 'SEO', v: 22 }, { l: 'Perf', v: 38 }, { l: 'Mobile', v: 41 }, { l: 'A11y', v: 52 }].map(({ l, v }) =>
-                    <div key={l} className="text-center">
-                      <div className="text-xs font-bold mb-1" style={{ color: '#ef4444' }}>{v}</div>
-                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                        <div className="h-full rounded-full" style={{ width: `${v}%`, background: 'linear-gradient(90deg, #ef444480, #ef4444)' }} />
-                      </div>
-                      <div className="text-[8px] mt-1" style={{ color: 'rgba(255,255,255,0.25)' }}>{l}</div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </motion.div>
+            </div>
 
-            {/* AFTER */}
-            <motion.div variants={fadeUp} className="rounded-2xl overflow-hidden group relative"
-              style={{ border: '1px solid rgba(0,229,255,0.35)', boxShadow: '0 0 60px rgba(0,229,255,0.1), 0 0 30px rgba(99,102,241,0.08)' }}>
-              <div className="absolute inset-0 pointer-events-none rounded-2xl transition-all duration-500 group-hover:opacity-100 opacity-0"
-                style={{ boxShadow: '0 0 80px rgba(0,229,255,0.18) inset, 0 0 40px rgba(192,132,252,0.12) inset' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
-                style={{ background: 'linear-gradient(90deg, transparent, rgba(0,229,255,0.9), rgba(99,102,241,0.8), rgba(192,132,252,0.7), transparent)', boxShadow: '0 0 16px rgba(0,229,255,0.5)' }} />
-              <div className="px-5 py-3.5 flex items-center justify-between border-b relative z-10"
-                style={{ background: 'rgba(0,229,255,0.07)', borderColor: 'rgba(0,229,255,0.18)' }}>
-                <div className="flex items-center gap-2.5">
-                  <motion.div
-                    animate={{ opacity: [0.5, 1, 0.5], boxShadow: ['0 0 6px #10b981', '0 0 14px #10b981', '0 0 6px #10b981'] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="w-2.5 h-2.5 rounded-full" style={{ background: '#10b981' }} />
-                  <span className="text-sm font-black" style={{ color: '#00e5ff', textShadow: '0 0 12px rgba(0,229,255,0.5)' }}>After AI Rebuild</span>
-                </div>
-                <span className="text-xs font-black px-3 py-1 rounded-full"
-                  style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)', boxShadow: '0 0 12px rgba(16,185,129,0.2)' }}>
-                  Overall: 96/100
-                </span>
-              </div>
-              <div className="p-5 relative z-10" style={{ background: 'rgba(6,7,20,0.85)' }}>
-                <div className="rounded-xl overflow-hidden border mb-4" style={{ borderColor: 'rgba(99,102,241,0.22)', background: '#07081c' }}>
-                  <div className="px-3 py-2 flex items-center gap-2 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(0,0,0,0.5)' }}>
-                    <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#ef4444' }} />
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#f59e0b' }} />
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#22c55e' }} />
-                    </div>
-                    <div className="flex-1 h-4 rounded flex items-center px-2" style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.18)' }}>
-                      <span className="text-[9px] font-mono" style={{ color: 'rgba(129,140,248,0.65)' }}>🔒 https://newsite.com</span>
-                    </div>
-                  </div>
-                  <div className="p-3 space-y-2.5">
-                    <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-4 h-4 rounded" style={{ background: 'linear-gradient(135deg, #6366F1, #a763f1)' }} />
-                        <span className="text-[9px] font-bold" style={{ color: '#c7d2fe' }}>Acme Co.</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {['Home', 'Services', 'About'].map((n) =>
-                          <span key={n} className="text-[7px] font-medium" style={{ color: 'rgba(255,255,255,0.4)' }}>{n}</span>
-                        )}
-                        <span className="text-[7px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'linear-gradient(135deg,#6366F1,#a763f1)', color: '#fff' }}>Get Started</span>
-                      </div>
-                    </div>
-                    <div className="rounded-lg p-2.5" style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(167,99,241,0.08))', border: '1px solid rgba(99,102,241,0.25)' }}>
-                      <div className="inline-block px-1.5 py-0.5 rounded-full mb-1 text-[7px] font-bold" style={{ background: 'rgba(99,102,241,0.25)', color: '#818cf8' }}>⚡ Built with ScanoraAI</div>
-                      <p className="text-[10px] font-bold mb-1 leading-tight" style={{ color: '#f1f5f9' }}>Grow Your Business Online</p>
-                      <p className="text-[7px] leading-relaxed mb-2" style={{ color: 'rgba(199,210,254,0.6)' }}>Fast, mobile-ready websites that rank on Google and convert visitors into customers.</p>
-                      <div className="flex gap-1.5">
-                        <span className="text-[7px] font-bold px-2 py-1 rounded flex items-center gap-1" style={{ background: 'linear-gradient(135deg,#6366F1,#a763f1)', color: '#fff' }}>
-                          <Zap size={6} /> Get Started Free
-                        </span>
-                        <span className="text-[7px] font-medium px-2 py-1 rounded" style={{ border: '1px solid rgba(99,102,241,0.35)', color: '#818cf8' }}>
-                          See Demo →
-                        </span>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[
-                        { icon: '⚡', label: 'Fast Load', sub: '1.1s · A+' },
-                        { icon: '🔍', label: 'SEO Ready', sub: 'Score 97' },
-                        { icon: '📱', label: 'Mobile', sub: '98/100' },
-                      ].map(({ icon, label, sub }) =>
-                        <div key={label} className="rounded-lg p-2" style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)' }}>
-                          <div className="text-sm leading-none mb-1">{icon}</div>
-                          <p className="text-[8px] font-bold" style={{ color: '#c7d2fe' }}>{label}</p>
-                          <p className="text-[7px]" style={{ color: 'rgba(255,255,255,0.35)' }}>{sub}</p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1 pt-0.5">
-                      {[
-                        { t: '✓ Meta tags & OG', c: '#10b981' },
-                        { t: '✓ 1.1s load time', c: '#10b981' },
-                        { t: '✓ Mobile-first', c: '#10b981' },
-                        { t: '✓ WCAG accessible', c: '#10b981' },
-                        { t: '✓ Schema markup', c: '#6366F1' },
-                        { t: '✓ HTTPS secure', c: '#6366F1' },
-                      ].map(({ t, c }) =>
-                        <span key={t} className="text-[7px] font-semibold px-1.5 py-0.5 rounded"
-                          style={{ background: `${c}15`, color: c, border: `1px solid ${c}30` }}>{t}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[{ l: 'SEO', v: 97 }, { l: 'Perf', v: 94 }, { l: 'Mobile', v: 98 }, { l: 'A11y', v: 97 }].map(({ l, v }) =>
-                    <div key={l} className="text-center">
-                      <div className="text-xs font-bold mb-1" style={{ color: '#10b981' }}>{v}</div>
-                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                        <motion.div className="h-full rounded-full"
-                          style={{ background: 'linear-gradient(90deg, #6366F1, #10b981)' }}
-                          initial={{ width: '0%' }}
-                          whileInView={{ width: `${v}%` }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 1.1, ease: 'easeOut' as const, delay: 0.1 }} />
-                      </div>
-                      <div className="text-[8px] mt-1" style={{ color: 'rgba(255,255,255,0.3)' }}>{l}</div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Score comparison bars */}
-          <motion.div variants={fadeUp} className="mt-6 rounded-2xl p-6"
-            style={{ background: 'rgba(4,5,16,0.9)', border: '1px solid rgba(0,229,255,0.14)', backdropFilter: 'blur(20px)', boxShadow: '0 0 40px rgba(0,229,255,0.05), 0 0 20px rgba(192,132,252,0.04)' }}>
-            <p className="text-xs font-black text-center mb-6 tracking-[0.12em] uppercase"
-              style={{ color: 'rgba(148,163,184,0.4)' }}>
-              Score comparison — hover each bar
-            </p>
             <div className="space-y-5">
-              {[
-                { label: 'SEO', before: 22, after: 97, color: '#00e5ff' },
-                { label: 'Performance', before: 38, after: 94, color: '#10b981' },
-                { label: 'Mobile', before: 41, after: 98, color: '#c084fc' },
-                { label: 'Accessibility', before: 52, after: 97, color: '#fbbf24' },
-              ].map((m) =>
-                <div key={m.label} className="flex items-center gap-4">
-                  <span className="text-[11px] font-bold w-24 shrink-0 text-right" style={{ color: 'rgba(148,163,184,0.5)' }}>{m.label}</span>
-                  <div className="flex-1 relative h-6 flex items-center gap-2">
-                    <div className="relative flex-1 h-2.5 rounded-full overflow-hidden group/bar" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                      <div className="h-full rounded-full" style={{ width: `${m.before}%`, background: 'linear-gradient(90deg, rgba(239,68,68,0.5), rgba(239,68,68,0.8))' }} />
-                      <div className="absolute inset-y-0 left-0 flex items-center pl-2 opacity-0 group-hover/bar:opacity-100 transition-opacity">
-                        <span className="text-[9px] font-bold" style={{ color: '#f87171' }}>{m.before}</span>
-                      </div>
+              {BARS.map((m) => (
+                <div key={m.label} className="grid grid-cols-[100px_1fr_72px] sm:grid-cols-[120px_1fr_80px] items-center gap-3 sm:gap-5">
+                  <span className="text-xs sm:text-sm font-bold text-right" style={{ color: '#cbd5e1' }}>
+                    {m.label}
+                  </span>
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${m.before}%`,
+                          background: 'linear-gradient(90deg, rgba(239,68,68,0.55), #f87171)',
+                        }}
+                      />
                     </div>
-                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" className="shrink-0">
-                      <path d="M1 5h12M8 1l4 4-4 4" stroke={m.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
-                    </svg>
-                    <div className="relative flex-1 h-2.5 rounded-full overflow-hidden group/bar" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                      <motion.div className="h-full rounded-full"
-                        style={{ background: `linear-gradient(90deg, ${m.color}60, ${m.color})`, boxShadow: `0 0 8px ${m.color}60` }}
+                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                      <motion.div
+                        className="h-full rounded-full"
+                        style={{
+                          background: `linear-gradient(90deg, #5b73ff, ${m.color})`,
+                          boxShadow: `0 0 12px ${m.color}66`,
+                        }}
                         initial={{ width: '0%' }}
                         whileInView={{ width: `${m.after}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1.2, ease: 'easeOut' as const, delay: 0.15 }} />
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-2 opacity-0 group-hover/bar:opacity-100 transition-opacity">
-                        <span className="text-[9px] font-bold" style={{ color: m.color }}>{m.after}</span>
-                      </div>
+                        viewport={{ once: true, amount: 'some' }}
+                        transition={{ duration: 0.9, ease: 'easeOut' as const }}
+                      />
                     </div>
                   </div>
-                  <span className="text-[11px] font-black w-14 shrink-0" style={{ color: m.color, textShadow: `0 0 10px ${m.color}60` }}>
+                  <span
+                    className="text-xs sm:text-sm font-extrabold tabular-nums text-right"
+                    style={{ color: m.color }}
+                  >
                     +{m.after - m.before} pts
                   </span>
                 </div>
-              )}
-            </div>
-            <div className="flex items-center justify-center gap-6 mt-5 pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-1.5 rounded-full" style={{ background: '#ef4444' }} />
-                <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.4)' }}>Before</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-1.5 rounded-full" style={{ background: 'linear-gradient(90deg, #6366F1, #10b981)' }} />
-                <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.4)' }}>After ScanoraAI</span>
-              </div>
-              <span className="text-[11px] font-bold inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
-                style={{ color: '#fbbf24', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.28)' }}>
-                Simulated example &middot; not customer data
-              </span>
+              ))}
             </div>
           </motion.div>
         </motion.div>

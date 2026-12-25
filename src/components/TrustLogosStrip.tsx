@@ -1,43 +1,8 @@
 /**
- * TrustLogosStrip — recognizable third-party data sources & compliance
- *
- * Builds credibility by naming the real, verifiable services that power the
- * v11.0 audit engine. We run every audit against 10 external providers plus
- * 8 in-house/in-process checks (23 verified signals total) — each external one is
- * independently verifiable on its own site (every row in the audit results
- * panel includes a "Verify" deep-link).
- *
- * Sources group (the "Powered by" half — 10 third-party + 5 in-house + 8 in-process = 23):
- *   Third-party (10):
- *     1.  Google PageSpeed Insights  — Lighthouse runner + CrUX field data
- *     2.  Lighthouse                  — Performance, SEO, A11y, Best Practices
- *     3.  axe-core                    — WCAG 2.1 AA accessibility audit
- *     4.  Mozilla Observatory         — Security headers grade
- *     5.  SSL Labs                    — TLS / certificate grade
- *     6.  Google Safe Browsing        — Malware / phishing screen
- *     7.  W3C Validator               — HTML standards compliance
- *     8.  Website Carbon              — Sustainability / carbon score
- *     9.  Wappalyzer (tech detector)  — CMS / framework / hosting fingerprint
- *     10. Cloudflare + Google DoH     — DNS health (SPF / DMARC / MX / CAA)
- *   In-house (8):
- *     11. Wayback Machine             — domain age & change cadence
- *     12. Schema.org Validator        — JSON-LD / microdata structured data
- *     13. Robots + Sitemap parser     — crawlability / indexing rules
- *     14. Image Audit                 — weight, format, lazy-load, CLS risk
- *     15. Internal Link Graph         — orphan pages & crawl-depth analysis
- *     16. JS-Shell Detection          — SPA hydration / empty-shell detection
- *     17. Rendered Meta Extraction    — post-JS meta/title verification
- *     18. TLS Cert Chain              — chain validity, expiry, OCSP status
- *
- * Compliance group (the "Compliant with" half):
- *   - Consent-first analytics, SSL/TLS, No PII collected, No tracking before consent
- *
- * Design constraint: minimal, monochrome row; no decorative effects beyond
- * a subtle hover lift. Uses inline SVGs (no external assets) so it's safe
- * for SSR and offline builds.
+ * TrustLogosStrip — Dual-track infinite marquee of 23 verified signals
+ * plus privacy/compliance commitment pills.
+ * Zero external assets; pauses on hover; wraps cleanly under reduced motion.
  */
-
-import { motion } from 'motion/react';
 import {
   Lock, ShieldCheck, EyeOff, Database,
   Accessibility, ShieldAlert, Wifi, Code2, Leaf,
@@ -53,17 +18,16 @@ interface LogoItem {
 }
 
 const LOGOS: LogoItem[] = [
-  // ── Powered-by: 23 verified signals ───────────────────────────────
   {
     name: 'Google PageSpeed',
-    detail: 'Lighthouse runner + CrUX',
+    detail: 'Lighthouse + CrUX',
     group: 'source',
     svg: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="currentColor"/>
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="currentColor" opacity="0.7"/>
-        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="currentColor" opacity="0.5"/>
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="currentColor" opacity="0.85"/>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="currentColor" />
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="currentColor" opacity="0.72" />
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="currentColor" opacity="0.52" />
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="currentColor" opacity="0.88" />
       </svg>
     ),
   },
@@ -72,7 +36,7 @@ const LOGOS: LogoItem[] = [
     detail: 'Perf · SEO · A11y · BP',
     group: 'source',
     svg: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 2 L8 6 L8 8 L16 8 L16 6 Z" />
         <path d="M9 8 L9 14 L15 14 L15 8" />
         <path d="M7 14 L17 14 L18 22 L6 22 Z" />
@@ -80,241 +44,136 @@ const LOGOS: LogoItem[] = [
       </svg>
     ),
   },
-  {
-    name: 'axe-core',
-    detail: 'WCAG 2.1 AA accessibility',
-    group: 'source',
-    svg: <Accessibility size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Mozilla Observatory',
-    detail: 'Security headers grade',
-    group: 'source',
-    svg: <ShieldAlert size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'SSL Labs',
-    detail: 'TLS / certificate grade',
-    group: 'source',
-    svg: <Lock size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Safe Browsing',
-    detail: 'Malware / phishing screen',
-    group: 'source',
-    svg: <Wifi size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'W3C Validator',
-    detail: 'HTML standards compliance',
-    group: 'source',
-    svg: <Code2 size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Website Carbon',
-    detail: 'Sustainability score',
-    group: 'source',
-    svg: <Leaf size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Wappalyzer',
-    detail: 'CMS / framework / hosting',
-    group: 'source',
-    svg: <Layers size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'DNS Health',
-    detail: 'SPF · DMARC · MX · CAA',
-    group: 'source',
-    svg: <Globe size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Wayback Machine',
-    detail: 'Domain age & change cadence',
-    group: 'source',
-    svg: <Clock size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Schema.org Validator',
-    detail: 'JSON-LD structured data',
-    group: 'source',
-    svg: <FileJson size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Robots + Sitemap',
-    detail: 'Crawlability & indexing rules',
-    group: 'source',
-    svg: <Map size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Image Audit',
-    detail: 'Weight · format · CLS risk',
-    group: 'source',
-    svg: <ImageIcon size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Internal Link Graph',
-    detail: 'Orphans · crawl depth',
-    group: 'source',
-    svg: <Network size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'JS-Shell Detection',
-    detail: 'SPA hydration / empty shell',
-    group: 'source',
-    svg: <Terminal size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Rendered Meta',
-    detail: 'Post-JS meta / title verify',
-    group: 'source',
-    svg: <FileCode size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'TLS Cert Chain',
-    detail: 'Chain · expiry · OCSP',
-    group: 'source',
-    svg: <KeyRound size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'CDN Detection',
-    detail: 'Provider · cache headers',
-    group: 'source',
-    svg: <Network size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Cookie Security',
-    detail: 'Secure · HttpOnly · SameSite',
-    group: 'source',
-    svg: <Cookie size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Broken Link Check',
-    detail: 'Top 10 internal links sampled',
-    group: 'source',
-    svg: <Link2Off size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Exposed File Probe',
-    detail: '.env · .git/config · phpinfo',
-    group: 'source',
-    svg: <FileWarning size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'Mixed Content',
-    detail: 'HTTP resources on HTTPS pages',
-    group: 'source',
-    svg: <ShieldX size={20} strokeWidth={1.8} />,
-  },
+  { name: 'axe-core', detail: 'WCAG 2.1 AA', group: 'source', svg: <Accessibility size={18} strokeWidth={1.9} /> },
+  { name: 'Mozilla Observatory', detail: 'Security headers', group: 'source', svg: <ShieldAlert size={18} strokeWidth={1.9} /> },
+  { name: 'SSL Labs', detail: 'TLS / cert grade', group: 'source', svg: <Lock size={18} strokeWidth={1.9} /> },
+  { name: 'Safe Browsing', detail: 'Malware screen', group: 'source', svg: <Wifi size={18} strokeWidth={1.9} /> },
+  { name: 'W3C Validator', detail: 'HTML standards', group: 'source', svg: <Code2 size={18} strokeWidth={1.9} /> },
+  { name: 'Website Carbon', detail: 'Sustainability', group: 'source', svg: <Leaf size={18} strokeWidth={1.9} /> },
+  { name: 'Wappalyzer', detail: 'Tech stack', group: 'source', svg: <Layers size={18} strokeWidth={1.9} /> },
+  { name: 'DNS Health', detail: 'SPF · DMARC · MX', group: 'source', svg: <Globe size={18} strokeWidth={1.9} /> },
+  { name: 'Wayback Machine', detail: 'Domain age', group: 'source', svg: <Clock size={18} strokeWidth={1.9} /> },
+  { name: 'Schema.org', detail: 'JSON-LD validator', group: 'source', svg: <FileJson size={18} strokeWidth={1.9} /> },
+  { name: 'Robots + Sitemap', detail: 'Crawl rules', group: 'source', svg: <Map size={18} strokeWidth={1.9} /> },
+  { name: 'Image Audit', detail: 'Format · CLS risk', group: 'source', svg: <ImageIcon size={18} strokeWidth={1.9} /> },
+  { name: 'Internal Link Graph', detail: 'Orphans · depth', group: 'source', svg: <Network size={18} strokeWidth={1.9} /> },
+  { name: 'JS-Shell Detection', detail: 'SPA hydration', group: 'source', svg: <Terminal size={18} strokeWidth={1.9} /> },
+  { name: 'Rendered Meta', detail: 'Post-JS head check', group: 'source', svg: <FileCode size={18} strokeWidth={1.9} /> },
+  { name: 'TLS Cert Chain', detail: 'Expiry · OCSP', group: 'source', svg: <KeyRound size={18} strokeWidth={1.9} /> },
+  { name: 'CDN Detection', detail: 'Cache headers', group: 'source', svg: <Network size={18} strokeWidth={1.9} /> },
+  { name: 'Cookie Security', detail: 'Secure · HttpOnly', group: 'source', svg: <Cookie size={18} strokeWidth={1.9} /> },
+  { name: 'Broken Links', detail: 'Top 10 sampled', group: 'source', svg: <Link2Off size={18} strokeWidth={1.9} /> },
+  { name: 'Exposed Files', detail: '.env · .git probe', group: 'source', svg: <FileWarning size={18} strokeWidth={1.9} /> },
+  { name: 'Mixed Content', detail: 'HTTP on HTTPS', group: 'source', svg: <ShieldX size={18} strokeWidth={1.9} /> },
 
-  // ── Compliance: privacy / security commitments ─────────────────────────
-  {
-    name: 'Consent-first analytics',
-    detail: 'EU data privacy',
-    group: 'compliance',
-    svg: <ShieldCheck size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'No personal data',
-    detail: 'URLs analysed, not stored as PII',
-    group: 'compliance',
-    svg: <EyeOff size={20} strokeWidth={1.8} />,
-  },
-  {
-    name: 'No tracking before consent',
-    detail: 'Optional analytics only after Accept',
-    group: 'compliance',
-    svg: <Database size={20} strokeWidth={1.8} />,
-  },
+  // Compliance
+  { name: 'Consent-first analytics', detail: 'EU data privacy', group: 'compliance', svg: <ShieldCheck size={17} strokeWidth={1.9} /> },
+  { name: 'No personal data', detail: 'URLs analyzed, not sold', group: 'compliance', svg: <EyeOff size={17} strokeWidth={1.9} /> },
+  { name: 'No tracking before consent', detail: 'Optional analytics only', group: 'compliance', svg: <Database size={17} strokeWidth={1.9} /> },
 ];
 
-const SOURCE_LOGOS = LOGOS.filter(l => l.group === 'source');
-const COMPLIANCE_LOGOS = LOGOS.filter(l => l.group === 'compliance');
+const SOURCE_ROW_A = LOGOS.filter((l) => l.group === 'source').slice(0, 12);
+const SOURCE_ROW_B = LOGOS.filter((l) => l.group === 'source').slice(12);
+const COMPLIANCE_LOGOS = LOGOS.filter((l) => l.group === 'compliance');
 
-function LogoRow({ items }: { items: LogoItem[] }) {
+function SignalChip({ logo }: { logo: LogoItem }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.3 }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.05 } },
+    <div
+      className="bx-ticker-item px-4 py-2.5 rounded-2xl transition-colors"
+      style={{
+        background: 'rgba(13, 19, 38, 0.85)',
+        border: '1px solid rgba(124, 140, 255, 0.2)',
       }}
-      className="flex flex-wrap items-center justify-center gap-x-7 gap-y-5 sm:gap-x-9"
     >
-      {items.map(logo => (
-        <motion.div
-          key={logo.name}
-          variants={{
-            hidden: { opacity: 0, y: 8 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' as const } },
-          }}
-          whileHover={{ y: -2 }}
-          className="flex items-center gap-2.5 group"
-          style={{
-            color: 'rgba(148,163,184,0.55)',
-            transition: 'color 0.2s ease',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(226,232,240,0.95)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(148,163,184,0.55)'; }}
-        >
-          <span className="flex-shrink-0">{logo.svg}</span>
-          <div className="flex flex-col leading-tight">
-            <span className="text-xs font-bold" style={{ letterSpacing: '-0.01em' }}>
-              {logo.name}
-            </span>
-            <span className="text-[10px]" style={{ color: 'rgba(100,116,139,0.6)' }}>
-              {logo.detail}
-            </span>
-          </div>
-        </motion.div>
-      ))}
-    </motion.div>
+      <span className="flex-shrink-0" style={{ color: '#22d3ee' }}>
+        {logo.svg}
+      </span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-xs font-bold" style={{ color: '#f1f5ff' }}>
+          {logo.name}
+        </span>
+        <span className="text-[11px]" style={{ color: '#94a3b8' }}>
+          {logo.detail}
+        </span>
+      </span>
+    </div>
   );
 }
 
 export default function TrustLogosStrip() {
   return (
     <section
-      aria-label="Trusted technologies and compliance"
-      className="relative py-10"
+      aria-label="23 verified data sources and privacy commitments"
+      className="relative py-12 sm:py-16 overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, #050818 0%, #060920 50%, #050818 100%)',
-        borderTop: '1px solid rgba(99,102,241,0.06)',
-        borderBottom: '1px solid rgba(99,102,241,0.06)',
+        background: 'linear-gradient(180deg, #05070f 0%, #080d1c 50%, #05070f 100%)',
       }}
     >
-      <div className="container mx-auto px-4 sm:px-6">
-        {/* Sources group */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="text-center text-[10px] font-bold uppercase mb-6"
-          style={{ color: 'rgba(148,163,184,0.45)', letterSpacing: '0.18em' }}
-        >
-          Powered by · 23 verified signals
-        </motion.p>
-        <LogoRow items={SOURCE_LOGOS} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] mb-1.5" style={{ color: '#22d3ee' }}>
+            Powered by 23 Verified Signals
+          </p>
+          <h2
+            className="bx-display"
+            style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)', color: '#f8fafc' }}
+          >
+            Real Providers. <span className="bx-grad-electric">Zero Guesswork.</span>
+          </h2>
+        </div>
+        <p className="text-sm max-w-sm" style={{ color: '#94a3b8' }}>
+          10 third-party APIs + 5 HTML parsers + 8 runtime probes — each independently verifiable.
+        </p>
+      </div>
 
-        {/* Divider */}
-        <div className="my-8 h-px max-w-2xl mx-auto"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.18), transparent)' }} />
+      {/* Marquee Row A */}
+      <div className="bx-marquee mb-3.5" style={{ '--bx-marquee-dur': '42s' } as React.CSSProperties}>
+        <div className="bx-marquee-track">
+          {SOURCE_ROW_A.map((logo) => (
+            <SignalChip key={logo.name} logo={logo} />
+          ))}
+          {SOURCE_ROW_A.map((logo) => (
+            <div key={`dup-${logo.name}`} aria-hidden="true" className="bx-marquee-dup">
+              <SignalChip logo={logo} />
+            </div>
+          ))}
+        </div>
+      </div>
 
-        {/* Compliance group */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="text-center text-[10px] font-bold uppercase mb-6"
-          style={{ color: 'rgba(148,163,184,0.45)', letterSpacing: '0.18em' }}
-        >
-          Compliant with
-        </motion.p>
-        <LogoRow items={COMPLIANCE_LOGOS} />
+      {/* Marquee Row B (reverse) */}
+      <div className="bx-marquee bx-marquee-reverse" style={{ '--bx-marquee-dur': '46s' } as React.CSSProperties}>
+        <div className="bx-marquee-track">
+          {SOURCE_ROW_B.map((logo) => (
+            <SignalChip key={logo.name} logo={logo} />
+          ))}
+          {SOURCE_ROW_B.map((logo) => (
+            <div key={`dup-${logo.name}`} aria-hidden="true" className="bx-marquee-dup">
+              <SignalChip logo={logo} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Compliance pills */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-9 pt-7 border-t flex flex-wrap items-center justify-center gap-3" style={{ borderColor: 'rgba(124,140,255,0.16)' }}>
+        <span className="text-xs font-bold uppercase tracking-[0.16em] mr-2" style={{ color: '#94a3b8' }}>
+          Privacy posture:
+        </span>
+        {COMPLIANCE_LOGOS.map((logo) => (
+          <div
+            key={logo.name}
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full"
+            style={{
+              background: 'rgba(16, 185, 129, 0.08)',
+              border: '1px solid rgba(52, 211, 153, 0.28)',
+              color: '#a7f3d0',
+            }}
+          >
+            {logo.svg}
+            <span className="text-xs font-bold" style={{ color: '#ecfdf5' }}>{logo.name}</span>
+            <span className="text-[11px] hidden sm:inline" style={{ color: '#94d5bd' }}>· {logo.detail}</span>
+          </div>
+        ))}
       </div>
     </section>
   );
