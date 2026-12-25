@@ -1,3 +1,6 @@
+import { readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
 import { testConnection } from '../../db/client.js';
 import { getRazorpayDiagnostics } from '../../../lib/razorpay/razorpay.js';
@@ -14,6 +17,61 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
   ]);
 }
 
+
+/** The running checkout's own HEAD, read straight out of .git.
+ *
+ *  The label used to come only from the environment, and on this host the
+ *  Passenger environment wins over .env (app.cjs only fills keys that are not
+ *  already set) and does not inherit SetEnv from the docroot .htaccess, so the
+ *  reported SHA could go stale forever. Reading .git means the label always
+ *  matches what is actually deployed, with no panel or env step to forget. */
+function gitHead(): { sha: string; at: string } {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const roots = [process.cwd(), resolve(here, '..'), resolve(here, '..', '..')];
+    for (const root of roots) {
+      const gitDir = join(root, '.git');
+      let head: string;
+      try {
+        head = readFileSync(join(gitDir, 'HEAD'), 'utf-8').trim();
+      } catch {
+        continue;
+      }
+      let sha = '';
+      if (/^[0-9a-f]{40}$/i.test(head)) {
+        sha = head;
+      } else {
+        const ref = /^ref:\s*(\S+)$/.exec(head);
+        if (!ref) continue;
+        try {
+          sha = readFileSync(join(gitDir, ref[1]), 'utf-8').trim();
+        } catch {
+          try {
+            const packed = readFileSync(join(gitDir, 'packed-refs'), 'utf-8');
+            for (const line of packed.split('\n')) {
+              const [candidate, name] = line.trim().split(/\s+/);
+              if (name === ref[1] && /^[0-9a-f]{40}$/i.test(candidate)) sha = candidate;
+            }
+          } catch {
+            /* no packed-refs either */
+          }
+        }
+      }
+      if (!/^[0-9a-f]{40}$/i.test(sha)) continue;
+      let at = '';
+      try {
+        at = statSync(join(gitDir, 'HEAD')).mtime.toISOString();
+      } catch {
+        /* ignore */
+      }
+      return { sha, at };
+    }
+  } catch {
+    /* ignore: fall back to the environment below */
+  }
+  return { sha: '', at: '' };
+}
+
 export default async function handler(_req: Request, res: Response): Promise<void> {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1000);
 
@@ -26,8 +84,8 @@ export default async function handler(_req: Request, res: Response): Promise<voi
   res.status(dbOk ? 200 : 503).json({
     status,
     version: '1.0.0',
-    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || 'unknown',
-    buildTime: process.env.BUILD_TIME || 'unknown',
+    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || gitHead().sha || 'unknown',
+    buildTime: process.env.BUILD_TIME || gitHead().at || 'unknown',
     timestamp: new Date().toISOString(),
     startedAt,
     uptimeSeconds: uptimeSec,
