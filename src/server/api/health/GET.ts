@@ -60,10 +60,17 @@ function gitHead(): { sha: string; at: string } {
       }
       if (!/^[0-9a-f]{40}$/i.test(sha)) continue;
       let at = '';
+      // A fast-forward merge rewrites the ref file, not HEAD, so the ref's
+      // mtime is the deploy time; HEAD is only the fallback for a detached HEAD.
+      const stamp = head.startsWith('ref:') ? join(gitDir, head.slice(5).trim()) : join(gitDir, 'HEAD');
       try {
-        at = statSync(join(gitDir, 'HEAD')).mtime.toISOString();
+        at = statSync(stamp).mtime.toISOString();
       } catch {
-        /* ignore */
+        try {
+          at = statSync(join(gitDir, 'HEAD')).mtime.toISOString();
+        } catch {
+          /* ignore */
+        }
       }
       return { sha, at };
     }
