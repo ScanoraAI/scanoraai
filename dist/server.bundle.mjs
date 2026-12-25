@@ -16,8 +16,8 @@ import require$$1$3 from "string_decoder";
 import require$$4$1 from "node:zlib";
 import require$$1$4, { once as once$2 } from "node:events";
 import require$$0$7 from "url";
-import require$$8, { join as join$2, dirname as dirname$1, extname as extname$3 } from "node:path";
-import require$$2$1, { existsSync, readFileSync, mkdirSync, writeFileSync, promises } from "node:fs";
+import require$$8, { join as join$2, dirname as dirname$1, resolve as resolve$4, extname as extname$3 } from "node:path";
+import require$$2$1, { existsSync, readFileSync, mkdirSync, writeFileSync, statSync, promises } from "node:fs";
 import require$$2$2 from "node:http";
 import require$$0$8, { randomBytes as randomBytes$1, createCipheriv, createDecipheriv, pbkdf2Sync } from "crypto";
 import fs$3, { readFileSync as readFileSync$1 } from "fs";
@@ -118804,8 +118804,51 @@ const startedMs = Date.now();
 function withTimeout(promise2, ms2, fallback) {
   return Promise.race([
     promise2,
-    new Promise((resolve3) => setTimeout(() => resolve3(fallback), ms2))
+    new Promise((resolve22) => setTimeout(() => resolve22(fallback), ms2))
   ]);
+}
+function gitHead() {
+  try {
+    const here = dirname$1(fileURLToPath(import.meta.url));
+    const roots = [process.cwd(), resolve$4(here, ".."), resolve$4(here, "..", "..")];
+    for (const root of roots) {
+      const gitDir = join$2(root, ".git");
+      let head;
+      try {
+        head = readFileSync(join$2(gitDir, "HEAD"), "utf-8").trim();
+      } catch {
+        continue;
+      }
+      let sha = "";
+      if (/^[0-9a-f]{40}$/i.test(head)) {
+        sha = head;
+      } else {
+        const ref2 = /^ref:\s*(\S+)$/.exec(head);
+        if (!ref2) continue;
+        try {
+          sha = readFileSync(join$2(gitDir, ref2[1]), "utf-8").trim();
+        } catch {
+          try {
+            const packed = readFileSync(join$2(gitDir, "packed-refs"), "utf-8");
+            for (const line of packed.split("\n")) {
+              const [candidate, name21] = line.trim().split(/\s+/);
+              if (name21 === ref2[1] && /^[0-9a-f]{40}$/i.test(candidate)) sha = candidate;
+            }
+          } catch {
+          }
+        }
+      }
+      if (!/^[0-9a-f]{40}$/i.test(sha)) continue;
+      let at = "";
+      try {
+        at = statSync(join$2(gitDir, "HEAD")).mtime.toISOString();
+      } catch {
+      }
+      return { sha, at };
+    }
+  } catch {
+  }
+  return { sha: "", at: "" };
 }
 async function handler$M(_req, res2) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
@@ -118816,8 +118859,8 @@ async function handler$M(_req, res2) {
   res2.status(dbOk ? 200 : 503).json({
     status: status3,
     version: "1.0.0",
-    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || "unknown",
-    buildTime: process.env.BUILD_TIME || "unknown",
+    commitSha: process.env.GIT_SHA || process.env.COMMIT_SHA || gitHead().sha || "unknown",
+    buildTime: process.env.BUILD_TIME || gitHead().at || "unknown",
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     startedAt,
     uptimeSeconds: uptimeSec,
