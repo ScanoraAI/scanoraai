@@ -66,7 +66,7 @@ function buildUserConfirmation(args: {
   const text = [
     `Hi ${name},`,
     ``,
-    `Thanks for reaching out — we got your message and we'll get back to you within 24 hours (usually faster).`,
+    `Thanks for reaching out — we got your message and we aim to reply within one business day (usually faster).`,
     ``,
     `What you sent:`,
     `Reason: ${reasonLabel}`,
@@ -85,7 +85,7 @@ function buildUserConfirmation(args: {
       </div>
       <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0 0 16px;">We got your message</h1>
       <p style="font-size:15px;line-height:1.65;color:#334155;margin:0 0 16px;">
-        Hi ${escapeHtml(name)} — thanks for reaching out. We'll get back to you within 24 hours (usually faster).
+        Hi ${escapeHtml(name)} — thanks for reaching out. We aim to reply within one business day (usually faster).
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
         <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;margin:0 0 8px;">Reason</p>

@@ -78,7 +78,7 @@ export async function sendCustomerOrderConfirmation(
     ``,
     `What happens next`,
     `  1. We'll send a separate, secure link to collect the credentials we need to start work.`,
-    `     (Watch your inbox — usually within a few hours, definitely within 24 hours.)`,
+    `     (Watch your inbox — usually within a few hours, within one business day at the latest.)`,
     `  2. Once we have credentials, we begin the rebuild and update you at every milestone.`,
     `  3. Typical delivery is 7–14 days from credentials received.`,
     ``,
@@ -89,7 +89,7 @@ export async function sendCustomerOrderConfirmation(
     ``,
     `Questions or changes? Just reply to this email — a real person reads every reply.`,
     ``,
-    `— The ScanoraAI team`,
+    `— ScanoraAI`,
     `${SITE_URL}`,
     ``,
     `---`,
@@ -150,7 +150,7 @@ export async function sendCustomerOrderConfirmation(
 
   <p style="margin:0 0 8px;font-size:15px">Questions or changes? Just reply to this email — a real person reads every reply.</p>
 
-  <p style="margin:24px 0 0;font-size:15px">— The ScanoraAI team</p>
+  <p style="margin:24px 0 0;font-size:15px">— ScanoraAI</p>
 
   <hr style="border:none;border-top:1px solid #e5e7eb;margin:32px 0 16px">
   <p style="margin:0;font-size:12px;color:#6b7280">

@@ -368,7 +368,7 @@ function AfterPanel({ show }: { show: boolean }) {
           <div className="relative">
             <div className="text-[7px] font-semibold mb-1.5 px-2 py-0.5 rounded-full inline-flex items-center gap-1"
               style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.25)' }}>
-              ✓ Trusted by 500+ businesses
+              ✓ Sample site preview
             </div>
             <div className="text-[12px] font-extrabold mb-1.5 leading-tight"
               style={{

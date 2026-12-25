@@ -159,7 +159,7 @@ export default function GuaranteePage() {
         <section className="py-16 px-4 text-center">
           <div className="container mx-auto max-w-xl">
             <p className="text-base mb-6" style={{ color: 'rgba(148,163,184,0.6)' }}>
-              Questions about the guarantee? <a href="/contact" className="underline" style={{ color: '#818cf8' }}>Contact us</a> — we respond within 24 hours.
+              Questions about the guarantee? <a href="/contact" className="underline" style={{ color: '#818cf8' }}>Contact us</a> — we aim to reply within one business day.
             </p>
             <button
               onClick={() => navigate('/pricing')}

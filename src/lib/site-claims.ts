@@ -45,10 +45,4 @@ export const siteClaims = {
     refundCondition: 'free redo', // e.g. "+30 pts or free redo"
   },
 
-  // Trust Metrics
-  trust: {
-    reportsAnalyzed: '10,000+',
-    avgScoreImprovement: '34%',
-    uptime: '99.99%',
-  }
 };

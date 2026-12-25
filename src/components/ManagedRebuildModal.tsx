@@ -206,7 +206,7 @@ export default function ManagedRebuildModal({ open, onClose, plan }: Props) {
                       <div className="mb-5">
                         <h2 className="text-xl font-bold text-white mb-1">Request Your Managed Rebuild</h2>
                         <p className="text-sm" style={{ color: '#94a3b8' }}>
-                          Fill in your details and we&apos;ll reach out within 24 hours to get started.
+                          Fill in your details and we&apos;ll aim to reach out within one business day to get started.
                         </p>
                       </div>
 
@@ -346,7 +346,7 @@ export default function ManagedRebuildModal({ open, onClose, plan }: Props) {
                       </motion.div>
                       <h2 className="text-2xl font-bold text-white mb-2">Request Received!</h2>
                       <p className="text-sm mb-6" style={{ color: 'rgba(148,163,184,0.75)' }}>
-                        Thanks, <strong className="text-white">{form.name || 'there'}</strong>. Your site will be reviewed and we will reach out to <strong className="text-white">{form.email}</strong> within 24 hours to confirm scope and pricing ($499 optimization or $1,499 full rebuild).
+                        Thanks, <strong className="text-white">{form.name || 'there'}</strong>. Your site will be reviewed and we will reach out to <strong className="text-white">{form.email}</strong> within one business day to confirm scope and pricing ($499 optimization or $1,499 full rebuild).
                       </p>
                       <div className="rounded-xl border p-4 mb-6 text-left"
                         style={{ borderColor: 'rgba(16,185,129,0.2)', background: 'rgba(16,185,129,0.04)' }}>

@@ -7,7 +7,7 @@ export default function BlogIndexPage() {
     <>
       <Helmet>
         <title>Blog — SEO &amp; Web Performance | ScanoraAI</title>
-        <meta name="description" content="Practical guides on Core Web Vitals, page speed, technical SEO, and conversion rate optimisation. Written by the ScanoraAI team." />
+        <meta name="description" content="Practical guides on Core Web Vitals, page speed, technical SEO, and conversion rate optimisation. Written by ScanoraAI." />
         <link rel="canonical" href="https://scanoraai.com/blog" />
         <meta property="og:title" content="Blog — SEO &amp; Web Performance | ScanoraAI" />
         <meta property="og:description" content="Practical guides on Core Web Vitals, page speed, technical SEO, and conversion rate optimisation." />
@@ -36,7 +36,7 @@ export default function BlogIndexPage() {
             </Link>
             <h1 className="bx-display bx-hero-title mb-3">Blog</h1>
             <p className="bx-hero-sub">
-              Practical guides on Core Web Vitals, technical SEO, and page speed — written by the ScanoraAI team.
+              Practical guides on Core Web Vitals, technical SEO, and page speed — written by ScanoraAI.
             </p>
           </div>
         </div>

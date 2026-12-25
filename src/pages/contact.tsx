@@ -21,7 +21,7 @@ const channels = [
     icon: Mail,
     label: 'Email',
     value: 'admin@scanoraai.com',
-    note: 'We respond within 24 hours',
+    note: 'We aim to reply within one business day',
     href: 'mailto:admin@scanoraai.com',
   },
   {
@@ -193,22 +193,22 @@ export default function ContactPage() {
     <main className="bx-scope bx-page bx-page--contact min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
         <title>Contact — ScanoraAI | Get in Touch</title>
-        <meta name="description" content="Contact the ScanoraAI team. Questions about your audit, partnership enquiries, or bug reports — we respond within 24 hours." />
+        <meta name="description" content="Contact ScanoraAI. Questions about your audit, partnership enquiries, or bug reports — we aim to reply within one business day." />
         {/* Robots: emitted by RootLayout (host-aware). See index.tsx for rationale. */}
         <link rel="canonical" href="https://scanoraai.com/contact" />
 
         <meta property="og:title" content="Contact — ScanoraAI | Get in Touch" />
-        <meta property="og:description" content="Questions about your audit, partnership enquiries, or bug reports — we respond within 24 hours." />
+        <meta property="og:description" content="Questions about your audit, partnership enquiries, or bug reports — we aim to reply within one business day." />
         <meta property="og:url" content="https://scanoraai.com/contact" />
         <meta property="og:type" content="website" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Contact ScanoraAI — we respond within 24 hours" />
+        <meta property="og:image:alt" content="Contact ScanoraAI" />
         <meta property="og:site_name" content="ScanoraAI" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contact — ScanoraAI" />
-        <meta name="twitter:description" content="Questions, partnerships, or bug reports — we respond within 24 hours." />
+        <meta name="twitter:description" content="Questions, partnerships, or bug reports — we aim to reply within one business day." />
         <meta name="twitter:image:alt" content="Contact ScanoraAI" />
 
         {/* BreadcrumbList */}
@@ -227,7 +227,7 @@ export default function ContactPage() {
           "@type": "ContactPage",
           "name": "Contact — ScanoraAI",
           "url": "https://scanoraai.com/contact",
-          "description": "Get in touch with the ScanoraAI team. Questions, partnerships, or bug reports.",
+          "description": "Get in touch with ScanoraAI. Questions, partnerships, or bug reports.",
           "publisher": { "@type": "Organization", "name": "ScanoraAI", "url": "https://scanoraai.com" }
         })}</script>
       </Helmet>
@@ -287,7 +287,7 @@ export default function ContactPage() {
               </p>
               <p className="text-xs font-semibold mb-6 px-3 py-1.5 rounded-full inline-block"
                 style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)', color: '#34d399' }}>
-                Expected reply: within 24 hours
+                Typical reply: within one business day
               </p>
               <button
                 onClick={() => { setSubmitted(false); setForm({ name: '', email: '', website: '', message: '' }); }}
@@ -301,7 +301,7 @@ export default function ContactPage() {
             <div className="rounded-2xl border p-7 shine"
               style={{ borderColor: 'rgba(99,102,241,0.18)', background: 'rgba(255,255,255,0.02)' }}>
               <h2 className="text-lg font-bold text-white mb-1">Send a message</h2>
-              <p className="text-xs mb-5" style={{ color: 'rgba(148,163,184,0.45)' }}>We'll respond within 24 hours.</p>
+              <p className="text-xs mb-5" style={{ color: 'rgba(148,163,184,0.45)' }}>We aim to reply within one business day.</p>
 
               {/* Reason selector */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6">
@@ -419,8 +419,8 @@ export default function ContactPage() {
               <span className="text-sm font-bold text-white">Growth Partner enquiry?</span>
             </div>
             <p className="text-xs leading-relaxed mb-4" style={{ color: 'rgba(148,163,184,0.7)' }}>
-              Interested in ongoing optimisation, monthly performance reviews, and a dedicated account manager?
-              Email us directly to book a strategy call — we'll reply within 24 hours to schedule.
+              Interested in ongoing optimisation and monthly performance reviews?
+              Email us directly to book a strategy call — we'll aim to reply within one business day to schedule.
             </p>
             <a
               href="mailto:admin@scanoraai.com?subject=Growth%20Partner%20Strategy%20Call&body=Hi%2C%20I%27m%20interested%20in%20the%20Growth%20Partner%20plan.%20My%20site%20is%3A%20"
@@ -460,7 +460,7 @@ export default function ContactPage() {
             style={{ borderColor: 'rgba(99,102,241,0.15)', background: 'rgba(99,102,241,0.04)' }}>
             <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
             <p className="text-xs" style={{ color: 'rgba(148,163,184,0.6)' }}>
-              We typically respond within 24 hours on business days.
+              We aim to reply within one business day on business days.
             </p>
           </div>
         </motion.div>

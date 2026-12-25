@@ -81,7 +81,7 @@ export async function sendWelcomeEmail(input: {
 
   <p style="margin:0 0 8px;font-size:15px">If you have any questions, just reply to this email — a real person reads every reply.</p>
 
-  <p style="margin:24px 0 0;font-size:15px">— The ScanoraAI team</p>
+  <p style="margin:24px 0 0;font-size:15px">— ScanoraAI</p>
 
   <hr style="border:none;border-top:1px solid #e5e7eb;margin:32px 0 16px">
   <p style="margin:0;font-size:12px;color:#6b7280">
@@ -103,7 +103,7 @@ export async function sendWelcomeEmail(input: {
       ``,
       `If you have any questions, just reply to this email — a real person reads every reply.`,
       ``,
-      `— The ScanoraAI team`,
+      `— ScanoraAI`,
       ``,
       `---`,
       `You're receiving this because you signed up at scanoraai.com. This is a one-time welcome message — we don't send marketing emails.`,

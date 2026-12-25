@@ -6,6 +6,9 @@ import {
   Zap, Rocket, Sparkles, ExternalLink, Star, Brain,
 } from 'lucide-react';
 import DemoControls from './DemoControls';
+import { engineConfig } from '@/lib/engine-config';
+import { engineConfig } from '@/lib/engine-config';
+import { engineConfig } from '@/lib/engine-config';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DemoStep = 'input' | 'scanning' | 'results' | 'before-after' | 'rebuilding' | 'done';
@@ -1327,7 +1330,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
                       </div>
                       <h2 className="text-2xl font-bold text-foreground mb-2">Enter any website URL</h2>
                       <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                        Our AI analyzes 10,000+ signals across design, SEO, performance, and UX — then rebuilds it.
+                        Our engine checks {engineConfig.signalCount} signals across design, SEO, performance, and UX — then rebuilds it.
                       </p>
                     </motion.div>
 
