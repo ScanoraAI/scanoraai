@@ -84,7 +84,7 @@ export default function Footer() {
     'No signup required — ever',
     'Free audit, always',
     'One-time project pricing',
-    'Satisfaction guaranteed (managed rebuilds)',
+    'Redo guarantee on eligible managed rebuilds (terms apply)',
   ];
 
   return (
@@ -102,7 +102,7 @@ export default function Footer() {
               </p>
               <p className="text-sm flex items-center gap-2" style={{ color: '#93a3bf' }}>
                 <CheckCircle2 size={14} style={{ color: '#22d3ee', flexShrink: 0 }} />
-                +30 pt score lift guaranteed on managed rebuilds or we redo it free
+                +30 pt lift on eligible managed rebuilds or we redo it free — guarantee terms apply
               </p>
             </div>
             <a

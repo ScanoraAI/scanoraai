@@ -250,8 +250,8 @@ export default function TransparencyPage() {
             </h1>
             <p className="bx-hero-sub">
               No black boxes. We document every data source, every scoring algorithm, and every
-              known limitation. We also run a full audit on our own site every 7 days and publish
-              the results here — including issues we haven't fixed yet.
+              known limitation. We also audit our own site with the same engine and publish
+              dated results — including issues we haven't fixed yet.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <SourceBadge name="Google PageSpeed Insights" url="https://pagespeed.web.dev" color="#10b981" />
@@ -268,8 +268,8 @@ export default function TransparencyPage() {
               <h2 className="text-xl font-bold text-white">ScanoraAI audits itself</h2>
             </div>
             <p className="text-sm leading-relaxed" style={{ color: '#c7d2e8' }}>
-              We run a full ScanoraAI audit on <strong style={{ color: '#f8fafc' }}>scanoraai.com</strong> every
-              7 days and publish the results here. This includes issues we haven't fixed yet — and why.
+              We audit <strong style={{ color: '#f8fafc' }}>scanoraai.com</strong> with the same
+              engine and publish dated results. This includes issues we haven't fixed yet — and why.
               The honesty is the product.
             </p>
 
@@ -297,7 +297,7 @@ export default function TransparencyPage() {
                     color: '#fbbf24',
                     border: '1px solid rgba(245,158,11,0.30)',
                   }}>
-                    First self-audit pending
+                    Live self-audit feed pending
                   </span>
                   <span className="text-xs px-2 py-0.5 rounded-full" style={{
                     background: 'rgba(99,102,241,0.08)',
@@ -333,14 +333,14 @@ export default function TransparencyPage() {
                     <Clock size={16} className="mt-0.5 flex-shrink-0" style={{ color: '#fbbf24' }} />
                     <div className="space-y-2">
                       <h3 className="text-sm font-semibold" style={{ color: '#fbbf24' }}>
-                        Live scores will appear here after the first self-audit runs
+                        Live scores will appear here when the self-audit feed publishes
                       </h3>
                       <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
-                        ScanoraAI runs a full audit on <strong>scanoraai.com</strong> every 7 days
-                        using the same engine you can run on your URL. The first scheduled run
-                        happens shortly after launch — until then, this section deliberately
-                        shows no scores rather than placeholder zeros, because publishing fake
-                        numbers on a transparency page would defeat the purpose.
+                        The live feed behind this section has not published a stored run yet,
+                        so it deliberately shows no scores rather than placeholder zeros —
+                        publishing fake numbers on a transparency page would defeat the
+                        purpose. The dated self-audit summary on the homepage is a separate,
+                        point-in-time result, not this live feed.
                       </p>
                       <p className="text-xs leading-relaxed" style={{ color: '#64748b' }}>
                         Want to see what the audit actually outputs in the meantime? Run one
@@ -855,7 +855,7 @@ Cache-Control: public, max-age=3600, stale-while-revalidate=86400
                   </pre>
                 </div>
                 <p>
-                  Refreshed automatically every 7 days from a real audit run — same engine, same
+                  Populated from a real audit run when the feed publishes — same engine, same
                   data sources, same scoring rules as any audit you run on this site. If we
                   silently game our own numbers, this endpoint is where you'd catch it.
                 </p>

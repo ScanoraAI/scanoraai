@@ -285,7 +285,7 @@ const MANAGED_FEATURES = [
   { icon: <Code2 size={14} />, text: 'Modern React/Next.js stack — fast by default', highlight: false },
   { icon: <Smartphone size={14} />, text: 'Mobile-first, pixel-perfect responsive design', highlight: false },
   { icon: <Globe size={14} />, text: 'Full SEO setup: schema, sitemap, meta, OG tags', highlight: false },
-  { icon: <Shield size={14} />, text: '+30 pt score lift guaranteed or we redo it free', highlight: true },
+  { icon: <Shield size={14} />, text: '+30 pt lift on eligible rebuilds or we redo it free (terms apply)', highlight: true },
   { icon: <Sparkles size={14} />, text: 'AI-generated copy improvements included', highlight: false },
   { icon: <Users size={14} />, text: 'Dedicated engineer + AI pair — not a template', highlight: false },
 ];

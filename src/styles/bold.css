@@ -793,3 +793,15 @@
 
 /* pricing tier titles must never break mid-word */
 .bx-tier h2{overflow-wrap:normal;word-break:normal;hyphens:none}
+
+/* Liquid glass layer (2026-12-29) — dark cards/chips/ghost actions only.
+   Audit input, pricing tables and the solid primary CTA stay solid for
+   trust/conversion. Static gradients, capped blur, solid fallbacks. */
+.bx-scope{--glass-tint:rgba(14,20,38,.55);--glass-edge:rgba(255,255,255,.16);
+--glass-specular:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),inset 1px 0 0 rgba(255,255,255,.05)}
+.bx-card{background:radial-gradient(ellipse 120% 90% at 18% -20%,rgba(255,255,255,.12),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018) 55%),var(--glass-tint);border-color:var(--glass-edge);box-shadow:0 24px 60px rgba(0,0,0,.42),var(--glass-specular);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+.bx-chip,.bx-btn-ghost{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(14,20,38,.45);border-color:rgba(255,255,255,.24);box-shadow:var(--glass-specular),0 10px 28px rgba(0,0,0,.28);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+@media(max-width:639px){.bx-card,.bx-chip,.bx-btn-ghost{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bx-card{background:linear-gradient(165deg,#111a2b,#0a101d)}}
+@media(prefers-reduced-transparency:reduce){.bx-card,.bx-chip,.bx-btn-ghost{background:#0c121e;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(forced-colors:active){.bx-card,.bx-chip,.bx-btn-ghost{background:Canvas;border:1px solid CanvasText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
