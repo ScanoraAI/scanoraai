@@ -43051,27 +43051,21 @@ let CloseStatement$2 = class CloseStatement {
 };
 var close_statement$1 = CloseStatement$2;
 var field_flags = {};
-var hasRequiredField_flags;
-function requireField_flags() {
-  if (hasRequiredField_flags) return field_flags;
-  hasRequiredField_flags = 1;
-  field_flags.NOT_NULL = 1;
-  field_flags.PRI_KEY = 2;
-  field_flags.UNIQUE_KEY = 4;
-  field_flags.MULTIPLE_KEY = 8;
-  field_flags.BLOB = 16;
-  field_flags.UNSIGNED = 32;
-  field_flags.ZEROFILL = 64;
-  field_flags.BINARY = 128;
-  field_flags.ENUM = 256;
-  field_flags.AUTO_INCREMENT = 512;
-  field_flags.TIMESTAMP = 1024;
-  field_flags.SET = 2048;
-  field_flags.NO_DEFAULT_VALUE = 4096;
-  field_flags.ON_UPDATE_NOW = 8192;
-  field_flags.NUM = 32768;
-  return field_flags;
-}
+field_flags.NOT_NULL = 1;
+field_flags.PRI_KEY = 2;
+field_flags.UNIQUE_KEY = 4;
+field_flags.MULTIPLE_KEY = 8;
+field_flags.BLOB = 16;
+field_flags.UNSIGNED = 32;
+field_flags.ZEROFILL = 64;
+field_flags.BINARY = 128;
+field_flags.ENUM = 256;
+field_flags.AUTO_INCREMENT = 512;
+field_flags.TIMESTAMP = 1024;
+field_flags.SET = 2048;
+field_flags.NO_DEFAULT_VALUE = 4096;
+field_flags.ON_UPDATE_NOW = 8192;
+field_flags.NUM = 32768;
 const Packet$d = packet;
 const StringParser$2 = string$2;
 const CharsetToEncoding$7 = requireCharset_encodings();
@@ -43135,7 +43129,7 @@ class ColumnDefinition {
     for (const t in Types2) {
       typeNames2[Types2[t]] = t;
     }
-    const fiedFlags = requireField_flags();
+    const fiedFlags = field_flags;
     const flagNames2 = [];
     const inspectFlags = this.flags;
     for (const f in fiedFlags) {
@@ -45963,7 +45957,7 @@ let CloseStatement$1 = class CloseStatement2 extends Command$8 {
   }
 };
 var close_statement = CloseStatement$1;
-const FieldFlags$1 = requireField_flags();
+const FieldFlags$1 = field_flags;
 const Charsets$1 = requireCharsets();
 const Types$1 = requireTypes();
 const helpers$1 = helpers$4;
@@ -46152,7 +46146,7 @@ function getBinaryParser$2(fields2, options, config2) {
   return parserCache.getParser("binary", fields2, options, config2, compile);
 }
 var binary_parser = getBinaryParser$2;
-const FieldFlags = requireField_flags();
+const FieldFlags = field_flags;
 const Charsets = requireCharsets();
 const Types = requireTypes();
 const helpers = helpers$4;
@@ -128367,7 +128361,7 @@ async function POST(req2, res2) {
             </a>
           </div>
           <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">
-            Want weekly automated monitoring &amp; white-label PDF reports? <a href="https://scanoraai.com/pricing" style="color:#00F2FE;">See Weekly Score Shield ($29/mo)</a>.
+            Want weekly automated monitoring &amp; client-ready PDF reports? <a href="https://scanoraai.com/pricing" style="color:#00F2FE;">See Weekly Score Shield ($29/mo)</a>.
           </p>
           <p style="margin:24px 0 0;font-size:11px;color:#64748b;">
             ScanoraAI · <a href="https://scanoraai.com" style="color:#818cf8;text-decoration:none;">scanoraai.com</a>
@@ -129523,8 +129517,8 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     "",
     "## Pricing (Self-Serve Razorpay Ladder)",
     "- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
-    "- Full Fix Plan + White-Label PDF Export ($9 / ₹699 one-time): Unlocks all ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and branded PDF report.",
-    "- Weekly Score Shield + Agency White-Label Pass ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited white-label client PDFs.",
+    "- Full Fix Plan + PDF Report ($9 / ₹699 one-time): Unlocks all ranked fixes, copy-paste code snippets, Raw JSON/PSI export, and client-ready PDF report.",
+    "- Weekly Score Shield ($29/mo / ₹2,499/mo): Automated weekly re-audits, regression alerts, and unlimited client-ready PDF reports.",
     "- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
     "",
     "## Documentation & Transparency",
@@ -129667,7 +129661,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BYnt7H2K.js").then((n) => n.a4).then(
+  import("./bin/entry-server-87XbxWOI.js").then((n) => n.a4).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
