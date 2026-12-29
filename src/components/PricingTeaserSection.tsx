@@ -59,11 +59,11 @@ const PLANS = [
     accent: '#00e5ff',
     accentBorder: 'rgba(0,229,255,0.45)',
     Icon: FileText,
-    tagline: 'All issues unlocked + white-label PDF',
+    tagline: 'All issues unlocked + client-ready PDF',
     features: [
       { icon: Zap, text: 'Everything in Free Audit', highlight: false },
       { icon: Code2, text: 'Full prioritized issue action plan with code fixes', highlight: true },
-      { icon: FileText, text: 'White-label client-ready PDF report export', highlight: true },
+      { icon: FileText, text: 'Client-ready PDF report export', highlight: true },
       { icon: BarChart3, text: 'Raw JSON & PSI diagnostic payloads', highlight: false },
       { icon: Sparkles, text: 'Instant checkout — no password needed', highlight: false },
     ],
@@ -82,11 +82,11 @@ const PLANS = [
     accent: '#c084fc',
     accentBorder: 'rgba(192,132,252,0.4)',
     Icon: Sparkles,
-    tagline: 'Automated audits & white-label pass',
+    tagline: 'Automated weekly audits & PDF reports',
     features: [
       { icon: Zap, text: 'Everything in Full Fix Plan + PDF', highlight: false },
       { icon: Rocket, text: 'Automated weekly audits & regression alerts', highlight: true },
-      { icon: FileText, text: 'Unlimited white-label PDF passes (custom logo)', highlight: true },
+      { icon: FileText, text: 'Unlimited client-ready PDF reports', highlight: true },
       { icon: Globe, text: 'Client audit dashboard & historical diffs', highlight: false },
       { icon: Shield, text: 'Priority developer chat support', highlight: false },
     ],
@@ -197,7 +197,7 @@ export default function PricingTeaserSection({ onAuditClick }: PricingTeaserSect
             </h2>
 
             <p className="text-base max-w-2xl mx-auto mb-8" style={{ color: '#94a3b8', lineHeight: 1.8 }}>
-              Start with our <strong style={{ color: '#e2e8f0' }}>free 5-run median audit</strong>. Unlock the full fix plan + white-label PDF export for just $9, set up weekly monitoring, or have us optimize everything.
+              Start with our <strong style={{ color: '#e2e8f0' }}>free 5-run median audit</strong>. Unlock the full fix plan + client-ready PDF export for just $9, set up weekly monitoring, or have us optimize everything.
             </p>
           </motion.div>
 

@@ -69,7 +69,7 @@ const plans: Plan[] = [
     features: [
       'Everything in Free Audit',
       'Full issue action plan unlocked',
-      'White-label client-ready PDF report export',
+      'Client-ready PDF report export',
       'Raw JSON & PageSpeed diagnostic payloads',
       'Copy-paste code fixes with selector targets',
       'Instant access — no password needed',
@@ -79,7 +79,7 @@ const plans: Plan[] = [
     name: 'Weekly Shield + Agency Pass',
     price: '$29',
     priceNote: `/month · ${PRICING.weeklyAgencyShield.labelINR}/mo`,
-    description: 'Automated weekly health audits, score regression alerts, and unlimited white-label PDF passes for freelancers & agencies.',
+    description: 'Automated weekly health audits, score regression alerts, and unlimited client-ready PDF reports for freelancers & agencies.',
     color: '#a78bfa',
     cardBg: 'linear-gradient(160deg, rgba(167,99,241,0.22) 0%, rgba(126,34,206,0.12) 60%, rgba(15,23,42,0.95) 100%)',
     border: 'rgba(167,139,250,0.42)',
@@ -91,8 +91,8 @@ const plans: Plan[] = [
     features: [
       'Everything in Full Fix Plan + PDF',
       'Automated weekly audits & regression alerts',
-      'Unlimited white-label PDF reports with custom logo',
-      'Client audit sharing dashboard & history diffs',
+      'Unlimited client-ready PDF reports',
+      'Shareable audit report link',
       'Priority email & developer chat support',
     ],
   },
@@ -137,7 +137,7 @@ const compareRows: CompareRow[] = [
   { feature: '4 Category score gauges (SEO/Perf/UX/Design)', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: 'Top 3 Recommended Fixes with AI code', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: 'Full issue action plan unlocked', free: false, fixPlan: true, shield: true, optimization: true },
-  { feature: 'White-label PDF report export', free: false, fixPlan: '1 Report', shield: 'Unlimited', optimization: true },
+  { feature: 'Client-ready PDF report export', free: false, fixPlan: '1 Report', shield: 'Unlimited', optimization: true },
   { feature: 'Raw JSON & PSI diagnostic payloads', free: false, fixPlan: true, shield: true, optimization: true },
   { feature: 'Weekly monitoring & score regression alerts', free: false, fixPlan: false, shield: true, optimization: false },
   { feature: 'Issues fixed directly on your site for you', free: false, fixPlan: false, shield: false, optimization: 'Top 10' },
@@ -150,7 +150,7 @@ const compareRows: CompareRow[] = [
 const faqs = [
   {
     q: 'What is included in the $9 Full Fix Plan + PDF?',
-    a: 'You get immediate access to every issue identified by the 23-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a white-label client-ready PDF report.',
+    a: 'You get immediate access to every issue identified by the 23-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a client-ready PDF report.',
   },
   {
     q: 'How does the express checkout work?',
@@ -158,7 +158,7 @@ const faqs = [
   },
   {
     q: 'What is the Weekly Shield plan?',
-    a: 'Built for freelancers and active site managers. ScanoraAI runs an automated audit every 7 days, alerts you if Core Web Vitals or SEO scores regress, and lets you generate unlimited white-label reports with your own brand details.',
+    a: 'Built for freelancers and active site managers. ScanoraAI runs an automated audit every 7 days, alerts you if Core Web Vitals or SEO scores regress, and lets you generate unlimited client-ready PDF reports.',
   },
   {
     q: 'What is the $499 Site Optimization service?',
@@ -246,14 +246,14 @@ export default function PricingPage() {
             },
             {
               "@type": "Offer",
-              "name": "Full Fix Plan + White-Label PDF Export",
+              "name": "Full Fix Plan + PDF Report",
               "price": "9",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock",
             },
             {
               "@type": "Offer",
-              "name": "Weekly Score Shield + Agency White-Label Pass",
+              "name": "Weekly Score Shield",
               "price": "29",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock",

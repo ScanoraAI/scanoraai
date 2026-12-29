@@ -447,7 +447,7 @@ export default function SslCheckPage() {
                       Weekly Score Shield ($29/mo)
                     </h3>
                     <p className="text-xs mb-4" style={{ color: 'var(--color-ink-2)' }}>
-                      Continuous weekly audits, regression alerts, and white-label PDF reports.
+                      Continuous weekly audits, regression alerts, and client-ready PDF reports.
                     </p>
                   </div>
                   <button

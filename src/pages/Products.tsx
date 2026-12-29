@@ -68,8 +68,8 @@ interface Product {
 const PRODUCTS: Product[] = [
   {
     id: 'pro-fix-pdf',
-    name: 'Full Fix Plan + White-Label PDF Export',
-    description: 'Unlock every ranked issue identified, copy-paste code fixes, Raw JSON/PSI export, and branded PDF report for your audit.',
+    name: 'Full Fix Plan + PDF Report',
+    description: 'Unlock every ranked issue identified, copy-paste code fixes, Raw JSON/PSI export, and client-ready PDF report for your audit.',
     images: [],
     priceId: 'price_pro_fix_pdf',
     amount: 900,
@@ -78,8 +78,8 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 'weekly-agency-shield',
-    name: 'Weekly Score Shield + Agency White-Label Pass',
-    description: 'Continuous weekly audits, regression alerts, unlimited PDF exports, and white-label client reporting.',
+    name: 'Weekly Score Shield',
+    description: 'Continuous weekly audits, regression alerts, unlimited PDF exports, and client-ready PDF reporting.',
     images: [],
     priceId: 'price_weekly_agency_shield',
     amount: 2900,

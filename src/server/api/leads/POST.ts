@@ -61,7 +61,7 @@ export default async function POST(req: Request, res: Response) {
             </a>
           </div>
           <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">
-            Want weekly automated monitoring &amp; white-label PDF reports? <a href="https://scanoraai.com/pricing" style="color:#00F2FE;">See Weekly Score Shield ($29/mo)</a>.
+            Want weekly automated monitoring &amp; client-ready PDF reports? <a href="https://scanoraai.com/pricing" style="color:#00F2FE;">See Weekly Score Shield ($29/mo)</a>.
           </p>
           <p style="margin:24px 0 0;font-size:11px;color:#64748b;">
             ScanoraAI · <a href="https://scanoraai.com" style="color:#818cf8;text-decoration:none;">scanoraai.com</a>

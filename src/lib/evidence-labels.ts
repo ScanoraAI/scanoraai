@@ -247,7 +247,7 @@ export interface CartProduct {
 export const CART_PRODUCTS: Record<string, CartProduct> = {
   'pro-fix-pdf': {
     id: 'pro-fix-pdf',
-    name: 'Full Fix Plan + White-Label PDF Export',
+    name: 'Full Fix Plan + PDF Report',
     price: 900,
     priceINR: 69900,
     currency: 'USD',
@@ -255,7 +255,7 @@ export const CART_PRODUCTS: Record<string, CartProduct> = {
   },
   'weekly-agency-shield': {
     id: 'weekly-agency-shield',
-    name: 'Weekly Score Shield + Agency White-Label Pass',
+    name: 'Weekly Score Shield',
     price: 2900,
     priceINR: 249900,
     currency: 'USD',

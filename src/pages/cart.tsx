@@ -138,7 +138,7 @@ export default function CartPage() {
     setCheckingOut(true);
     setStep('paying');
 
-    const tier = cart.map((i) => i.name).join(' + ') || 'Full Fix Plan + White-Label PDF Export';
+    const tier = cart.map((i) => i.name).join(' + ') || 'Full Fix Plan + PDF Report';
 
     try {
       const checkoutAmount = convertedTotal; // charge exactly the displayed total
@@ -437,7 +437,7 @@ export default function CartPage() {
             </div>
 
             <h1 className="bx-display text-3xl sm:text-4xl text-white mb-2">
-              {cart[0]?.name || 'Unlock Full Fix Plan + White-Label PDF Export'}
+              {cart[0]?.name || 'Unlock Full Fix Plan + PDF Report'}
             </h1>
             <p className="text-xs text-gray-400 mb-6 leading-relaxed">
               No password or account creation required. Simply provide your email to receive your receipt and instant access.

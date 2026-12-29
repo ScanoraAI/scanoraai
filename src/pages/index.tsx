@@ -1509,7 +1509,7 @@ export default function HomePage() {
                 <span className="bx-grad-shimmer">Your Site Down.</span>
               </h2>
               <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: '#c7d2e8' }}>
-                Start with a free 23-signal audit. Unlock the full fix plan &amp; white-label PDF for $9 anytime, or automate weekly checks for $29/mo.
+                Start with a free 23-signal audit. Unlock the full fix plan &amp; client-ready PDF for $9 anytime, or automate weekly checks for $29/mo.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <button

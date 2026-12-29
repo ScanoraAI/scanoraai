@@ -145,7 +145,7 @@ export default function PricingSnapshotSection({
               {[
                 'Everything in Free Audit',
                 'Full prioritized issue action plan with code fixes',
-                'White-label client-ready PDF report export',
+                'Client-ready PDF report export',
                 'Raw JSON and PSI diagnostic payloads',
                 'Copy-paste code fixes with selectors',
               ].map((text) => (
@@ -182,15 +182,15 @@ export default function PricingSnapshotSection({
               <span className="text-sm font-medium" style={{ color: '#94a3b8' }}>/mo (₹2,499/mo)</span>
             </div>
             <p className="text-xs mb-6" style={{ color: '#94a3b8' }}>
-              Agency white-label monitoring
+              Weekly monitoring for agencies
             </p>
 
             <ul className="flex flex-col gap-3 flex-1 mb-7">
               {[
                 'Everything in Full Fix Plan + PDF',
                 'Automated weekly audits and regression alerts',
-                'Unlimited white-label PDF reports with your logo',
-                'Client audit sharing dashboard',
+                'Unlimited client-ready PDF reports',
+                'Shareable audit report link',
                 'Priority email and chat support',
               ].map((text) => (
                 <li key={text} className="flex items-start gap-2.5 text-sm" style={{ color: '#cbd5e1' }}>

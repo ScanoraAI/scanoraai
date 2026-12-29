@@ -119,7 +119,7 @@ const RESPONSE_RULES: ResponseRule[] = [
   {
     keywords: ['price', 'pricing', 'cost', 'paid', 'plan', 'plans', 'subscription', 'free', 'starter', 'pro', 'agency', 'upgrade', 'tier'],
     response: [
-      { text: "Scanora has three plans: **Starter** (free — 5 audits/month), **Pro** (unlimited audits, full reports, PDF export), and **Agency** (white-label reports, bulk scanning, API access)." },
+      { text: "Scanora has three plans: **Starter** (free — 5 audits/month), **Pro** (unlimited audits, full reports, PDF export), and **Weekly Score Shield** ($29/mo — weekly monitoring, regression alerts, PDF reports)." },
       { text: "The free Starter plan is a great way to get started — no credit card needed. Check the Pricing page for full details.", link: { label: 'View Pricing →', href: '/pricing' } },
     ],
   },

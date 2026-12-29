@@ -15,7 +15,7 @@ interface UpgradeModalProps {
 
 const fixPlanFeatures = [
   'Unlock every issue identified, with code fixes',
-  'White-label client-ready PDF report export',
+  'Client-ready PDF report export',
   'Raw JSON & PageSpeed diagnostic data',
   'Instant unlock — no password required',
 ];
@@ -132,7 +132,7 @@ export default function UpgradeModal({ open, onClose, auditScore, reportId }: Up
                     </span>
                   </div>
                   <h2 className="text-xl font-bold text-white mb-1.5">
-                    Unlock All Fixes + White-Label PDF Export
+                    Unlock All Fixes + PDF Report
                   </h2>
                   {label && auditScore !== undefined ? (
                     <p className="text-xs text-gray-400">
@@ -170,7 +170,7 @@ export default function UpgradeModal({ open, onClose, auditScore, reportId }: Up
                       <span className="text-lg font-black text-white">$9</span>
                     </div>
                     <p className="text-[11px] mb-2 leading-snug" style={{ color: '#94a3b8' }}>
-                      Full Fix Plan + White-Label PDF Export (₹699).
+                      Full Fix Plan + PDF Report (₹699).
                     </p>
                     <div className="space-y-1">
                       {fixPlanFeatures.map(f => (

@@ -873,7 +873,7 @@ export default function DnsCheckPage() {
                       Weekly Score Shield + Agency Pass ($29/mo)
                     </h3>
                     <p className="text-xs mb-4" style={{ color: 'var(--color-ink-2)' }}>
-                      Automated weekly audits, Core Web Vitals regression alerts, and unlimited white-label PDF reports for clients.
+                      Automated weekly audits, Core Web Vitals regression alerts, and unlimited client-ready PDF reports for clients.
                     </p>
                   </div>
                   <button

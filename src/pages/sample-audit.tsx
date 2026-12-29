@@ -219,7 +219,7 @@ export default function SampleAuditPage() {
             <li>Every finding, not just the top three, with the signal that produced it.</li>
             <li>Copy-paste fixes for the issues we can write code for, ranked by points recoverable.</li>
             <li>The raw Lighthouse and PageSpeed JSON behind each score, so you can check our arithmetic.</li>
-            <li>A white-label PDF export for client work.</li>
+            <li>A client-ready PDF export for client work.</li>
           </ul>
           <p className="text-[12px] mt-4" style={{ color: '#64748b' }}>
             The free report above is the same engine and the same data sources. Paying unlocks depth and export, not a
