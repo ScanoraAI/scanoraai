@@ -285,7 +285,7 @@ const MANAGED_FEATURES = [
   { icon: <Code2 size={14} />, text: 'Modern React/Next.js stack — fast by default', highlight: false },
   { icon: <Smartphone size={14} />, text: 'Mobile-first, pixel-perfect responsive design', highlight: false },
   { icon: <Globe size={14} />, text: 'Full SEO setup: schema, sitemap, meta, OG tags', highlight: false },
-  { icon: <Shield size={14} />, text: '+30 pt lift on eligible rebuilds or we redo it free (terms apply)', highlight: true },
+  { icon: <Shield size={14} />, text: '+30 pt lift, capped at 90, on eligible rebuilds or one free second pass (terms apply)', highlight: true },
   { icon: <Sparkles size={14} />, text: 'AI-generated copy improvements included', highlight: false },
   { icon: <Users size={14} />, text: 'Dedicated engineer + AI pair — not a template', highlight: false },
 ];
@@ -895,7 +895,7 @@ export default function QuickWinsShowcase({ onAuditClick, onRebuildClick }: Quic
                   style={{ background: 'rgba(16,185,129,0.07)', border: '1px solid rgba(16,185,129,0.22)' }}>
                   <Shield size={13} style={{ color: '#10b981', filter: 'drop-shadow(0 0 6px rgba(16,185,129,0.8))', flexShrink: 0 }} />
                   <p className="text-[11px] leading-snug" style={{ color: '#6ee7b7' }}>
-                    <strong>30-day guarantee (managed rebuild):</strong> +30 pts or we redo it free. No questions asked.
+                    <strong>30-day guarantee (managed rebuild):</strong> +30 pts capped at a 90 score, or one free second pass. Terms apply.
                   </p>
                 </div>
 

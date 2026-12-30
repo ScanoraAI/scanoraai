@@ -175,7 +175,7 @@ const DFY_FEATURES = [
   { text: 'SEO architecture, schema markup, canonical URLs', highlight: false },
   { text: 'Accessibility WCAG 2.1 AA compliance', highlight: false },
   { text: 'Mobile-first rebuild with real device testing', highlight: false },
-  { text: '+30 pts score lift — guaranteed or free redo (managed rebuild only)', highlight: true },
+  { text: '+30 pts score lift, capped at 90 — or one free second pass (managed rebuild only)', highlight: true },
 ];
 
 // ─── CopyButton ───────────────────────────────────────────────────────────────
@@ -511,7 +511,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
               <ArrowRight size={14} />
             </motion.button>
             <p className="text-[11px] mt-2.5" style={{ color: 'rgba(148,163,184,0.3)' }}>
-              No signup · no card · 23 verified signals in 30s–5 min
+              No signup · no card · 18 verified signals in 30s–5 min
             </p>
           </motion.div>
         </motion.div>

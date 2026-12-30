@@ -31,6 +31,13 @@ const TAG_STYLE: Record<Tag, { bg: string; color: string }> = {
 
 const ENTRIES: Entry[] = [
   {
+    date: '2026-12-30',
+    title: 'One signal count, one guarantee rule, one retention promise',
+    tag: 'Honesty',
+    body:
+      'The signal count now comes from a single registry: 18 counted signals from 15 verified data sources (10 third-party APIs + 5 in-house parsers + 3 in-process probes), plus 5 supplementary probes that report inside those signals and are never counted. The public JSON registry, /methodology, the footer and every component read from that one list, so "23" can no longer sit next to "18". The managed-rebuild guarantee is now a measured target — your baseline + 30 points, capped at 90 and never below your baseline — with one full second pass as the remedy, stated identically on /guarantee and /terms. Raw provider payloads are now deleted 30 days after a scan, which is what /privacy has always promised. The hero says what the URL field is for, and our own published self-audit is refreshed to 83/100 from a 30 Dec run.',
+  },
+  {
     date: '2026-12-24',
     title: 'Sample report and changelog pages',
     tag: 'Product',
@@ -66,7 +73,7 @@ const ENTRIES: Entry[] = [
     title: 'Signal count corrected to 23',
     tag: 'Honesty',
     body:
-      'The engine reports 23 verified signals: 10 third-party APIs, 5 in-house parsers and 8 in-process probes. The count, the chip and the methodology page now agree.',
+      'The engine reports 18 verified signals: 10 third-party APIs, 5 in-house parsers and 3 in-process probes. The count, the chip and the methodology page now agree.',
     pr: { number: 31, url: 'https://github.com/ScanoraAI/scanoraai/pull/31' },
   },
   {

@@ -217,7 +217,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
               <span className="text-sm font-black" style={{ color: '#a7f3d0', letterSpacing: '-0.02em' }}>
                 +30 pt score lift{' '}
                 <span style={{ color: '#10b981', textShadow: '0 0 20px rgba(16,185,129,0.7)' }}>guaranteed</span>
-                {' '}or we redo it free{' '}
+                {' '}or one free second pass (capped at 90){' '}
                 <span className="text-[10px] font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>(managed rebuild)</span>
               </span>
             </div>
@@ -256,7 +256,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
             Paste your URL. Get a real Lighthouse audit + AI-ranked fix plan in{' '}
             <strong style={{ color: '#e2e8f0' }}>30 seconds to 5 minutes</strong>.
             {' '}Fix it yourself with copy-paste code snippets —{' '}
-            <strong style={{ color: '#e2e8f0' }}>or let us handle the full rebuild. +30 pts guaranteed or free redo.</strong>
+            <strong style={{ color: '#e2e8f0' }}>or let us handle the full rebuild. +30 pts, capped at 90, or one free second pass.</strong>
           </motion.p>
 
           {/* ── MAIN URL INPUT ── */}
@@ -374,7 +374,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
           <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-10">
             {[
               { icon: <Gift size={12} />,   text: 'One-time pricing — no subscription', color: '#fbbf24', bold: true, glow: 'rgba(251,191,36,0.4)' },
-              { icon: <Shield size={12} />, text: 'Results guaranteed or free redo', color: '#10b981', bold: true, glow: 'rgba(16,185,129,0.4)' },
+              { icon: <Shield size={12} />, text: 'Target set in writing before work starts', color: '#10b981', bold: true, glow: 'rgba(16,185,129,0.4)' },
               { icon: <Lock size={11} />,   text: 'No credit card ever', color: 'rgba(148,163,184,0.5)', bold: false, glow: 'none' },
               { icon: <Clock size={11} />,  text: '30s – 5 min', color: 'rgba(148,163,184,0.5)', bold: false, glow: 'none' },
             ].map(item => (
@@ -414,7 +414,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
               },
               {
                 icon: <Shield size={18} />,
-                headline: '+30 pt lift guaranteed or free redo (managed rebuild)',
+                headline: '+30 pt lift, capped at 90, or one free second pass (managed rebuild)',
                 sub: 'Core Web Vitals improvement guaranteed · 30-day no-questions policy · managed rebuild plans only',
                 color: '#a5b4fc',
                 border: 'rgba(165,180,252,0.42)',
@@ -542,18 +542,18 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
                   </div>
                   <div className="flex-1">
                     <p className="text-base font-black mb-1.5" style={{ color: '#6ee7b7', letterSpacing: '-0.02em' }}>
-                      Zero-risk guarantee — +30 pts or we redo it free
+                      Zero-risk guarantee — +30 pts or one free second pass (capped at 90)
                     </p>
                     <p className="text-sm leading-relaxed" style={{ color: 'rgba(148,163,184,0.65)' }}>
-                      If your Core Web Vitals score doesn't improve by at least{' '}
-                      <span style={{ color: '#e2e8f0', fontWeight: 700 }}>30 points after a managed rebuild</span>,
-                      we redo the entire project at no charge. No questions. No forms. No hassle. No time limit.
+                      If your Lighthouse mobile Performance score hasn't reached your baseline +{' '}
+                      <span style={{ color: '#e2e8f0', fontWeight: 700 }}>30 points, capped at 90</span>,{' '}
+                      within 30 days of delivery, we run one full second pass at no charge. No forms, no hassle.
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
-                    { icon: <TrendingUp size={13} />, stat: '+30 pts', label: 'Minimum score lift guaranteed', color: '#10b981' },
+                    { icon: <TrendingUp size={13} />, stat: '+30 pts', label: 'Target lift, capped at 90', color: '#10b981' },
                     { icon: <Timer size={13} />,      stat: '30 days', label: 'No-risk window after delivery', color: '#34d399' },
                     { icon: <CheckCircle2 size={13} />, stat: '100%',  label: 'Free redo if we miss the target', color: '#6ee7b7' },
                   ].map(g => (

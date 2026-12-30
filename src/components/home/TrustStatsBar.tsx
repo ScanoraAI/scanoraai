@@ -8,7 +8,7 @@ const STATS = [
     value: String(engineConfig.signalCount),
     unit: '',
     label: 'Verified Signals',
-    sub: '10 APIs · 5 parsers · 8 probes',
+    sub: '10 APIs · 5 parsers · 3 probes',
     accent: '#22d3ee',
     icon: Zap,
   },

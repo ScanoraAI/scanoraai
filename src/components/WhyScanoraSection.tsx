@@ -48,8 +48,8 @@ const FEATURES = [
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     ),
-    title: '23 Verified Signals — Labelled by Confidence',
-    body: 'Every audit cross-checks 23 verified signals — 10 independent third-party APIs (Google Lighthouse, axe-core for WCAG 2.1 AA, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 5 additional security/quality probes are included in the 8 probes:  (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run. Not approximations. Not cached results. Not simulations. Real data, independently verifiable.',
+    title: '18 Verified Signals — Labelled by Confidence',
+    body: 'Every audit cross-checks 18 verified signals — 10 independent third-party APIs (Google Lighthouse, axe-core for WCAG 2.1 AA, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer tech detection, DNS health, Wayback Machine domain age), 5 in-house parsers (content-SEO, schema.org JSON-LD, robots/sitemap deep audit, image weight/format audit, internal-link graph + orphan detector), and 3 counted in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). Five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run every scan and report inside those signals without being counted. Not approximations. Not cached results. Not simulations. Real data, independently verifiable.',
     accent: '#00e5ff',
     bg: 'rgba(0,229,255,0.05)',
     border: 'rgba(0,229,255,0.15)',
@@ -90,7 +90,7 @@ const FEATURES = [
       </svg>
     ),
     title: '+30 Points Guaranteed — or We Redo It Free (Managed Rebuild)',
-    body: 'Every managed rebuild comes with a 30-day results guarantee. If your Core Web Vitals score doesn\'t improve by at least 30 points, we redo the entire project at no charge. No questions. No forms. No hassle. Applies to managed rebuild plans only.',
+    body: 'Every managed rebuild comes with a 30-day score guarantee: your Lighthouse mobile Performance score reaches your baseline + 30 points, capped at 90 and never below your baseline. If it doesn\'t, one full second pass is free. Applies to managed rebuild plans only.',
     accent: '#10b981',
     bg: 'rgba(16,185,129,0.05)',
     border: 'rgba(16,185,129,0.18)',
@@ -144,12 +144,12 @@ const STATS: StatDef[] = [
   { raw: 499,  prefix: '$',  suffix: '',    label: 'Starting price for managed rebuild',           color: '#6366F1' },
   // Hard product fact: contractual guarantee on managed rebuilds only.
   { raw: 30,   prefix: '+',  suffix: 'pt',  label: 'Score lift guaranteed (managed rebuild only)', color: '#10b981' },
-  // Hard product fact: 23 audit signals total — 10 third-party APIs
+  // Hard product fact: 18 audit signals total — 10 third-party APIs
   // (PSI, axe-core, SSL Labs, Mozilla Observatory v2, W3C, Safe Browsing,
   // Website Carbon, Wappalyzer tech detect, DNS health, Wayback Machine)
-  // + 5 in-house parsers + 8 in-process probes. Displayed as "Audit signals"
+  // + 5 in-house parsers + 3 in-process probes. Displayed as "Audit signals"
   // so it matches the canonical SOURCE_COUNT_HEADLINE framing and doesn't
-  // contradict the methodology page breakdown (15 sources + 8 probes = 23).
+  // contradict the methodology page breakdown (15 sources + 3 probes = 18).
   { raw: 18,   prefix: '',   suffix: '',    label: 'Audit signals',                                color: '#00e5ff' },
   // Honest typical range from our processingTimeMs telemetry. Floor is
   // ~60s (5 PSI runs + cached SSL Labs); ceiling for medium sites is
@@ -368,7 +368,7 @@ export default function WhyScanoraSection() {
           {/* Bottom differentiator line */}
           <motion.div variants={fadeUp} className="mt-14 text-center">
             <p className="text-xs" style={{ color: 'rgba(148,163,184,0.55)' }}>
-              Powered by 23 verified signals · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · Consent-first analytics · No PII collected
+              Powered by 18 verified signals · Lighthouse · axe-core · SSL Labs · Mozilla Observatory · No developer required · Consent-first analytics · No PII collected
             </p>
           </motion.div>
 

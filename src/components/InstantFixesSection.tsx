@@ -1000,7 +1000,7 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
               Full AI rebuild — we fix everything
             </h4>
             <p className="text-xs leading-relaxed mb-5" style={{ color: 'rgba(148,163,184,0.6)', lineHeight: 1.75 }}>
-              Not just the quick wins — every single issue. Core Web Vitals, SEO architecture, accessibility, mobile UX, conversion rate. Guaranteed 30-point score lift or we redo it free (managed rebuild plans only).
+              Not just the quick wins — every single issue. Core Web Vitals, SEO architecture, accessibility, mobile UX, conversion rate. Guaranteed 30-point score lift, capped at a 90 score, or one free second pass (managed rebuild plans only).
             </p>
 
             {/* What you get */}
@@ -1010,7 +1010,7 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
                 { text: 'Core Web Vitals fully optimised', highlight: false },
                 { text: 'SEO + Performance + Accessibility + UX', highlight: false },
                 { text: 'Mobile-first rebuild with real device testing', highlight: false },
-                { text: '+30 pts score lift — guaranteed or free redo (managed rebuild only)', highlight: true },
+                { text: '+30 pts score lift, capped at 90 — or one free second pass (managed rebuild only)', highlight: true },
               ].map(item => (
                 <div key={item.text} className="flex items-center gap-2.5">
                   <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
@@ -1102,7 +1102,7 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
           style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 0%, rgba(99,102,241,0.06) 0%, transparent 70%)' }} />
         <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           {[
-            { icon: <Shield size={11} />,      text: '+30 pt score lift guaranteed',  color: '#a5b4fc' },
+            { icon: <Shield size={11} />,      text: '+30 pt score lift guaranteed, capped at 90',  color: '#a5b4fc' },
             { icon: <Zap size={11} />,          text: 'Avg. 18-second audit',          color: '#34d399' },
             { icon: <CheckCircle2 size={11} />, text: 'Managed rebuild from $499',     color: '#f59e0b' },
             { icon: <Users size={11} />,        text: 'No developer required',         color: '#60a5fa' },
