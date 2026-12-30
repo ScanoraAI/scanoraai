@@ -38,6 +38,7 @@ import transparency_full_get from "./api/transparency/full/GET";
 import transparency_refresh_post_22 from "./api/transparency/refresh/POST";
 // Fulfillment workflow
 import razorpay_webhook_post from "./api/webhooks/razorpay/POST";
+import unlock_get from "./api/unlock/GET";
 import credentials_post from "./api/credentials/POST";
 import my_orders_get from "./api/my/orders/GET";
 import my_profile_get from "./api/my/profile/GET";
@@ -97,7 +98,18 @@ const app = express();
 // reflect the public-facing values. Express-maintained parsing respects the
 // existing trust-proxy config; direct header reads would let a client spoof
 // the sitemap origin in robots.txt.
-app.set("trust proxy", true);
+// Do not advertise the framework stack.
+app.disable("x-powered-by");
+
+// One reverse proxy (Apache/Passenger) sits in front of the app. Trusting
+// every hop would let a client spoof X-Forwarded-For and escape per-IP limits.
+app.set("trust proxy", 1);
+
+// Razorpay webhooks must keep their raw bytes: the HMAC is computed over the
+// exact payload Razorpay sent. This parser has to run BEFORE the global JSON
+// parser below, otherwise the body is already parsed and the signature check
+// hashes "[object Object]" and fails on every delivery.
+app.use("/api/webhooks/razorpay", express.raw({ type: "application/json" }));
 
 // Body size limits — protect against JSON-bomb DoS.
 // 100kb is generous for our largest payload (audit chat with full context ~30kb).
@@ -135,6 +147,8 @@ const CSP_DIRECTIVES = [
   "base-uri 'self'",
   "object-src 'none'",
   "upgrade-insecure-requests",
+  // Reporting stays on; the policy itself stays enforcing (not report-only).
+  "report-uri /api/csp-report",
 ].join('; ');
 
 // Security headers
@@ -418,7 +432,31 @@ app.get("/dl/deploy.tar.gz", (_req: Request, res: Response) => {
   res.sendFile(tarPath);
 });
 
+// Single-hop canonical redirect: http -> https and www -> apex, in one hop.
+// Only fires when the proxy positively says the request came in over http, so
+// a missing X-Forwarded-Proto can never cause a redirect loop.
+app.use((req, res, next) => {
+  const host = String(req.headers.host ?? "").toLowerCase();
+  const proto = String(req.headers["x-forwarded-proto"] ?? "").split(",")[0]?.trim().toLowerCase();
+  const isWww = host.startsWith("www.");
+  if (proto !== "http" && !isWww) return next();
+  const apexHost = isWww ? host.slice(4) : host;
+  res.redirect(301, `https://${apexHost}${req.originalUrl || req.url}`);
+});
+
+// CSP violation reports (report-uri). Logged and capped, never stored.
+app.post("/api/csp-report", (req, res) => {
+  try {
+    const body = JSON.stringify(req.body ?? {});
+    console.error(JSON.stringify({ event: "csp.report", report: body.slice(0, 2000) }));
+  } catch {
+    /* ignore */
+  }
+  res.status(204).end();
+});
+
 app.get("/api/health", health_get_12);
+app.get("/api/unlock", unlock_get);
 app.get("/api/lighthouse-status", lighthouse_status_get_13);
 app.post("/api/newsletter/subscribe", newsletter_subscribe_post_14);
 app.post("/api/notify-when-done", notify_when_done_post_15);
@@ -431,7 +469,7 @@ app.get("/api/transparency/full", transparency_full_get);
 app.post("/api/transparency/refresh", transparency_refresh_post_22);
 // Fulfillment workflow
 // Razorpay webhook — raw body required for signature verification.
-app.post("/api/webhooks/razorpay", express.raw({ type: 'application/json' }), razorpay_webhook_post);
+app.post("/api/webhooks/razorpay", razorpay_webhook_post);
 app.post("/api/credentials", credentials_post);
 app.get("/api/my/orders", my_orders_get);
 app.get("/api/my/profile", my_profile_get);

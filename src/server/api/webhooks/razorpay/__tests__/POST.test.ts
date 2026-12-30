@@ -10,7 +10,7 @@
  *   - Happy path → inserts orders row + sends operator email
  *   - Invalid JSON body → 400
  *   - Missing order_id or payment_id → 200 + warning (no insert)
- *   - DB insert failure → still 200 (best-effort), email still sent
+ *   - DB insert failure → 503 so Razorpay retries, and NO email is sent
  *   - Email failure → still 200 (best-effort), order still inserted
  *   - notes fields (customerName, siteUrl, tier, phone) mapped into DB row
  *   - amount=null handled gracefully (amountPaid stored as null)
@@ -65,7 +65,14 @@ vi.mock('../../../../db/schema.js', () => ({
 }));
 
 // Drizzle eq is just an opaque marker the handler passes through.
-vi.mock('drizzle-orm', () => ({ eq: (a: unknown, b: unknown) => ({ __eq: [a, b] }) }));
+vi.mock('drizzle-orm', () => ({
+  eq: (a: unknown, b: unknown) => ({ __eq: [a, b] }),
+  sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({ __sql: String.raw(strings, ...values) }),
+}));
+
+vi.mock('../../../lib/pending-orders.js', () => ({
+  ensureOrdersReportColumn: vi.fn(async () => {}),
+}));
 
 vi.mock('../../../../db/client.js', () => {
   // The handler calls db.select() twice per happy-path invocation:
@@ -327,25 +334,20 @@ describe('POST /api/webhooks/razorpay', () => {
     expect(dbState.inserted).toHaveLength(0);
   });
 
-  it('DB insert failure → still returns 200 and still sends operator + customer email', async () => {
+  it('DB insert failure → 503 so Razorpay retries, and no email is sent', async () => {
     dbState.insertShouldThrow = true;
+    emailState.sent.length = 0;
     const { default: handler } = await import('../POST.js');
     const body = capturedEvent('order_dbfail', 'pay_dbfail');
     const { sig } = signedBody(body, REAL_WEBHOOK_SECRET);
     const req = makeReq(body, sig);
     const res = makeRes();
     await handler(req, res);
-    // Handler is best-effort — a DB failure must not return 5xx to Razorpay
-    // (that would trigger retries and duplicate notifications).
-    expect(res._status).toBe(200);
+    // Money moved but the row did not: answering 2xx would tell Razorpay the
+    // order is recorded and it would never retry. 503 keeps it retryable.
+    expect(res._status).toBe(503);
     expect(dbState.inserted).toHaveLength(0);
-    // Both emails still fire: operator so the team can investigate manually,
-    // customer so they aren't left wondering whether the payment went through.
-    expect(emailState.sent).toHaveLength(2);
-    const operatorEmail = emailState.sent.find((m) => m.to === 'ops@scanoraai.test');
-    const customerEmail = emailState.sent.find((m) => m.to === 'buyer@example.com');
-    expect(operatorEmail).toBeDefined();
-    expect(customerEmail).toBeDefined();
+    expect(emailState.sent).toHaveLength(0);
   });
 
   it('email failure → still returns 200 and order row is still inserted', async () => {

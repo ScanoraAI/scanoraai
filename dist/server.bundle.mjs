@@ -26176,7 +26176,14 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall = Function.prototype.call;
+var functionCall;
+var hasRequiredFunctionCall;
+function requireFunctionCall() {
+  if (hasRequiredFunctionCall) return functionCall;
+  hasRequiredFunctionCall = 1;
+  functionCall = Function.prototype.call;
+  return functionCall;
+}
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26188,12 +26195,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = functionCall;
+var $call$2 = requireFunctionCall();
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = functionCall;
+var $call$1 = requireFunctionCall();
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26301,7 +26308,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = functionCall;
+var $call = requireFunctionCall();
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -53935,6 +53942,8 @@ const orders$1 = mysqlTable("orders", {
   currency: varchar("currency", { length: 8 }),
   // Intake notes from checkout metadata
   intakeNotes: text$1("intake_notes"),
+  // Which audit report this purchase unlocks (used by /api/unlock).
+  reportId: varchar("report_id", { length: 128 }),
   // Admin-only internal notes and priority flag
   adminNotes: text$1("admin_notes"),
   priority: boolean$2("priority").notNull().default(false),
@@ -54201,9 +54210,9 @@ async function cleanupExpiredAudits() {
     return 0;
   }
 }
-let ensured = false;
+let ensured$1 = false;
 async function ensureAnalyticsTable() {
-  if (ensured) return;
+  if (ensured$1) return;
   await db.execute(sql.raw(`
     CREATE TABLE IF NOT EXISTS \`analytics_events\` (
       \`id\` int NOT NULL AUTO_INCREMENT,
@@ -54217,7 +54226,7 @@ async function ensureAnalyticsTable() {
       INDEX \`analytics_events_event_idx\` (\`event\`),
       INDEX \`analytics_events_created_idx\` (\`created_at\`)
     )`));
-  ensured = true;
+  ensured$1 = true;
 }
 async function recordAnalyticsEvent(e) {
   await ensureAnalyticsTable();
@@ -54236,7 +54245,7 @@ async function funnelCounts30d() {
     return {};
   }
 }
-async function handler$$(req2, res2) {
+async function handler$10(req2, res2) {
   try {
     const payload = req2.body;
     const safe = {
@@ -58349,7 +58358,7 @@ const _recentReportCache = globalThis.__scanoraRecentReports ?? /* @__PURE__ */ 
 globalThis.__scanoraRecentReports = _recentReportCache;
 const DEDUP_WINDOW_MS = 2e3;
 const REPORT_CACHE_TTL_MS = 5 * 6e4;
-async function handler$_(req2, res2) {
+async function handler$$(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const accept = String(req2.headers.accept ?? "");
   const isFormFallback = !accept.includes("application/json") && accept.includes("text/html") && String(req2.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
@@ -58481,7 +58490,7 @@ async function handler$_(req2, res2) {
     respondError(500, "Audit failed unexpectedly. Please try again.");
   }
 }
-async function handler$Z(req2, res2) {
+async function handler$_(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -58516,7 +58525,7 @@ async function handler$Z(req2, res2) {
     serverLocation: job.serverLocation
   });
 }
-function handler$Y(req2, res2) {
+function handler$Z(req2, res2) {
   const { id } = req2.params;
   if (!id) {
     void res2.status(400).json({ error: "Job ID required." });
@@ -59110,7 +59119,7 @@ async function runSiteAudit(job) {
     console.error("[site-audit.job.error]", { jobId: job.id, error: job.error });
   }
 }
-async function handler$X(req2, res2) {
+async function handler$Y(req2, res2) {
   var _a22, _b16, _c2;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip2, 2, 10 * 60 * 1e3, "site-audit-post");
@@ -59192,7 +59201,7 @@ function getJobStatus(req2, res2) {
     completedAt: job.completedAt
   });
 }
-async function handler$W(req2, res2) {
+async function handler$X(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "report-get");
@@ -59381,7 +59390,7 @@ function buildSummary(resolvedCount, introducedCount, severityChangeCount, overa
   return parts.join(" · ");
 }
 const ID_RE = /^[A-Za-z0-9]{16}$/;
-async function handler$V(req2, res2) {
+async function handler$W(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 60, 6e4, "audit-diff");
@@ -59558,7 +59567,7 @@ function normaliseUrl(input) {
     return null;
   }
 }
-async function handler$U(req2, res2) {
+async function handler$V(req2, res2) {
   var _a22, _b16;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) || req2.socket.remoteAddress || "unknown";
   const rl = checkRateLimit$1(ip2, 1, 10 * 6e4, "competitor-benchmark");
@@ -59875,10 +59884,10 @@ async function authHandler(req2, res2) {
     res2.status(500).json({ error: "Authentication request failed" });
   }
 }
-async function handler$T(req2, res2) {
+async function handler$U(req2, res2) {
   await authHandler(req2, res2);
 }
-async function handler$S(req2, res2) {
+async function handler$T(req2, res2) {
   var _a22, _b16, _c2;
   const action = req2.params.action ?? "unknown";
   const NO_LIMIT_ACTIONS = /* @__PURE__ */ new Set(["sign-out"]);
@@ -59943,11 +59952,11 @@ ${resetUrl}`
   }
   await authHandler(req2, res2);
 }
-async function handler$R(req2, res2) {
+async function handler$S(req2, res2) {
   await authHandler(req2, res2);
 }
 const RATE_LIMITED_ACTIONS = /* @__PURE__ */ new Set(["reset-password", "verify-email", "forget-password"]);
-async function handler$Q(req2, res2) {
+async function handler$R(req2, res2) {
   var _a22, _b16;
   const action = req2.params.action ?? "unknown";
   if (RATE_LIMITED_ACTIONS.has(action)) {
@@ -76618,8 +76627,8 @@ async function getVercelOidcToken(options) {
   }
   try {
     const [{ getTokenPayload, isExpired }, { refreshToken }] = await Promise.all([
-      await import("./bin/token-util-D1G90fvS.js").then((n) => n.t),
-      await import("./bin/token-DwzS6jgL.js").then((n) => n.t)
+      await import("./bin/token-util-DI-zWES3.js").then((n) => n.t),
+      await import("./bin/token-DMLhW9RC.js").then((n) => n.t)
     ]);
     if (!token || isExpired(getTokenPayload(token), options == null ? void 0 : options.expirationBufferMs)) {
       await refreshToken(options);
@@ -92641,7 +92650,7 @@ const index$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   zodSchema
 }, Symbol.toStringTag, { value: "Module" }));
 const SYSTEM_PROMPT = "You are ScanoraAI — a helpful SEO, performance, and web quality assistant. Help users understand and improve their website audit results. Be concise, direct, and always provide actionable advice with code examples when relevant.";
-async function handler$P(req2, res2) {
+async function handler$Q(req2, res2) {
   var _a22, _b16, _c2, _d2;
   const ip2 = ((_b16 = (_a22 = req2.headers["x-forwarded-for"]) == null ? void 0 : _a22.split(",")[0]) == null ? void 0 : _b16.trim()) ?? ((_c2 = req2.socket) == null ? void 0 : _c2.remoteAddress) ?? "unknown";
   const rl = checkRateLimit$1(ip2, 20, 10 * 60 * 1e3, "chat-post");
@@ -99434,7 +99443,7 @@ function extractMessages(input) {
     content: typeof m2.content === "string" ? m2.content : String(m2.content ?? "")
   })).filter((m2) => ALLOWED_ROLES.has(m2.role) && m2.content.trim().length > 0);
 }
-async function handler$O(req2, res2) {
+async function handler$P(req2, res2) {
   var _a22, _b16;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -99697,7 +99706,7 @@ function buildUserConfirmation(args) {
 function escapeHtml$4(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$N(req2, res2) {
+async function handler$O(req2, res2) {
   const { name: name21, email: email2, website, message, reason, type: type3 } = req2.body;
   const isWaitlist = type3 === "waitlist";
   if (!(email2 == null ? void 0 : email2.trim())) {
@@ -118854,7 +118863,7 @@ function gitHead() {
   }
   return { sha: "", at: "" };
 }
-async function handler$M(_req, res2) {
+async function handler$N(_req, res2) {
   const uptimeSec = Math.floor((Date.now() - startedMs) / 1e3);
   const dbStart = Date.now();
   const dbOk = await withTimeout(testConnection(), 3e3, false);
@@ -118877,7 +118886,7 @@ async function handler$M(_req, res2) {
     }
   });
 }
-function handler$L(_req, res2) {
+function handler$M(_req, res2) {
   let hasKey = false;
   try {
     const raw = getSecret("PAGESPEED_API_KEY");
@@ -118891,7 +118900,7 @@ function handler$L(_req, res2) {
     message: hasKey ? "Lighthouse API key configured — full quota active." : "No API key — using keyless endpoint. Add PAGESPEED_API_KEY for higher quota."
   });
 }
-async function handler$K(req2, res2) {
+async function handler$L(req2, res2) {
   const { email: email2 } = req2.body;
   if (!email2 || typeof email2 !== "string") {
     return res2.status(400).json({ error: "A valid email address is required." });
@@ -118980,7 +118989,7 @@ View list: https://scanoraai.com/admin/subscribers`
 const STORE_DIR = "/private/scanora";
 const STORE_FILE = require$$8.join(STORE_DIR, "notify-queue.jsonl");
 const EMAIL_RE$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-async function handler$J(req2, res2) {
+async function handler$K(req2, res2) {
   var _a22, _b16;
   try {
     const body = req2.body ?? {};
@@ -119010,7 +119019,7 @@ const SITE_URL$1 = "https://scanoraai.com";
 function escapeHtml$3(s2) {
   return s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-async function handler$I(req2, res2) {
+async function handler$J(req2, res2) {
   const { name: name21, email: email2, company, website, message, plan, auditScore } = req2.body;
   if (!(name21 == null ? void 0 : name21.trim()) || !(email2 == null ? void 0 : email2.trim()) || !(website == null ? void 0 : website.trim())) {
     return res2.status(400).json({ error: "Missing required fields: name, email, website." });
@@ -119183,7 +119192,7 @@ function auditToSignal(id, audit) {
   const description = typeof audit.description === "string" ? audit.description.replace(/\[.*?\]\(.*?\)/g, "").trim().slice(0, 200) : "Review this item to improve your site.";
   return { id, title, severity, category, description };
 }
-async function handler$H(req2, res2) {
+async function handler$I(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2, _f2, _g2, _h2;
   const body = req2.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -119280,41 +119289,341 @@ async function handler$H(req2, res2) {
   }));
   res2.status(200).json(result);
 }
-async function handler$G(req2, res2) {
+const EVIDENCE_LABELS = {
+  measured: {
+    display: "Measured",
+    description: "Lab measurement from a provider measurement API. Reproducible — re-run and compare.",
+    color: "#10b981",
+    tint: "rgba(16,185,129,0.10)",
+    symbol: "⊙"
+  },
+  field: {
+    display: "Field",
+    description: "Real-user data (CrUX, RUM). Sample-based — not synthetic.",
+    color: "#22d3ee",
+    tint: "rgba(34,211,238,0.10)",
+    symbol: "◈"
+  },
+  lab: {
+    display: "Lab",
+    description: "Synthetic measurement under controlled throttling. Reproducible; does not reflect real users.",
+    color: "#818cf8",
+    tint: "rgba(129,140,248,0.10)",
+    symbol: "▣"
+  },
+  observed: {
+    display: "Observed",
+    description: "Deterministic parse of page bytes, headers, HTML, or structured data by our in-house parsers.",
+    color: "#a763f1",
+    tint: "rgba(167,99,241,0.10)",
+    symbol: "◉"
+  },
+  inferred: {
+    display: "Inferred",
+    description: "Derived from observed signals via published rules. Documented heuristic, not measurement.",
+    color: "#f59e0b",
+    tint: "rgba(245,158,11,0.10)",
+    symbol: "↝"
+  },
+  ai_explained: {
+    display: "AI-explained",
+    description: "LLM-generated prose explaining a measured or observed finding. Never the source of a score.",
+    color: "#a5b4fc",
+    tint: "rgba(165,180,252,0.10)",
+    symbol: "✦"
+  },
+  unavailable: {
+    display: "Unavailable",
+    description: "Provider failed or signal does not apply. Shown explicitly, never silently dropped.",
+    color: "#64748b",
+    tint: "rgba(100,116,139,0.10)",
+    symbol: "∅"
+  }
+};
+function getEvidenceMeta(label) {
+  return EVIDENCE_LABELS[label] ?? EVIDENCE_LABELS.unavailable;
+}
+const PRICING = {
+  proFixPdf: { labelINR: "₹699" },
+  weeklyAgencyShield: { labelINR: "₹2,499" }
+};
+const CART_PRODUCTS = {
+  "pro-fix-pdf": {
+    id: "pro-fix-pdf",
+    name: "Full Fix Plan + PDF Report",
+    price: 900,
+    priceINR: 69900,
+    currency: "USD",
+    priceId: "price_pro_fix_pdf"
+  },
+  "weekly-agency-shield": {
+    id: "weekly-agency-shield",
+    name: "Weekly Score Shield",
+    price: 2900,
+    priceINR: 249900,
+    currency: "USD",
+    priceId: "price_weekly_agency_shield"
+  },
+  "starter-rebuild": {
+    id: "starter-rebuild",
+    name: "Site Optimization",
+    price: 49900,
+    currency: "USD",
+    priceId: "starter-rebuild"
+  },
+  "full-rebuild": {
+    id: "full-rebuild",
+    name: "Full Rebuild",
+    price: 149900,
+    currency: "USD",
+    priceId: "full-rebuild"
+  }
+};
+const WEEKLY_AGENCY_SHIELD_PRODUCT = CART_PRODUCTS["weekly-agency-shield"];
+const COUNTRIES = [
+  { code: "US", name: "United States", currency: "USD", symbol: "$", usdRate: 1, flag: "🇺🇸" },
+  { code: "IN", name: "India", currency: "INR", symbol: "₹", usdRate: 83, flag: "🇮🇳" },
+  { code: "GB", name: "United Kingdom", currency: "GBP", symbol: "£", usdRate: 0.79, flag: "🇬🇧" },
+  { code: "CA", name: "Canada", currency: "CAD", symbol: "CA$", usdRate: 1.36, flag: "🇨🇦" },
+  { code: "AU", name: "Australia", currency: "AUD", symbol: "A$", usdRate: 1.52, flag: "🇦🇺" },
+  { code: "EU", name: "European Union", currency: "EUR", symbol: "€", usdRate: 0.92, flag: "🇪🇺" },
+  { code: "AE", name: "United Arab Emirates", currency: "AED", symbol: "د.إ", usdRate: 3.67, flag: "🇦🇪" },
+  { code: "SG", name: "Singapore", currency: "SGD", symbol: "S$", usdRate: 1.34, flag: "🇸🇬" },
+  { code: "NZ", name: "New Zealand", currency: "NZD", symbol: "NZ$", usdRate: 1.64, flag: "🇳🇿" },
+  { code: "CH", name: "Switzerland", currency: "CHF", symbol: "CHF", usdRate: 0.88, flag: "🇨🇭" },
+  { code: "JP", name: "Japan", currency: "JPY", symbol: "¥", usdRate: 156, flag: "🇯🇵" },
+  { code: "HK", name: "Hong Kong", currency: "HKD", symbol: "HK$", usdRate: 7.81, flag: "🇭🇰" },
+  { code: "MY", name: "Malaysia", currency: "MYR", symbol: "RM", usdRate: 4.7, flag: "🇲🇾" },
+  { code: "ZA", name: "South Africa", currency: "ZAR", symbol: "R", usdRate: 18.5, flag: "🇿🇦" },
+  { code: "SA", name: "Saudi Arabia", currency: "SAR", symbol: "ر.س", usdRate: 3.75, flag: "🇸🇦" }
+];
+const DEFAULT_COUNTRY = COUNTRIES[0];
+const ZERO_DECIMAL = /* @__PURE__ */ new Set(["JPY"]);
+const FIXED_INR_MINOR_BY_USD_MINOR = new Map(
+  Object.values(CART_PRODUCTS).filter((p) => p.priceINR !== void 0).map((p) => [p.price, p.priceINR])
+);
+function convertCurrency(usdMinor, target) {
+  if (target.currency === "INR") {
+    const fixed = FIXED_INR_MINOR_BY_USD_MINOR.get(usdMinor);
+    if (fixed !== void 0) return fixed;
+  }
+  const usdMajor = usdMinor / 100;
+  const targetMajor = usdMajor * target.usdRate;
+  const targetMinor = ZERO_DECIMAL.has(target.currency) ? Math.round(targetMajor) : Math.round(targetMajor * 100);
+  return targetMinor;
+}
+function formatConvertedMinor(minor, target) {
+  const major2 = ZERO_DECIMAL.has(target.currency) ? minor : minor / 100;
+  const fractionDigits = ZERO_DECIMAL.has(target.currency) || target.currency === "INR" && minor % 100 === 0 ? 0 : 2;
+  const formatted = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits
+  }).format(major2);
+  return `${target.symbol}${formatted}`;
+}
+const CHECKOUT_PLAN_IDS = [
+  "pro-fix-pdf",
+  "weekly-agency-shield",
+  "starter-rebuild",
+  "full-rebuild"
+];
+function isCheckoutPlanId(value) {
+  return typeof value === "string" && CHECKOUT_PLAN_IDS.includes(value);
+}
+function findCountry(code) {
+  const wanted = typeof code === "string" ? code.trim().toUpperCase() : "";
+  return COUNTRIES.find((c) => c.code === wanted) ?? DEFAULT_COUNTRY;
+}
+function resolveCheckout(planIdsRaw, countryCode) {
+  if (!Array.isArray(planIdsRaw) || planIdsRaw.length === 0) {
+    return { ok: false, error: "planIds must be a non-empty array" };
+  }
+  if (planIdsRaw.length > 3) {
+    return { ok: false, error: "At most 3 plans per checkout" };
+  }
+  const ids = [];
+  for (const raw of planIdsRaw) {
+    if (!isCheckoutPlanId(raw)) return { ok: false, error: "Unknown plan" };
+    if (ids.includes(raw)) return { ok: false, error: "Duplicate plan" };
+    ids.push(raw);
+  }
+  const country = findCountry(countryCode);
+  let amountMinor = 0;
+  const names = [];
+  for (const id of ids) {
+    const product = CART_PRODUCTS[id];
+    if (!product) return { ok: false, error: "Unknown plan" };
+    amountMinor += convertCurrency(product.price, country);
+    names.push(product.name);
+  }
+  if (!Number.isInteger(amountMinor) || amountMinor < 100) {
+    return { ok: false, error: "Computed amount is not a valid charge" };
+  }
+  return {
+    ok: true,
+    value: { planIds: ids, label: names.join(" + "), amountMinor, currency: country.currency, country }
+  };
+}
+let ensured = false;
+async function ensurePendingOrdersTable() {
+  if (ensured) return;
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS pending_orders (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      idempotency_key VARCHAR(128) NOT NULL,
+      razorpay_order_id VARCHAR(255) NOT NULL,
+      plan_ids VARCHAR(255) NOT NULL,
+      amount_minor INT NOT NULL,
+      currency VARCHAR(8) NOT NULL,
+      status VARCHAR(32) NOT NULL DEFAULT 'created',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_pending_idem (idempotency_key)
+    )
+  `);
+  ensured = true;
+}
+async function findPendingOrder(idempotencyKey) {
+  const rows = await db.execute(sql`
+    SELECT idempotency_key, razorpay_order_id, plan_ids, amount_minor, currency, status
+    FROM pending_orders
+    WHERE idempotency_key = ${idempotencyKey}
+    LIMIT 1
+  `);
+  const first2 = Array.isArray(rows) ? rows[0] : [];
+  const row = Array.isArray(first2) ? first2[0] : void 0;
+  if (!row) return null;
+  return {
+    idempotencyKey: String(row.idempotency_key),
+    razorpayOrderId: String(row.razorpay_order_id),
+    planIds: String(row.plan_ids),
+    amountMinor: Number(row.amount_minor),
+    currency: String(row.currency),
+    status: String(row.status)
+  };
+}
+async function recordPendingOrder(input) {
+  await db.execute(sql`
+    INSERT INTO pending_orders (idempotency_key, razorpay_order_id, plan_ids, amount_minor, currency, status)
+    VALUES (${input.idempotencyKey}, ${input.razorpayOrderId}, ${input.planIds}, ${input.amountMinor}, ${input.currency}, 'created')
+  `);
+}
+async function markPendingPaid(razorpayOrderId) {
+  try {
+    await db.execute(sql`
+      UPDATE pending_orders SET status = 'paid' WHERE razorpay_order_id = ${razorpayOrderId} LIMIT 1
+    `);
+  } catch {
+  }
+}
+let columnsEnsured = false;
+async function ensureOrdersReportColumn() {
+  if (columnsEnsured) return;
+  try {
+    await db.execute(sql`ALTER TABLE orders ADD COLUMN report_id VARCHAR(128) NULL`);
+  } catch {
+  }
+  columnsEnsured = true;
+}
+const ALLOWED_ORIGIN_SUFFIXES = ["scanoraai.com"];
+const DEV_HOSTS = ["localhost", "127.0.0.1"];
+function originAllowed(req2) {
+  const raw = req2.headers.origin ?? req2.headers.referer ?? "";
+  if (!raw) return false;
+  try {
+    const host2 = new URL(raw).hostname.toLowerCase();
+    if (DEV_HOSTS.includes(host2)) return true;
+    return ALLOWED_ORIGIN_SUFFIXES.some((suffix) => host2 === suffix || host2.endsWith(`.${suffix}`));
+  } catch {
+    return false;
+  }
+}
+function clientIp(req2) {
+  var _a22, _b16;
+  const forwarded2 = req2.headers["x-forwarded-for"];
+  return ((_a22 = forwarded2 == null ? void 0 : forwarded2.split(",")[0]) == null ? void 0 : _a22.trim()) ?? ((_b16 = req2.socket) == null ? void 0 : _b16.remoteAddress) ?? "unknown";
+}
+function asTrimmedString(value, max2) {
+  return typeof value === "string" ? value.trim().slice(0, max2) : "";
+}
+async function handler$H(req2, res2) {
   var _a22, _b16;
   try {
-    const body = req2.body ?? {};
-    const amount = Number(body.amount);
-    if (!Number.isFinite(amount) || amount < 100) {
-      res2.status(400).json({ success: false, error: "amount must be >= 100 (paise/cents)" });
+    if (!originAllowed(req2)) {
+      res2.status(403).json({ success: false, error: "Checkout is only available from scanoraai.com." });
       return;
     }
-    const currency = typeof body.currency === "string" && body.currency.trim() || "INR";
-    const receipt = typeof body.receipt === "string" && body.receipt.trim() || `rcpt_${Date.now()}`;
-    const safeNotes = {};
-    if (body.notes && typeof body.notes === "object") {
-      let n = 0;
-      for (const [k, v] of Object.entries(body.notes)) {
-        if (n >= 15) break;
-        if (typeof v === "string" && v.length > 0) {
-          safeNotes[k.slice(0, 256)] = v.slice(0, 512);
-          n++;
-        }
+    const rl = checkRateLimit$1(clientIp(req2), 10, 10 * 60 * 1e3, "razorpay-create-order");
+    if (!rl.allowed) {
+      res2.status(429).json({ success: false, error: `Too many checkout attempts. Try again in ${rl.retryAfterSecs}s.` });
+      return;
+    }
+    const body = req2.body ?? {};
+    const resolved = resolveCheckout(body.planIds, body.country);
+    if (!resolved.ok) {
+      res2.status(400).json({ success: false, error: resolved.error });
+      return;
+    }
+    const checkout = resolved.value;
+    const reportId = asTrimmedString(body.reportId, 128);
+    const customerEmail = asTrimmedString(body.customerEmail, 255).toLowerCase();
+    const customerName = asTrimmedString(body.customerName, 120);
+    const customerPhone = asTrimmedString(body.customerPhone, 32);
+    const intakeNotes = asTrimmedString(body.intakeNotes, 480);
+    const idempotencyKey = asTrimmedString(body.idempotencyKey, 128);
+    const notes = {
+      planIds: checkout.planIds.join(","),
+      tier: checkout.label,
+      country: checkout.country.code
+    };
+    if (customerEmail) notes.customerEmail = customerEmail;
+    if (customerName) notes.customerName = customerName;
+    if (customerPhone) notes.customerPhone = customerPhone;
+    if (reportId) notes.reportId = reportId;
+    if (intakeNotes) notes.intakeNotes = intakeNotes;
+    await ensurePendingOrdersTable();
+    if (idempotencyKey) {
+      const existing = await findPendingOrder(idempotencyKey);
+      if (existing && existing.status === "created") {
+        res2.json({
+          success: true,
+          orderId: existing.razorpayOrderId,
+          amount: existing.amountMinor,
+          currency: existing.currency,
+          keyId: getPublicKeyId(),
+          planIds: existing.planIds.split(","),
+          tier: checkout.label,
+          idempotent: true
+        });
+        return;
       }
     }
     const razorpay2 = getRazorpay();
     const order = await razorpay2.orders.create({
-      amount: Math.round(amount),
-      currency,
-      receipt,
-      notes: safeNotes
+      amount: checkout.amountMinor,
+      currency: checkout.currency,
+      receipt: `rcpt_${Date.now()}`,
+      notes
     });
+    if (idempotencyKey) {
+      try {
+        await recordPendingOrder({
+          idempotencyKey,
+          razorpayOrderId: order.id,
+          planIds: checkout.planIds.join(","),
+          amountMinor: checkout.amountMinor,
+          currency: checkout.currency
+        });
+      } catch {
+      }
+    }
     res2.json({
       success: true,
       orderId: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      keyId: getPublicKeyId()
+      amount: checkout.amountMinor,
+      currency: checkout.currency,
+      keyId: getPublicKeyId(),
+      planIds: checkout.planIds,
+      tier: checkout.label
     });
   } catch (err) {
     let message = "Unknown error";
@@ -119334,7 +119643,7 @@ async function handler$G(req2, res2) {
     console.error(JSON.stringify({ event: "razorpay.create-order.error", error: message, statusCode: err == null ? void 0 : err.statusCode, code: (_b16 = err == null ? void 0 : err.error) == null ? void 0 : _b16.code, razorpay: diag }));
     res2.status(authFailed ? 502 : 500).json({
       success: false,
-      error: authFailed ? "Payment gateway authentication failed. Please contact support — checkout is temporarily unavailable." : message,
+      error: authFailed ? "Payment gateway authentication failed. Please contact support - checkout is temporarily unavailable." : message,
       code: authFailed ? "PAYMENT_GATEWAY_AUTH_FAILED" : "PAYMENT_ORDER_FAILED",
       razorpayMode: diag.mode,
       modeMismatch: diag.modeMismatch
@@ -119487,8 +119796,45 @@ const userSession = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineP
   getCurrentUser,
   requireUser
 }, Symbol.toStringTag, { value: "Module" }));
-async function handler$F(req2, res2) {
-  var _a22, _b16, _c2, _d2;
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
+function signingKey() {
+  try {
+    const secret = getSecret("BETTER_AUTH_SECRET");
+    return secret && secret.length >= 16 ? secret : null;
+  } catch {
+    return null;
+  }
+}
+function issueUnlockToken(input) {
+  const key = signingKey();
+  if (!key || !input.reportId) return null;
+  const claims = {
+    r: input.reportId,
+    o: input.orderId,
+    e: input.email,
+    x: Date.now() + TOKEN_TTL_MS
+  };
+  const body = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
+  const sig = crypto$6.createHmac("sha256", key).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+function verifyUnlockToken(token, reportId) {
+  const key = signingKey();
+  if (!key || typeof token !== "string" || !reportId) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+  const expected = crypto$6.createHmac("sha256", key).update(parts[0]).digest("base64url");
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(parts[1], "utf8");
+  if (a.length !== b.length || !crypto$6.timingSafeEqual(a, b)) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    return claims.r === reportId && typeof claims.x === "number" && claims.x > Date.now();
+  } catch {
+    return false;
+  }
+}
+async function handler$G(req2, res2) {
   const body = req2.body ?? {};
   const orderId = String(body.razorpay_order_id ?? "");
   const paymentId = String(body.razorpay_payment_id ?? "");
@@ -119497,8 +119843,7 @@ async function handler$F(req2, res2) {
     res2.status(400).json({ success: false, error: "Missing payment verification fields." });
     return;
   }
-  const ok = verifyPaymentSignature({ orderId, paymentId, signature });
-  if (!ok) {
+  if (!verifyPaymentSignature({ orderId, paymentId, signature })) {
     console.error(JSON.stringify({ event: "razorpay.verify.sig.mismatch", orderId }));
     res2.status(400).json({ success: false, error: "Payment signature verification failed." });
     return;
@@ -119512,19 +119857,53 @@ async function handler$F(req2, res2) {
   } catch (err) {
     console.error(JSON.stringify({ event: "razorpay.verify.db.check.error", error: String(err) }));
   }
-  const customerEmail = String(body.customerEmail ?? "").trim();
-  const customerName = ((_a22 = body.customerName) == null ? void 0 : _a22.trim()) || null;
-  const customerPhone = ((_b16 = body.customerPhone) == null ? void 0 : _b16.trim()) || null;
-  const siteUrl = String(body.siteUrl ?? "").trim() || customerEmail;
-  const tierName = ((_c2 = body.tier) == null ? void 0 : _c2.trim()) || null;
-  const intakeNotes = ((_d2 = body.intakeNotes) == null ? void 0 : _d2.trim()) || null;
-  const amountPaid = Number.isFinite(body.amount) ? Number(body.amount) : null;
-  const currency = (body.currency ?? "INR").toUpperCase();
-  if (!customerEmail) {
-    console.error(JSON.stringify({ event: "razorpay.verify.no_email", orderId }));
+  let rpOrder;
+  let rpPayment;
+  try {
+    const razorpay2 = getRazorpay();
+    rpOrder = await razorpay2.orders.fetch(orderId);
+    rpPayment = await razorpay2.payments.fetch(paymentId);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "razorpay.verify.fetch.error", orderId, error: String(err) }));
+    res2.status(502).json({ success: false, error: "Could not confirm the payment with the gateway. Please retry." });
+    return;
   }
-  const paidAt = /* @__PURE__ */ new Date();
-  let dbOrderId = null;
+  if (rpPayment.order_id !== orderId) {
+    console.error(JSON.stringify({ event: "razorpay.verify.order_mismatch", orderId, paymentId }));
+    res2.status(400).json({ success: false, error: "Payment does not belong to this order." });
+    return;
+  }
+  const paymentStatus = String(rpPayment.status ?? "");
+  if (paymentStatus !== "captured" && paymentStatus !== "authorized") {
+    res2.status(400).json({ success: false, error: "Payment is not complete." });
+    return;
+  }
+  if (typeof rpPayment.amount === "number" && typeof rpOrder.amount === "number" && rpPayment.amount !== rpOrder.amount) {
+    console.error(JSON.stringify({ event: "razorpay.verify.amount_mismatch", orderId, paymentAmount: rpPayment.amount, orderAmount: rpOrder.amount }));
+    res2.status(400).json({ success: false, error: "Paid amount does not match the order." });
+    return;
+  }
+  const notes = rpOrder.notes ?? {};
+  const priced = resolveCheckout(String(notes.planIds ?? "").split(",").filter(Boolean), notes.country);
+  if (!priced.ok) {
+    console.error(JSON.stringify({ event: "razorpay.verify.unpriced_order", orderId }));
+    res2.status(400).json({ success: false, error: "This order was not created by this checkout." });
+    return;
+  }
+  if (typeof rpOrder.amount === "number" && priced.value.amountMinor !== rpOrder.amount) {
+    console.error(JSON.stringify({ event: "razorpay.verify.price_drift", orderId, expected: priced.value.amountMinor, actual: rpOrder.amount }));
+    res2.status(400).json({ success: false, error: "Order amount does not match our pricing." });
+    return;
+  }
+  const customerEmail = String(notes.customerEmail ?? rpPayment.email ?? "").trim().toLowerCase();
+  const customerName = (notes.customerName ?? "").trim() || null;
+  const customerPhone = (notes.customerPhone ?? rpPayment.contact ?? "").toString().trim() || null;
+  const reportId = (notes.reportId ?? "").trim() || null;
+  const tierName = priced.value.label;
+  const amountPaid = typeof rpOrder.amount === "number" ? rpOrder.amount : priced.value.amountMinor;
+  const currency = String(rpOrder.currency ?? priced.value.currency).toUpperCase();
+  const siteUrl = reportId ? `https://scanoraai.com/report/${encodeURIComponent(reportId)}` : customerEmail;
+  await ensureOrdersReportColumn();
   let userId = null;
   const sessionUser = await getCurrentUser(req2);
   if (sessionUser) {
@@ -119537,6 +119916,7 @@ async function handler$F(req2, res2) {
       console.error(JSON.stringify({ event: "razorpay.verify.user.lookup.error", error: String(err) }));
     }
   }
+  let dbOrderId = null;
   try {
     const result = await db.insert(orders$1).values({
       razorpayOrderId: orderId,
@@ -119549,51 +119929,50 @@ async function handler$F(req2, res2) {
       tierName,
       amountPaid,
       currency,
-      intakeNotes,
+      intakeNotes: (notes.intakeNotes ?? "").trim() || null,
+      reportId,
       status: "awaiting_credentials",
       credentialsReceived: false,
-      paidAt
+      // paid_at comes from the database clock, not the app server's.
+      paidAt: sql`CURRENT_TIMESTAMP`
     });
     dbOrderId = Number(result.insertId ?? 0) || null;
   } catch (err) {
     console.error(JSON.stringify({ event: "razorpay.verify.db.insert.error", error: String(err) }));
-    res2.status(500).json({ success: false, error: "Failed to record order." });
+    res2.status(503).json({ success: false, error: "Payment verified but the order could not be recorded. Please retry." });
     return;
   }
+  await markPendingPaid(orderId);
+  const unlockToken = reportId ? issueUnlockToken({ reportId, orderId, email: customerEmail }) : null;
   const operatorEmail = String(getSecret("OPERATOR_EMAIL") ?? "admin@scanoraai.com");
-  const formattedAmount = amountPaid != null ? `${(amountPaid / 100).toFixed(2)} ${currency}` : "N/A";
+  const formattedAmount = `${(amountPaid / 100).toFixed(2)} ${currency}`;
   const credentialsUrl = `https://scanoraai.com/credentials?order=${orderId}`;
   const adminOrdersUrl = `https://scanoraai.com/admin/orders`;
   try {
     await sendEmail({
       to: operatorEmail,
-      subject: `New order: ${tierName ?? "Rebuild"} — ${customerEmail || "unknown"} (${formattedAmount})`,
+      subject: `New order: ${tierName} - ${customerEmail || "unknown"} (${formattedAmount})`,
       html: `<!DOCTYPE html><html><body style="font-family:-apple-system,sans-serif;background:#0f0f1a;color:#e2e8f0;padding:24px">
-<h1 style="color:#a763f1">💰 New Payment Received</h1>
-<p><strong>Customer:</strong> ${customerName ?? "—"} (${customerEmail || "—"}) ${customerPhone ?? ""}</p>
-<p><strong>Site URL:</strong> ${siteUrl}</p>
-<p><strong>Package:</strong> ${tierName ?? "—"}</p>
+<h1 style="color:#a763f1">New Payment Received</h1>
+<p><strong>Customer:</strong> ${customerName ?? "-"} (${customerEmail || "-"}) ${customerPhone ?? ""}</p>
+<p><strong>Report:</strong> ${reportId ?? "-"}</p>
+<p><strong>Package:</strong> ${tierName}</p>
 <p><strong>Amount:</strong> ${formattedAmount}</p>
 <p><strong>Razorpay Order:</strong> ${orderId}</p>
 <p><strong>Razorpay Payment:</strong> ${paymentId}</p>
-<p><strong>Status:</strong> awaiting_credentials</p>
-${intakeNotes ? `<p><strong>Notes:</strong><br>${intakeNotes.replace(/\n/g, "<br>")}</p>` : ""}
 <p style="margin-top:24px">
-  <a href="${credentialsUrl}" style="background:#6366f1;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Request Credentials →</a>
+  <a href="${credentialsUrl}" style="background:#6366f1;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Request Credentials</a>
   &nbsp;
   <a href="${adminOrdersUrl}" style="background:#2d2d4e;color:#e2e8f0;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Admin Panel</a>
 </p>
 </body></html>`,
-      text: `New payment — scanoraai.com
-Customer: ${customerName ?? "—"} (${customerEmail || "—"}) ${customerPhone ?? ""}
-Site URL: ${siteUrl}
-Package: ${tierName ?? "—"}
+      text: `New payment - scanoraai.com
+Customer: ${customerName ?? "-"} (${customerEmail || "-"}) ${customerPhone ?? ""}
+Report: ${reportId ?? "-"}
+Package: ${tierName}
 Amount: ${formattedAmount}
 Razorpay Order: ${orderId}
 Razorpay Payment: ${paymentId}
-Status: awaiting_credentials
-${intakeNotes ? `Notes: ${intakeNotes}` : ""}
-
 Request credentials: ${credentialsUrl}
 Admin: ${adminOrdersUrl}`,
       ...customerEmail ? { replyTo: customerEmail } : {}
@@ -119613,22 +119992,13 @@ Admin: ${adminOrdersUrl}`,
         currency,
         razorpayOrderId: orderId,
         razorpayPaymentId: paymentId,
-        intakeNotes
+        intakeNotes: (notes.intakeNotes ?? "").trim() || null
       });
-      console.log(JSON.stringify({
-        event: "razorpay.verify.customer_email.sent",
-        razorpayOrderId: orderId,
-        customerEmail
-      }));
     } catch (err) {
-      console.error(JSON.stringify({
-        event: "razorpay.verify.customer_email.error",
-        razorpayOrderId: orderId,
-        error: String(err)
-      }));
+      console.error(JSON.stringify({ event: "razorpay.verify.customer_email.error", razorpayOrderId: orderId, error: String(err) }));
     }
   }
-  res2.json({ success: true, orderId: dbOrderId, razorpayOrderId: orderId });
+  res2.json({ success: true, orderId: dbOrderId, razorpayOrderId: orderId, unlockToken });
 }
 const SELF_AUDIT_PATH$1 = "/shared-storage/public/assets/self-audit.json";
 function getDefaultData() {
@@ -119658,7 +120028,7 @@ function getDefaultData() {
     history: []
   };
 }
-function handler$E(_req, res2) {
+function handler$F(_req, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   res2.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   try {
@@ -119681,14 +120051,14 @@ function handler$E(_req, res2) {
   }
 }
 const FULL_AUDIT_PATH = "/shared-storage/public/assets/self-audit-full.json";
-function handler$D(req2, res2) {
+function handler$E(req2, res2) {
   try {
     if (fs$3.existsSync(FULL_AUDIT_PATH)) {
       const data = JSON.parse(fs$3.readFileSync(FULL_AUDIT_PATH, "utf-8"));
       res2.json(data);
       return;
     }
-    handler$E(req2, res2);
+    handler$F(req2, res2);
   } catch (err) {
     console.error("transparency.full.read-error", err);
     res2.status(500).json({ error: "Internal server error" });
@@ -126064,7 +126434,7 @@ const engineConfig = {
 const SOURCE_ENGINE_LABEL = `${engineConfig.signalCount}-source engine`;
 const ISSUE_CATEGORY_LABEL = `${engineConfig.issueCategoryCount}+ issue categories`;
 const SELF_AUDIT_PATH = "/shared-storage/public/assets/self-audit.json";
-async function handler$C(req2, res2) {
+async function handler$D(req2, res2) {
   var _a22, _b16, _c2, _d2, _e2;
   const secret = getSecret("TRANSPARENCY_REFRESH_SECRET");
   if (!secret) {
@@ -126142,9 +126512,14 @@ async function handler$C(req2, res2) {
   }
 }
 const PLACEHOLDER_RE = /^placeholder/i;
-async function handler$B(req2, res2) {
+async function handler$C(req2, res2) {
   var _a22, _b16;
-  const webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
+  let webhookSecret = "";
+  try {
+    webhookSecret = String(getSecret("RAZORPAY_WEBHOOK_SECRET") ?? "");
+  } catch {
+    webhookSecret = "";
+  }
   const sigHeader = req2.headers["x-razorpay-signature"];
   const sig = Array.isArray(sigHeader) ? sigHeader[0] : sigHeader;
   const rawBody2 = Buffer.isBuffer(req2.body) ? req2.body : Buffer.from(String(req2.body), "utf8");
@@ -126207,7 +126582,7 @@ async function handler$B(req2, res2) {
     res2.status(200).json({ received: true, warning: "No customer email in webhook payload" });
     return;
   }
-  const paidAt = /* @__PURE__ */ new Date();
+  await ensureOrdersReportColumn();
   let dbOrderId = null;
   let userId = null;
   try {
@@ -126229,13 +126604,16 @@ async function handler$B(req2, res2) {
       amountPaid,
       currency,
       intakeNotes,
+      reportId: (notes.reportId ?? "").trim() || null,
       status: "awaiting_credentials",
       credentialsReceived: false,
-      paidAt
+      paidAt: sql`CURRENT_TIMESTAMP`
     });
     dbOrderId = Number(result.insertId ?? 0) || null;
   } catch (err) {
     console.error(JSON.stringify({ event: "webhook.razorpay.db.insert.error", error: String(err) }));
+    res2.status(503).json({ error: "Order not recorded yet; retry." });
+    return;
   }
   const operatorEmail = String(getSecret("OPERATOR_EMAIL") ?? "admin@scanoraai.com");
   const formattedAmount = amountPaid != null ? `${(amountPaid / 100).toFixed(2)} ${currency}` : "N/A";
@@ -126301,6 +126679,35 @@ Admin: ${adminOrdersUrl}`,
     }));
   }
   res2.status(200).json({ received: true, orderId: dbOrderId });
+}
+async function handler$B(req2, res2) {
+  const reportId = String(req2.query.reportId ?? "").trim().slice(0, 128);
+  const token = typeof req2.query.token === "string" ? req2.query.token : "";
+  if (!reportId) {
+    res2.status(400).json({ unlocked: false, error: "reportId is required." });
+    return;
+  }
+  if (verifyUnlockToken(token, reportId)) {
+    res2.json({ unlocked: true, via: "token" });
+    return;
+  }
+  const user2 = await getCurrentUser(req2);
+  if (user2) {
+    try {
+      const rows = await db.select({ id: orders$1.id }).from(orders$1).where(and(
+        eq(orders$1.reportId, reportId),
+        eq(orders$1.customerEmail, user2.email.toLowerCase()),
+        ne(orders$1.status, "refunded")
+      )).limit(1);
+      if (rows.length > 0) {
+        res2.json({ unlocked: true, via: "order" });
+        return;
+      }
+    } catch (err) {
+      console.error(JSON.stringify({ event: "unlock.lookup.error", error: String(err) }));
+    }
+  }
+  res2.json({ unlocked: false });
 }
 const ALGORITHM = "aes-256-gcm";
 const KEY_LEN = 32;
@@ -129159,7 +129566,9 @@ function normalizeCommerceApiBaseUrlEnv() {
 }
 normalizeCommerceApiBaseUrlEnv();
 const app = express$1();
-app.set("trust proxy", true);
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }));
 app.use(express$1.json({ limit: "100kb" }));
 app.use(express$1.urlencoded({ extended: true, limit: "100kb" }));
 const CSP_DIRECTIVES = [
@@ -129174,7 +129583,9 @@ const CSP_DIRECTIVES = [
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "upgrade-insecure-requests"
+  "upgrade-insecure-requests",
+  // Reporting stays on; the policy itself stays enforcing (not report-only).
+  "report-uri /api/csp-report"
 ].join("; ");
 app.use((req2, res2, next) => {
   res2.setHeader("Content-Security-Policy", CSP_DIRECTIVES);
@@ -129334,26 +129745,26 @@ if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
     }, SEVEN_DAYS_MS).unref();
   }, 3e4).unref();
 }
-app.post("/api/analytics", handler$$);
-app.get("/api/audit/:id", handler$Z);
-app.post("/api/audit", handler$_);
-app.get("/api/audit/:id/raw", handler$Y);
-app.post("/api/site-audit", handler$X);
+app.post("/api/analytics", handler$10);
+app.get("/api/audit/:id", handler$_);
+app.post("/api/audit", handler$$);
+app.get("/api/audit/:id/raw", handler$Z);
+app.post("/api/site-audit", handler$Y);
 app.get("/api/site-audit/:jobId", getJobStatus);
-app.get("/api/report/:id", handler$W);
+app.get("/api/report/:id", handler$X);
 app.post("/api/report/email", handler$7);
 app.get("/api/stats/audits", handler$6);
 app.get("/api/badge", handler$5);
 app.get("/api/og", handler$4);
-app.get("/api/audit-diff", handler$V);
-app.post("/api/competitor-benchmark", handler$U);
-app.get("/api/auth/:action", handler$T);
-app.post("/api/auth/:action", handler$S);
-app.get("/api/auth/:action/:detail", handler$R);
-app.post("/api/auth/:action/:detail", handler$Q);
-app.post("/api/chat", handler$P);
-app.post("/api/chat/audit", handler$O);
-app.post("/api/contact", handler$N);
+app.get("/api/audit-diff", handler$W);
+app.post("/api/competitor-benchmark", handler$V);
+app.get("/api/auth/:action", handler$U);
+app.post("/api/auth/:action", handler$T);
+app.get("/api/auth/:action/:detail", handler$S);
+app.post("/api/auth/:action/:detail", handler$R);
+app.post("/api/chat", handler$Q);
+app.post("/api/chat/audit", handler$P);
+app.post("/api/contact", handler$O);
 app.get("/dl/deploy.tar.gz", (_req, res2) => {
   const candidates = [
     "/app/scanoraai-deploy.tar.gz",
@@ -129368,18 +129779,36 @@ app.get("/dl/deploy.tar.gz", (_req, res2) => {
   res2.setHeader("Content-Type", "application/gzip");
   res2.sendFile(tarPath);
 });
-app.get("/api/health", handler$M);
-app.get("/api/lighthouse-status", handler$L);
-app.post("/api/newsletter/subscribe", handler$K);
-app.post("/api/notify-when-done", handler$J);
-app.post("/api/rebuild-request", handler$I);
-app.post("/api/scan", handler$H);
-app.post("/api/razorpay/create-order", handler$G);
-app.post("/api/razorpay/verify-payment", handler$F);
-app.get("/api/transparency", handler$E);
-app.get("/api/transparency/full", handler$D);
-app.post("/api/transparency/refresh", handler$C);
-app.post("/api/webhooks/razorpay", express$1.raw({ type: "application/json" }), handler$B);
+app.use((req2, res2, next) => {
+  var _a22;
+  const host2 = String(req2.headers.host ?? "").toLowerCase();
+  const proto = (_a22 = String(req2.headers["x-forwarded-proto"] ?? "").split(",")[0]) == null ? void 0 : _a22.trim().toLowerCase();
+  const isWww = host2.startsWith("www.");
+  if (proto !== "http" && !isWww) return next();
+  const apexHost = isWww ? host2.slice(4) : host2;
+  res2.redirect(301, `https://${apexHost}${req2.originalUrl || req2.url}`);
+});
+app.post("/api/csp-report", (req2, res2) => {
+  try {
+    const body = JSON.stringify(req2.body ?? {});
+    console.error(JSON.stringify({ event: "csp.report", report: body.slice(0, 2e3) }));
+  } catch {
+  }
+  res2.status(204).end();
+});
+app.get("/api/health", handler$N);
+app.get("/api/unlock", handler$B);
+app.get("/api/lighthouse-status", handler$M);
+app.post("/api/newsletter/subscribe", handler$L);
+app.post("/api/notify-when-done", handler$K);
+app.post("/api/rebuild-request", handler$J);
+app.post("/api/scan", handler$I);
+app.post("/api/razorpay/create-order", handler$H);
+app.post("/api/razorpay/verify-payment", handler$G);
+app.get("/api/transparency", handler$F);
+app.get("/api/transparency/full", handler$E);
+app.post("/api/transparency/refresh", handler$D);
+app.post("/api/webhooks/razorpay", handler$C);
 app.post("/api/credentials", handler$A);
 app.get("/api/my/orders", handler$z);
 app.get("/api/my/profile", handler$y);
@@ -129646,7 +130075,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BFHQ2Tjn.js").then((n) => n.a4).then(
+  import("./bin/entry-server-BS43Gdfi.js").then((n) => n.a3).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
@@ -129810,6 +130239,7 @@ export {
   createTableRelationsHelpers as Z,
   desc as _,
   and as a,
+  formatConvertedMinor as a$,
   exists as a0,
   extractTablesRelationalConfig as a1,
   fillPlaceholders$1 as a2,
@@ -129837,12 +130267,16 @@ export {
   getDefaultExportFromCjs as aO,
   getAugmentedNamespace as aP,
   engineConfig as aQ,
-  SOURCE_ENGINE_LABEL as aR,
-  ISSUE_CATEGORY_LABEL as aS,
-  requireTokenUtil as aT,
-  tokenError as aU,
-  objectType as aV,
-  stringType as aW,
+  CART_PRODUCTS as aR,
+  getEvidenceMeta as aS,
+  PRICING as aT,
+  SOURCE_ENGINE_LABEL as aU,
+  ISSUE_CATEGORY_LABEL as aV,
+  EVIDENCE_LABELS as aW,
+  WEEKLY_AGENCY_SHIELD_PRODUCT as aX,
+  DEFAULT_COUNTRY as aY,
+  COUNTRIES as aZ,
+  convertCurrency as a_,
   getViewName as aa,
   getViewSelectedFields as ab,
   gt as ac,
@@ -129870,6 +130304,10 @@ export {
   noopDecoder as ay,
   noopEncoder as az,
   ColumnAliasProxyHandler as b,
+  requireTokenUtil as b0,
+  tokenError as b1,
+  objectType as b2,
+  stringType as b3,
   ColumnBuilder as c,
   Columns as d,
   app as default,
