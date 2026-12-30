@@ -870,7 +870,7 @@ export default function DnsCheckPage() {
                   <div>
                     <h3 className="hm-title text-lg flex items-center gap-2 mb-1.5" style={{ color: 'var(--color-ink)' }}>
                       <Lock size={15} style={{ color: 'var(--color-accent)' }} />
-                      Weekly Score Shield + Agency Pass ($29/mo)
+                      Weekly Shield ($29/mo)
                     </h3>
                     <p className="text-xs mb-4" style={{ color: 'var(--color-ink-2)' }}>
                       Automated weekly audits, Core Web Vitals regression alerts, and unlimited client-ready PDF reports for clients.

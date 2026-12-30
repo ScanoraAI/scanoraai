@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: 'Is the audit really free? Any hidden costs?',
-    a: "The audit is completely free — no account required, no credit card. You can run a full analysis (all 23 data sources) and read your top findings at no cost. Optional upgrades start at $9 one-time for the Full Fix Plan + PDF, $29/mo for Weekly Shield, and $499 one-time for done-for-you Site Optimization.",
+    a: "The free audit shows your scores, all 23 signals, and your top 3 fixes with code. The $9 Full Fix Plan (₹699 one-time) unlocks every remaining issue, the full prioritised action plan, and the client-ready PDF. Done For You optimisation is $499 one-time (top 10 issues, 5 business days). Full rebuilds are quoted separately from $1,499.",
     accent: '#34d399',
     tag: 'Pricing',
   },

@@ -8,17 +8,17 @@ import { useMobile } from '@/lib/use-mobile';
 import BeforeAfterSlider from '@/components/BeforeAfterSlider';
 
 const METRICS = [
-  { label: 'SEO Score', before: 38, after: 97, delta: '+59 pts', color: '#22d3ee' },
-  { label: 'Load Time', before: '4.2s', after: '1.1s', delta: '−74%', color: '#34d399' },
-  { label: 'Mobile Score', before: 41, after: 98, delta: '+57 pts', color: '#818cf8' },
-  { label: 'Accessibility', before: 52, after: 97, delta: '+45 pts', color: '#fbbf24' },
+  { label: 'SEO Score', before: 52, after: 95, delta: '+43 pts', color: '#22d3ee' },
+  { label: 'Load Time', before: '5.8s', after: '1.1s', delta: '−81%', color: '#34d399' },
+  { label: 'Mobile Score', before: 44, after: 92, delta: '+48 pts', color: '#818cf8' },
+  { label: 'Accessibility', before: 61, after: 89, delta: '+28 pts', color: '#fbbf24' },
 ] as const;
 
 const BARS = [
-  { label: 'SEO', before: 22, after: 97, color: '#22d3ee' },
-  { label: 'Performance', before: 38, after: 94, color: '#34d399' },
-  { label: 'Mobile', before: 41, after: 98, color: '#818cf8' },
-  { label: 'Accessibility', before: 52, after: 97, color: '#fbbf24' },
+  { label: 'SEO', before: 52, after: 95, color: '#22d3ee' },
+  { label: 'Performance', before: 38, after: 87, color: '#34d399' },
+  { label: 'Mobile', before: 44, after: 92, color: '#818cf8' },
+  { label: 'Accessibility', before: 61, after: 89, color: '#fbbf24' },
 ] as const;
 
 export default function BeforeAfterSection() {

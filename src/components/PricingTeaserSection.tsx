@@ -2,7 +2,7 @@
  * PricingTeaserSection — 4-tier self-serve Razorpay value ladder
  *
  * Ladder:
- *   Free Audit ($0) → Full Fix Plan + PDF ($9) → Weekly Shield + Agency ($29/mo) → Site Optimization ($499)
+ *   Free Audit ($0) → Full Fix Plan + PDF ($9) → Weekly Shield ($29/mo) → Site Optimization ($499)
  */
 
 import { motion, type Variants } from 'motion/react';
@@ -77,7 +77,7 @@ const PLANS = [
     name: 'Weekly Shield',
     price: '$29',
     priceSub: '/month · ₹2,499/mo',
-    badge: 'Agency Pass',
+    badge: 'Weekly Monitoring',
     badgeGradient: 'linear-gradient(135deg, #a763f1, #c084fc)',
     accent: '#c084fc',
     accentBorder: 'rgba(192,132,252,0.4)',
