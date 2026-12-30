@@ -13,7 +13,7 @@ export interface OwnSiteProof {
 }
 
 export const OWN_SITE_PROOF: OwnSiteProof[] = [
-  { domain: 'scanoraai.com', label: 'Our own product site', auditedOn: '2026-12-24', overallScore: 74, reportUrl: 'https://scanoraai.com/report/WUVmsPHWsyg2YYa5', note: 'Free single-site audit run 24 Dec 2026: overall 74/100, Grade C. We publish our own score even when it is not flattering.' },
+  { domain: 'scanoraai.com', label: 'Our own product site', auditedOn: '2026-12-30', overallScore: 83, reportUrl: 'https://scanoraai.com/report/yAFNgqf8RLJqbWDR', note: 'Free single-page audit run 30 Dec 2026: overall 83/100 — performance 96, SEO 78, UX 83, design 65, LCP 0.6s. We publish our own score even when it is not flattering.' },
   { domain: 'ignitejk.in', label: 'Our own exam-prep site', auditedOn: '2026-12-22', overallScore: 81, reportUrl: 'https://scanoraai.com/report/3PYk5RF2eZdevmzF', note: 'Free single-site audit run 22 Dec 2026: overall 81/100, Grade B.' },
 ];
 

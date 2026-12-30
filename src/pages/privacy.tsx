@@ -95,9 +95,9 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-base font-bold text-foreground mb-3">5. Data Retention</h2>
               <ul className="list-disc pl-5 space-y-1.5">
-                <li><strong className="text-foreground">Free audit reports:</strong> Stored on our servers for up to 90 days to allow shareable report links to function, then automatically deleted.</li>
+                <li><strong className="text-foreground">Free audit reports:</strong> Stored on our servers for up to 90 days so shareable report links keep working, then deleted automatically by a daily cleanup job.</li>
                 <li><strong className="text-foreground">Order data (paid services):</strong> Your name, email, and order details are retained for a minimum of 3 years for accounting and legal compliance purposes.</li>
-                <li><strong className="text-foreground">Raw provider payloads:</strong> Stored only for verification and debugging, then deleted within 30 days.</li>
+                <li><strong className="text-foreground">Raw provider payloads</strong> (the unedited PageSpeed Insights responses kept for verification and debugging): deleted automatically after 30 days by a scheduled scrub that blanks the stored payload while leaving the report itself intact. The report and its score stay available for the 90-day window above.</li>
                 <li><strong className="text-foreground">Dashboard history:</strong> Stored exclusively in your browser's localStorage and can be cleared at any time.</li>
               </ul>
             </section>

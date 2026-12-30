@@ -112,46 +112,30 @@ export const EVIDENCE_LABELS: Record<EvidenceLabel, EvidenceLabelMeta> = {
 /**
  * Canonical phrases for the engine's signal/source counts.
  *
- * The engine emits 18 distinct audit signals, but they don't all come from
- * an external "data source" in the same sense — and the V-5 review
- * (2026-05-29) flagged the previous phrasing "18 evidence sources" as
- * sloppy. Three of the eighteen are in-process probes (JS-shell detection,
- * rendered-meta extraction, TLS certificate-chain inspection): things we
- * compute by inspecting the live page ourselves, not data fetched from a
- * third party or parsed from a downloaded artifact. Calling them "data
- * sources" overstates the independence of the evidence.
- *
- * Corrected breakdown (the math the methodology page now proves):
- *
- *   23 audit signals total
- *   ├─ 15 verified data sources (independent or parseable)
- *   │   ├─ 10 third-party APIs   (PSI/Lighthouse, axe-core, SSL Labs,
- *   │   │                          Mozilla Observatory, Safe Browsing,
- *   │   │                          W3C Validator, Website Carbon,
- *   │   │                          Wappalyzer, DNS health via DoH,
- *   │   │                          Wayback Machine)
- *   │   └─  5 in-house parsers   (content-SEO, schema.org JSON-LD,
- *   │                              robots/sitemap, image weight/format,
- *   │                              internal-link graph + orphan detector)
- *   └─  8 in-process probes      (JS-shell detection, rendered-meta
- *                                  extraction, TLS cert-chain inspection)
- *
- * `SOURCE_COUNT_HEADLINE` is the one phrase to use anywhere we make a
- * top-level claim about the engine. `SOURCE_COUNT_BREAKDOWN` spells the
- * math out for the methodology + transparency surfaces. Anything else
- * that shipped before this constant existed (marketing strings hard-coded
- * as "23 verified signals") stays as a brand shorthand — the reframe
- * lives where auditors land to verify the math.
+ * The counts themselves live in src/lib/signal-registry.ts — one list of
+ * the 23 checks the engine runs, each flagged counted or supplementary.
+ * From that list: 18 counted signals = 15 verified data sources
+ * (10 third-party APIs + 5 in-house parsers) + 3 in-process probes, plus
+ * 5 supplementary checks that report inside those signals and are never
+ * added to the headline. Nothing in this file hardcodes a count.
  */
-export const SOURCE_COUNT_HEADLINE =
-  '23 audit signals from 15 verified data sources';
-export const SOURCE_COUNT_BREAKDOWN =
-  '10 third-party APIs + 5 in-house parsers (= 15 verified data sources), plus 8 in-process probes — 23 audit signals total';
+export {
+  SUPPLEMENTARY_CHECK_COUNT,
+  SOURCE_COUNT_HEADLINE,
+  SOURCE_COUNT_BREAKDOWN,
+  SUPPLEMENTARY_CHECK_NOTE,
+  SOURCE_COUNT_SHORT_BREAKDOWN,
+} from './signal-registry';
+
+import {
+  SOURCE_COUNT_HEADLINE,
+  SOURCE_COUNT_BREAKDOWN,
+} from './signal-registry';
 
 /**
  * Legacy aliases — kept so callsites that imported the old names still
- * compile during the rolling reframe. New code should prefer
- * SOURCE_COUNT_HEADLINE / SOURCE_COUNT_BREAKDOWN.
+ * compile. New code should prefer SOURCE_COUNT_HEADLINE /
+ * SOURCE_COUNT_BREAKDOWN.
  *
  * @deprecated Use SOURCE_COUNT_HEADLINE.
  */
@@ -169,7 +153,7 @@ export const RANKING_PHRASE =
 
 /** Canonical privacy statement. */
 export const PRIVACY_PHRASE =
-  'No account required for public scans. Shareable reports are retained for 90 days if you choose to create one. Raw provider payloads are stored only for verification and debugging, then deleted. We do not sell or share data.';
+  'No account required for public scans. Shareable reports are retained for 90 days if you choose to create one. Raw provider payloads are stored only for verification and debugging, then deleted within 30 days. We do not sell or share data.';
 
 /** Helper: lookup with a safe default. */
 export function getEvidenceMeta(label: EvidenceLabel): EvidenceLabelMeta {
@@ -183,20 +167,28 @@ export function getEvidenceMeta(label: EvidenceLabel): EvidenceLabelMeta {
 // anchor, so the source/signal math lives in exactly ONE module. Every page
 // MUST import these instead of hardcoding counts/timings/prices/version.
 //
-// Contradictions this resolves: homepage "23 sources" vs /about "18-source
-// engine"; signal counts 23/28/47+/60+; timing 30s–5min / 60s / 20s avg.
+// Contradictions this resolves: one counted signal total (18) everywhere, with
+// the 5 supplementary checks stated separately; timing 30s–5min / 60s / 20s avg.
 // GUARD: engineConfig.test.ts fails CI if banned literals reappear.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Engine version — bump on every scoring change; mirror in CHANGELOG. */
 export const ENGINE_VERSION = '6.0.0';
 
-/** 23 signals = 15 verified sources (10 third-party + 5 in-house) + 8 probes. */
-export const SIGNAL_COUNT = 18;
-export const VERIFIED_SOURCE_COUNT = 15;
-export const THIRD_PARTY_API_COUNT = 10;
-export const IN_HOUSE_PARSER_COUNT = 5;
-export const IN_PROCESS_PROBE_COUNT = 3;
+/** Signal counts — derived from the single registry, never hardcoded here. */
+import {
+  SIGNAL_COUNT as SIGNAL_COUNT_FROM_REGISTRY,
+  VERIFIED_SOURCE_COUNT as VERIFIED_SOURCE_COUNT_FROM_REGISTRY,
+  THIRD_PARTY_API_COUNT as THIRD_PARTY_API_COUNT_FROM_REGISTRY,
+  IN_HOUSE_PARSER_COUNT as IN_HOUSE_PARSER_COUNT_FROM_REGISTRY,
+  IN_PROCESS_PROBE_COUNT as IN_PROCESS_PROBE_COUNT_FROM_REGISTRY,
+} from './signal-registry';
+
+export const SIGNAL_COUNT = SIGNAL_COUNT_FROM_REGISTRY;
+export const VERIFIED_SOURCE_COUNT = VERIFIED_SOURCE_COUNT_FROM_REGISTRY;
+export const THIRD_PARTY_API_COUNT = THIRD_PARTY_API_COUNT_FROM_REGISTRY;
+export const IN_HOUSE_PARSER_COUNT = IN_HOUSE_PARSER_COUNT_FROM_REGISTRY;
+export const IN_PROCESS_PROBE_COUNT = IN_PROCESS_PROBE_COUNT_FROM_REGISTRY;
 /** The "60+ checks" claim. */
 export const CHECK_COUNT_MIN = 60;
 

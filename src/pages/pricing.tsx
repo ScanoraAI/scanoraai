@@ -48,7 +48,7 @@ const plans: Plan[] = [
       '4 category gauges (SEO, Perf, UX, Design)',
       'Top 3 Recommended Fixes with AI code',
       'Core Web Vitals diagnostic (LCP, CLS, INP)',
-      '23 verified signals (10 APIs + 5 parsers + 8 probes)',
+      '18 verified signals (10 APIs + 5 parsers + 3 probes)',
       'Shareable web report link',
     ],
   },
@@ -97,9 +97,9 @@ const plans: Plan[] = [
     ],
   },
   {
-    name: 'Site Optimization',
+    name: 'Site Optimization (one-time)',
     price: '$499',
-    priceNote: 'one-time · Done For You · INR equiv. at checkout',
+    priceNote: 'one-time project · not a monthly retainer · INR equiv. at checkout',
     description: 'Done-for-you optimization on your existing site — fixing the top SEO, performance, and UX issues from your audit.',
     color: '#34d399',
     cardBg: 'linear-gradient(160deg, rgba(16,185,129,0.20) 0%, rgba(5,150,105,0.10) 60%, rgba(15,23,42,0.95) 100%)',
@@ -150,7 +150,7 @@ const compareRows: CompareRow[] = [
 const faqs = [
   {
     q: 'What is included in the $9 Full Fix Plan + PDF?',
-    a: 'You get immediate access to every issue identified by the 23-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a client-ready PDF report.',
+    a: 'You get immediate access to every issue identified by the 18-signal audit, complete with copy-paste code snippets, affected selectors, raw PageSpeed Insights diagnostics, and a client-ready PDF report.',
   },
   {
     q: 'How does the express checkout work?',
@@ -162,7 +162,7 @@ const faqs = [
   },
   {
     q: 'What is the $499 Site Optimization service?',
-    a: 'A done-for-you service where the top 10 highest-impact SEO, Core Web Vitals, and UX issues from your audit are fixed directly on your live website within 5 business days.',
+    a: 'A one-time, done-for-you project: the top 10 highest-impact SEO, Core Web Vitals and UX issues from your audit are fixed directly on your existing site, delivered in 5 business days, with one revision round and a post-fix audit report. It is a single project fee, not a monthly retainer, and it is separate from the monthly managed infrastructure plans on our services site.',
   },
   {
     q: 'Is the Free Audit really free?',
@@ -218,8 +218,8 @@ export default function PricingPage() {
   return (
     <main className="bx-scope min-h-screen" style={{ background: 'var(--bx-bg)' }}>
       <Helmet>
-        <title>Pricing — ScanoraAI | 4-Tier Self-Serve & Managed Audit Plans</title>
-        <meta name="description" content="Free AI website audit ($0), instant Fix Plan + PDF ($9), Weekly Agency Shield ($29/mo), and Site Optimization ($499). Clear self-serve pricing powered by Razorpay." />
+        <title>Pricing — ScanoraAI | Free Audit, $9 Fix Plan, $29/mo Monitoring, $499 One-Time Site Fix</title>
+        <meta name="description" content="Free AI website audit ($0), instant Fix Plan + PDF ($9 one-time), Weekly Shield ($29/mo), and Site Optimization ($499 one-time project). Every card states whether it is free, one-time or monthly. Powered by Razorpay." />
         <link rel="canonical" href="https://scanoraai.com/pricing" />
         <meta property="og:title" content="Pricing — ScanoraAI" />
         <meta property="og:description" content="Free AI website audit ($0) to Full Fix Plan ($9) and Site Optimization ($499)." />
@@ -260,7 +260,7 @@ export default function PricingPage() {
             },
             {
               "@type": "Offer",
-              "name": "Site Optimization",
+              "name": "Site Optimization (one-time project)",
               "price": "499",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock",
@@ -302,7 +302,7 @@ export default function PricingPage() {
               <span className="bx-grad-shimmer">Fix at your pace.</span>
             </h1>
             <p className="text-base sm:text-xl max-w-2xl leading-relaxed mb-8" style={{ color: '#c7d2e8' }}>
-              Start with a free 23-signal audit. Unlock the complete fix plan &amp; PDF for $9 once, monitor weekly for $29/mo, or book $499 Done For You optimization.
+              Start with a free 18-signal audit. Unlock the complete fix plan &amp; PDF for $9 once, monitor weekly for $29/mo, or book the $499 one-time Site Optimization. Each card says whether it is free, one-time or monthly — nothing here is a subscription unless it says /mo.
             </p>
           </div>
 
@@ -311,7 +311,7 @@ export default function PricingPage() {
             {[
               { label: 'Instant Razorpay checkout', color: '#22d3ee' },
               { label: 'No password for $9 unlock', color: '#818cf8' },
-              { label: '23 verified signals', color: '#34d399' },
+              { label: '18 verified signals', color: '#34d399' },
               { label: 'Fixes ranked by impact', color: '#fbbf24' },
             ].map((item) => (
               <span
@@ -448,7 +448,7 @@ export default function PricingPage() {
               'DONE FOR YOU $499',
               'RAZORPAY EXPRESS CHECKOUT',
               'NO ACCOUNT REQUIRED FOR $9',
-              '23 VERIFIED SIGNALS',
+              '18 VERIFIED SIGNALS',
               'SOLO-BUILT IN INDIA',
             ].map((item) => (
               <span
@@ -471,7 +471,7 @@ export default function PricingPage() {
               'DONE FOR YOU $499',
               'RAZORPAY EXPRESS CHECKOUT',
               'NO ACCOUNT REQUIRED FOR $9',
-              '23 VERIFIED SIGNALS',
+              '18 VERIFIED SIGNALS',
               'SOLO-BUILT IN INDIA',
             ].map((item) => (
               <span

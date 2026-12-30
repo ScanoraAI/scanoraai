@@ -1,5 +1,5 @@
 /**
- * TrustLogosStrip — Dual-track infinite marquee of 23 verified signals
+ * TrustLogosStrip — Dual-track infinite marquee of 18 verified signals
  * plus privacy/compliance commitment pills.
  * Zero external assets; pauses on hover; wraps cleanly under reduced motion.
  */
@@ -103,7 +103,7 @@ function SignalChip({ logo }: { logo: LogoItem }) {
 export default function TrustLogosStrip() {
   return (
     <section
-      aria-label="23 verified data sources and privacy commitments"
+      aria-label="18 verified data sources and privacy commitments"
       className="relative py-12 sm:py-16 overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, #05070f 0%, #080d1c 50%, #05070f 100%)',
@@ -112,7 +112,7 @@ export default function TrustLogosStrip() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] mb-1.5" style={{ color: '#22d3ee' }}>
-            Powered by 23 Verified Signals
+            Powered by 18 Verified Signals
           </p>
           <h2
             className="bx-display"

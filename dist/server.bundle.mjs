@@ -54197,6 +54197,23 @@ async function getAudit(id) {
     return null;
   }
 }
+const RAW_PAYLOAD_RETENTION_DAYS = 30;
+async function scrubRawPayloads() {
+  try {
+    await ensureAuditResultsTable();
+    const result = await db.execute(
+      sql`UPDATE audit_results
+          SET raw_psi_json = NULL
+          WHERE raw_psi_json IS NOT NULL
+            AND created_at < (NOW() - INTERVAL ${sql.raw(String(RAW_PAYLOAD_RETENTION_DAYS))} DAY)`
+    );
+    const header3 = result[0];
+    return (header3 == null ? void 0 : header3.affectedRows) ?? 0;
+  } catch (err) {
+    console.warn("[audit-store] scrubRawPayloads failed:", err instanceof Error ? err.message : err);
+    return 0;
+  }
+}
 async function cleanupExpiredAudits() {
   try {
     await ensureAuditResultsTable();
@@ -119289,6 +119306,42 @@ async function handler$I(req2, res2) {
   }));
   res2.status(200).json(result);
 }
+const SIGNAL_SOURCES = [
+  // ── 10 third-party APIs ────────────────────────────────────────────────
+  { id: "psi", name: "Google PageSpeed Insights / Lighthouse", tier: "external", counted: true, keyRequired: true },
+  { id: "crux", name: "Chrome UX Report (CrUX)", tier: "external", counted: true, keyRequired: false, note: "Field data — 28-day real-user window. Absent for low-traffic sites." },
+  { id: "mozilla-obs", name: "Mozilla Observatory v2", tier: "external", counted: true, keyRequired: false },
+  { id: "ssl-labs", name: "SSL Labs", tier: "external", counted: true, keyRequired: false, note: "fromCache=on&maxAge=24h. Cache miss returns null for this provider." },
+  { id: "safe-browsing", name: "Google Safe Browsing", tier: "external", counted: true, keyRequired: true, note: "Reuses the PSI key." },
+  { id: "w3c", name: "W3C Markup Validator", tier: "external", counted: true, keyRequired: false },
+  { id: "website-carbon", name: "Website Carbon", tier: "external", counted: true, keyRequired: false },
+  { id: "wappalyzer", name: "Wappalyzer (open-source)", tier: "external", counted: true, keyRequired: false },
+  { id: "axe-core", name: "axe-core (jsdom)", tier: "external", counted: true, keyRequired: false, note: "CSS not computed — colour contrast not detected. Lighthouse accessibility audit is the complement." },
+  { id: "wayback", name: "Wayback Machine / Internet Archive", tier: "external", counted: true, keyRequired: false },
+  // ── 5 in-house parsers ─────────────────────────────────────────────────
+  { id: "content-seo", name: "Content-SEO parser (in-house)", tier: "in-house", counted: true, keyRequired: false },
+  { id: "schema-validator", name: "Schema.org validator (in-house)", tier: "in-house", counted: true, keyRequired: false },
+  { id: "robots-sitemap", name: "Robots/sitemap deep audit (in-house)", tier: "in-house", counted: true, keyRequired: false },
+  { id: "image-audit", name: "Image format/lazy-load audit (in-house)", tier: "in-house", counted: true, keyRequired: false },
+  { id: "link-graph", name: "Internal-link graph audit (in-house)", tier: "in-house", counted: true, keyRequired: false },
+  // ── 3 in-process probes (counted) ──────────────────────────────────────
+  { id: "js-shell", name: "JS-shell detection (in-process)", tier: "probe", counted: true, keyRequired: false },
+  { id: "rendered-meta", name: "Rendered-meta extraction (in-process)", tier: "probe", counted: true, keyRequired: false },
+  { id: "tls-chain", name: "TLS certificate-chain (in-process)", tier: "probe", counted: true, keyRequired: false },
+  // ── 5 supplementary probes (run every scan, NOT counted) ───────────────
+  { id: "cdn-detect", name: "CDN detection (in-process)", tier: "probe", counted: false, keyRequired: false },
+  { id: "cookie-sec", name: "Cookie security audit (in-process)", tier: "probe", counted: false, keyRequired: false },
+  { id: "broken-link", name: "Broken link sampling (in-process)", tier: "probe", counted: false, keyRequired: false },
+  { id: "exposed-files", name: "Exposed file detection (in-process)", tier: "probe", counted: false, keyRequired: false },
+  { id: "mixed-content", name: "Mixed content detection (in-process)", tier: "probe", counted: false, keyRequired: false }
+];
+const counted = SIGNAL_SOURCES.filter((s2) => s2.counted);
+const SIGNAL_COUNT = counted.length;
+const VERIFIED_SOURCE_COUNT = counted.filter((s2) => s2.tier !== "probe").length;
+const THIRD_PARTY_API_COUNT = counted.filter((s2) => s2.tier === "external").length;
+const IN_HOUSE_PARSER_COUNT = counted.filter((s2) => s2.tier === "in-house").length;
+const IN_PROCESS_PROBE_COUNT = counted.filter((s2) => s2.tier === "probe").length;
+const SUPPLEMENTARY_CHECK_COUNT = SIGNAL_SOURCES.length - SIGNAL_COUNT;
 const EVIDENCE_LABELS = {
   measured: {
     display: "Measured",
@@ -126370,16 +126423,18 @@ const engineConfig = {
   /** Current engine version — update on every release. */
   version: "11.0",
   // ─── Source & Signal Counts ─────────────────────────────────────────
-  /** Total audit signals the engine emits per scan. */
-  signalCount: 23,
-  /** Independently verifiable data sources (third-party + in-house). */
-  verifiedDataSources: 15,
-  /** Third-party APIs called per scan. */
-  thirdPartyAPIs: 10,
-  /** In-house parsers that run per scan. */
-  inHouseParsers: 5,
-  /** In-process probes (JS-shell, rendered-meta, TLS cert). */
-  inProcessProbes: 3,
+  /** Counted audit signals per scan — 18. Derived from the registry. */
+  signalCount: SIGNAL_COUNT,
+  /** Independently verifiable data sources (third-party + in-house) — 15. */
+  verifiedDataSources: VERIFIED_SOURCE_COUNT,
+  /** Third-party APIs called per scan — 10. */
+  thirdPartyAPIs: THIRD_PARTY_API_COUNT,
+  /** In-house parsers that run per scan — 5. */
+  inHouseParsers: IN_HOUSE_PARSER_COUNT,
+  /** Counted in-process probes (JS-shell, rendered-meta, TLS cert) — 3. */
+  inProcessProbes: IN_PROCESS_PROBE_COUNT,
+  /** Supplementary probes that run but are not counted toward signalCount — 5. */
+  supplementaryChecks: SUPPLEMENTARY_CHECK_COUNT,
   /** Issue categories the engine can detect. */
   issueCategoryCount: 60,
   // ─── Source List (canonical order) ──────────────────────────────────
@@ -128416,7 +128471,7 @@ function scoreColor(score) {
 }
 function handler$4(req2, res2) {
   const rawTitle = String(req2.query.title ?? "AI-Powered Website Audit");
-  const rawDescription = String(req2.query.description ?? "Lighthouse + 23 verified signals. AI-ranked fix list. Free, instant, no signup.");
+  const rawDescription = String(req2.query.description ?? "Lighthouse + 18 verified signals. AI-ranked fix list. Free, instant, no signup.");
   const rawScore = req2.query.score !== void 0 ? Number(req2.query.score) : null;
   const rawUrl = req2.query.url !== void 0 ? String(req2.query.url) : null;
   const title = esc(truncate(rawTitle, 80));
@@ -128476,7 +128531,7 @@ function handler$4(req2, res2) {
 
   <!-- Engine badge -->
   <rect x="60" y="108" width="190" height="26" rx="6" fill="#6366f108" stroke="#6366f130" stroke-width="1"/>
-  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">23 verified signals · free audit</text>
+  <text x="155" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#818cf8" text-anchor="middle">18 verified signals · free audit</text>
 
   <!-- Title line 1 -->
   <text x="60" y="${titleY1}" font-family="system-ui,-apple-system,sans-serif" font-size="60" font-weight="900" fill="#f1f5f9" letter-spacing="-1.5">${titleLine1}</text>
@@ -128503,44 +128558,29 @@ const METHODOLOGY = {
   engine: {
     version: "v10.0",
     releaseDate: "2026-06",
-    description: "ScanoraAI audit engine — 23 verified signals (15 verified data sources + 8 in-process probes), 5-run PSI median, AI-ranked fix list."
+    description: `ScanoraAI audit engine — ${SIGNAL_COUNT} counted signals from ${VERIFIED_SOURCE_COUNT} verified data sources (${THIRD_PARTY_API_COUNT} third-party APIs + ${IN_HOUSE_PARSER_COUNT} in-house parsers + ${IN_PROCESS_PROBE_COUNT} in-process probes), plus ${SUPPLEMENTARY_CHECK_COUNT} supplementary checks that report inside those signals without being counted. 5-run PSI median, AI-ranked fix list.`
   },
   signalInventory: {
-    total: 18,
+    total: SIGNAL_COUNT,
     breakdown: {
-      externalProviders: 10,
-      inHouseParsers: 5,
-      inProcessProbes: 3
+      externalProviders: THIRD_PARTY_API_COUNT,
+      inHouseParsers: IN_HOUSE_PARSER_COUNT,
+      inProcessProbes: IN_PROCESS_PROBE_COUNT
     },
-    verifiedDataSources: 15,
-    additionalProbes: 5,
-    note: "23 = 10 external providers (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + 5 in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The 10 external providers + 5 in-house parsers are the 15 verified data sources. 5 additional security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline 23 — they are listed below with counted=false."
+    verifiedDataSources: VERIFIED_SOURCE_COUNT,
+    additionalProbes: SUPPLEMENTARY_CHECK_COUNT,
+    checksRunPerScan: SIGNAL_COUNT + SUPPLEMENTARY_CHECK_COUNT,
+    note: `${SIGNAL_COUNT} = ${THIRD_PARTY_API_COUNT} third-party APIs (PSI/Lighthouse, CrUX, Mozilla Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon, Wappalyzer, axe-core, Wayback Machine) + ${IN_HOUSE_PARSER_COUNT} in-house parsers (content-SEO, schema validator, robots/sitemap, image audit, internal-link graph) + ${IN_PROCESS_PROBE_COUNT} in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection). The ${THIRD_PARTY_API_COUNT} external providers + ${IN_HOUSE_PARSER_COUNT} in-house parsers are the ${VERIFIED_SOURCE_COUNT} verified data sources. ${SUPPLEMENTARY_CHECK_COUNT} further security/quality probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) also run on every scan and report findings, but fold into the signals they inform rather than counting toward the headline ${SIGNAL_COUNT} — they are listed below with counted=false.`
   },
-  dataSources: [
-    { id: "psi", name: "Google PageSpeed Insights / Lighthouse", tier: "external", keyRequired: true, runs: 5, strategy: "median" },
-    { id: "crux", name: "Chrome UX Report (CrUX)", tier: "external", keyRequired: false, note: "Field data — 28-day real-user window. Absent for low-traffic sites." },
-    { id: "mozilla-obs", name: "Mozilla Observatory v2", tier: "external", keyRequired: false },
-    { id: "ssl-labs", name: "SSL Labs", tier: "external", keyRequired: false, note: "fromCache=on&maxAge=24h. Cache miss returns null for this provider." },
-    { id: "safe-browsing", name: "Google Safe Browsing", tier: "external", keyRequired: true, note: "Reuses PSI key." },
-    { id: "w3c", name: "W3C Markup Validator", tier: "external", keyRequired: false },
-    { id: "website-carbon", name: "Website Carbon", tier: "external", keyRequired: false },
-    { id: "wappalyzer", name: "Wappalyzer (open-source)", tier: "external", keyRequired: false },
-    { id: "axe-core", name: "axe-core (jsdom)", tier: "external", keyRequired: false, note: "CSS not computed — colour-contrast not detected. Lighthouse accessibility audit is the complement." },
-    { id: "wayback", name: "Wayback Machine / Internet Archive", tier: "external", keyRequired: false },
-    { id: "content-seo", name: "Content-SEO parser (in-house)", tier: "in-house", keyRequired: false },
-    { id: "schema-validator", name: "Schema.org validator (in-house)", tier: "in-house", keyRequired: false },
-    { id: "robots-sitemap", name: "Robots/sitemap deep audit (in-house)", tier: "in-house", keyRequired: false },
-    { id: "image-audit", name: "Image format/lazy-load audit (in-house)", tier: "in-house", keyRequired: false },
-    { id: "link-graph", name: "Internal-link graph audit (in-house)", tier: "in-house", keyRequired: false },
-    { id: "js-shell", name: "JS-shell detection (in-process)", tier: "probe", keyRequired: false, counted: true },
-    { id: "rendered-meta", name: "Rendered-meta extraction (in-process)", tier: "probe", keyRequired: false, counted: true },
-    { id: "tls-chain", name: "TLS certificate-chain (in-process)", tier: "probe", keyRequired: false, counted: true },
-    { id: "cdn-detect", name: "CDN detection (in-process)", tier: "probe", keyRequired: false, counted: false },
-    { id: "cookie-sec", name: "Cookie security audit (in-process)", tier: "probe", keyRequired: false, counted: false },
-    { id: "broken-link", name: "Broken link sampling (in-process)", tier: "probe", keyRequired: false, counted: false },
-    { id: "exposed-files", name: "Exposed file detection (in-process)", tier: "probe", keyRequired: false, counted: false },
-    { id: "mixed-content", name: "Mixed content detection (in-process)", tier: "probe", keyRequired: false, counted: false }
-  ],
+  dataSources: SIGNAL_SOURCES.map((s2) => ({
+    id: s2.id,
+    name: s2.name,
+    tier: s2.tier,
+    keyRequired: s2.keyRequired,
+    counted: s2.counted,
+    ...s2.id === "psi" ? { runs: 5, strategy: "median" } : {},
+    ...s2.note ? { note: s2.note } : {}
+  })),
   scoring: {
     categories: [
       { id: "performance", weight: 0.35, primarySource: "psi" },
@@ -129627,6 +129667,17 @@ async function runAuditCleanup() {
       err instanceof Error ? err.message : String(err)
     );
   }
+  try {
+    const scrubbed = await scrubRawPayloads();
+    if (scrubbed > 0) {
+      console.log(`[audit-store.scrub] blanked raw payload on ${scrubbed} audit row(s) older than 30 days`);
+    }
+  } catch (err) {
+    console.warn(
+      "[audit-store.scrub.error]",
+      err instanceof Error ? err.message : String(err)
+    );
+  }
 }
 if (process.env.NODE_ENV === "production" || !!process.env.PORT) {
   setTimeout(() => {
@@ -129919,7 +129970,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     `> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
     "",
     "## Core Engine & Honesty Contract",
-    "- 23 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+    "- 18 counted audit signals from 15 verified data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
     "- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
     "- Uses Interaction to Next Paint (INP) for responsiveness.",
     "",
@@ -129954,7 +130005,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req2, res2) => {
     "",
     "## FAQ",
     "- Is the audit free? Yes. No signup and no card for the free audit with Top 3 fixes.",
-    "- Is it a real audit? Yes. Live Lighthouse/PageSpeed runs plus 23 verified signals; unavailable sources are disclosed, scores are not fabricated.",
+    "- Is it a real audit? Yes. Live Lighthouse/PageSpeed runs plus 18 verified signals; unavailable sources are disclosed, scores are not fabricated.",
     "- How long does it take? Typically 30 seconds to a few minutes depending on site complexity.",
     "- Do I need coding knowledge? No. Fixes include plain-English explanations and copy-paste code; done-for-you is optional.",
     "- Who builds ScanoraAI? It is solo-built and operated in India; support is via the contact page.",
@@ -130075,7 +130126,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-BS43Gdfi.js").then((n) => n.a3).then(
+  import("./bin/entry-server-HGfl9pbK.js").then((n) => n.a3).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;

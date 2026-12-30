@@ -148,7 +148,7 @@ const ROWS: Row[] = [
   {
     feature: 'Score improvement guarantee',
     category: 'Guarantee',
-    scanora: `+${siteClaims.guarantee.scoreImprovementPoints} pts or ${siteClaims.guarantee.refundCondition}`,
+    scanora: `+${siteClaims.guarantee.scoreImprovementPoints} pts (capped at ${siteClaims.guarantee.scoreCap}) or one free second pass`,
     generic: 'no',
     semrush: 'no',
     screaming: 'no',
@@ -270,7 +270,7 @@ export default function ComparisonTable({ onAuditClick }: ComparisonTableProps) 
           </h2>
           <p className="text-base leading-relaxed mx-auto"
             style={{ color: 'rgba(148,163,184,0.65)', maxWidth: '52ch' }}>
-            Generic scanners give you noise. Agencies charge a fortune. Scanora gives you 23 verified signals — 10 third-party APIs (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image audit, internal-link graph), and 8 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection) — including security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content detection) and AI-ranked fixes with copy-paste code, free, in 30 seconds to 5 minutes depending on your site.
+            Generic scanners give you noise. Agencies charge a fortune. Scanora gives you 18 verified signals — 10 third-party APIs (Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Website Carbon, Wappalyzer, DNS health, Wayback domain age), 5 in-house parsers (content-SEO, schema.org, robots/sitemap, image audit, internal-link graph), and 3 in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus 5 supplementary security/quality probes (CDN, cookie-security, broken-link, exposed-file, mixed-content detection) that report inside those signals — and AI-ranked fixes with copy-paste code, free, in 30 seconds to 5 minutes depending on your site.
           </p>
         </motion.div>
 

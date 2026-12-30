@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { getSecret } from "@/lib/secrets";
 import { startRateLimitCleanup } from "./lib/rate-limiter.js";
 import { getServerLocation } from "./lib/server-location.js";
-import { cleanupExpiredAudits } from "./audit-store.js";
+import { cleanupExpiredAudits, scrubRawPayloads } from "./audit-store.js";
 
 // <api-imports>
 import analytics_post_1 from "./api/analytics/POST";
@@ -225,6 +225,18 @@ async function runAuditCleanup(): Promise<void> {
     }
   } catch (err) {
     console.warn('[audit-store.cleanup.error]',
+      err instanceof Error ? err.message : String(err));
+  }
+  // /privacy promises raw provider payloads are gone within 30 days. The row
+  // and its report stay for the 90-day link window; only the raw payload is
+  // blanked. Runs on the same schedule as the expiry sweep.
+  try {
+    const scrubbed = await scrubRawPayloads();
+    if (scrubbed > 0) {
+      console.log(`[audit-store.scrub] blanked raw payload on ${scrubbed} audit row(s) older than 30 days`);
+    }
+  } catch (err) {
+    console.warn('[audit-store.scrub.error]',
       err instanceof Error ? err.message : String(err));
   }
 }
@@ -603,7 +615,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		`> ScanoraAI (${base}) is a real-time website audit, SEO, Core Web Vitals (LCP, INP, CLS, FCP, TTFB), accessibility, and DNS/SSL diagnostics platform.`,
 		"",
 		"## Core Engine & Honesty Contract",
-		"- 23 verified audit signals cross-checked across 15 independent data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
+		"- 18 counted audit signals from 15 verified data sources (Google Lighthouse 5-run median, CrUX real-user field data, Deque axe-core WCAG 2.1 AA, Mozilla Observatory, SSL Labs, TLS cert inspection, DNS DoH, Google Safe Browsing, W3C HTML Validator, Website Carbon, Robots/Sitemap, Schema.org, Content-SEO, Image Audit, Wappalyzer).",
 		"- Zero fabricated or simulated audit scores; unavailable third-party sources are disclosed transparently.",
 		"- Uses Interaction to Next Paint (INP) for responsiveness.",
 		"",
@@ -638,7 +650,7 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		"",
 		"## FAQ",
 		"- Is the audit free? Yes. No signup and no card for the free audit with Top 3 fixes.",
-		"- Is it a real audit? Yes. Live Lighthouse/PageSpeed runs plus 23 verified signals; unavailable sources are disclosed, scores are not fabricated.",
+		"- Is it a real audit? Yes. Live Lighthouse/PageSpeed runs plus 18 verified signals; unavailable sources are disclosed, scores are not fabricated.",
 		"- How long does it take? Typically 30 seconds to a few minutes depending on site complexity.",
 		"- Do I need coding knowledge? No. Fixes include plain-English explanations and copy-paste code; done-for-you is optional.",
 		"- Who builds ScanoraAI? It is solo-built and operated in India; support is via the contact page.",

@@ -60,7 +60,7 @@ const timeline = [
   { year: '2025 Q4', event: 'Adaptive fix recommendations engine. Real-time score tracking in Dashboard. Hackathon demo build.' },
   { year: '2026 Q1', event: 'Engine 6.0.0 shipped: 4 new verified probe signals (compression, blocking scripts, html lang, cache headers). Honesty layer — UNVERIFIED badges, per-category data provenance, structural-only mode banner.' },
   { year: '2026 Q2', event: 'Multi-page site audit launched — up to 10 pages per audit, sequential with politeness delay, shared-issue detection, live progress panel. PSI 4-key pool with circuit breaker and retry-after support.' },
-  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v10.0 — 23 verified signals (15 verified data sources + 8 in-process probes), JS-shell detection, rendered meta extraction, TLS cert chain analysis, CDN detection, cookie security audit, broken link sampling, exposed sensitive file detection, mixed content detection, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
+  { year: '2026 Q2 (May)', event: 'Public launch of ScanoraAI v10.0 — 18 verified signals (15 verified data sources + 3 in-process probes), JS-shell detection, rendered meta extraction, TLS cert chain analysis, CDN detection, cookie security audit, broken link sampling, exposed sensitive file detection, mixed content detection, CrUX field data, LCP element ID, SHA-256 audit fingerprint, and 5-run median PSI for score stability. Managed rebuild service opened to paying customers.' },
 ];
 
 export default function AboutPage() {
@@ -567,7 +567,7 @@ export default function AboutPage() {
           className="text-xs text-center mt-6"
           style={{ color: 'rgba(148,163,184,0.6)' }}
         >
-          Every managed rebuild also includes the <Link to="/guarantee" className="underline" style={{ color: '#a5b4fc' }}>+30pt score lift guarantee</Link> &mdash; if your Lighthouse score doesn&apos;t improve by at least 30 points within 30 days, we redo it free.
+          Every managed rebuild also includes the <Link to="/guarantee" className="underline" style={{ color: '#a5b4fc' }}>score guarantee</Link> &mdash; your Lighthouse mobile Performance score reaches your baseline + 30 points, capped at 90 and never below your baseline, within 30 days of delivery; if it doesn&apos;t, one full second pass is free.
         </motion.p>
       </section>
 

@@ -39,10 +39,13 @@ export const siteClaims = {
     checksCount: engineConfig.signalCount,
   },
 
-  // Guarantees
+  // Guarantees — one target rule used by /guarantee, /terms and every CTA.
+  // Target = baseline + scoreImprovementPoints, capped at scoreCap, never
+  // below baseline. The remedy is one full second pass at no charge.
   guarantee: {
     scoreImprovementPoints: 30,
-    refundCondition: 'free redo', // e.g. "+30 pts or free redo"
+    scoreCap: 90,
+    remedy: 'one full second pass at no charge',
   },
 
 };

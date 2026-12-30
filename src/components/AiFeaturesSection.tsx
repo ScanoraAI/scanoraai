@@ -4,13 +4,13 @@
  * Includes a "How the AI works" 3-step process explainer and a grid of
  * verified data sources used in every scan.
  *
- * Updated for engine v11.0 — every scan cross-checks 23 verified data
+ * Updated for engine v11.0 — every scan cross-checks 18 counted signals from 15 verified data
  * sources in parallel: 10 third-party APIs (Lighthouse, axe-core, Mozilla
  * Observatory, SSL Labs, Safe Browsing, W3C Validator, Website Carbon,
  * Wappalyzer tech detection, DNS health, Wayback domain age) plus 5
  * in-house parsers (content-SEO, schema.org JSON-LD validator,
  * robots/sitemap deep audit, image weight/format audit, internal-link
- * graph + orphan detector) plus 8 in-process probes (JS-shell detection,
+ * graph + orphan detector) plus 3 counted in-process probes (JS-shell detection,
  * rendered-meta extraction, TLS certificate-chain inspection, CDN detection,
  * cookie security audit, broken link sampling, exposed file detection,
  * mixed content detection).
@@ -33,7 +33,7 @@ const fadeUp: Variants = {
   }),
 };
 
-/* ── 23 verified data sources cross-checked in every audit ────────────── */
+/* ── 18 verified data sources cross-checked in every audit ────────────── */
 const VERIFIED_SOURCES = [
   { Icon: Gauge,         color: '#00e5ff', label: 'Google Lighthouse',     detail: 'Performance · SEO · A11y · Best Practices — diagnostic engine; Core Web Vitals from CrUX are the actual ranking signal' },
   { Icon: Accessibility, color: '#ec4899', label: 'axe-core',              detail: 'WCAG 2.1 AA accessibility audit — industry-standard a11y engine. Runs on the static (server-rendered) DOM, so JavaScript-rendered ARIA states and dynamic widgets need a manual pass with browser axe DevTools.' },
@@ -102,7 +102,7 @@ const FEATURES = [
     bg: 'rgba(241,238,99,0.05)',
     border: 'rgba(241,238,99,0.22)',
     title: 'AI-Explained Fixes',
-    desc: 'Every issue surfaced from the 23 evidence sources is run through Gemini 2.5 Flash (with GPT-4o Mini as fallback) for a plain-language explanation, an impact estimate, and a copy-paste code fix tailored to your stack — clearly labelled "AI-explained" so you always know what was measured and what is reasoning.',
+    desc: 'Every issue surfaced from the 18 verified signals is run through Gemini 2.5 Flash (with GPT-4o Mini as fallback) for a plain-language explanation, an impact estimate, and a copy-paste code fix tailored to your stack — clearly labelled "AI-explained" so you always know what was measured and what is reasoning.',
     bullets: [
       'Gemini 2.5 Flash (GPT-4o Mini fallback) per issue',
       'Plain-language "why this matters" for every fix',
@@ -170,7 +170,7 @@ export default function AiFeaturesSection() {
             </span>
           </h2>
           <p className="text-base leading-relaxed mx-auto" style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}>
-            Scanora cross-checks your site against 23 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus eight in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection, CDN detection, cookie security audit, broken link sampling, exposed file detection, and mixed content detection (8 in-process). Every finding is then run through AI for a plain-language fix.
+            Scanora cross-checks your site against 18 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus three counted in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection — plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every finding is then run through AI for a plain-language fix.
           </p>
         </motion.div>
 
@@ -251,7 +251,7 @@ export default function AiFeaturesSection() {
         >
           <p className="text-center text-xs font-bold uppercase tracking-widest mb-2"
             style={{ color: 'rgba(129,140,248,0.7)' }}>
-            23 verified data sources — cross-checked every scan
+            18 verified data sources — cross-checked every scan
           </p>
           <p className="text-center text-[11px] mb-6" style={{ color: 'rgba(100,116,139,0.65)', maxWidth: '52ch', margin: '0 auto 1.5rem' }}>
             Every audit row links back to the source provider so you can verify the result independently — see the &ldquo;Verified by&rdquo; panel on every report.

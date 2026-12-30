@@ -9,30 +9,45 @@
  * automatically. The grep acceptance test (Phase 0) verifies zero
  * stray literals remain.
  *
- * Canonical source-count math (verified against src/lib/providers/):
+ * Counts are NOT defined here. They are derived from src/lib/signal-registry.ts,
+ * the one list of the 23 checks the engine runs:
  *
- *   23 audit signals total
+ *   18 counted signals
  *   ├─ 15 verified data sources
  *   │   ├─ 10 third-party APIs
  *   │   └─  5 in-house parsers
- *   └─  8 in-process probes
+ *   └─  3 in-process probes
+ *   plus 5 supplementary checks (CDN, cookies, broken links, exposed files,
+ *   mixed content) that run every scan and report inside those signals
+ *   without being counted.
  */
+
+import {
+  SIGNAL_COUNT,
+  VERIFIED_SOURCE_COUNT,
+  THIRD_PARTY_API_COUNT,
+  IN_HOUSE_PARSER_COUNT,
+  IN_PROCESS_PROBE_COUNT,
+  SUPPLEMENTARY_CHECK_COUNT,
+} from './signal-registry';
 
 export const engineConfig = {
   /** Current engine version — update on every release. */
   version: '11.0',
 
   // ─── Source & Signal Counts ─────────────────────────────────────────
-  /** Total audit signals the engine emits per scan. */
-  signalCount: 23,
-  /** Independently verifiable data sources (third-party + in-house). */
-  verifiedDataSources: 15,
-  /** Third-party APIs called per scan. */
-  thirdPartyAPIs: 10,
-  /** In-house parsers that run per scan. */
-  inHouseParsers: 5,
-  /** In-process probes (JS-shell, rendered-meta, TLS cert). */
-  inProcessProbes: 3,
+  /** Counted audit signals per scan — 18. Derived from the registry. */
+  signalCount: SIGNAL_COUNT,
+  /** Independently verifiable data sources (third-party + in-house) — 15. */
+  verifiedDataSources: VERIFIED_SOURCE_COUNT,
+  /** Third-party APIs called per scan — 10. */
+  thirdPartyAPIs: THIRD_PARTY_API_COUNT,
+  /** In-house parsers that run per scan — 5. */
+  inHouseParsers: IN_HOUSE_PARSER_COUNT,
+  /** Counted in-process probes (JS-shell, rendered-meta, TLS cert) — 3. */
+  inProcessProbes: IN_PROCESS_PROBE_COUNT,
+  /** Supplementary probes that run but are not counted toward signalCount — 5. */
+  supplementaryChecks: SUPPLEMENTARY_CHECK_COUNT,
   /** Issue categories the engine can detect. */
   issueCategoryCount: 60,
 
@@ -100,7 +115,7 @@ export const SOURCE_TRUST_STRIP = `${engineConfig.trustStripSources.join(' · ')
 /** e.g. "18-source engine" */
 export const SOURCE_ENGINE_LABEL = `${engineConfig.signalCount}-source engine`;
 
-/** e.g. "23 audit signals checked" */
+/** e.g. "18 audit signals checked" */
 export const SIGNAL_COUNT_LABEL = `${engineConfig.signalCount} audit signals checked`;
 
 /** e.g. "60+ issue categories" */

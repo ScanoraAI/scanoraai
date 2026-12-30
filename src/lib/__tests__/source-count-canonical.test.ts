@@ -1,58 +1,83 @@
 /**
- * V-5 regression guard for the source-count canonical phrasing.
+ * Regression guard for the signal-count claim.
  *
- * The pre-fix copy said "23 verified signals" or "18 evidence sources",
- * which conflated three in-process probes (JS-shell detection,
- * rendered-meta extraction, TLS cert-chain inspection) with parseable
- * data sources. The corrected framing splits the eighteen into:
+ * History: the site drifted between "18 verified signals", "23 verified
+ * signals", "23 audit signals from 15 verified data sources" and
+ * "10 APIs + 5 parsers + 8 probes". The public JSON registry said total 18
+ * while its own description said 23, and engine-config.ts hardcoded 23 next
+ * to evidence-labels.ts hardcoding 18.
  *
- *   23 audit signals
- *   = 15 verified data sources (10 third-party APIs + 5 in-house parsers)
- *   + 8 in-process probes
+ * The rule now: src/lib/signal-registry.ts is the ONLY list of what runs.
+ * It holds 23 checks, 18 of which are counted signals (15 verified data
+ * sources + 3 in-process probes) and 5 of which are supplementary probes
+ * that report inside those signals without being counted. Every count,
+ * phrase and the public registry derive from it.
  *
- * This test pins the canonical constants in evidence-labels.ts and the
- * verification copy on /methodology so a future edit can't silently
- * regress the framing or the math (10 + 5 + 8 = 23; 10 + 5 = 15).
+ * This test fails if a hardcoded count drifts back in.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { SOURCE_COUNT_HEADLINE, SOURCE_COUNT_BREAKDOWN } from '../evidence-labels';
+import {
+  SIGNAL_SOURCES,
+  SIGNAL_COUNT,
+  VERIFIED_SOURCE_COUNT,
+  THIRD_PARTY_API_COUNT,
+  IN_HOUSE_PARSER_COUNT,
+  IN_PROCESS_PROBE_COUNT,
+  SUPPLEMENTARY_CHECK_COUNT,
+  SOURCE_COUNT_HEADLINE,
+  SOURCE_COUNT_BREAKDOWN,
+} from '../signal-registry';
 
-describe('V-5 source-count canonical phrasing', () => {
-  it('headline constant uses the corrected 18-signals / 15-sources framing', () => {
-    expect(SOURCE_COUNT_HEADLINE).toContain('23 audit signals');
-    expect(SOURCE_COUNT_HEADLINE).toContain('15 verified data sources');
-    // Legacy framing must NOT survive in the canonical constant.
-    expect(SOURCE_COUNT_HEADLINE).not.toMatch(/18\s+verified\s+(data\s+)?sources/i);
-    expect(SOURCE_COUNT_HEADLINE).not.toContain('18 evidence sources');
+describe('signal registry — one list, one count', () => {
+  it('counts 23 checks, 18 of them counted signals', () => {
+    expect(SIGNAL_SOURCES.length).toBe(23);
+    expect(SIGNAL_SOURCES.filter((s) => s.counted).length).toBe(18);
+    expect(SIGNAL_COUNT).toBe(18);
+    expect(SUPPLEMENTARY_CHECK_COUNT).toBe(5);
   });
 
-  it('breakdown constant spells the math 10 + 5 + 8 = 23 explicitly', () => {
+  it('keeps the breakdown math internally consistent (10+5=15, 15+3=18)', () => {
+    expect(THIRD_PARTY_API_COUNT + IN_HOUSE_PARSER_COUNT).toBe(VERIFIED_SOURCE_COUNT);
+    expect(VERIFIED_SOURCE_COUNT + IN_PROCESS_PROBE_COUNT).toBe(SIGNAL_COUNT);
+    expect(THIRD_PARTY_API_COUNT).toBe(10);
+    expect(IN_HOUSE_PARSER_COUNT).toBe(5);
+    expect(IN_PROCESS_PROBE_COUNT).toBe(3);
+  });
+
+  it('never lets the supplementary probes leak into the headline', () => {
+    const countedProbes = SIGNAL_SOURCES.filter((s) => s.tier === 'probe' && s.counted);
+    const supplementary = SIGNAL_SOURCES.filter((s) => s.tier === 'probe' && !s.counted);
+    expect(countedProbes.length).toBe(3);
+    expect(supplementary.length).toBe(5);
+    expect(SIGNAL_COUNT).not.toBe(SIGNAL_SOURCES.length);
+  });
+
+  it('publishes the canonical 18-signal phrasing, not 23', () => {
+    expect(SOURCE_COUNT_HEADLINE).toContain('18 verified signals');
+    expect(SOURCE_COUNT_HEADLINE).toContain('15 verified data sources');
+    expect(SOURCE_COUNT_HEADLINE).not.toContain('23');
     expect(SOURCE_COUNT_BREAKDOWN).toContain('10 third-party');
     expect(SOURCE_COUNT_BREAKDOWN).toContain('5 in-house parsers');
-    expect(SOURCE_COUNT_BREAKDOWN).toContain('8 in-process probes');
-    expect(SOURCE_COUNT_BREAKDOWN).toContain('23 audit signals');
+    expect(SOURCE_COUNT_BREAKDOWN).toContain('3 in-process probes');
+    expect(SOURCE_COUNT_BREAKDOWN).toContain('18 counted signals');
   });
 
-  it('/methodology page documents the breakdown box readers can verify', () => {
+  it('/methodology documents the same count', () => {
     const src = readFileSync('src/pages/methodology.tsx', 'utf8');
-    // The hero must lead with the canonical "23 verified signals" headline
-    // (Claude audit response — the old "23 audit signals from 15 verified
-    // data sources" phrasing was confusing on first read).
-    expect(src).toContain('23 verified signals');
-    // The hero must spell out the math 10 + 5 + 8 = 23 so a reader can
-    // verify it themselves without scrolling.
-    expect(src).toContain('10 third-party APIs + 5 in-house parsers + 8 in-process probes');
-    // The verification box must enumerate the three categories so
-    // a reader can count to 18 themselves.
-    expect(src).toContain('10 third-party APIs');
-    expect(src).toContain('5 in-house parsers');
-    expect(src).toContain('8 in-process probes');
-    expect(src).toContain('in-process probes');
+    expect(src).toContain('18 verified signals');
+    expect(src).not.toContain('23 verified signals');
+    expect(src).toContain('10 third-party APIs + 5 in-house parsers + 3 in-process probes');
     expect(src).toMatch(/id=["']signal-inventory["']/);
   });
-});
 
+  it('the public JSON registry is generated from the registry, not hand-typed', () => {
+    const src = readFileSync('src/server/api/well-known/audit-methodology/GET.ts', 'utf8');
+    expect(src).toContain('SIGNAL_SOURCES');
+    expect(src).toContain('signalInventory');
+    expect(src).not.toContain('23 verified signals');
+  });
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // v11 engineConfig guard (2026-06) — single-source-of-truth + banned literals.
@@ -60,21 +85,10 @@ describe('V-5 source-count canonical phrasing', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 import {
   ENGINE_VERSION,
-  SIGNAL_COUNT,
-  VERIFIED_SOURCE_COUNT,
-  THIRD_PARTY_API_COUNT,
-  IN_HOUSE_PARSER_COUNT,
-  IN_PROCESS_PROBE_COUNT,
   CORE_WEB_VITALS,
 } from '../evidence-labels';
 
-describe('v11 engineConfig — single source of truth', () => {
-  it('source/signal math is internally consistent (10+5=15, 15+3=18)', () => {
-    expect(THIRD_PARTY_API_COUNT + IN_HOUSE_PARSER_COUNT).toBe(VERIFIED_SOURCE_COUNT);
-    expect(VERIFIED_SOURCE_COUNT + IN_PROCESS_PROBE_COUNT).toBe(SIGNAL_COUNT);
-    expect(SIGNAL_COUNT).toBe(18);
-  });
-
+describe('engineConfig — single source of truth', () => {
   it('exposes a single engine version constant', () => {
     expect(ENGINE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
