@@ -138,6 +138,9 @@ export default function Footer() {
               <form onSubmit={handleSubscribe} method="post" action="/api/newsletter/subscribe" noValidate className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  aria-label="Email address for newsletter"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"

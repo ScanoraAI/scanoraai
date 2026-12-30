@@ -111,7 +111,6 @@ export function TrustStatsBar() {
             key={stat.label}
             to={stat.href}
             className="block rounded-[22px] focus-visible:outline-none"
-            aria-label={`${stat.label}: ${stat.value}${stat.unit}. Read our self-audit.`}
           >
             {inner}
           </Link>

@@ -44,7 +44,8 @@ function ScrollToTopOnNavigate() {
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
   const { pathname } = useLocation();
-  const noindex = isPreviewHostname(host);
+  const privatePrefixes = ['/admin', '/dashboard', '/credentials', '/profile', '/my-orders', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/report', '/audit-results'];
+  const noindex = isPreviewHostname(host) || privatePrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
   const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
 
   const ogImage = ogImageUrl();
@@ -108,7 +109,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
       {/* Skip-to-content link — visually hidden until focused; critical for keyboard/screen-reader users */}
       <a
-        href="#main-content"
+        href="#page-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:text-white"
         style={{ background: '#6366f1', outline: '2px solid #fff', outlineOffset: 2 }}
       >
@@ -116,6 +117,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       </a>
 
       <Header />
+      <div id="page-content" tabIndex={-1} />
       {children}
       <Footer />
       <LiveChat />

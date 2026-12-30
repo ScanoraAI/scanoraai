@@ -190,13 +190,13 @@ export default function CookieBanner() {
         </p>
         {/* Description — WCAG AA: #94a3b8 on #0d0f1a ≈ 5.9:1 */}
         <p id="cookie-banner-description" className="text-xs leading-relaxed mb-3" style={{ color: '#94a3b8' }}>
-          We use cookies for analytics and essential services.{' '}
+          We use cookies for essential services and optional analytics. Advertising is managed separately.{' '}
           <a
             href="/privacy"
             className="underline underline-offset-2"
             style={{ color: '#818cf8' }}
           >
-            Learn more
+            Read our privacy policy
           </a>
         </p>
         {/* Actions */}

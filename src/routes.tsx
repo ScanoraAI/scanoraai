@@ -2,12 +2,12 @@ import type { RouteObject} from 'react-router-dom';
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import HomePage from './pages/index';
-import AuditResultsPage from './pages/audit-results';
-import SiteAuditPage from './pages/site-audit';
-import PricingPage from './pages/pricing';
-import ReportPage from './pages/report';
-import DnsCheckPage from './pages/dns-check';
-import SslCheckPage from './pages/ssl-check';
+const AuditResultsPage = lazy(() => import('./pages/audit-results'));
+const SiteAuditPage = lazy(() => import('./pages/site-audit'));
+const PricingPage = lazy(() => import('./pages/pricing'));
+const ReportPage = lazy(() => import('./pages/report'));
+const DnsCheckPage = lazy(() => import('./pages/dns-check'));
+const SslCheckPage = lazy(() => import('./pages/ssl-check'));
 
 // Lazy-load secondary pages to reduce initial bundle execution
 const ExamplesPage        = lazy(() => import('./pages/examples'));
@@ -170,8 +170,8 @@ export const routes: RouteObject[] = [
       return res.json();
     }
   },
-  { path: '/dns-check',           element: <DnsCheckPage />,                     errorElement: <RouteError /> },
-  { path: '/ssl-check',           element: <SslCheckPage />,                     errorElement: <RouteError /> },
+  { path: '/dns-check',           element: withSuspense(<DnsCheckPage />),                     errorElement: <RouteError /> },
+  { path: '/ssl-check',           element: withSuspense(<SslCheckPage />),                     errorElement: <RouteError /> },
   { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
     { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
     { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },

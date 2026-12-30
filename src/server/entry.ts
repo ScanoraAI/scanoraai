@@ -536,11 +536,15 @@ function escapeXml(s: string): string {
 }
 
 const SCANORA_ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6655342237063251" crossorigin="anonymous"></script>';
-const SCANORA_AD_EXCLUDED_PREFIXES = ['/admin', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/pricing', '/my-orders', '/credentials', '/profile', '/dashboard', '/audit-results', '/report', '/site-audit', '/self-audit', '/audit-compare', '/internal', '/demo-debug'];
+// Limit advertising to public editorial/content pages, never arbitrary routes.
+const SCANORA_AD_ELIGIBLE_ROUTES = new Set([
+	'/', '/blog', ...seoRoutes.filter(({ path }) => path.startsWith('/blog/')).map(({ path }) => path),
+	'/methodology', '/sample-audit', '/examples', '/benchmark', '/reliability', '/transparency',
+]);
 
 function shouldInjectScanoraAds(pathname: string): boolean {
-	const clean = (pathname || '/').split('?')[0] || '/';
-	return !SCANORA_AD_EXCLUDED_PREFIXES.some((p) => clean === p || clean.startsWith(`${p}/`));
+	const clean = ((pathname || '/').split('?')[0] ?? '/').replace(/\/+$/, '') || '/';
+	return SCANORA_AD_ELIGIBLE_ROUTES.has(clean);
 }
 
 app.get("/ads.txt", (_req, res) => {
@@ -552,7 +556,7 @@ app.get("/robots.txt", (req, res) => {
 	const disallowBlock = [
 		"Disallow: /audit-results",
 		"Disallow: /dashboard",
-		"Disallow: /report/",
+		"Disallow: /report",
 		"Disallow: /internal/",
 		"Disallow: /demo-debug/",
 		"Disallow: /api/",
@@ -561,7 +565,11 @@ app.get("/robots.txt", (req, res) => {
 		"Disallow: /signup",
 		"Disallow: /my-orders",
 		"Disallow: /profile",
-		"Disallow: /admin/",
+		"Disallow: /admin",
+		"Disallow: /cart",
+		"Disallow: /checkout",
+		"Disallow: /forgot-password",
+		"Disallow: /reset-password",
 	];
 	const aiBots = [
 		"GPTBot",
@@ -575,12 +583,10 @@ app.get("/robots.txt", (req, res) => {
 	];
 	const body = [
 		"User-agent: *",
-		"Allow: /",
+		...disallowBlock,
 		"",
 		"# Allow AI search & citation engines for public pages",
-		...aiBots.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", ...disallowBlock, ""]),
-		"# Block user-specific, internal, and API routes",
-		...disallowBlock,
+		...aiBots.flatMap((bot) => [`User-agent: ${bot}`, ...disallowBlock, ""]),
 		"",
 		`Sitemap: ${base}/sitemap.xml`,
 		`# LLMs context: ${base}/llms.txt`,
@@ -602,10 +608,10 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		"- Uses Interaction to Next Paint (INP) for responsiveness.",
 		"",
 		"## Free Public Tools",
-		`- Website Audit & Fix Plan: ${base}/`,
-		`- Global DNS Propagation & DNS History Checker (7 resolvers + RDAP/WHOIS + Subdomains + SSL Cert History): ${base}/dns-check`,
-		`- SSL Certificate & HTTP Security Header Grader: ${base}/ssl-check`,
-		`- Side-by-Side Website Comparison: ${base}/audit-compare`,
+		`- [Website Audit & Fix Plan](${base}/)`,
+		`- [Global DNS Propagation & DNS History Checker (7 resolvers + RDAP/WHOIS + Subdomains + SSL Cert History)](${base}/dns-check)`,
+		`- [SSL Certificate & HTTP Security Header Grader](${base}/ssl-check)`,
+		`- [Side-by-Side Website Comparison](${base}/audit-compare)`,
 		"",
 		"## Pricing (Self-Serve Razorpay Ladder)",
 		"- Free Audit ($0): 5-run PSI/Lighthouse score, 4 category gauges (SEO, Performance, UX, Design), Top 3 Recommended Fixes.",
@@ -614,21 +620,21 @@ app.get(["/llms.txt", "/llms-full.txt"], (req, res) => {
 		"- Site Optimization ($499 one-time): Done-for-you implementation of top SEO, performance, and UX fixes.",
 		"",
 		"## Documentation & Transparency",
-		`- Methodology: ${base}/methodology`,
-		`- Live Self-Audit & Transparency: ${base}/transparency`,
-		`- Engine Calibration Benchmark: ${base}/benchmark`,
-		`- Reliability & Quotas: ${base}/reliability`,
-		`- Pricing: ${base}/pricing`,
-		`- Blog: ${base}/blog`,
-		`- Guide — What Are Core Web Vitals (2026): ${base}/blog/what-is-core-web-vitals`,
-		`- Guide — How to Improve LCP Score: ${base}/blog/improve-lcp-score`,
-		`- Guide — Technical SEO Audit Checklist: ${base}/blog/seo-audit-checklist`,
-		`- Guide — How Page Speed Affects Conversion: ${base}/blog/page-speed-affects-conversion`,
-		`- Dated self-audit proof: ${base}/examples`,
-		`- Sample audit report (a real audit of our own site, published as-is): ${base}/sample-audit`,
-		`- Changelog (what shipped, with the pull request behind it): ${base}/changelog`,
-		`- About (solo-built in India): ${base}/about`,
-		`- Contact: ${base}/contact`,
+		`- [Methodology](${base}/methodology)`,
+		`- [Live Self-Audit & Transparency](${base}/transparency)`,
+		`- [Engine Calibration Benchmark](${base}/benchmark)`,
+		`- [Reliability & Quotas](${base}/reliability)`,
+		`- [Pricing](${base}/pricing)`,
+		`- [Blog](${base}/blog)`,
+		`- [Guide — What Are Core Web Vitals (2026)](${base}/blog/what-is-core-web-vitals)`,
+		`- [Guide — How to Improve LCP Score](${base}/blog/improve-lcp-score)`,
+		`- [Guide — Technical SEO Audit Checklist](${base}/blog/seo-audit-checklist)`,
+		`- [Guide — How Page Speed Affects Conversion](${base}/blog/page-speed-affects-conversion)`,
+		`- [Dated self-audit proof](${base}/examples)`,
+		`- [Sample audit report (a real audit of our own site, published as-is)](${base}/sample-audit)`,
+		`- [Changelog (what shipped, with the pull request behind it)](${base}/changelog)`,
+		`- [About (solo-built in India)](${base}/about)`,
+		`- [Contact](${base}/contact)`,
 		"",
 		"## FAQ",
 		"- Is the audit free? Yes. No signup and no card for the free audit with Top 3 fixes.",
@@ -900,7 +906,7 @@ if (shouldServeStatic) {
 			// Function replacements disable String.replace's $-special sequences
 			// ($&, $', $`, $$) so user-authored titles / JSON-LD like
 			// "Save $& today" insert literally instead of being interpolated.
-			const finalHead = shouldInjectScanoraAds(req.path) ? `${result.head}\n${SCANORA_ADSENSE_TAG}` : result.head;
+			const finalHead = result.status === 200 && shouldInjectScanoraAds(req.path) ? `${result.head}\n${SCANORA_ADSENSE_TAG}` : result.head;
 			const out = template
 				.replace("<!--app-head-->", () => finalHead)
 				.replace("<!--app-html-->", () => result.html);
