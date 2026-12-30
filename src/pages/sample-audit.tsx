@@ -86,7 +86,7 @@ export default function SampleAuditPage() {
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12px]" style={{ color: '#93a3bf' }}>
             <span>Scanned {SCAN.scannedAt}</span>
             <span>Probe region: {SCAN.region}</span>
-            <span>Lighthouse + 23 sources</span>
+            <span>Lighthouse + 18 sources</span>
             <span className="font-mono break-all">fingerprint {SCAN.fingerprint}</span>
           </div>
         </div>

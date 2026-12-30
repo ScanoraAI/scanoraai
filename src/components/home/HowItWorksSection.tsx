@@ -19,7 +19,7 @@ const STEPS = [
     step: '02',
     icon: Zap,
     title: 'Live 5-run median scan',
-    desc: 'Hits Google PageSpeed Insights directly plus 23 verified signals across security, SEO, accessibility, DNS, and CWV.',
+    desc: 'Hits Google PageSpeed Insights directly plus 18 verified signals across security, SEO, accessibility, DNS, and CWV.',
     color: '#22d3ee',
     meta: 'Never cached',
   },
@@ -29,7 +29,7 @@ const STEPS = [
     title: 'Ranked by real impact',
     desc: 'Every finding comes with a plain-English explanation, evidence source label, and priority ordering.',
     color: '#a5b4fc',
-    meta: '23 signals',
+    meta: '18 signals',
   },
   {
     step: '04',

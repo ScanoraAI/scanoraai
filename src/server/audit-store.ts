@@ -196,6 +196,41 @@ export async function getAudit(id: string): Promise<AuditRecord | null> {
   }
 }
 
+// ─── Raw-payload retention (30 days) ─────────────────────────────────────────
+
+/**
+ * How long the unedited provider payload (raw_psi_json) is kept.
+ * The report row itself lives for the 90-day shareable-link window; the raw
+ * payload only exists for verification and debugging, and /privacy promises
+ * it is deleted within 30 days. Before this job existed the payload was only
+ * deleted when the row expired at 90 days, so the published promise and the
+ * code disagreed. This is the code catching up to the promise.
+ */
+const RAW_PAYLOAD_RETENTION_DAYS = 30;
+
+/**
+ * Blank raw provider payloads older than RAW_PAYLOAD_RETENTION_DAYS.
+ * Leaves the row, its report_json, score and expiry untouched, so shareable
+ * report links keep working for the full 90 days.
+ * Returns the number of rows scrubbed.
+ */
+export async function scrubRawPayloads(): Promise<number> {
+  try {
+    await ensureAuditResultsTable();
+    const result = await db.execute(
+      sql`UPDATE audit_results
+          SET raw_psi_json = NULL
+          WHERE raw_psi_json IS NOT NULL
+            AND created_at < (NOW() - INTERVAL ${sql.raw(String(RAW_PAYLOAD_RETENTION_DAYS))} DAY)`,
+    );
+    const header = (result as unknown as Array<{ affectedRows?: number }>)[0];
+    return header?.affectedRows ?? 0;
+  } catch (err) {
+    console.warn('[audit-store] scrubRawPayloads failed:', err instanceof Error ? err.message : err);
+    return 0;
+  }
+}
+
 /**
  * Delete expired audits. Call from a cron or admin endpoint.
  * Returns the number of rows deleted.

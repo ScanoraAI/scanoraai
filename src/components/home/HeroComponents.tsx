@@ -576,7 +576,7 @@ export function AuditPreviewPanel() {
               className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 px-6"
               style={{ background: 'rgba(5,8,18,0.9)', backdropFilter: 'blur(4px)' }}
             >
-              <span className="bx-eyebrow bx-eyebrow-cyan">Running 23 Signal Checks</span>
+              <span className="bx-eyebrow bx-eyebrow-cyan">Running 18 Signal Checks</span>
               <div className="w-full max-w-[260px] h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
                 <div
                   className="h-full rounded-full"
@@ -769,7 +769,7 @@ export function ScanProgressDemo() {
               />
             </div>
 
-            {/* Source chips — all 23 verified sources */}
+            {/* Source chips — all 18 verified sources */}
             <div className="mt-2 mb-2.5 flex items-center gap-1 flex-wrap">
               {[
                 ['PSI ×5', '#34A853', 0],

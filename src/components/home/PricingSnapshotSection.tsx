@@ -69,7 +69,7 @@ export default function PricingSnapshotSection({
           </div>
           <div className="flex flex-col items-start lg:items-end gap-2">
             <p className="text-sm sm:text-base leading-relaxed max-w-md lg:text-right" style={{ color: '#a5b4cf' }}>
-              Run a full 23-signal audit for $0. Pay $9 once for the full fix plan + PDF, $29/mo for weekly monitoring, or $499 Done For You.
+              Run a full 18-signal audit for $0. Pay $9 once for the full fix plan + PDF, $29/mo for weekly monitoring, or $499 Done For You.
             </p>
             <Link
               to="/pricing"
@@ -103,7 +103,7 @@ export default function PricingSnapshotSection({
                 '5-run median PSI performance score',
                 '4 category gauges (SEO, Perf, UX, Design)',
                 'Top 3 Recommended Fixes with AI code',
-                '23 verified signals (10 APIs + 5 parsers + 8 probes)',
+                '18 verified signals (10 APIs + 5 parsers + 3 probes)',
                 'Shareable audit report link',
               ].map((text) => (
                 <li key={text} className="flex items-start gap-2.5 text-sm" style={{ color: '#cbd5e1' }}>

@@ -607,7 +607,7 @@ export default function HomePage() {
           "name": "ScanoraAI",
           "url": "https://scanoraai.com/",
           "logo": "https://scanoraai.com/icons/icon-512.svg",
-          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 23 verified signals across 15 independent data sources.",
+          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 18 verified signals across 15 independent data sources.",
           "foundingDate": "2025",
           "founder": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "contactPoint": {
@@ -751,7 +751,7 @@ export default function HomePage() {
           <div className="relative z-10 w-full max-w-xl mx-auto text-left">
             <div className="flex items-center gap-2 flex-wrap mb-4">
               <span className="bx-eyebrow bx-eyebrow-cyan">
-                <Zap size={11} fill="currentColor" /> 23 Verified Signals
+                <Zap size={11} fill="currentColor" /> 18 Verified Signals
               </span>
               <span className="text-xs font-semibold" style={{ color: '#94a3b8' }}>
                 Solo-built in India
@@ -774,6 +774,13 @@ export default function HomePage() {
 
             {/* URL Input */}
             <div id="hero-input" className="w-full mb-4">
+              <label
+                htmlFor="hero-url-input"
+                className="block text-left text-sm font-semibold mb-2"
+                style={{ color: '#a5b4fc' }}
+              >
+                Find what&apos;s slowing your site
+              </label>
               <div
                 className="bx-pill-shell"
                 data-focused={inputFocused ? 'true' : 'false'}
@@ -1003,7 +1010,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-center gap-5">
                 <Link to="/self-audit" className="font-semibold transition-colors hover:text-cyan-300" style={{ color: '#cbd5e1' }}>
-                  Self-audit: 74/100
+                  Self-audit: 83/100
                 </Link>
                 <Link to="/methodology" className="font-semibold underline underline-offset-4 transition-colors hover:text-cyan-300" style={{ color: '#a5b4fc' }}>
                   Open methodology
@@ -1035,6 +1042,14 @@ export default function HomePage() {
 
                 {/* ── Oversized Glowing Pill URL Input ── */}
                 <div id="hero-input" className="mb-5">
+                  {/* Field prompt — the hero's actual job, stated at the field */}
+                  <label
+                    htmlFor="hero-url-input-desktop"
+                    className="block text-left text-sm font-semibold mb-2"
+                    style={{ color: '#a5b4fc' }}
+                  >
+                    Find what&apos;s slowing your site
+                  </label>
                   <div
                     className="bx-pill-shell"
                     data-focused={inputFocused ? 'true' : 'false'}
@@ -1351,13 +1366,13 @@ export default function HomePage() {
         <div className="bx-marquee" style={{ '--bx-marquee-dur': '34s' } as React.CSSProperties}>
           <div className="bx-marquee-track items-center">
             {[
-              '23 VERIFIED SIGNALS',
+              '18 VERIFIED SIGNALS',
               '5-RUN LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 74/100 PUBLISHED',
+              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (
@@ -1375,13 +1390,13 @@ export default function HomePage() {
               </span>
             ))}
             {[
-              '23 VERIFIED SIGNALS',
+              '18 VERIFIED SIGNALS',
               '5-RUN LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 74/100 PUBLISHED',
+              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (
@@ -1509,7 +1524,7 @@ export default function HomePage() {
                 <span className="bx-grad-shimmer">Your Site Down.</span>
               </h2>
               <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: '#c7d2e8' }}>
-                Start with a free 23-signal audit. Unlock the full fix plan &amp; client-ready PDF for $9 anytime, or automate weekly checks for $29/mo.
+                Start with a free 18-signal audit. Unlock the full fix plan &amp; client-ready PDF for $9 anytime, or automate weekly checks for $29/mo.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <button
@@ -1550,7 +1565,7 @@ export default function HomePage() {
           >
             <div className="hidden sm:flex flex-col">
               <span className="text-sm font-bold" style={{ color: '#f8fafc' }}>
-                23 signals · real Lighthouse data
+                18 signals · real Lighthouse data
               </span>
               <span className="text-xs" style={{ color: '#94a3b8' }}>
                 Free audit · no card · no signup

@@ -1,8 +1,20 @@
 import { Helmet } from 'react-helmet-async';
 import { Shield, CheckCircle2, RefreshCw, Clock, ArrowRight, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { siteClaims } from '@/lib/site-claims';
 
 const CANONICAL = 'https://scanoraai.com/guarantee';
+
+/**
+ * The guarantee is stated as a measured target, not a flat +30 on a
+ * 100-point metric: baseline + 30 points, capped at 90, never below the
+ * baseline. A flat +30 is impossible for a site already scoring 75+, so the
+ * cap is what makes the promise something we can actually hit. The remedy
+ * is one full second pass at no charge — the same remedy /terms states, so
+ * the two pages cannot drift apart again.
+ */
+const CAP = siteClaims.guarantee.scoreCap;          // 90
+const LIFT = siteClaims.guarantee.scoreImprovementPoints; // 30
 
 export default function GuaranteePage() {
   const navigate = useNavigate();
@@ -10,11 +22,11 @@ export default function GuaranteePage() {
   return (
     <>
       <Helmet>
-        <title>+30 Point Score Lift Guarantee — ScanoraAI</title>
-        <meta name="description" content="ScanoraAI's managed rebuild guarantee: if your Core Web Vitals score doesn't improve by at least 30 points within 30 days, we redo the entire project at no charge. Full terms explained." />
+        <title>Score Guarantee: +{LIFT} points or {CAP}+ — ScanoraAI</title>
+        <meta name="description" content={`ScanoraAI's managed-rebuild guarantee: we target your measured Lighthouse mobile Performance score +${LIFT} points, capped at ${CAP} and never below your baseline. If the target isn't reached within 30 days of delivery, one full second pass is free.`} />
         <link rel="canonical" href={CANONICAL} />
-        <meta property="og:title" content="+30 Point Score Lift Guarantee — ScanoraAI" />
-        <meta property="og:description" content="Every managed rebuild comes with a 30-day results guarantee. +30 pts or we redo it free. No questions asked." />
+        <meta property="og:title" content={`Score Guarantee: +${LIFT} points or ${CAP}+ — ScanoraAI`} />
+        <meta property="og:description" content={`Baseline +${LIFT} points, capped at ${CAP}, never below your baseline. Miss it in 30 days and one full second pass is free.`} />
         <meta property="og:url" content={CANONICAL} />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -37,17 +49,19 @@ export default function GuaranteePage() {
               <Shield size={12} /> Managed Rebuild Guarantee
             </div>
             <h1 className="bx-display bx-hero-title mb-5">
-              <span style={{ color: '#f8fafc' }}>+30 Points.</span>{' '}
+              <span style={{ color: '#f8fafc' }}>+{LIFT} points. Or {CAP}+.</span>{' '}
               <span style={{
                 background: 'linear-gradient(115deg, #10b981 0%, #34d399 55%, #22d3ee 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-              }}>Guaranteed.</span>
+              }}>Measured, not promised.</span>
             </h1>
             <p className="bx-hero-sub mx-auto mb-2">
-              Every managed rebuild comes with a 30-day results guarantee. If your Core Web Vitals score doesn't improve by at least 30 points, we redo the entire project at no charge.
+              Every managed rebuild carries a 30-day score guarantee. We target your measured Lighthouse
+              Performance score plus {LIFT} points, capped at {CAP} and never below your baseline. If the
+              target isn&apos;t reached, one full second pass is free.
             </p>
             <p className="text-sm mb-8" style={{ color: '#93a3bf' }}>
-              Applies to managed rebuilds only — not the free audit or DIY fix plans.
+              Applies to managed rebuilds only — not the free audit, the $9 fix plan or the $29/mo monitoring plan.
             </p>
             <button
               onClick={() => navigate('/pricing')}
@@ -62,7 +76,7 @@ export default function GuaranteePage() {
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-4xl">
             <h2 className="bx-section-title text-center mb-10">
-              What the guarantee covers
+              How the guarantee works
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
@@ -70,19 +84,19 @@ export default function GuaranteePage() {
                   icon: <Shield size={20} />,
                   color: '#10b981',
                   title: 'Which score?',
-                  body: 'Google Lighthouse Performance score on mobile — the same score your audit report shows. We measure before and after on the same URL, same device emulation, same conditions.',
+                  body: 'Google Lighthouse Performance score on mobile — the same score your audit report shows. Same URL, same device emulation, same conditions before and after. 5-run median, so a single lucky run cannot decide it.',
                 },
                 {
                   icon: <RefreshCw size={20} />,
                   color: '#6366F1',
-                  title: 'What "redo" means',
-                  body: 'If the 30-point lift isn\'t achieved within 30 days of delivery, we perform a full second pass — revisiting every issue, re-running Lighthouse, and delivering until the target is met. No additional charge.',
+                  title: 'How the target is set',
+                  body: `Target = your baseline + ${LIFT} points, capped at ${CAP}, and never below your baseline. Baseline 55 → target 85. Baseline 65 → target ${CAP}, not 95. Baseline 92 → target 92, a no-regression promise.`,
                 },
                 {
                   icon: <Clock size={20} />,
                   color: '#a763f1',
-                  title: '30-day window',
-                  body: 'The guarantee window opens on the day we deliver your rebuilt site. You have 30 days to run Lighthouse and verify the improvement. If it falls short, contact us and we start the redo immediately.',
+                  title: 'What happens if we miss',
+                  body: `One full second pass over the same scope, at no charge, on top of the revision round(s) your plan already includes. You notify us within 30 days of delivery with a Lighthouse report and we start immediately.`,
                 },
               ].map(item => (
                 <div key={item.title}
@@ -99,6 +113,36 @@ export default function GuaranteePage() {
           </div>
         </section>
 
+        {/* ── Target table ── */}
+        <section className="py-6 px-4">
+          <div className="container mx-auto max-w-3xl">
+            <h2 className="text-xl font-black mb-6 text-center" style={{ color: '#e2e8f0', letterSpacing: '-0.03em' }}>
+              The target, worked out
+            </h2>
+            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid rgba(148,163,184,0.18)' }}>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr style={{ background: 'rgba(148,163,184,0.08)', color: '#cbd5e1' }}>
+                    <th className="text-left px-4 py-3 font-semibold">Your baseline (mobile Performance)</th>
+                    <th className="text-left px-4 py-3 font-semibold">Guaranteed target</th>
+                  </tr>
+                </thead>
+                <tbody style={{ color: 'rgba(148,163,184,0.85)' }}>
+                  {[[40, 70], [55, 85], [65, 90], [75, 90], [92, 92]].map(([base, target]) => (
+                    <tr key={base} style={{ borderTop: '1px solid rgba(148,163,184,0.12)' }}>
+                      <td className="px-4 py-3">{base}</td>
+                      <td className="px-4 py-3">{target}{target === base ? ' (no regression)' : ''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs mt-3 text-center" style={{ color: 'rgba(148,163,184,0.6)' }}>
+              Scores are the mobile Lighthouse Performance score, the 0–100 metric Google's own tool reports.
+            </p>
+          </div>
+        </section>
+
         {/* ── Full terms ── */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-3xl">
@@ -109,14 +153,14 @@ export default function GuaranteePage() {
               </h2>
               <ul className="space-y-4">
                 {[
-                  'Applies exclusively to ScanoraAI managed rebuild services ($499 Site Optimization or $1,499 Full Rebuild). The free audit and DIY fix plans are not covered.',
-                  'The baseline score is the Lighthouse Performance score (mobile) recorded at the start of the project, before any work begins.',
-                  'The target is a minimum +30-point improvement in the Lighthouse Performance score (mobile) on the primary URL delivered.',
-                  'Measurement is performed using Google Lighthouse in a controlled environment (same emulation settings, same URL). We provide the before/after report.',
-                  'The 30-day window begins on the date of final delivery. You must notify us within this window to trigger the redo.',
-                  'The redo covers the same scope as the original project. It does not extend to new pages, new features, or changes to the site made by you after delivery.',
-                  'Sites with third-party scripts, heavy embeds, or hosting constraints outside our control (e.g., shared hosting with no caching layer) may have a lower achievable ceiling. We will flag these constraints before starting work.',
-                  'To claim the guarantee, email us at admin@scanoraai.com with your order number and a Lighthouse report showing the score. We will respond within 2 business days.',
+                  `Applies exclusively to ScanoraAI managed rebuild services ($${siteClaims.pricing.siteOptimization} Site Optimization, one-time, or $${siteClaims.pricing.fullRebuild.toLocaleString()} Full Rebuild, one-time). The free audit, the $9 Fix Plan and the $29/mo monitoring plan are not covered.`,
+                  'The baseline is the Lighthouse Performance score (mobile) recorded on the primary URL at the start of the project, before any work begins, and shared with you in the kickoff report.',
+                  `The target is your baseline + ${LIFT} points, capped at ${CAP}, and never below your baseline. A baseline at or above ${CAP} makes the guarantee a no-regression promise.`,
+                  'Measurement uses Google Lighthouse in a controlled environment — same URL, same device emulation, 5-run median — and we publish the before and after reports.',
+                  'The 30-day window opens on the date of final delivery. To claim, email admin@scanoraai.com within that window with your order number and a Lighthouse report showing the score.',
+                  'The remedy is one full second pass over the same scope at no charge. It sits on top of the revision round(s) included in your plan (one for Site Optimization, two for Full Rebuild).',
+                  'The second pass does not extend to new pages, new features, or changes made to the site by you after delivery.',
+                  'Sites with third-party scripts, heavy embeds, or hosting constraints outside our control (for example shared hosting with no caching layer) may have a lower achievable ceiling. We flag these constraints before starting work, and they are recorded in the kickoff report.',
                 ].map((term, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm leading-relaxed"
                     style={{ color: 'rgba(148,163,184,0.75)' }}>
@@ -139,10 +183,11 @@ export default function GuaranteePage() {
               </h2>
               <ul className="space-y-3">
                 {[
-                  'Free audit reports — the guarantee applies only to paid managed rebuild services.',
-                  'SEO ranking improvements — Lighthouse Performance score is the measured metric, not search rankings.',
+                  'Free audit reports, the $9 Fix Plan and the $29/mo monitoring plan — the guarantee applies only to paid managed rebuilds.',
+                  'SEO ranking improvements — the Lighthouse Performance score is the measured metric, not search rankings.',
                   'Score regressions caused by changes you make to the site after delivery.',
                   'Sites that cannot be audited by Lighthouse (login-gated, IP-restricted, or otherwise inaccessible to the public).',
+                  `A score that is already at or above ${CAP} — the target is your baseline, so the guarantee becomes no regression.`,
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm leading-relaxed"
                     style={{ color: 'rgba(148,163,184,0.65)' }}>
