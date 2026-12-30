@@ -22,7 +22,7 @@ export default function GuaranteePage() {
   return (
     <>
       <Helmet>
-        <title>Score Guarantee: +{LIFT} points or {CAP}+ — ScanoraAI</title>
+        <title>{`Score Guarantee: +${LIFT} points or ${CAP}+ — ScanoraAI`}</title>
         <meta name="description" content={`ScanoraAI's managed-rebuild guarantee: we target your measured Lighthouse mobile Performance score +${LIFT} points, capped at ${CAP} and never below your baseline. If the target isn't reached within 30 days of delivery, one full second pass is free.`} />
         <link rel="canonical" href={CANONICAL} />
         <meta property="og:title" content={`Score Guarantee: +${LIFT} points or ${CAP}+ — ScanoraAI`} />
