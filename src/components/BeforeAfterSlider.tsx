@@ -116,14 +116,14 @@ export default function BeforeAfterSlider({ className = '' }: BeforeAfterSliderP
           <AlertTriangle size={14} style={{ color: '#f87171' }} />
           <span className="text-sm font-black tracking-widest uppercase" style={{ color: '#f87171' }}>Before</span>
           <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
-          style={{ background: 'rgba(239,68,68,0.15)', color: '#fca5a5' }}>Score: 23</span>
+          style={{ background: 'rgba(239,68,68,0.15)', color: '#fca5a5' }}>Score: 49</span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 rounded-xl"
         style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}>
           <CheckCircle2 size={14} style={{ color: '#4ade80' }} />
           <span className="text-sm font-black tracking-widest uppercase" style={{ color: '#4ade80' }}>After</span>
           <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
-          style={{ background: 'rgba(34,197,94,0.15)', color: '#86efac' }}>Score: 98</span>
+          style={{ background: 'rgba(34,197,94,0.15)', color: '#86efac' }}>Score: 91</span>
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default function BeforeAfterSlider({ className = '' }: BeforeAfterSliderP
               beforeexample.com
             </div>
             <div className="flex items-center gap-1 text-[10px]" style={{ color: '#ef4444' }}>
-              <Clock size={9} /> 8.4s
+              <Clock size={9} /> 5.8s
             </div>
           </div>
 
@@ -308,8 +308,8 @@ export default function BeforeAfterSlider({ className = '' }: BeforeAfterSliderP
       {/* Bottom stats strip */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         {[
-        { icon: Zap, label: 'Performance gain', value: '+75 pts', color: '#22c55e' },
-        { icon: Clock, label: 'Load time', value: '8.4s → 1.1s', color: '#00e5ff' },
+        { icon: Zap, label: 'Performance gain', value: '+49 pts', color: '#22c55e' },
+        { icon: Clock, label: 'Load time', value: '5.8s → 1.1s', color: '#00e5ff' },
         { icon: TrendingUp, label: 'Search visibility', value: 'Significant lift', color: '#a763f1' }].
         map((stat) =>
         <div key={stat.label} className="flex items-center gap-3 px-4 py-3 rounded-xl"

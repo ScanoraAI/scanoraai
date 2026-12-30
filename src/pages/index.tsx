@@ -675,7 +675,7 @@ export default function HomePage() {
             {
               "@type": "Question",
               "name": "Is the audit really free? Any hidden costs?",
-              "acceptedAnswer": { "@type": "Answer", "text": "The audit is completely free — no account required, no credit card. You can run a full analysis and read your entire report at no cost. Managed rebuilds start at $499 one-time, with delivery in days." }
+              "acceptedAnswer": { "@type": "Answer", "text": "The free audit shows your scores, all 23 signals, and your top 3 fixes with code. The $9 Full Fix Plan (₹699 one-time) unlocks every remaining issue, the full prioritised action plan, and the client-ready PDF. Done For You optimisation is $499 one-time (top 10 issues, 5 business days). Full rebuilds are quoted separately from $1,499." }
             },
             {
               "@type": "Question",
