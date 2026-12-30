@@ -102,6 +102,8 @@ export const orders = mysqlTable('orders', {
   currency:         varchar('currency', { length: 8 }),
   // Intake notes from checkout metadata
   intakeNotes:      text('intake_notes'),
+  // Which audit report this purchase unlocks (used by /api/unlock).
+  reportId:         varchar('report_id', { length: 128 }),
   // Admin-only internal notes and priority flag
   adminNotes:       text('admin_notes'),
   priority:         boolean('priority').notNull().default(false),

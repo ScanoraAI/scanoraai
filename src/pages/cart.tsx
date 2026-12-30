@@ -45,7 +45,17 @@ interface VerifyResponse {
   success: boolean;
   orderId?: number;
   razorpayOrderId?: string;
+  unlockToken?: string;
   error?: string;
+}
+
+function newIdempotencyKey(): string {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  } catch {
+    /* fall through */
+  }
+  return `ck_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
 const inputCls =
@@ -138,6 +148,7 @@ export default function CartPage() {
     setCheckingOut(true);
     setStep('paying');
 
+    const idempotencyKey = newIdempotencyKey();
     const tier = cart.map((i) => i.name).join(' + ') || 'Full Fix Plan + PDF Report';
 
     try {
@@ -147,18 +158,12 @@ export default function CartPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: checkoutAmount,
-          currency,
-          receipt: `express_${Date.now()}`,
-          notes: {
-            customerEmail: email.trim(),
-            customerName: fullName.trim() || email.split('@')[0],
-            tier,
-            reportId: reportParam || '',
-            country: country.code,
-            countryName: country.name,
-            isExpress: 'true',
-          },
+          planIds: cart.map((i) => i.id),
+          country: country.code,
+          reportId: reportParam || '',
+          customerEmail: email.trim(),
+          customerName: fullName.trim() || email.split('@')[0],
+          idempotencyKey,
         }),
       });
 
@@ -189,13 +194,6 @@ export default function CartPage() {
           razorpay_order_id: success.razorpay_order_id,
           razorpay_payment_id: success.razorpay_payment_id,
           razorpay_signature: success.razorpay_signature,
-          customerEmail: email.trim(),
-          customerName: fullName.trim() || email.split('@')[0],
-          siteUrl: reportParam || email.trim(),
-          tier,
-          amount: convertedTotal,
-          currency,
-          country: country.code,
         }),
       });
 
@@ -207,7 +205,7 @@ export default function CartPage() {
       const targetReport = reportParam || (typeof window !== 'undefined' ? sessionStorage.getItem('last_audit_id') : null);
       if (targetReport) {
         try {
-          localStorage.setItem(`unlocked_report_${targetReport}`, 'true');
+          if (verified.unlockToken) sessionStorage.setItem(`scanora_unlock_${targetReport}`, verified.unlockToken);
           sessionStorage.setItem('scanora_last_unlocked', 'true');
         } catch {
           // ignore
@@ -289,6 +287,7 @@ export default function CartPage() {
     setCheckingOut(true);
     setStep('paying');
 
+    const idempotencyKey = newIdempotencyKey();
     const tier = cart.map((i) => i.name).join(' + ');
 
     try {
@@ -298,19 +297,13 @@ export default function CartPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: checkoutAmount,
-          currency,
-          receipt: `cart_${Date.now()}`,
-          notes: {
-            customerEmail: email.trim(),
-            customerName: fullName.trim(),
-            customerPhone: phone.trim(),
-            siteUrl: siteUrl.trim(),
-            tier,
-            intakeNotes: notes.trim(),
-            country: country.code,
-            countryName: country.name,
-          },
+          planIds: cart.map((i) => i.id),
+          country: country.code,
+          customerEmail: email.trim(),
+          customerName: fullName.trim(),
+          customerPhone: phone.trim(),
+          intakeNotes: notes.trim(),
+          idempotencyKey,
         }),
       });
       const order = (await createRes.json()) as CreateOrderResponse;
@@ -340,15 +333,6 @@ export default function CartPage() {
           razorpay_order_id: success.razorpay_order_id,
           razorpay_payment_id: success.razorpay_payment_id,
           razorpay_signature: success.razorpay_signature,
-          customerEmail: email.trim(),
-          customerName: fullName.trim(),
-          customerPhone: phone.trim(),
-          siteUrl: siteUrl.trim(),
-          tier,
-          amount: convertedTotal,
-          currency,
-          intakeNotes: notes.trim(),
-          country: country.code,
         }),
       });
       const verified = (await verifyRes.json()) as VerifyResponse;
@@ -357,7 +341,7 @@ export default function CartPage() {
       clearCart();
       if (reportParam) {
         try {
-          localStorage.setItem(`unlocked_report_${reportParam}`, 'true');
+          if (verified.unlockToken) sessionStorage.setItem(`scanora_unlock_${reportParam}`, verified.unlockToken);
         } catch {
           // ignore
         }

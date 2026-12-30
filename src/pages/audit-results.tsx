@@ -1648,24 +1648,29 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
 
   const effectiveReportId = jobId ?? (persistentReport ? (persistentReport as any)?.id ?? (typeof window !== 'undefined' ? window.location.pathname.split('/').pop() ?? null : null) : null);
 
-  const isUnlocked = (() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const sp = new URLSearchParams(window.location.search);
-      if (sp.get('unlocked') === '1') {
-        if (effectiveReportId) {
-          localStorage.setItem('unlocked_report_' + effectiveReportId, 'true');
-        }
-        return true;
-      }
-      if (effectiveReportId && localStorage.getItem('unlocked_report_' + effectiveReportId) === 'true') {
-        return true;
-      }
-    } catch {
-      // ignore
+  // Unlock state comes from the server, never from localStorage: the client
+  // can only present a signed token issued after a verified payment.
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  useEffect(() => {
+    if (!effectiveReportId) {
+      setIsUnlocked(false);
+      return;
     }
-    return false;
-  })();
+    let cancelled = false;
+    let token = '';
+    try {
+      token = sessionStorage.getItem('scanora_unlock_' + effectiveReportId) ?? '';
+    } catch {
+      token = '';
+    }
+    const qs = new URLSearchParams({ reportId: String(effectiveReportId) });
+    if (token) qs.set('token', token);
+    fetch('/api/unlock?' + qs.toString(), { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d: { unlocked?: boolean }) => { if (!cancelled) setIsUnlocked(Boolean(d.unlocked)); })
+      .catch(() => { if (!cancelled) setIsUnlocked(false); });
+    return () => { cancelled = true; };
+  }, [effectiveReportId]);
 
   const handleUnlockPro = () => {
     clearCart();

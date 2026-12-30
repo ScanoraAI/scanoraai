@@ -18,13 +18,14 @@
  * secret; otherwise an attacker could POST forged payment notifications here.
  */
 import type { Request, Response } from 'express';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getSecret } from '@/lib/secrets';
 import { db } from '../../../db/client.js';
 import { orders, user as userTable } from '../../../db/schema.js';
 import { sendEmail } from '../../../email.js';
 import { sendCustomerOrderConfirmation } from '../../../order-emails.js';
 import { verifyWebhookSignature } from '../../../../lib/razorpay/razorpay.js';
+import { ensureOrdersReportColumn } from '../../../lib/pending-orders.js';
 
 interface RazorpayWebhookEnvelope {
   event: string;
@@ -46,7 +47,8 @@ interface RazorpayWebhookEnvelope {
 const PLACEHOLDER_RE = /^placeholder/i;
 
 export default async function handler(req: Request, res: Response): Promise<void> {
-  const webhookSecret = String(getSecret('RAZORPAY_WEBHOOK_SECRET') ?? '');
+  let webhookSecret = '';
+  try { webhookSecret = String(getSecret('RAZORPAY_WEBHOOK_SECRET') ?? ''); } catch { webhookSecret = ''; }
   const sigHeader = req.headers['x-razorpay-signature'];
   const sig = Array.isArray(sigHeader) ? sigHeader[0] : sigHeader;
 
@@ -126,7 +128,7 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
-  const paidAt = new Date();
+  await ensureOrdersReportColumn();
   let dbOrderId: number | null = null;
 
   // Best-effort: link to existing user account by email
@@ -154,13 +156,18 @@ export default async function handler(req: Request, res: Response): Promise<void
       amountPaid,
       currency,
       intakeNotes,
+      reportId: (notes.reportId ?? '').trim() || null,
       status: 'awaiting_credentials',
       credentialsReceived: false,
-      paidAt,
+      paidAt: sql`CURRENT_TIMESTAMP` as unknown as Date,
     });
     dbOrderId = Number((result as unknown as { insertId: number }).insertId ?? 0) || null;
   } catch (err) {
+    // A 2xx here would tell Razorpay the order is recorded when it is not.
+    // 503 keeps the event retryable and leaves the money and the row in sync.
     console.error(JSON.stringify({ event: 'webhook.razorpay.db.insert.error', error: String(err) }));
+    res.status(503).json({ error: 'Order not recorded yet; retry.' });
+    return;
   }
 
   // Operator notification — same shape as verify-payment so operator gets
