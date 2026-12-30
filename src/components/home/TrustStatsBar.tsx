@@ -29,10 +29,10 @@ const STATS = [
     icon: Activity,
   },
   {
-    value: '74',
+    value: '83',
     unit: '/100',
-    label: 'Self-Audit (Grade C)',
-    sub: 'scanoraai.com · 24 Dec 2026',
+    label: 'Self-Audit',
+    sub: 'scanoraai.com · 30 Dec 2026',
     accent: '#fbbf24',
     icon: ShieldCheck,
     href: '/self-audit',
