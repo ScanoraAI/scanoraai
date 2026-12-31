@@ -56,7 +56,7 @@ export const engineConfig = {
   sourceList: [
     // Third-party APIs (10)
     'Google PageSpeed Insights / Lighthouse',
-    'axe-core (WCAG 2.1 AA)',
+    'axe-core (rendered check unavailable)',
     'SSL Labs',
     'Mozilla Observatory',
     'Google Safe Browsing',
@@ -78,7 +78,7 @@ export const engineConfig = {
   ] as const,
 
   /** Named sources shown in the trust strip (top 5 by brand recognition). */
-  trustStripSources: ['PSI', 'axe-core', 'SSL Labs', 'CrUX', 'Wappalyzer'] as const,
+  trustStripSources: ['PSI', 'SSL Labs', 'CrUX', 'Wappalyzer'] as const,
 
   // ─── Core Web Vitals ───────────────────────────────────────────────
   /** Canonical CWV metric list. INP replaced FID in Sept 2024. */

@@ -54,7 +54,7 @@ export const SIGNAL_SOURCES: readonly SignalSource[] = [
   { id: 'w3c',            name: 'W3C Markup Validator',                    tier: 'external', counted: true, keyRequired: false },
   { id: 'website-carbon', name: 'Website Carbon',                         tier: 'external', counted: true, keyRequired: false },
   { id: 'wappalyzer',     name: 'Wappalyzer (open-source)',               tier: 'external', counted: true, keyRequired: false },
-  { id: 'axe-core',       name: 'axe-core (jsdom)',                       tier: 'external', counted: true, keyRequired: false, note: 'CSS not computed — colour contrast not detected. Lighthouse accessibility audit is the complement.' },
+  { id: 'axe-core',       name: 'axe-core (independent rendered check — unavailable)',                       tier: 'external', counted: true, keyRequired: false, note: 'Configured but disabled pending isolated browser networking. No independent rendered WCAG measurement; Lighthouse and structural checks remain separate.' },
   { id: 'wayback',        name: 'Wayback Machine / Internet Archive',     tier: 'external', counted: true, keyRequired: false },
 
   // ── 5 in-house parsers ─────────────────────────────────────────────────
@@ -93,7 +93,7 @@ export const IN_PROCESS_PROBE_COUNT = counted.filter((s) => s.tier === 'probe').
 export const SUPPLEMENTARY_CHECK_COUNT = SIGNAL_SOURCES.length - SIGNAL_COUNT;
 
 /** "18 verified signals from 15 verified data sources" */
-export const SOURCE_COUNT_HEADLINE = `${SIGNAL_COUNT} verified signals from ${VERIFIED_SOURCE_COUNT} verified data sources`;
+export const SOURCE_COUNT_HEADLINE = `${SIGNAL_COUNT} configured signals from ${VERIFIED_SOURCE_COUNT} data sources (availability varies)`;
 
 /** "10 third-party APIs + 5 in-house parsers (= 15 verified data sources) + 3 in-process probes — 18 counted signals" */
 export const SOURCE_COUNT_BREAKDOWN =

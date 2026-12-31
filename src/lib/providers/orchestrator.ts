@@ -73,7 +73,7 @@ const ALL_PROVIDERS: Provider[] = [
   w3cValidatorProvider,       // ~5-10s
   sslLabsProvider,            // ~5-10s (cache hit) or null (cache miss)
   websiteCarbonProvider,      // ~5-10s
-  axeAccessibilityProvider,   // ~300-800ms (jsdom)
+  axeAccessibilityProvider,   // disabled pending isolated browser networking
 ];
 
 /** Overall orchestrator timeout — all providers must finish within this. */
@@ -106,7 +106,7 @@ export interface ThirdPartyResult {
    * unavailable" from "infrastructure broken" without exposing internal
    * error strings.
    */
-  failureReason?: 'no-data' | 'timeout' | 'error';
+  failureReason?: 'no-data' | 'timeout' | 'error' | 'disabled';
 }
 
 /**
@@ -126,26 +126,13 @@ export async function runProviders(
   const outerTimer = setTimeout(() => outerAc.abort(new Error('orchestrator-timeout')), ORCHESTRATOR_TIMEOUT_MS);
 
   try {
-    const DOM_DEPENDENT_IDS = new Set(['content-seo', 'schema-validator', 'image-audit', 'wappalyzer']);
-    const isJsRendered = probe?.jsRendered === true;
-    let resolveAxe!: () => void;
-    const axeSettledPromise = new Promise<void>((r) => { resolveAxe = r; });
-
-    // ── Run all providers in parallel ─────────────────────────────────
+    // Static parsers consume the original probe; never wait for an unsafe
+    // rendered page or mistake the server HTML for a post-hydration DOM.
     const providerPromises = ALL_PROVIDERS.map(async (provider) => {
-      // For CSR/SPA sites, wait briefly for axe-core's Playwright render so
-      // in-house HTML parsers inspect the hydrated DOM instead of an empty shell.
-      if (isJsRendered && DOM_DEPENDENT_IDS.has(provider.id)) {
-        await Promise.race([
-          axeSettledPromise,
-          new Promise<void>((r) => setTimeout(r, 16_000)),
-        ]);
+      if (provider.unavailableReason) {
+        return { provider, result: null, durationMs: 0, failureReason: 'disabled' as const, errorMessage: provider.unavailableReason };
       }
-
-      const effectiveProbe =
-        DOM_DEPENDENT_IDS.has(provider.id) && (probe as { renderedHtml?: string } | undefined)?.renderedHtml
-          ? { ...probe, rawHtml: (probe as { renderedHtml?: string }).renderedHtml }
-          : probe;
+      const effectiveProbe = probe;
 
       const providerAc = new AbortController();
       const providerStarted = Date.now();
@@ -188,7 +175,6 @@ export async function runProviders(
         const reason = providerAc.signal.aborted ? 'timeout' as const : 'error' as const;
         return { provider, result: null, durationMs, failureReason: reason, errorMessage };
       } finally {
-        if (provider.id === 'axe-core') resolveAxe();
         clearTimeout(providerTimer);
         outerAc.signal.removeEventListener('abort', onOuterAbort);
       }
@@ -347,6 +333,7 @@ export async function runProviders(
       ...(availableProviders.length > 0
         ? [`${availableProviders.length} third-party sources verified (${availableProviders.map((r) => r.providerName).join(', ')})`]
         : []),
+      ...thirdPartyResults.filter((r) => r.failureReason === 'disabled').map((r) => r.error ?? `${r.providerName} was not measured`),
       ...(detectedTech.length > 0
         ? [`Stack detected: ${detectedTech.slice(0, 3).map((t) => t.name).join(', ')}`]
         : []),
