@@ -1352,9 +1352,10 @@ import { fetchLighthouseWithRetryOutcome } from './lighthouse-retry.js';
 import { fetchLighthouseOutcome } from '../../../lib/pagespeed.js';
 import { collectAuditMeasurements, applyPsiChallengeProvenance } from './measurements.js';
 
-// ─── Core audit runner (no timeout — runs until PSI responds) ─────────────────
+// ─── Core audit runner (cooperative deadline; terminal completion fence) ──────
 
-async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: string): Promise<void> {
+async function runAuditJob(job: AuditJob, normalizedUrl: string, signal: AbortSignal, psiApiKey?: string): Promise<void> {
+  const active = () => job.status === 'pending' && !signal.aborted;
   try {
     const startTime = Date.now();
 
@@ -1362,9 +1363,10 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     // measurements are passed into scoring/providers; an interstitial is not a site.
     const collected = await collectAuditMeasurements(normalizedUrl,{
       probe:()=>probeUrl(normalizedUrl),
-      desktop:()=>fetchLighthouseWithRetryOutcome(normalizedUrl,psiApiKey),
-      mobile:()=>fetchLighthouseOutcome(normalizedUrl,'mobile',psiApiKey),
+      desktop:()=>{ signal.throwIfAborted(); return fetchLighthouseWithRetryOutcome(normalizedUrl,psiApiKey); },
+      mobile:()=>{ signal.throwIfAborted(); return fetchLighthouseOutcome(normalizedUrl,'mobile',psiApiKey); },
     });
+    if (!active()) return;
     if(!collected.go){
       console.info('audit.gate.reject',{gate:collected.gate});
       job.status='error';
@@ -1555,8 +1557,10 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     // ── Engine 7.0: Third-party providers + device weighting ──────────────
     try {
       const { runProviders } = await import('../../../lib/providers/orchestrator.js');
+      if (!active()) return;
       await runProviders(normalizedUrl, extendedProbe, report);
     } catch { /* non-fatal */ }
+    if (!active()) return;
 
     // ── Security grade — counts presence of 7 protective headers ──
     {
@@ -1593,6 +1597,16 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
       report.auditFingerprint = createHash('sha256').update(payload).digest('hex').slice(0, 16);
     } catch { /* non-fatal */ }
 
+    // Resolve the last asynchronous prerequisite before any publication side effect.
+    // A deadline/failure during location lookup must not write history or expose
+    // a pending result. The shared location lookup itself has its own timeout.
+    if (!active()) return;
+    const serverLocation = await getServerLocation();
+    if (!active()) return;
+    report.scanLocation = serverLocation;
+
+    // From this fence through terminal completion there are no awaits: the
+    // watchdog cannot interleave with history, result, cache or persistence.
     // Layer 4: Compute history delta before saving this run
     try {
       const historyDelta = computeDelta(normalizedUrl, report.scores.overall);
@@ -1634,8 +1648,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     // fabricate "Mumbai, India" here anymore — that was a leftover from
     // an earlier deployment region that hadn't been valid for a long
     // time.
-    job.serverLocation = await getServerLocation();
-    report.scanLocation = job.serverLocation;
+    job.serverLocation = serverLocation;
     job.rawLighthouseJson = lh?.rawPsiResponse ?? null;
 
     // ─── Persist audit for shareable /report/:id links ─────────────────────
@@ -1902,29 +1915,39 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     _jobs.set(jobId, job);
     _inFlightJobs.set(normalizedUrl, jobId);
 
-    // Fire-and-forget — but with a hard watchdog. Without this, any
-    // unawaited hang inside runAuditJob (a stuck network call in a probe,
-    // an unbounded sync loop in scoring, an unresolved promise) leaves
-    // the job in 'pending' forever and the client only gives up after
-    // its 5-minute poll cap. 4 minutes is generous: PSI itself caps at
-    // 120s × 2 retries (~245s) plus engine work; anything past 4 min
-    // is genuinely stuck and the user is better off retrying.
+    // Fire-and-forget with a four-minute asynchronous watchdog. A stuck
+    // network call or unresolved promise must not leave a job pending.
+    // This timer cannot preempt CPU-bound synchronous work. A cancelled
+    // job stays terminal even if other upstream operations settle later.
     const WATCHDOG_MS = 4 * 60_000;
-    const work = withAuditFetchBudget(() => runAuditJob(job, normalizedUrl, psiApiKey));
-    const watchdog = new Promise<void>(resolve => setTimeout(() => {
-      if (job.status === 'pending') {
-         
-        console.warn('[audit.watchdog.timeout]', JSON.stringify({
-          jobId: job.id, url: normalizedUrl, ts: new Date().toISOString(),
-        }));
-        job.status = 'error';
-        job.error = 'The audit took too long to complete. Please try again — most sites finish within 90 seconds.';
-      }
-      resolve();
-    }, WATCHDOG_MS));
+    const controller = new AbortController();
+    let timeout!: ReturnType<typeof setTimeout>;
+    const watchdog = new Promise<void>(resolve => {
+      timeout = setTimeout(() => {
+        if (job.status === 'pending') {
+          job.status = 'error';
+          job.error = 'The audit took too long to complete. Please try again — most sites finish within 90 seconds.';
+          // Abort direct fetches/DNS waits in this audit only. Other upstream
+          // operations may still settle; the runner's terminal fence prevents
+          // publishing their late results.
+          controller.abort(new Error('audit-watchdog-timeout'));
+          console.warn('[audit.watchdog.timeout]', JSON.stringify({
+            jobId: job.id, url: normalizedUrl, ts: new Date().toISOString(),
+          }));
+        }
+        resolve();
+      }, WATCHDOG_MS);
+    });
+    const work = withAuditFetchBudget(
+      () => runAuditJob(job, normalizedUrl, controller.signal, psiApiKey),
+      undefined,
+      controller.signal,
+    );
     void Promise.race([work, watchdog]).finally(() => {
-      _inFlight.delete(normalizedUrl);
+      clearTimeout(timeout);
+      // Only release this job's dedup reservation; a later job may now own it.
       if (_inFlightJobs.get(normalizedUrl) === jobId) {
+        _inFlight.delete(normalizedUrl);
         _inFlightJobs.delete(normalizedUrl);
       }
     });

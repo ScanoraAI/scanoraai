@@ -62,13 +62,20 @@ const auditBudget = new AsyncLocalStorage<AuditFetchBudget>();
 export async function withAuditFetchBudget<T>(
   run: () => Promise<T>,
   limits = { bytes: MAX_AUDIT_DECODED_BYTES, hops: MAX_AUDIT_FETCH_HOPS },
+  deadlineSignal?: AbortSignal,
 ): Promise<T> {
   // Nested raw-probe callers participate in the existing page's budget.
   if (auditBudget.getStore()) return run();
   const budget = new AuditFetchBudget(limits.bytes, limits.hops);
+  const onDeadline = () => budget.controller.abort(deadlineSignal?.reason);
+  if (deadlineSignal?.aborted) onDeadline();
+  else deadlineSignal?.addEventListener('abort', onDeadline, { once: true });
   return auditBudget.run(budget, async () => {
     try { return await run(); }
-    finally { budget.controller.abort(new Error('audit-fetch-scope-ended')); }
+    finally {
+      deadlineSignal?.removeEventListener('abort', onDeadline);
+      budget.controller.abort(new Error('audit-fetch-scope-ended'));
+    }
   });
 }
 export function assertAuditFetchBudget(): void {
