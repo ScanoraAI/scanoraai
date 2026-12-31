@@ -39,7 +39,7 @@
  *     reachable" sample for "every URL in the sitemap is reachable".
  */
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
-import { safeFetch } from '../../server/lib/ssrf-guard.js';
+import { safeFetch, ResponseTooLargeError } from '../../server/lib/ssrf-guard.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 
 // ─── Limits & tunables ────────────────────────────────────────────────────────
@@ -616,7 +616,8 @@ async function fetchTextSafely(url: string, signal: AbortSignal): Promise<{ text
     // application/xml; HTML is a strong signal the file doesn't exist.
     if (ct.includes('text/html')) { void res.body?.cancel().catch(() => undefined); return { text: null }; }
     return { text: await res.text() };
-  } catch {
+  } catch (error) {
+    if (error instanceof ResponseTooLargeError) throw error; // provider unavailable, not a missing file
     return { text: null };
   }
 }
