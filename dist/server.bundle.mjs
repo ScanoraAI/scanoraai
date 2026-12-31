@@ -26176,7 +26176,14 @@ var implementation$1 = function bind(that) {
 };
 var implementation = implementation$1;
 var functionBind = Function.prototype.bind || implementation;
-var functionCall = Function.prototype.call;
+var functionCall;
+var hasRequiredFunctionCall;
+function requireFunctionCall() {
+  if (hasRequiredFunctionCall) return functionCall;
+  hasRequiredFunctionCall = 1;
+  functionCall = Function.prototype.call;
+  return functionCall;
+}
 var functionApply;
 var hasRequiredFunctionApply;
 function requireFunctionApply() {
@@ -26188,12 +26195,12 @@ function requireFunctionApply() {
 var reflectApply = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
 var bind$4 = functionBind;
 var $apply$1 = requireFunctionApply();
-var $call$2 = functionCall;
+var $call$2 = requireFunctionCall();
 var $reflectApply = reflectApply;
 var actualApply = $reflectApply || bind$4.call($call$2, $apply$1);
 var bind$3 = functionBind;
 var $TypeError$5 = type;
-var $call$1 = functionCall;
+var $call$1 = requireFunctionCall();
 var $actualApply = actualApply;
 var callBindApplyHelpers = function callBindBasic(args) {
   if (args.length < 1 || typeof args[0] !== "function") {
@@ -26301,7 +26308,7 @@ var getProto = requireGetProto();
 var $ObjectGPO = requireObject_getPrototypeOf();
 var $ReflectGPO = requireReflect_getPrototypeOf();
 var $apply = requireFunctionApply();
-var $call = functionCall;
+var $call = requireFunctionCall();
 var needsEval = {};
 var TypedArray = typeof Uint8Array === "undefined" || !getProto ? undefined$1 : getProto(Uint8Array);
 var INTRINSICS = {
@@ -56302,6 +56309,15 @@ function isEmptyShell(html, contentLength) {
   if (hasH1 || hasMain || hasArticle || hasParagraph) return false;
   return true;
 }
+function isAccessChallengePage(title, html) {
+  const verificationTitle = /^(?:just a moment[.!…]*|checking your browser(?: before accessing.*)?|(?:security|browser|human) verification|verify (?:that )?you are (?:a )?human|please (?:wait|verify)|access denied|attention required[!\s]*(?:\|\s*cloudflare)?)$/i.test((title ?? "").trim());
+  const headings = [...html.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].map((match3) => htmlToText$1(match3[1] ?? ""));
+  const verificationHeading = headings.some((heading) => /^(?:verifying (?:your browser|that you are human)|checking your browser|verify (?:that )?you are (?:a )?human|security verification|browser verification|access denied|please wait)[.!…]*$/i.test(heading));
+  const providerMarker = /(?:\bwebdriverCheck\b|\/cdn-cgi\/challenge-platform\/|\b_cf_chl_opt\b|\bcf-challenge-running\b|\bpx-captcha\b)/i.test(html);
+  const visible = htmlToText$1(html);
+  const explicitInterstitial = /(?:checking your browser before accessing|verify (?:that )?you are (?:a )?human to continue|performing security verification|enable javascript and cookies to continue)/i.test(visible);
+  return (verificationTitle || verificationHeading) && (providerMarker || explicitInterstitial && visible.length < 1200);
+}
 function evaluatePreScanGate(input) {
   const host2 = input.originalHost.toLowerCase();
   if (input.failureReason === "dns") {
@@ -56337,6 +56353,13 @@ function evaluatePreScanGate(input) {
       go: false,
       gate: "timeout",
       message: `"${host2}" took too long to respond. The site may be down or blocking automated requests. Try again in a moment.`
+    };
+  }
+  if (isAccessChallengePage(input.pageTitle, input.html)) {
+    return {
+      go: false,
+      gate: "access_challenge",
+      message: `"${host2}" returned a browser/security verification page instead of the requested content. No scores were generated. Check your hosting or access settings and use a supported audit route; we will not bypass the verification.`
     };
   }
   if (input.failureReason === "http_error" || input.statusCode !== null && input.statusCode >= 400) {
@@ -130131,7 +130154,7 @@ if (shouldServeStatic) {
     process.exit(1);
   }, SSR_MODULE_LOAD_TIMEOUT_MS);
   loadTimeout.unref();
-  import("./bin/entry-server-76Kg7wX0.js").then((n) => n.a3).then(
+  import("./bin/entry-server-BnrxJpyv.js").then((n) => n.a3).then(
     (mod) => {
       clearTimeout(loadTimeout);
       renderFn = mod.render;
