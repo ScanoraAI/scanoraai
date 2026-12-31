@@ -10,7 +10,7 @@ import { isValidWebUrl } from '../../../lib/url-validation.js';
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
-import { safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { safeFetch, SsrfError, ResponseTooLargeError } from '../../lib/ssrf-guard.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -58,7 +58,7 @@ interface RealProbeResult extends RealProbeData {
   /** True when the engine had to fall back to http:// after https:// failed. */
   httpFallbackUsed: boolean;
   /** Specific failure mode when reachable=false. Helps the UI explain *why*. */
-  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'unknown' | null;
+  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'oversize' | 'unknown' | null;
   /**
    * Raw HTML body captured during the probe. Used ONLY by the pre-scan gate
    * to detect for-sale/placeholder/soft-404/empty-shell pages — never sent
@@ -639,8 +639,8 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ── Parallel fetches: main page (with retry) + robots.txt + sitemap.xml ──
     const [res, robotsRes, sitemapRes] = await Promise.all([
       fetchMainPageWithRetry(),
-      safeFetch(`${origin}/robots.txt`, auxOpts).catch(() => null),
-      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch(() => null),
+      safeFetch(`${origin}/robots.txt`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
+      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
     ]);
 
     clearTimeout(auxTimeout);
@@ -699,7 +699,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       };
     }
 
-    const html = await res.text().catch(() => '');
+    const html = await res.text();
 
     // ── Extract <title> ──
     const titleMatch = html.match(/<title[^>]*>([^<]{1,300})<\/title>/i);
@@ -1213,7 +1213,8 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const isTls = /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|ERR_TLS|certificate/i.test(msg);
 
     let failureReason: RealProbeResult['failureReason'] = 'unknown';
-    if (isTimeout) failureReason = 'timeout';
+    if (err instanceof ResponseTooLargeError) failureReason = 'oversize';
+    else if (isTimeout || (err instanceof Error && err.name === 'TimeoutError')) failureReason = 'timeout';
     else if (isDns) failureReason = 'dns';
     else if (isRefused) failureReason = 'refused';
     else if (isReset) failureReason = 'reset';
