@@ -245,12 +245,12 @@ export default function HeroVariantC({
                 background: 'linear-gradient(135deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                 display: 'block', marginBottom: '0.08em',
-              }}>Fix Your Website</span>
+              }}>Audit Your Website</span>
               <span className="headline-shimmer hero-headline-glow" style={{
                 background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 28%, #c084fc 60%, #ff2cf0 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                 display: 'block', marginBottom: '0.08em',
-              }}>in Seconds</span>
+              }}>For Free</span>
               <span style={{
                 background: 'linear-gradient(135deg, #a5b4fc 0%, #818cf8 45%, #c084fc 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
@@ -264,8 +264,8 @@ export default function HeroVariantC({
           {/* Sub */}
           <motion.p custom={0.2} variants={fadeUp} initial="hidden" animate="visible"
             className="text-lg leading-relaxed" style={{ color: '#94a3b8', maxWidth: '44ch' }}>
-            Paste your URL. In <strong style={{ color: '#e2e8f0' }}>30 seconds to 5 minutes</strong> you get a real Google Lighthouse score, every issue ranked by revenue impact, and copy-paste code to fix each one.{' '}
-            <strong style={{ color: '#e2e8f0' }}>94% of sites we audit have at least one critical issue</strong> costing them rankings right now.
+            Audit a public URL for SEO, performance and accessibility. See Lighthouse scores when available, top findings and suggested fixes.{' '}
+            <strong style={{ color: '#e2e8f0' }}>The free overview does not require an account or card.</strong>
           </motion.p>
 
           {/* Before/after score examples */}
@@ -339,7 +339,7 @@ export default function HeroVariantC({
             className="flex flex-wrap gap-2">
             {[
               { icon: <Zap size={10} fill="currentColor" />, text: '18 verified signals — measured, not guessed', color: '#00e5ff' },
-              { icon: <Shield size={10} />, text: '+30 pt lift guaranteed', color: '#10b981' },
+              { icon: <Shield size={10} />, text: 'Optional managed services', color: '#10b981' },
               { icon: <Users size={10} />, text: 'No account required', color: '#a5b4fc' },
             ].map(chip => (
               <span key={chip.text} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold"
@@ -435,7 +435,7 @@ export default function HeroVariantC({
             <div className="flex items-center justify-between mt-4 pt-4"
               style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
               <span className="text-[11px]" style={{ color: 'rgba(148,163,184,0.35)' }}>
-                Free · No account · Results in 30s–5 min
+                Free overview · No account · Timing varies
               </span>
               <button onClick={() => setDemoOpen(true)}
                 className="text-[11px] font-semibold flex items-center gap-1"
@@ -469,7 +469,7 @@ export default function HeroVariantC({
             {[
               { value: '18', label: 'Verified signals', color: '#10b981' },
               { value: '15', label: 'Data sources', color: '#6366F1' },
-              { value: '30s–5m', label: 'Time to results', color: '#00e5ff' },
+              { value: '30s–5m', label: 'Typical single-page timing', color: '#00e5ff' },
             ].map(s => (
               <div key={s.label} className="flex flex-col items-center text-center py-3 px-2 rounded-xl"
                 style={{ background: `${s.color}07`, border: `1px solid ${s.color}18` }}>
@@ -489,9 +489,9 @@ export default function HeroVariantC({
         className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
       >
         {[
-          { icon: <CheckCircle2 size={11} />, text: '100% Free · No Card Required', color: '#10b981' },
+          { icon: <CheckCircle2 size={11} />, text: 'Free overview · No card required', color: '#10b981' },
           { icon: <Zap size={11} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff' },
-          { icon: <Shield size={11} />, text: '+30 pt Score Lift Guaranteed', color: '#a5b4fc' },
+          { icon: <Shield size={11} />, text: 'Managed service terms apply', color: '#a5b4fc' },
           { icon: <TrendingUp size={11} />, text: 'Managed Rebuild from $499', color: '#f59e0b' },
         ].map(item => (
           <span key={item.text} className="flex items-center gap-1.5 text-[11px] font-semibold"

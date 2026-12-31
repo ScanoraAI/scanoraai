@@ -9,6 +9,7 @@ import {
   Layers, Globe, Clock, FileJson, Map, Image as ImageIcon, Network,
   Terminal, FileCode, KeyRound, Cookie, Link2Off, FileWarning, ShieldX,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface LogoItem {
   name: string;
@@ -68,7 +69,7 @@ const LOGOS: LogoItem[] = [
 
   // Compliance
   { name: 'Consent-first analytics', detail: 'EU data privacy', group: 'compliance', svg: <ShieldCheck size={17} strokeWidth={1.9} /> },
-  { name: 'No personal data', detail: 'URLs analyzed, not sold', group: 'compliance', svg: <EyeOff size={17} strokeWidth={1.9} /> },
+  { name: 'Public URL audits', detail: 'See our privacy policy', group: 'compliance', svg: <EyeOff size={17} strokeWidth={1.9} /> },
   { name: 'No tracking before consent', detail: 'Optional analytics only', group: 'compliance', svg: <Database size={17} strokeWidth={1.9} /> },
 ];
 
@@ -103,7 +104,7 @@ function SignalChip({ logo }: { logo: LogoItem }) {
 export default function TrustLogosStrip() {
   return (
     <section
-      aria-label="18 verified data sources and privacy commitments"
+      aria-labelledby="audit-sources-heading"
       className="relative py-12 sm:py-16 overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, #05070f 0%, #080d1c 50%, #05070f 100%)',
@@ -115,14 +116,15 @@ export default function TrustLogosStrip() {
             Powered by 18 Verified Signals
           </p>
           <h2
+            id="audit-sources-heading"
             className="bx-display"
             style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)', color: '#f8fafc' }}
           >
-            Real Providers. <span className="bx-grad-electric">Zero Guesswork.</span>
+            Measured Signals. <span className="bx-grad-electric">Clear Limits.</span>
           </h2>
         </div>
         <p className="text-sm max-w-sm" style={{ color: '#94a3b8' }}>
-          10 third-party APIs + 5 HTML parsers + 8 runtime probes — each independently verifiable.
+          10 third-party sources, 5 HTML parsers and 3 counted runtime probes, plus 5 supplementary checks. Availability varies; unavailable data is labelled.
         </p>
       </div>
 
@@ -152,6 +154,13 @@ export default function TrustLogosStrip() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Real verification destinations already documented by the engine. */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-wrap gap-3 sm:gap-5 text-sm">
+        <Link to="/methodology#third-party" className="font-semibold underline underline-offset-4 hover:text-cyan-300" style={{ color: '#a5b4fc' }}>Explore the audit data sources</Link>
+        <Link to="/methodology#verification" className="font-semibold underline underline-offset-4 hover:text-cyan-300" style={{ color: '#a5b4fc' }}>How to verify results</Link>
+        <Link to="/methodology#limits" className="font-semibold underline underline-offset-4 hover:text-cyan-300" style={{ color: '#a5b4fc' }}>What automated audits cannot check</Link>
       </div>
 
       {/* Compliance pills */}

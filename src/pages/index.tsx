@@ -27,7 +27,7 @@ const DemoModal          = lazy(() => import('@/components/DemoModal'));
 
 // ── Static imports for content sections (SEO critical, must be SSR'd) ──
 import TrustLogosStrip from '@/components/TrustLogosStrip';
-import FaqSection from '@/components/FaqSection';
+import FaqSection, { FAQS } from '@/components/FaqSection';
 import HowItWorksSection from '@/components/home/HowItWorksSection';
 import PricingSnapshotSection from '@/components/home/PricingSnapshotSection';
 import RecentAuditsWidget from '@/components/home/RecentAuditsWidget';
@@ -592,7 +592,7 @@ export default function HomePage() {
   return (
     <>
       <Helmet prioritizeSeoTags>
-        <meta name="description" content="Free AI website audit. Paste any URL for Google Lighthouse scores, Core Web Vitals, ranked fixes, and code — no signup required." />
+        {/* Homepage title, description and social cards use RootLayout defaults. */}
         {/* Robots directive intentionally omitted — RootLayout emits a
             host-aware robots tag (index,follow on prod, noindex on staging).
             Hardcoding `index,follow` here would override the layout's
@@ -607,7 +607,7 @@ export default function HomePage() {
           "name": "ScanoraAI",
           "url": "https://scanoraai.com/",
           "logo": "https://scanoraai.com/icons/icon-512.svg",
-          "description": "Free website audit, Core Web Vitals, SEO, accessibility, DNS, and SSL diagnostics platform powered by 18 verified signals across 15 independent data sources.",
+          "description": "Free website audit and technical diagnostics for SEO, performance, accessibility, DNS and SSL. Results depend on data source availability.",
           "foundingDate": "2025",
           "founder": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "contactPoint": {
@@ -623,27 +623,28 @@ export default function HomePage() {
           "@type": "WebApplication",
           "name": "ScanoraAI",
           "url": "https://scanoraai.com/",
-          "description": `Free AI-powered website audit. Analyze SEO, performance, Core Web Vitals, and UX. Simple sites in ~${siteClaims.speed.auditDeliveryTime}, complex sites up to 5 minutes. Get a prioritized fix list. Managed rebuild service available.`,
+          "description": `Free AI-powered website audit. Analyze SEO, performance, accessibility and Core Web Vitals when available. Simple sites typically take about ${siteClaims.speed.auditDeliveryTime}; complex sites can take longer. The free overview includes top findings; full fix plans and managed services are optional.`,
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "Web",
-          "browserRequirements": "Requires JavaScript",
+          "browserRequirements": "JavaScript recommended for the interactive experience",
           "offers": [
-            { "@type": "Offer", "name": "Free Audit", "price": "0", "priceCurrency": "USD", "description": "Full Lighthouse audit with AI-ranked fix list. No signup required." },
-            { "@type": "Offer", "name": "Managed AI Rebuild", "description": `Full AI-powered site rebuild service starting at $${siteClaims.pricing.siteOptimization} — one-time. Site Optimization delivered in ${siteClaims.speed.deliveryWindowOptimization}; Full Rebuild typically ${siteClaims.speed.deliveryWindowRebuild} depending on site complexity.` }
+            { "@type": "Offer", "name": "Free Audit", "price": "0", "priceCurrency": "USD", "description": "Free audit overview and top findings; Lighthouse data when available. No signup required." },
+            { "@type": "Offer", "name": "Site Optimization", "price": String(siteClaims.pricing.siteOptimization), "priceCurrency": "USD", "description": "Optional managed optimization of an existing site." },
+            { "@type": "Offer", "name": "Full Rebuild", "price": String(siteClaims.pricing.fullRebuild), "priceCurrency": "USD", "description": "Optional managed site rebuild; timing depends on scope." }
           ],
           "author": { "@type": "Person", "name": "Imaan", "url": "https://scanoraai.com/about" },
           "publisher": { "@type": "Organization", "name": "ScanoraAI", "url": "https://scanoraai.com" },
           "featureList": [
-            "Real Google Lighthouse scores (Performance · SEO · A11y · Best Practices)",
-            "axe-core WCAG 2.1 AA accessibility audit",
+            "Google Lighthouse scores (Performance · SEO · A11y · Best Practices), when available",
+            "Automated axe-core accessibility checks, when available",
             "Mozilla Observatory security headers grade",
             "SSL Labs TLS / certificate grade",
             "Google Safe Browsing malware & phishing screen",
             "W3C HTML standards validator",
             "Website Carbon sustainability score",
             "Tech stack detection (Wappalyzer — 3,000+ technologies)",
-            "AI-explained per-issue fixes (Gemini 2.5 Flash + GPT-4o Mini fallback)",
-            "Core Web Vitals (5-run median for stability)",
+            "Prioritized issue explanations and suggested fixes",
+            "Core Web Vitals when available; multiple Lighthouse runs reduce lab measurement variability",
             "Copy-paste code fixes",
             "Shareable report link",
             "CDN detection and provider identification",
@@ -657,53 +658,23 @@ export default function HomePage() {
         {/* JSON-LD: Organization */}
         {/* Duplicate Organization JSON-LD removed — merged into primary Organization block above */}
 
-        {/* JSON-LD: FAQPage — enables rich snippets in Google Search */}
+        {/* JSON-LD answers are drawn from the same content shown in the FAQ. */}
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "Is this a real audit or just an estimate?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Completely real. ScanoraAI makes a live HTTP request to your website, measures actual response times, and runs a full Lighthouse check via Google PageSpeed Insights. Every score reflects your site as it exists right now." }
-            },
-            {
-              "@type": "Question",
-              "name": "How long does the audit take?",
-              "acceptedAnswer": { "@type": "Answer", "text": `Most audits complete in ${siteClaims.speed.auditDeliveryTime} to 5 minutes. Simple, lightweight sites are typically done in under a minute. Large, complex sites — like enterprise homepages or JavaScript-heavy SPAs — can take up to 5 minutes because we run 5 independent PageSpeed Insights audits per device, take the median, and pull CrUX field data from real Chrome users when Google has it. You'll see live progress the whole time.` }
-            },
-            {
-              "@type": "Question",
-              "name": "Is the audit really free? Any hidden costs?",
-              "acceptedAnswer": { "@type": "Answer", "text": "The audit is completely free — no account required, no credit card. You can run a full analysis and read your entire report at no cost. Managed rebuilds start at $499 one-time, with delivery in days." }
-            },
-            {
-              "@type": "Question",
-              "name": "Will fixing these issues actually improve my traffic?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Yes, in most cases. Core Web Vitals and mobile usability are confirmed Google ranking factors. Page speed and technical health can influence search performance — though Lighthouse scores themselves are diagnostic tools, not direct ranking signals. Fixing the underlying issues typically improves both rankings and user experience." }
-            },
-            {
-              "@type": "Question",
-              "name": "Do I need any coding knowledge?",
-              "acceptedAnswer": { "@type": "Answer", "text": "None at all. Every issue is explained in plain English with clear fix instructions. If you choose the managed rebuild, we handle everything — no code or developer needed on your end." }
-            }
-          ]
+          "mainEntity": FAQS.map(({ q, a }) => ({
+            "@type": "Question",
+            "name": q,
+            "acceptedAnswer": { "@type": "Answer", "text": a }
+          }))
         })}</script>
 
-        {/* JSON-LD: SiteLinksSearchBox — enables Google search box in SERP */}
+        {/* WebSite identity, without a SearchAction: an audit is not site search. */}
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
           "name": "ScanoraAI",
-          "url": "https://scanoraai.com/",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://scanoraai.com/audit-results?url={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
-          }
+          "url": "https://scanoraai.com/"
         })}</script>
 
         {/* JSON-LD: BreadcrumbList for homepage */}
@@ -720,7 +691,7 @@ export default function HomePage() {
         <DemoModal open={demoOpen} onClose={() => setDemoOpen(false)} />
       </Suspense>
 
-      <main id="main-content" role="main" aria-label="ScanoraAI — Fix Your Website in Seconds with AI" className="bx-scope">
+      <main id="main-content" className="bx-scope">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
@@ -763,13 +734,13 @@ export default function HomePage() {
               className="bx-display mb-3"
               style={{ fontSize: 'clamp(3.6rem, 15.5vw, 5.2rem)', color: '#f8fafc' }}
             >
-              Fix Your Website{' '}
-              <span className="bx-grad-shimmer block">In Seconds.</span>
+              Audit Your Website{' '}
+              <span className="bx-grad-shimmer block">For Free.</span>
             </h1>
 
             {/* Subheadline */}
             <p className="mb-5 leading-relaxed text-[15px]" style={{ color: '#b7c5dd' }}>
-              Paste any URL for real Google Lighthouse scores, 5-run median accuracy, and fixes ranked by impact. Free — no signup, no card.
+              Audit a public URL for SEO, performance and accessibility. See Lighthouse scores when available and prioritized fixes. Free overview — no signup or card.
             </p>
 
             {/* URL Input */}
@@ -1027,17 +998,17 @@ export default function HomePage() {
                   className="bx-display text-left mb-5"
                   style={{ fontSize: 'clamp(4.4rem, 8.2vw, 7.8rem)', color: '#f8fafc' }}
                 >
-                  Fix Your <br />
+                  Audit Your <br />
                   Website{' '}
-                  <span className="bx-grad-shimmer inline-block">In Seconds.</span>
+                  <span className="bx-grad-shimmer inline-block">For Free.</span>
                 </h1>
 
                 <p
                   className="mb-8 text-left leading-relaxed text-lg xl:text-[1.22rem] max-w-[540px]"
                   style={{ color: '#b7c5dd' }}
                 >
-                  Paste any live URL for a real Google Lighthouse audit, Core Web Vitals, and copy-paste fixes ranked by impact.{' '}
-                  <strong style={{ color: '#f1f5ff' }}>100% free — no account, no card.</strong>
+                  Audit a public URL for SEO, performance and accessibility. See Lighthouse and Core Web Vitals when available, plus prioritized fixes.{' '}
+                  <strong style={{ color: '#f1f5ff' }}>Free overview — no account, no card.</strong>
                 </p>
 
                 {/* ── Oversized Glowing Pill URL Input ── */}
@@ -1368,9 +1339,9 @@ export default function HomePage() {
             {[
               '18 VERIFIED SIGNALS',
               '5-RUN LIGHTHOUSE MEDIAN',
-              'FREE AUDIT — $0 FOREVER',
+              'FREE AUDIT OVERVIEW',
               'NO SIGNUP · NO CARD',
-              'CRUX FIELD DATA',
+              'CRUX FIELD DATA WHEN AVAILABLE',
               'COPY-PASTE CODE FIXES',
               'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
@@ -1392,9 +1363,9 @@ export default function HomePage() {
             {[
               '18 VERIFIED SIGNALS',
               '5-RUN LIGHTHOUSE MEDIAN',
-              'FREE AUDIT — $0 FOREVER',
+              'FREE AUDIT OVERVIEW',
               'NO SIGNUP · NO CARD',
-              'CRUX FIELD DATA',
+              'CRUX FIELD DATA WHEN AVAILABLE',
               'COPY-PASTE CODE FIXES',
               'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
@@ -1565,7 +1536,7 @@ export default function HomePage() {
           >
             <div className="hidden sm:flex flex-col">
               <span className="text-sm font-bold" style={{ color: '#f8fafc' }}>
-                18 signals · real Lighthouse data
+                18 audit signals · Lighthouse when available
               </span>
               <span className="text-xs" style={{ color: '#94a3b8' }}>
                 Free audit · no card · no signup

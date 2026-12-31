@@ -5,16 +5,16 @@ import { Link } from 'react-router-dom';
 import { type RefObject } from 'react';
 import { engineConfig } from '@/lib/engine-config';
 
-const FAQS = [
+export const FAQS = [
   {
     q: 'Is this a real audit or just an estimate?',
-    a: "Completely real. When you enter your URL, ScanoraAI makes a live HTTP request to your website and fans out 18 counted checks against verified data sources — Google Lighthouse (PageSpeed Insights), axe-core (WCAG 2.1 AA), Mozilla Observatory (security headers), SSL Labs (TLS), Google Safe Browsing (malware), W3C Validator (HTML), Website Carbon (sustainability), Wappalyzer tech-stack fingerprinting, DNS health (SPF/DMARC/MX/CAA via Cloudflare/Google DoH), Wayback Machine (domain age + change cadence), plus our in-house content-SEO, schema.org JSON-LD validator, robots.txt + sitemap.xml deep audit, image weight/format audit, internal-link graph + orphan detector, and three counted in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every score reflects your site as it exists right now — not a guess or a simulation.",
+    a: "ScanoraAI requests and analyzes the public website you enter. It combines measured website signals with data from independent providers, and labels estimated or unavailable data rather than presenting every category as fully measured. Lighthouse and Chrome real-user field data are included only when available. See our methodology for what each source checks and the limits of automated audits.",
     accent: '#818cf8',
     tag: 'Authenticity',
   },
   {
     q: 'What data sources does Scanora use?',
-    a: "Eighteen counted signals from fifteen verified data sources, run in parallel on every audit. Ten independent third-party APIs: (1) Google Lighthouse via PageSpeed Insights — Performance, SEO, Accessibility, Best Practices; (2) axe-core — the industry-standard WCAG 2.1 AA accessibility engine; (3) Mozilla Observatory — security headers grade (CSP, HSTS, X-Frame-Options, more); (4) SSL Labs — TLS / certificate grade; (5) Google Safe Browsing — live malware and phishing screen; (6) W3C HTML Validator — markup compliance; (7) Website Carbon — sustainability score; (8) Tech-stack detection — 3,000+ technology fingerprints powered by Wappalyzer (open-source, MIT-licensed); (9) DNS health — live DoH lookups (Cloudflare/Google) for SPF, DMARC, MX, CAA, AAAA records; (10) Wayback Machine — archive.org CDX for domain age (first-archive date) and change cadence as a trust signal. Plus five in-house parsers we run on the page bytes we already fetched: (11) Content-SEO — thin content, heading hierarchy, anchor-text quality, multiple-H1 detection; (12) Schema.org validator — JSON-LD extraction with required-property checks for 18 schema types; (13) Robots.txt + Sitemap.xml deep audit — crawl-delay, sitemap freshness, mixed-protocol detection, sitemap-index descent, 10-URL HEAD sample; (14) Image weight/format audit — CLS risk from missing dimensions, lazy-load coverage on positions 4+, modern-format opportunity (WebP/AVIF), fetchpriority misuse; (15) Internal-link graph — link map from audited pages, orphan detection, shallow-link pages, hub-page identification (depth scales with crawl mode: single-page default audits the homepage; multi-page mode crawls up to 10 pages). Plus three counted in-process probes: (16) JS-shell detection — compares raw HTTP response against the post-hydration DOM to flag SPAs that ship empty shells to non-JS crawlers; (17) Rendered-meta extraction — diffs raw vs. rendered <head> to catch react-helmet/next-head titles that Googlebot's initial crawl pass misses; (18) TLS certificate-chain inspection — parses the full DER-encoded chain from Node's TLS handshake to flag intermediate-cert misconfigurations SSL Labs grades but doesn't expose machine-readably. Five further probes also run on every scan and report inside those signals without being counted: (19) CDN detection — identifies CDN presence and provider via headers; (20) Cookie security audit — checks for Secure, HttpOnly, and SameSite flags; (21) Broken link sampling — HEAD-checks top internal sitemap paths for broken links; (22) Exposed file detection — checks for public sensitive files (.env, .git/config, etc.); (23) Mixed content detection — finds insecure HTTP resources loaded on HTTPS pages. Every audit row links back to the source so you can verify it independently.",
+    a: "The engine is designed around 18 counted signals: 10 third-party sources, 5 in-house parsers, and 3 in-process probes. Sources include Google PageSpeed Insights and Lighthouse, axe-core, Mozilla Observatory, SSL Labs, Google Safe Browsing, W3C Validator, Website Carbon, DNS lookups, technology detection, and Wayback Machine. The in-house checks inspect content, structured data, robots.txt and sitemaps, images, links, rendering and TLS. Additional probes report under those signals. Results depend on each source's availability; see our methodology for details and independent verification links.",
     accent: '#22d3ee',
     tag: `${engineConfig.signalCount} sources`,
   },
@@ -26,43 +26,43 @@ const FAQS = [
   },
   {
     q: 'What will I actually learn from the audit?',
-    a: "You'll get a full scored breakdown across SEO, Performance, Accessibility, Mobile UX, Security, and Sustainability — plus a prioritised list of every issue ranked by impact. Each issue includes an AI-generated plain-language explanation (Gemini 2.5 Flash, with GPT-4o Mini as fallback) of what's wrong, why it's hurting you (lost rankings, slower load, fewer conversions, security risk), and a copy-paste code fix. Most users find at least 3–5 issues they had no idea about.",
+    a: "You'll see available SEO, performance, accessibility and other technical findings, with prioritized issues and plain-language explanations. Where possible, the report provides suggested code fixes and links to supporting evidence. The impact ranking is guidance, not a prediction of revenue or search position.",
     accent: '#a5b4fc',
     tag: 'What you get',
   },
   {
     q: 'How long does the audit take?',
-    a: "It depends on your site's complexity and which mode you pick. Single-page audits (the default) finish in 20–30 seconds for simple sites, 1–2 minutes for standard CMS sites, and up to 5 minutes for large or JavaScript-heavy sites — enterprise homepages, SPAs, sites with many third-party scripts. Site audits (the toggle below the URL field, up to 10 pages crawled) take roughly 5–10 minutes since each page is run sequentially with a politeness delay so we don't hammer your server. All 18 counted signals run in parallel inside a 30-second outer timeout; if any one is unavailable we say so clearly rather than guess. Lighthouse is the slowest of the eighteen (5-run PSI median per device + CrUX field data when available). You'll see live progress the whole time.",
+    a: "Timing depends on site complexity, which audit mode you pick and external provider availability. Simple single-page audits typically take around 30 seconds; larger or JavaScript-heavy pages can take several minutes. Multi-page audits run sequentially and take longer. Live progress is shown while the audit runs, and some results may be unavailable.",
     accent: '#818cf8',
     tag: 'Speed',
   },
   {
     q: 'What happens after I get my results?',
-    a: "You'll receive a prioritised list of issues ranked by impact, AI-explained fixes with copy-paste code, and a full metrics breakdown across all 18 counted signals. From there you can work through the fixes yourself using the step-by-step guidance — unlock the Full Fix Plan + PDF for $9 one-time, automate weekly checks for $29/mo, or pick the done-for-you service: $499 Site Optimization (top issues fixed on your existing site) or $1,499 Full Rebuild.",
+    a: "You'll receive a report overview with prioritized findings and the available metrics. You can work through the guidance yourself. Optional paid upgrades include the Full Fix Plan and PDF, Weekly Shield, Site Optimization, and Full Rebuild. See the pricing page for details.",
     accent: '#a5b4fc',
     tag: 'Next steps',
   },
   {
     q: 'Is the audit really free? Any hidden costs?',
-    a: "The audit is completely free — no account required, no credit card. You can run a full analysis (all 18 counted signals) and read your top findings at no cost. Optional upgrades start at $9 one-time for the Full Fix Plan + PDF, $29/mo for Weekly Shield, and $499 one-time for done-for-you Site Optimization.",
+    a: "The basic audit overview and top findings are free, with no account or credit card required. The Full Fix Plan and PDF are optional paid upgrades, as are weekly checks and managed optimization or rebuild services. See the pricing page before purchasing.",
     accent: '#34d399',
     tag: 'Pricing',
   },
   {
     q: 'Will fixing these issues actually improve my traffic?',
-    a: "It should — though I won't promise specific numbers without published cohort data on /transparency. Here's the mechanism: Google publicly uses Core Web Vitals, mobile usability, HTTPS, and accessibility as ranking signals. Fixing the issues surfaced here (slow LCP, layout shift, missing meta, broken schema) addresses those signals directly. Real-world impact varies by niche, content quality, backlink profile, and starting state.",
+    a: "Addressing performance, usability and technical SEO issues can improve the experience of visitors and help search engines access a website. Traffic and rankings depend on many other factors, including content relevance and competition. An audit score is a diagnostic measure, not a guarantee of ranking or traffic improvements.",
     accent: '#fbbf24',
     tag: 'ROI',
   },
   {
     q: 'Do I need any coding knowledge?',
-    a: "None at all. Every issue is run through AI for a plain-language explanation — what's wrong, why it matters, and the exact code to fix it. If you choose the done-for-you option, it's handled end-to-end — no code or developer needed on your end.",
+    a: "You can read a report without coding knowledge. The findings explain what was detected and offer suggested fixes where available. Structural or code changes may require a developer; optional managed services are available.",
     accent: '#818cf8',
     tag: 'No-code',
   },
   {
     q: 'Can I trust the results?',
-    a: "Yes. Every score is sourced from a verified third-party provider — Google for Lighthouse / Safe Browsing / CrUX, Mozilla for security headers, Qualys for SSL Labs, Deque for axe-core, the W3C for HTML validation, and Website Carbon for sustainability. Every audit row in the report includes a 'Verify' deep-link so you can independently re-run the same check on the source provider's own site. Structural signals (measured directly from your HTML) are labelled separately from third-party signals. AI-generated explanations and fix code are clearly labelled 'AI-generated'.",
+    a: "The report distinguishes provider measurements from structural checks and labels unavailable or estimated signals. When supporting data is available, source links and raw results can help you verify findings. Suggested fixes should still be reviewed and tested before changing your website.",
     accent: '#22d3ee',
     tag: 'Accuracy',
   },

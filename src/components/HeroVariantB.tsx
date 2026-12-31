@@ -20,7 +20,7 @@ import { motion, AnimatePresence, type Variants } from 'motion/react';
 import {
   Zap, Shield, ArrowRight, Globe, Loader2,
   TrendingUp, Clock, CheckCircle2, AlertCircle,
-  Star, Rocket, Users, Gift,
+  Rocket, Users, Gift,
 } from 'lucide-react';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ const fadeUp: Variants = {
 
 function RebuildPricingCard() {
   const tiers = [
-    { name: 'Free Audit',    price: '$0',        desc: '5-run median Lighthouse score + Top 3 fixes', accent: '#10b981', highlight: false },
+    { name: 'Free Audit',    price: '$0',        desc: 'Top findings + Lighthouse when available', accent: '#10b981', highlight: false },
     { name: 'Full Fix Plan', price: '$9',        desc: 'All ranked fixes + client-ready PDF export', accent: '#00e5ff', highlight: true, badge: 'Popular' },
     { name: 'Site Optimization', price: '$499',  desc: 'Done For You · top 10 issues fixed in 5 days', accent: '#6366F1', highlight: false },
   ];
@@ -124,30 +124,15 @@ function RebuildPricingCard() {
             style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.18)' }}>
             <Shield size={16} style={{ color: '#10b981' }} />
             <div>
-              <p className="text-xs font-bold" style={{ color: '#6ee7b7' }}>30-day results guarantee</p>
+              <p className="text-xs font-bold" style={{ color: '#6ee7b7' }}>Managed-service score target</p>
               <p className="text-[10px]" style={{ color: 'rgba(148,163,184,0.45)' }}>+30 pts (capped at 90) or one free second pass</p>
             </div>
           </div>
         </div>
 
-        {/* Social proof row */}
-        <div className="px-5 pb-5 flex items-center gap-3">
-          <div className="flex -space-x-1.5">
-            {['#6366F1','#a763f1','#10b981','#f59e0b'].map((c, i) => (
-              <div key={i} className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[8px] font-bold"
-                style={{ background: `${c}22`, borderColor: c, color: c, zIndex: 4 - i }}>
-                {['MK','TR','SL','JD'][i]}
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="flex gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={9} fill="#f1ee63" style={{ color: '#f1ee63' }} />
-              ))}
-            </div>
-            <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.4)' }}>From $499 · live now</span>
-          </div>
+        {/* Pricing information, without unverified ratings or customer avatars. */}
+        <div className="px-5 pb-5 text-xs" style={{ color: '#cbd5e1' }}>
+          Optional Site Optimization from $499. Review pricing and service terms before purchase.
         </div>
       </div>
     </div>
@@ -184,7 +169,7 @@ export default function HeroVariantB({
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
           style={{ border: '1px solid rgba(16,185,129,0.3)', background: 'rgba(16,185,129,0.07)', color: '#6ee7b7' }}>
           <Shield size={9} />
-          30-pt score lift (capped at 90) or one free second pass
+          Managed-service target: 30-point lift (capped at 90) or one free second pass
         </span>
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
@@ -213,19 +198,19 @@ export default function HeroVariantB({
               background: 'linear-gradient(135deg, #ffffff 0%, #e0e7ff 50%, #c7d2fe 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               display: 'block', marginBottom: '0.08em',
-            }}>Fix Your Website</span>
+            }}>Audit Your Website</span>
             <span className="headline-shimmer hero-headline-glow" style={{
               background: 'linear-gradient(135deg, #00e5ff 0%, #6366F1 28%, #c084fc 60%, #ff2cf0 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               display: 'block', marginBottom: '0.08em',
-            }}>in Seconds</span>
+            }}>For Free</span>
             <span style={{
               background: 'linear-gradient(135deg, #a5b4fc 0%, #818cf8 45%, #c084fc 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               display: 'block',
               filter: 'drop-shadow(0 0 18px rgba(99,102,241,0.28))',
               fontSize: '0.82em',
-            }}>with AI — Guaranteed.</span>
+            }}>Get a Fix Plan.</span>
           </motion.h1>
 
           {/* Subheadline — rebuild-first framing */}
@@ -237,12 +222,9 @@ export default function HeroVariantB({
             className="mb-7 text-left"
             style={{ fontSize: '1.12rem', lineHeight: 1.75, color: 'rgba(148,163,184,0.85)', maxWidth: 500 }}
           >
-            Paste your URL. We run a{' '}
-            <span style={{ color: '#e2e8f0', fontWeight: 700 }}>real Lighthouse audit in 30 seconds to 5 minutes</span>
-            {' '}and show you exactly what's killing your rankings. Then choose:{' '}
-            <span style={{ color: '#c084fc', fontWeight: 600 }}>fix it yourself with copy-paste code</span>
-            {' '}— or let our AI{' '}
-            <span style={{ color: '#34d399', fontWeight: 700 }}>rebuild your entire site, guaranteed</span>.
+            Audit a public URL. See available SEO, performance and accessibility findings, including Lighthouse scores when available.{' '}
+            <span style={{ color: '#c084fc', fontWeight: 600 }}>Review the top fixes for free</span>
+            {' '}or explore an optional managed optimization or rebuild.
           </motion.p>
 
           {/* Outcome chips — revenue-focused */}
@@ -254,9 +236,9 @@ export default function HeroVariantB({
             className="flex flex-wrap items-center gap-2 mb-7"
           >
             {[
-              { label: 'Avg. +31 pts score lift',       color: '#34d399', bg: 'rgba(52,211,153,0.06)',   border: 'rgba(52,211,153,0.18)'   },
-              { label: 'Traffic up in 6 weeks',          color: '#67e8f9', bg: 'rgba(0,229,255,0.05)',   border: 'rgba(0,229,255,0.15)'   },
-              { label: 'Conversions +22% avg.',          color: '#a5b4fc', bg: 'rgba(99,102,241,0.06)',  border: 'rgba(99,102,241,0.15)'  },
+              { label: 'Prioritized findings',       color: '#34d399', bg: 'rgba(52,211,153,0.06)',   border: 'rgba(52,211,153,0.18)'   },
+              { label: 'SEO and performance checks',          color: '#67e8f9', bg: 'rgba(0,229,255,0.05)',   border: 'rgba(0,229,255,0.15)'   },
+              { label: 'Optional managed services',          color: '#a5b4fc', bg: 'rgba(99,102,241,0.06)',  border: 'rgba(99,102,241,0.15)'  },
               { label: 'Done-for-you rebuild option',    color: '#c084fc', bg: 'rgba(192,132,252,0.06)', border: 'rgba(192,132,252,0.15)' },
             ].map(chip => (
               <span key={chip.label} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border"
@@ -439,11 +421,11 @@ export default function HeroVariantB({
             className="mt-2 flex items-center gap-3 flex-wrap"
           >
             {[
-              { icon: <Shield size={13} />,         text: 'Results guaranteed',      color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)' },
+              { icon: <Shield size={13} />,         text: 'Managed service terms apply',      color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)' },
               { icon: <CheckCircle2 size={13} />,   text: 'Audit 100% free',         color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.2)'  },
               { icon: <Zap size={13} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
-              { icon: <TrendingUp size={13} />,     text: 'Avg. +31 pts lift',       color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
-              { icon: <Clock size={13} />,          text: 'Results in 30s–5 min',    color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)'  },
+              { icon: <TrendingUp size={13} />,     text: 'Source evidence',       color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
+              { icon: <Clock size={13} />,          text: 'Timing varies by website',    color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)'  },
             ].map((item) => (
               <motion.span
                 key={item.text}
@@ -524,8 +506,8 @@ export default function HeroVariantB({
                 <TrendingUp size={13} style={{ color: '#34d399' }} />
               </div>
               <div>
-                <div className="text-[10px] font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>Avg. score lift</div>
-                <div className="text-sm font-black" style={{ color: '#34d399' }}>+31 pts</div>
+                <div className="text-[10px] font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>Managed service target</div>
+                <div className="text-sm font-black" style={{ color: '#34d399' }}>Up to +30 pts</div>
               </div>
             </div>
           </motion.div>

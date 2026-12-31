@@ -49,9 +49,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
   const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
 
   const ogImage = ogImageUrl();
-  const defaultTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';
+  const defaultTitle = 'Free AI Website Audit: SEO & Performance | ScanoraAI';
   const defaultDescription =
-    'Analyze SEO, performance, and UX instantly — then get a managed rebuild from ScanoraAI. Free AI website audit. No signup required.';
+    'Free AI website audit for SEO, performance and accessibility. See Lighthouse and Core Web Vitals when available, plus top fixes. No signup required.';
 
   return (
     <Website>
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <meta property="og:image" content={ogImage} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="ScanoraAI — Fix Your Website in Seconds with AI" />
+        <meta property="og:image:alt" content="ScanoraAI website audit" />
 
         {/* Twitter defaults — per-page <Helmet> overrides these */}
         <meta name="twitter:card" content="summary_large_image" />
