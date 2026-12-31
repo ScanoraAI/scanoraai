@@ -2,6 +2,8 @@ import type { RouteObject} from 'react-router-dom';
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import HomePage from './pages/index';
+import { parsePublishedSelfAudit } from '@/lib/self-audit-provenance';
+import { SELF_AUDIT_ROUTE_ID } from '@/lib/self-audit-hydration';
 const AuditResultsPage = lazy(() => import('./pages/audit-results'));
 const SiteAuditPage = lazy(() => import('./pages/site-audit'));
 const PricingPage = lazy(() => import('./pages/pricing'));
@@ -162,13 +164,14 @@ export const routes: RouteObject[] = [
   { path: '/products',            element: withSuspense(<ProductsPage />),        errorElement: <RouteError /> },
   { path: '/guarantee',           element: withSuspense(<GuaranteePage />),       errorElement: <RouteError /> },
   { path: '/self-audit',
+    id: SELF_AUDIT_ROUTE_ID,
     element: withSuspense(<SelfAuditPage />),
     errorElement: <RouteError />,
     loader: async () => {
       try {
         const res = await fetch('/api/transparency/full');
         if (!res.ok) return null;
-        return await res.json();
+        return parsePublishedSelfAudit(await res.json());
       } catch {
         return null; // Keep the explicit unavailable state and historical archive visible.
       }

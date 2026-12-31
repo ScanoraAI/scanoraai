@@ -6,7 +6,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useLoaderData } from 'react-router-dom';
 import { EvidenceLabel } from '@/components/EvidenceLabel';
 import type { EvidenceLabel as EvidenceLabelType } from '@/lib/evidence-labels';
-import { parsePublishedSelfAudit, type PublishedSelfAudit } from '@/lib/self-audit-provenance';
+import type { PublishedSelfAudit } from '@/lib/self-audit-provenance';
 import { ExternalLink, Zap } from 'lucide-react';
 
 interface Source {
@@ -363,7 +363,8 @@ function Archive() {
 }
 
 export default function SelfAuditPage() {
-  const report = parsePublishedSelfAudit(useLoaderData());
+  // Both route loaders normalize the public payload before rendering or hydration.
+  const report = useLoaderData() as PublishedSelfAudit | null;
   return (
     <>
       <Helmet>

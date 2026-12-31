@@ -22,6 +22,8 @@ import { routes } from './routes.server';
 import { SSRHostProvider } from './lib/ssr-host-context';
 import { SSRDataProvider, serializeSSRSelfAudit, type SSRData } from './lib/ssr-data-context';
 import { resolveSelfAuditFromDisk } from './server/lib/self-audit-data';
+import { SELF_AUDIT_ROUTE_ID, serializeSelfAuditHydration } from './lib/self-audit-hydration';
+import type { PublishedSelfAudit } from './lib/self-audit-provenance';
 
 export interface RenderResult {
   html: string;
@@ -179,7 +181,13 @@ export async function render(url: string, host: string | null = null): Promise<R
   // Bridge any server-seeded data into the client's first render so hydration
   // matches the SSR output. Serializer escapes `<` to prevent script breakout.
   const ssrDataScript = serializeSSRSelfAudit(ssrData.selfAudit);
-  const headWithData = ssrDataScript ? `${head}\n${ssrDataScript}` : head;
+  // Only the public normalized /self-audit route has a loader requiring this
+  // hydration seed. In particular, never serialize the raw engine payload.
+  const hasSelfAuditLoader = context.matches.some(match => match.route.id === SELF_AUDIT_ROUTE_ID);
+  const selfAuditRouteScript = hasSelfAuditLoader
+    ? serializeSelfAuditHydration((context.loaderData[SELF_AUDIT_ROUTE_ID] ?? null) as PublishedSelfAudit | null)
+    : '';
+  const headWithData = [head, ssrDataScript, selfAuditRouteScript].filter(Boolean).join('\n');
 
   const isNotFound = context.matches.some((m) => m.route.path === '*');
   return { html: cleanedHtml, head: headWithData, status: isNotFound ? 404 : (context.statusCode ?? 200) };

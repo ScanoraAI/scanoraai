@@ -11,6 +11,7 @@ import CookieBannerErrorBoundary from '@/components/CookieBannerErrorBoundary';
 import RootLayout from './layouts/RootLayout';
 import Spinner from './components/Spinner';
 import { routes } from './routes';
+import { readSelfAuditHydration } from './lib/self-audit-hydration';
 import { CartProvider } from './contexts/cart-context';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -43,7 +44,8 @@ const routeTree: RouteObject[] = [
   },
 ];
 
-const router = createBrowserRouter(routeTree);
+const selfAuditHydration = readSelfAuditHydration();
+const router = createBrowserRouter(routeTree, selfAuditHydration ? { hydrationData: selfAuditHydration } : undefined);
 
 /**
  * Mounts only after the browser is idle (requestIdleCallback) AND the page has

@@ -18,13 +18,14 @@ function check(ok, message) { assert.ok(ok, message); checks++; console.log('PAS
 
 try {
   await build({
-    absWorkingDir: root, entryPoints: ['src/pages/self-audit.tsx', 'src/lib/self-audit-provenance.ts'],
+    absWorkingDir: root, entryPoints: ['src/pages/self-audit.tsx', 'src/lib/self-audit-provenance.ts', 'src/lib/self-audit-hydration.ts'],
     outdir: temp, outbase: 'src', bundle: true, platform: 'node', format: 'esm',
     jsx: 'automatic', packages: 'external', alias: { '@': path.join(root, 'src') },
     logLevel: 'silent',
   });
   const { default: SelfAuditPage } = await import(pathToFileURL(path.join(temp, 'pages/self-audit.js')).href);
   const { parsePublishedSelfAudit } = await import(pathToFileURL(path.join(temp, 'lib/self-audit-provenance.js')).href);
+  const { serializeSelfAuditHydration } = await import(pathToFileURL(path.join(temp, 'lib/self-audit-hydration.js')).href);
   const complete = {
     url: 'https://scanoraai.com/',
     scannedAt: '2026-12-30T09:15:00.000Z',
@@ -52,7 +53,7 @@ try {
   };
 
   async function render(data) {
-    const routes = [{ path: '/self-audit', element: React.createElement(SelfAuditPage), loader: () => data }];
+    const routes = [{ path: '/self-audit', element: React.createElement(SelfAuditPage), loader: () => parsePublishedSelfAudit(data) }];
     const handler = createStaticHandler(routes);
     const context = await handler.query(new Request('https://fixtures.invalid/self-audit'));
     assert.ok(!(context instanceof Response));
@@ -104,6 +105,14 @@ try {
   check(!pending.querySelector('[aria-labelledby="current-report-heading"]') && !pending.querySelector('[aria-labelledby="current-report-heading"]')?.textContent.includes('0/100'), 'pending not rendered as current score');
   const missing = await render(null);
   check(missing.querySelector('[aria-labelledby="unavailable-heading"]') && missing.querySelector('[aria-labelledby="archive-staging-heading"]'), 'missing report keeps separately labeled archive');
+  const hostile = parsePublishedSelfAudit({ ...complete, internalSecret: 'FIXTURE_SECRET_MUST_NOT_SERIALIZE',
+    signals: [{ title: '</script><script>window.FIXTURE_XSS=1</script>' }],
+    thirdPartyResults: [{ providerName:'Unavailable', available:false, error:'FIXTURE_PRIVATE_PROVIDER_ERROR',
+      source:{citationUrl:'https://example.org/?api_key=FIXTURE_PRIVATE_API_KEY'} }] });
+  const serialized=serializeSelfAuditHydration(hostile);
+  check(!serialized.includes('FIXTURE_SECRET_MUST_NOT_SERIALIZE') && !serialized.includes('FIXTURE_PRIVATE_PROVIDER_ERROR') && !serialized.includes('FIXTURE_PRIVATE_API_KEY'), 'serialized seed excludes raw/private provider fields and credential URL');
+  check(serialized.match(/<script/g).length===1 && serialized.match(/<\/script>/g).length===1 && serialized.includes('\\u003c'), 'safe non-executable hydration JSON escapes script termination');
+  check(serializeSelfAuditHydration(null).includes('"self-audit":null') && serializeSelfAuditHydration(undefined)==='', 'null pending seed distinguished from no route seed');
   console.log(`\n${checks} self-audit provenance assertions passed. No network or model requests.`);
 } finally {
   await fs.rm(temp, { recursive: true, force: true });

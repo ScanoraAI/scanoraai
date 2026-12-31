@@ -55,6 +55,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import ProductsPage        from './pages/Products';
 import GuaranteePage       from './pages/guarantee';
 import SelfAuditPage       from './pages/self-audit';
+import { parsePublishedSelfAudit } from '@/lib/self-audit-provenance';
+import { SELF_AUDIT_ROUTE_ID } from '@/lib/self-audit-hydration';
 import NotFoundPage        from './pages/_404';
 
 /** Per-route error boundary — keeps header/footer intact on page-level errors */
@@ -160,14 +162,15 @@ export const routes: RouteObject[] = [
   { path: '/products',            element: <Suspense fallback={null}><ProductsPage /></Suspense>,          errorElement: <RouteError /> },
   { path: '/guarantee',           element: <Suspense fallback={null}><GuaranteePage /></Suspense>,         errorElement: <RouteError /> },
   { 
-    path: '/self-audit',          
+    path: '/self-audit',
+    id: SELF_AUDIT_ROUTE_ID,
     element: <Suspense fallback={null}><SelfAuditPage /></Suspense>,
     errorElement: <RouteError />,
     loader: async () => {
       try {
         const fs = await import('fs');
         const raw = fs.readFileSync('/shared-storage/public/assets/self-audit-full.json', 'utf-8');
-        return JSON.parse(raw);
+        return parsePublishedSelfAudit(JSON.parse(raw));
       } catch {
         return null; // Handle null gracefully in the component
       }

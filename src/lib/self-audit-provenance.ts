@@ -53,7 +53,10 @@ function safeUrl(value: unknown): string | null {
   if (!text) return null;
   try {
     const url = new URL(text);
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    // Public report citations should never expose provider credentials.
+    if ([...url.searchParams.keys()].some(key => /^(?:api[_-]?key|access[_-]?token|token|secret|password|auth|authorization|signature)$/i.test(key))) return null;
+    return url.href;
   } catch { return null; }
 }
 function selfTarget(value: unknown): string | null {
@@ -100,7 +103,7 @@ export function parsePublishedSelfAudit(input: unknown): PublishedSelfAudit | nu
       const value = fact.value;
       return [{ label, value: typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) ? value : null, observedAt: publishedTimestamp(fact.observedAt) }];
     }) : [];
-    return [{ name, available, grade: available ? nonempty(record(p.grade).letter) : null, sourceUrl: safeUrl(record(p.source).citationUrl), error: !available ? nonempty(p.error) : null, facts }];
+    return [{ name, available, grade: available ? nonempty(record(p.grade).letter) : null, sourceUrl: safeUrl(record(p.source).citationUrl), error: !available && nonempty(p.error) ? 'Provider returned an unavailable result.' : null, facts }];
   }) : null;
   const findings = Array.isArray(raw.signals) ? raw.signals.flatMap((item, index): PublishedFinding[] => {
     const signal = record(item);
