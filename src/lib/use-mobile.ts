@@ -5,10 +5,9 @@
 import { useState, useEffect } from 'react';
 
 export function useMobile(): boolean {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth <= 768;
-  });
+  // Keep the server markup and first hydration render identical. Update the
+  // real viewport only after mount; the same media query handles resizing.
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');

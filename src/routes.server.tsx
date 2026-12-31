@@ -9,6 +9,7 @@
  * Both files must stay in sync: same paths, same errorElements.
  */
 
+import { Suspense } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
 
@@ -54,6 +55,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import ProductsPage        from './pages/Products';
 import GuaranteePage       from './pages/guarantee';
 import SelfAuditPage       from './pages/self-audit';
+import { parsePublishedSelfAudit } from '@/lib/self-audit-provenance';
+import { SELF_AUDIT_ROUTE_ID } from '@/lib/self-audit-hydration';
 import NotFoundPage        from './pages/_404';
 
 /** Per-route error boundary — keeps header/footer intact on page-level errors */
@@ -101,24 +104,24 @@ function RouteError() {
 
 export const routes: RouteObject[] = [
   { path: '/',                    element: <HomePage />,              errorElement: <RouteError /> },
-  { path: '/audit-results',       element: <AuditResultsPage />,      errorElement: <RouteError /> },
-  { path: '/site-audit',          element: <SiteAuditPage />,         errorElement: <RouteError /> },
-  { path: '/report/:token',       element: <ReportPage />,            errorElement: <RouteError /> },
-  { path: '/pricing',             element: <PricingPage />,           errorElement: <RouteError /> },
-  { path: '/examples',            element: <ExamplesPage />,          errorElement: <RouteError /> },
-  { path: '/sample-audit',       element: <SampleAuditPage />,      errorElement: <RouteError /> },
-  { path: '/changelog',           element: <ChangelogPage />,         errorElement: <RouteError /> },
-  { path: '/about',               element: <AboutPage />,             errorElement: <RouteError /> },
-  { path: '/contact',             element: <ContactPage />,           errorElement: <RouteError /> },
-  { path: '/dashboard',           element: <DashboardPage />,         errorElement: <RouteError /> },
-  { path: '/privacy',             element: <PrivacyPage />,               errorElement: <RouteError /> },
-  { path: '/terms',               element: <TermsPage />,                 errorElement: <RouteError /> },
-  { path: '/benchmark',           element: <BenchmarkPage />,             errorElement: <RouteError /> },
-  { path: '/checkout/success',    element: <CheckoutSuccessPage />,   errorElement: <RouteError /> },
-  { path: '/checkout/cancel',     element: <CheckoutCancelPage />,    errorElement: <RouteError /> },
+  { path: '/audit-results',       element: <Suspense fallback={null}><AuditResultsPage /></Suspense>,      errorElement: <RouteError /> },
+  { path: '/site-audit',          element: <Suspense fallback={null}><SiteAuditPage /></Suspense>,         errorElement: <RouteError /> },
+  { path: '/report/:token',       element: <Suspense fallback={null}><ReportPage /></Suspense>,            errorElement: <RouteError /> },
+  { path: '/pricing',             element: <Suspense fallback={null}><PricingPage /></Suspense>,           errorElement: <RouteError /> },
+  { path: '/examples',            element: <Suspense fallback={null}><ExamplesPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '/sample-audit',       element: <Suspense fallback={null}><SampleAuditPage /></Suspense>,      errorElement: <RouteError /> },
+  { path: '/changelog',           element: <Suspense fallback={null}><ChangelogPage /></Suspense>,         errorElement: <RouteError /> },
+  { path: '/about',               element: <Suspense fallback={null}><AboutPage /></Suspense>,             errorElement: <RouteError /> },
+  { path: '/contact',             element: <Suspense fallback={null}><ContactPage /></Suspense>,           errorElement: <RouteError /> },
+  { path: '/dashboard',           element: <Suspense fallback={null}><DashboardPage /></Suspense>,         errorElement: <RouteError /> },
+  { path: '/privacy',             element: <Suspense fallback={null}><PrivacyPage /></Suspense>,               errorElement: <RouteError /> },
+  { path: '/terms',               element: <Suspense fallback={null}><TermsPage /></Suspense>,                 errorElement: <RouteError /> },
+  { path: '/benchmark',           element: <Suspense fallback={null}><BenchmarkPage /></Suspense>,             errorElement: <RouteError /> },
+  { path: '/checkout/success',    element: <Suspense fallback={null}><CheckoutSuccessPage /></Suspense>,   errorElement: <RouteError /> },
+  { path: '/checkout/cancel',     element: <Suspense fallback={null}><CheckoutCancelPage /></Suspense>,    errorElement: <RouteError /> },
   { 
     path: '/transparency',        
-    element: <TransparencyPage />,      
+    element: <Suspense fallback={null}><TransparencyPage /></Suspense>,
     errorElement: <RouteError />,
     loader: async () => {
       try {
@@ -139,42 +142,43 @@ export const routes: RouteObject[] = [
       }
     }
   },
-  { path: '/methodology',         element: <MethodologyPage />,       errorElement: <RouteError /> },
-  { path: '/reliability',         element: <ReliabilityPage />,       errorElement: <RouteError /> },
-  { path: '/audit-compare',       element: <AuditComparePage />,      errorElement: <RouteError /> },
-  { path: '/credentials',         element: <CredentialsPage />,       errorElement: <RouteError /> },
-  { path: '/my-orders',           element: <MyOrdersPage />,          errorElement: <RouteError /> },
-  { path: '/profile',             element: <ProfilePage />,           errorElement: <RouteError /> },
-  { path: '/admin',               element: <AdminIndexPage />,        errorElement: <RouteError /> },
-  { path: '/admin/orders',        element: <AdminOrdersPage />,       errorElement: <RouteError /> },
-  { path: '/admin/users',         element: <AdminUsersPage />,        errorElement: <RouteError /> },
-  { path: '/admin/audit-log',     element: <AdminAuditLogPage />,     errorElement: <RouteError /> },
-  { path: '/admin/database',      element: <AdminDatabasePage />,     errorElement: <RouteError /> },
-  { path: '/admin/subscribers',   element: <AdminSubscribersPage />,  errorElement: <RouteError /> },
-  { path: '/cart',                element: <CartPage />,              errorElement: <RouteError /> },
-  { path: '/login',               element: <AuthPage mode="login" />,  errorElement: <RouteError /> },
-  { path: '/signup', element: <AuthPage mode="signup" />, errorElement: <RouteError /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage />, errorElement: <RouteError /> },
-  { path: '/reset-password', element: <ResetPasswordPage />, errorElement: <RouteError /> },
-  { path: '/products',            element: <ProductsPage />,          errorElement: <RouteError /> },
-  { path: '/guarantee',           element: <GuaranteePage />,         errorElement: <RouteError /> },
+  { path: '/methodology',         element: <Suspense fallback={null}><MethodologyPage /></Suspense>,       errorElement: <RouteError /> },
+  { path: '/reliability',         element: <Suspense fallback={null}><ReliabilityPage /></Suspense>,       errorElement: <RouteError /> },
+  { path: '/audit-compare',       element: <Suspense fallback={null}><AuditComparePage /></Suspense>,      errorElement: <RouteError /> },
+  { path: '/credentials',         element: <Suspense fallback={null}><CredentialsPage /></Suspense>,       errorElement: <RouteError /> },
+  { path: '/my-orders',           element: <Suspense fallback={null}><MyOrdersPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '/profile',             element: <Suspense fallback={null}><ProfilePage /></Suspense>,           errorElement: <RouteError /> },
+  { path: '/admin',               element: <Suspense fallback={null}><AdminIndexPage /></Suspense>,        errorElement: <RouteError /> },
+  { path: '/admin/orders',        element: <Suspense fallback={null}><AdminOrdersPage /></Suspense>,       errorElement: <RouteError /> },
+  { path: '/admin/users',         element: <Suspense fallback={null}><AdminUsersPage /></Suspense>,        errorElement: <RouteError /> },
+  { path: '/admin/audit-log',     element: <Suspense fallback={null}><AdminAuditLogPage /></Suspense>,     errorElement: <RouteError /> },
+  { path: '/admin/database',      element: <Suspense fallback={null}><AdminDatabasePage /></Suspense>,     errorElement: <RouteError /> },
+  { path: '/admin/subscribers',   element: <Suspense fallback={null}><AdminSubscribersPage /></Suspense>,  errorElement: <RouteError /> },
+  { path: '/cart',                element: <Suspense fallback={null}><CartPage /></Suspense>,              errorElement: <RouteError /> },
+  { path: '/login',               element: <Suspense fallback={null}><AuthPage mode="login" /></Suspense>,  errorElement: <RouteError /> },
+  { path: '/signup', element: <Suspense fallback={null}><AuthPage mode="signup" /></Suspense>, errorElement: <RouteError /> },
+  { path: '/forgot-password', element: <Suspense fallback={null}><ForgotPasswordPage /></Suspense>, errorElement: <RouteError /> },
+  { path: '/reset-password', element: <Suspense fallback={null}><ResetPasswordPage /></Suspense>, errorElement: <RouteError /> },
+  { path: '/products',            element: <Suspense fallback={null}><ProductsPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '/guarantee',           element: <Suspense fallback={null}><GuaranteePage /></Suspense>,         errorElement: <RouteError /> },
   { 
-    path: '/self-audit',          
-    element: <SelfAuditPage />,         
+    path: '/self-audit',
+    id: SELF_AUDIT_ROUTE_ID,
+    element: <Suspense fallback={null}><SelfAuditPage /></Suspense>,
     errorElement: <RouteError />,
     loader: async () => {
       try {
         const fs = await import('fs');
         const raw = fs.readFileSync('/shared-storage/public/assets/self-audit-full.json', 'utf-8');
-        return JSON.parse(raw);
+        return parsePublishedSelfAudit(JSON.parse(raw));
       } catch {
         return null; // Handle null gracefully in the component
       }
     }
   },
-  { path: '/dns-check',           element: <DnsCheckPage />,          errorElement: <RouteError /> },
-  { path: '/ssl-check',           element: <SslCheckPage />,          errorElement: <RouteError /> },
-  { path: '/blog',           element: <BlogIndexPage />,         errorElement: <RouteError /> },
-  { path: '/blog/:slug',     element: <BlogPostPage />,          errorElement: <RouteError /> },
-  { path: '*',                    element: <NotFoundPage />,          errorElement: <RouteError /> },
+  { path: '/dns-check',           element: <Suspense fallback={null}><DnsCheckPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '/ssl-check',           element: <Suspense fallback={null}><SslCheckPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '/blog',           element: <Suspense fallback={null}><BlogIndexPage /></Suspense>,         errorElement: <RouteError /> },
+  { path: '/blog/:slug',     element: <Suspense fallback={null}><BlogPostPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '*',                    element: <Suspense fallback={null}><NotFoundPage /></Suspense>,          errorElement: <RouteError /> },
 ];

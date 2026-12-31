@@ -553,3 +553,32 @@ describe('isEmptyShell — direct unit tests', () => {
     expect(isEmptyShell('<html><body><div></div></body></html>', 250)).toBe(false);
   });
 });
+
+// Explicit challenge interstitials are not evidence of a site's quality.
+describe('Gate: access verification interstitials', () => {
+  const cases = [
+    { statusCode: 200, pageTitle: 'Security Verification', html: '<html><body><h1>Security Verification</h1><main><p>Verify that you are human to continue.</p><script>var webdriverCheck = true;</script></main></body></html>' },
+    { statusCode: 503, pageTitle: 'Just a moment...', html: '<html><body><h1>Checking your browser</h1><p>Enable JavaScript and cookies to continue.</p><script src="/cdn-cgi/challenge-platform/x.js"></script></body></html>' },
+    { statusCode: 200, pageTitle: 'Verify you are human', html: '<html><body><h1>Verify you are human</h1><main><p>Verify you are human to continue.</p></main></body></html>' },
+  ];
+  for (const fixture of cases) {
+    it('rejects HTTP ' + fixture.statusCode + ' / ' + fixture.pageTitle, () => {
+      const r = evaluatePreScanGate(buildInput({ ...fixture, contentLength: approxContentLen(fixture.html), failureReason: fixture.statusCode >= 400 ? 'http_error' : null }));
+      expect(r.go).toBe(false);
+      if (!r.go) { expect(r.gate).toBe('access_challenge'); expect(r.message).toMatch(/No scores were generated/); }
+    });
+  }
+  it('allows a normal contact form with CAPTCHA', () => {
+    const html = '<html><body><h1>Contact us</h1><main><p>Send a message to our support team.</p><form><label>Verify you are human</label><div class="g-recaptcha"></div></form></main></body></html>';
+    expect(evaluatePreScanGate(buildInput({ pageTitle: 'Contact us', html, contentLength: approxContentLen(html) })).go).toBe(true);
+  });
+  it('allows a substantive security article mentioning webdriverCheck', () => {
+    const html = '<html><body><h1>Access denied: browser verification explained</h1><main><article><p>Our guide explains browser security and the webdriverCheck property.</p><p>Contact our team to learn about browser verification.</p></article></main></body></html>';
+    expect(evaluatePreScanGate(buildInput({ pageTitle: 'Browser security guide', html, contentLength: approxContentLen(html) })).go).toBe(true);
+  });
+  it('does not treat generic HTTP 503 as an access challenge', () => {
+    const r = evaluatePreScanGate(buildInput({ statusCode: 503, failureReason: 'http_error' }));
+    if (!r.go) expect(r.gate).toBe('http_error');
+    expect(r.go).toBe(false);
+  });
+});

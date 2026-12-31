@@ -29,6 +29,7 @@ export type PreScanGateName =
   | 'connection_reset'     // TCP RST mid-request
   | 'timeout'              // Server didn't respond within the budget
   | 'http_error'           // 4xx/5xx response on entry-point URL
+  | 'access_challenge'     // Verification/interstitial instead of the requested page
   | 'registrar_redirect'   // Final URL is on a known registrar/parking host
   | 'for_sale'             // Page advertises domain for sale
   | 'placeholder'          // Server-default / hosting-default / suspended
@@ -340,6 +341,24 @@ export function isEmptyShell(html: string, contentLength: number): boolean {
   return true;
 }
 
+/**
+ * Recognize explicit access interstitials, not a normal page containing a
+ * CAPTCHA widget or an article discussing bot protection. The audit cannot
+ * legitimately score an access challenge as the requested website.
+ */
+export function isAccessChallengePage(title: string | null, html: string): boolean {
+  const verificationTitle = /^(?:just a moment[.!…]*|checking your browser(?: before accessing.*)?|(?:security|browser|human) verification|verify (?:that )?you are (?:a )?human|please (?:wait|verify)|access denied|attention required[!\s]*(?:\|\s*cloudflare)?)$/i.test((title ?? '').trim());
+  const headings = [...html.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)]
+    .map(match => htmlToText(match[1] ?? ''));
+  const verificationHeading = headings.some(heading =>
+    /^(?:verifying (?:your browser|that you are human)|checking your browser|verify (?:that )?you are (?:a )?human|security verification|browser verification|access denied|please wait)[.!…]*$/i.test(heading));
+  const providerMarker = /(?:\bwebdriverCheck\b|\/cdn-cgi\/challenge-platform\/|\b_cf_chl_opt\b|\bcf-challenge-running\b|\bpx-captcha\b)/i.test(html);
+  const visible = htmlToText(html);
+  const explicitInterstitial = /(?:checking your browser before accessing|verify (?:that )?you are (?:a )?human to continue|performing security verification|enable javascript and cookies to continue)/i.test(visible);
+  return (verificationTitle || verificationHeading) &&
+    (providerMarker || (explicitInterstitial && visible.length < 1200));
+}
+
 // ── The gate ────────────────────────────────────────────────────────────────
 
 /**
@@ -390,6 +409,14 @@ export function evaluatePreScanGate(input: PreScanGateInput): PreScanGateResult 
       go: false,
       gate: 'timeout',
       message: `"${host}" took too long to respond. The site may be down or blocking automated requests. Try again in a moment.`,
+    };
+  }
+
+  if (isAccessChallengePage(input.pageTitle, input.html)) {
+    return {
+      go: false,
+      gate: 'access_challenge',
+      message: `"${host}" returned a browser/security verification page instead of the requested content. No scores were generated. Check your hosting or access settings and use a supported audit route; we will not bypass the verification.`,
     };
   }
 
