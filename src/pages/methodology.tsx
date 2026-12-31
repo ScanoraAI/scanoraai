@@ -60,15 +60,15 @@ export default function MethodologyPage() {
         <title>Website Audit Methodology: 18 Signals & Scoring Math — ScanoraAI</title>
         <meta
           name="description"
-          content="Exactly how ScanoraAI audits a website: 18 verified signals (10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
+          content="Exactly how ScanoraAI audits a website: 18 configured signals (availability varies; 10 third-party APIs + 5 in-house parsers + 3 in-process probes). Scoring math, AI explanations, reliability layer, and how to verify our numbers."
         />
         <link rel="canonical" href="https://scanoraai.com/methodology" />
         <meta property="og:title" content="Audit methodology — ScanoraAI" />
-        <meta property="og:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
+        <meta property="og:description" content="18 configured signals (availability varies): 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, reliability layer, and how to verify our numbers — no black boxes." />
         <meta property="og:url" content="https://scanoraai.com/methodology" />
         <meta property="og:type" content="website" />
         <meta name="twitter:title" content="Audit methodology — ScanoraAI" />
-        <meta name="twitter:description" content="18 verified signals: 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
+        <meta name="twitter:description" content="18 configured signals (availability varies): 10 third-party APIs + 5 in-house parsers + 3 in-process probes. Scoring math, AI explanations, and how to verify our numbers." />
       </Helmet>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
@@ -82,11 +82,11 @@ export default function MethodologyPage() {
           </h1>
           <p className="bx-hero-sub">
             This page documents what the ScanoraAI engine actually does, signal-by-signal.
-            Every audit draws <strong style={{ color: '#e2e8f0' }}>18 verified signals</strong> —
+            The configured inventory includes <strong style={{ color: '#e2e8f0' }}>18 configured signals (availability varies)</strong> —
             broken down as <strong style={{ color: '#e2e8f0' }}>10 third-party APIs + 5 in-house parsers + 3 in-process probes</strong>.
-            That math (10 + 5 + 3 = 18) is the canonical &ldquo;18 verified signals&rdquo; count
+            That math (10 + 5 + 3 = 18) is the canonical configured signal count
             referenced everywhere on this site, and the breakdown below lets you count it yourself.
-            The 10 third-party APIs plus 5 in-house parsers are our <strong style={{ color: '#e2e8f0' }}>15 verified data sources</strong>;
+            The 10 third-party APIs plus 5 in-house parsers are our <strong style={{ color: '#e2e8f0' }}>15 configured data sources</strong>;
             the 3 in-process probes are computed live while we inspect your page.
             AI translates every finding into plain-language explanations, but never produces a score.
             Every claim here corresponds to code you can read or output you can verify yourself.
@@ -116,7 +116,7 @@ export default function MethodologyPage() {
                 </p>
                 <ol className="list-decimal list-inside space-y-0.5 marker:text-slate-500">
                   <li>Google PageSpeed Insights / Lighthouse</li>
-                  <li>axe-core (WCAG 2.1 AA)</li>
+                  <li>axe-core (independent rendered WCAG check currently unavailable)</li>
                   <li>SSL Labs</li>
                   <li>Mozilla Observatory</li>
                   <li>Google Safe Browsing</li>
@@ -376,7 +376,7 @@ export default function MethodologyPage() {
               { rule: 'missing-viewport-meta',   source: 'Probe',       penalty: 10, conf: 'Verified',  desc: 'No viewport meta tag — broken mobile layout.' },
               { rule: 'images-missing-alt',      source: 'Probe',       penalty: 8,  conf: 'Verified',  desc: 'Images without alt text (count-weighted).' },
               { rule: 'lh-accessibility-score',  source: 'Lighthouse',  penalty: 20, conf: 'Verified',  desc: 'Lighthouse accessibility score below threshold.' },
-              { rule: 'axe-violations',          source: 'axe-core',    penalty: 15, conf: 'Verified',  desc: 'WCAG 2.1 AA violations detected by axe-core.' },
+              { rule: 'axe-violations',          source: 'axe-core',    penalty: 15, conf: 'Verified',  desc: 'Historical rule; independent rendered axe-core checks are currently unavailable.' },
               { rule: 'color-contrast',          source: 'Lighthouse',  penalty: 8,  conf: 'Verified',  desc: 'Text/background contrast ratio below 4.5:1.' },
               { rule: 'tap-targets-small',       source: 'Lighthouse',  penalty: 5,  conf: 'Verified',  desc: 'Touch targets smaller than 48×48px.' },
               { rule: 'form-labels-missing',     source: 'Lighthouse',  penalty: 6,  conf: 'Verified',  desc: 'Form inputs without associated labels.' },
@@ -498,16 +498,10 @@ export default function MethodologyPage() {
               </a>.
             </Box>
             <Box label="axe-core (Deque)">
-              The automated WCAG 2.1 AA rule engine used by Microsoft, BBC, IBM, and Salesforce. Runs on the static DOM
-              via jsdom and surfaces issues automation can catch — by Deque&apos;s own published numbers, that&apos;s
-              roughly 57% of WCAG violation types. <strong className="text-foreground">Important limitations of the jsdom context:</strong>{' '}
-              CSS is not computed, so colour-contrast violations are not detected; JavaScript-rendered content and
-              dynamic state changes are not evaluated; focus management and keyboard navigation cannot be tested.
-              The Lighthouse accessibility audit (which runs in a real Chrome headless context) catches contrast
-              and some dynamic issues — both results are combined in your report.{' '}
-              <strong className="text-foreground">Manual review is still required
-              for full accessibility conformance</strong> (keyboard traversal, focus order, screen-reader semantics, and
-              cognitive accessibility cannot be fully automated). Each violation cites the axe rule ID and WCAG criterion.
+              Independent rendered axe-core checks are currently unavailable pending isolated browser networking.
+              No axe-core pass, violations, or grade are inferred from that absence. The Lighthouse accessibility
+              audit, where available, and structural HTML checks are separate partial evidence.
+              <strong className="text-foreground"> Manual review is still required for full accessibility conformance.</strong>{' '}
               Verify rules at{' '}
               <a href="https://dequeuniversity.com/rules/axe/4.9/" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: '#a5b4fc' }}>
                 dequeuniversity.com/rules/axe

@@ -74,6 +74,8 @@ export interface Provider {
   name: string;
   /** Default per-provider timeout in ms. Orchestrator enforces it. */
   defaultTimeoutMs: number;
+  /** Public reason for a deliberately disabled provider; never invoke it. */
+  unavailableReason?: string;
   /**
    * Execute the provider against `url` and the existing `probe` data.
    * MUST resolve to `null` on any failure — never throw.

@@ -54,8 +54,8 @@ describe('signal registry — one list, one count', () => {
   });
 
   it('publishes the canonical 18-signal phrasing, not 23', () => {
-    expect(SOURCE_COUNT_HEADLINE).toContain('18 verified signals');
-    expect(SOURCE_COUNT_HEADLINE).toContain('15 verified data sources');
+    expect(SOURCE_COUNT_HEADLINE).toContain('18 configured signals');
+    expect(SOURCE_COUNT_HEADLINE).toContain('15 data sources (availability varies)');
     expect(SOURCE_COUNT_HEADLINE).not.toContain('23');
     expect(SOURCE_COUNT_BREAKDOWN).toContain('10 third-party');
     expect(SOURCE_COUNT_BREAKDOWN).toContain('5 in-house parsers');

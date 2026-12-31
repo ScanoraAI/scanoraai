@@ -145,7 +145,7 @@ export const SOURCE_COUNT_SHORT = SOURCE_COUNT_HEADLINE;
 
 /** Canonical phrase for accessibility scope. */
 export const A11Y_SCOPE_PHRASE =
-  'Automated WCAG 2.1 AA checks via axe-core. Manual review is still required for full accessibility conformance.';
+  'Independent rendered axe-core checks are unavailable. Lighthouse and structural accessibility checks provide partial evidence. Manual review is still required for full accessibility conformance.';
 
 /** Canonical phrase for ranking impact. */
 export const RANKING_PHRASE =

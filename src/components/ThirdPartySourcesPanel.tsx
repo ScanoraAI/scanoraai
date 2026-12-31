@@ -34,7 +34,7 @@ interface ThirdPartyResult {
     licenseNote: string;
   };
   error?: string;
-  failureReason?: 'no-data' | 'timeout' | 'error';
+  failureReason?: 'no-data' | 'timeout' | 'error' | 'disabled';
 }
 
 interface Props {
@@ -230,6 +230,7 @@ function UnavailableCard({ result }: { result: ThirdPartyResult }) {
     'no-data': 'Ran, but had no data to report for this site.',
     'timeout': 'Upstream took too long — provider timed out.',
     'error': 'Upstream returned an error or was unreachable.',
+    'disabled': 'Independent rendered accessibility was not measured.',
   };
   const message = result.failureReason
     ? reasonText[result.failureReason]
@@ -260,7 +261,7 @@ function UnavailableCard({ result }: { result: ThirdPartyResult }) {
       */}
       {result.failureReason !== 'no-data' && result.error && (
         <p className="text-[10px] font-mono" style={{ color: '#64748b' }}>
-          {result.error.length > 120 ? result.error.slice(0, 120) + '…' : result.error}
+          {result.failureReason === 'disabled' ? result.error : result.error.length > 120 ? result.error.slice(0, 120) + '…' : result.error}
         </p>
       )}
       {/*
