@@ -39,7 +39,7 @@
  *     reachable" sample for "every URL in the sitemap is reachable".
  */
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
-import { safeFetch, ResponseTooLargeError } from '../../server/lib/ssrf-guard.js';
+import { safeFetch, ResponseTooLargeError, AuditResourceBudgetError } from '../../server/lib/ssrf-guard.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 
 // ─── Limits & tunables ────────────────────────────────────────────────────────
@@ -269,8 +269,9 @@ async function headWithStatus(
       signal:AbortSignal.any([signal,AbortSignal.timeout(HEAD_TIMEOUT_MS)]),
     });
     return { ok: res.ok, status: res.status };
-  } catch {
-    // We never throw; the caller treats this as "unverified" rather
+  } catch (error) {
+    if (error instanceof AuditResourceBudgetError) throw error;
+    // Other failures are unverified; the caller treats this as "unverified" rather
     // than as a 404.
     return { ok: false, status: null };
   }
@@ -617,7 +618,7 @@ async function fetchTextSafely(url: string, signal: AbortSignal): Promise<{ text
     if (ct.includes('text/html')) { void res.body?.cancel().catch(() => undefined); return { text: null }; }
     return { text: await res.text() };
   } catch (error) {
-    if (error instanceof ResponseTooLargeError) throw error; // provider unavailable, not a missing file
+    if (error instanceof ResponseTooLargeError || error instanceof AuditResourceBudgetError) throw error; // provider unavailable, not a missing file
     return { text: null };
   }
 }

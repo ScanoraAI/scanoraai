@@ -27,6 +27,7 @@ import { probeUrl } from './POST.js';
 import { fetchLighthouseWithRetryOutcome } from './lighthouse-retry.js';
 import { fetchLighthouseOutcome } from '../../../lib/pagespeed.js';
 import { collectAuditMeasurements, applyPsiChallengeProvenance } from './measurements.js';
+import { withAuditFetchBudget } from '../../lib/ssrf-guard.js';
 import { runProviders } from '../../../lib/providers/orchestrator.js';
 
 /**
@@ -49,7 +50,11 @@ export async function runSinglePageAudit(url: string): Promise<AuditReport> {
  * callers (e.g. the multi-page site-audit runner) can use the homepage's
  * internal-link map and sitemap.xml for page discovery.
  */
-export async function runSinglePageAuditWithProbe(url: string, sessionContext?: { userId?: string | null; isPaid?: boolean }): Promise<{
+export async function runSinglePageAuditWithProbe(url: string, sessionContext?: { userId?: string | null; isPaid?: boolean }) {
+  return withAuditFetchBudget(() => runSinglePageAuditWithinBudget(url, sessionContext));
+}
+
+async function runSinglePageAuditWithinBudget(url: string, sessionContext?: { userId?: string | null; isPaid?: boolean }): Promise<{
   report: AuditReport;
   topInternalPaths: Array<{ path: string; count: number }> | undefined;
   sitemapXml: string | null;

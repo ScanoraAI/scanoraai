@@ -8,6 +8,7 @@
  * HTTP Host and TLS SNI/certificate verification.
  */
 import dns from 'node:dns/promises';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import net, { type LookupFunction } from 'node:net';
 import { Agent } from 'undici';
 
@@ -27,6 +28,65 @@ export class ResponseTooLargeError extends Error {
   }
 }
 
+// Cumulative admitted decoded bytes and outbound hops for one page audit,
+// including parallel probes, retries, redirects and the deep sitemap provider.
+// This is not a total process-memory limit or a cap on third-party API data.
+export const MAX_AUDIT_DECODED_BYTES = 32 * 1024 * 1024;
+export const MAX_AUDIT_FETCH_HOPS = 128;
+export class AuditResourceBudgetError extends Error {
+  constructor() {
+    super('The audit reached its aggregate direct-fetch resource limit. Unfinished checks are unavailable.');
+    this.name = 'AuditResourceBudgetError';
+  }
+}
+class AuditFetchBudget {
+  readonly controller = new AbortController();
+  bytes = 0;
+  hops = 0;
+  constructor(readonly maxBytes: number, readonly maxHops: number) {}
+  reserve(bytes: number, hops = 0) {
+    this.controller.signal.throwIfAborted();
+    // Synchronous check + reservation: concurrent readers cannot spend the
+    // same remaining allocation even when their streams interleave.
+    if (bytes > this.maxBytes - this.bytes || hops > this.maxHops - this.hops) {
+      const error = new AuditResourceBudgetError();
+      this.controller.abort(error);
+      throw error;
+    }
+    this.bytes += bytes;
+    this.hops += hops;
+  }
+}
+const auditBudget = new AsyncLocalStorage<AuditFetchBudget>();
+
+export async function withAuditFetchBudget<T>(
+  run: () => Promise<T>,
+  limits = { bytes: MAX_AUDIT_DECODED_BYTES, hops: MAX_AUDIT_FETCH_HOPS },
+): Promise<T> {
+  // Nested raw-probe callers participate in the existing page's budget.
+  if (auditBudget.getStore()) return run();
+  const budget = new AuditFetchBudget(limits.bytes, limits.hops);
+  return auditBudget.run(budget, async () => {
+    try { return await run(); }
+    finally { budget.controller.abort(new Error('audit-fetch-scope-ended')); }
+  });
+}
+export function assertAuditFetchBudget(): void {
+  auditBudget.getStore()?.controller.signal.throwIfAborted();
+}
+
+/** Reject an outstanding resolver wait on abort, without pretending to cancel OS DNS. */
+async function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  signal.throwIfAborted();
+  let abort!: () => void;
+  const cancelled = new Promise<never>((_, reject) => {
+    abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
+  });
+  try { return await Promise.race([promise, cancelled]); }
+  finally { signal.removeEventListener('abort', abort); }
+}
+
 /** Fully consume the decoded body before returning any evidence. Never return partial content. */
 export async function boundDecodedResponse(response: Response, signal: AbortSignal, maxBytes = MAX_DECODED_BODY_BYTES): Promise<Response> {
   if (!response.body) return response;
@@ -42,6 +102,8 @@ export async function boundDecodedResponse(response: Response, signal: AbortSign
       signal.throwIfAborted();
       if (done) break;
       total += value.byteLength;
+      // Charge every decoded chunk read, including unsuccessful attempts.
+      auditBudget.getStore()?.reserve(value.byteLength);
       if (total > maxBytes) throw new ResponseTooLargeError();
       chunks.push(value);
     }
@@ -217,7 +279,9 @@ export function createSafeFetcher(resolveAddresses:ResolveAddresses, request:Pin
     const {maxRedirects=5,redirect:_ignoredRedirect,...restInit}=init;
     const limit=Number.isSafeInteger(maxRedirects)?Math.max(0,Math.min(maxRedirects,10)):5;
     const deadline=AbortSignal.timeout(MAX_FETCH_LIFETIME_MS);
-    const signal=restInit.signal?AbortSignal.any([restInit.signal,deadline]):deadline;
+    const budget=auditBudget.getStore();
+    const signals=[deadline, ...(restInit.signal?[restInit.signal]:[]), ...(budget?[budget.controller.signal]:[])];
+    const signal=AbortSignal.any(signals);
     let currentUrl=url;
     const headers=new Headers(restInit.headers);
     // HTTP Host is derived from the original request URL, not a caller or
@@ -237,10 +301,12 @@ export function createSafeFetcher(resolveAddresses:ResolveAddresses, request:Pin
       if(!host||host==='localhost'||host.endsWith('.localhost')||(net.isIP(host)!==0&&isPrivateOrReservedIp(host))){
         throw new SsrfError('Private or reserved IP targets are not allowed.');
       }
-      const addresses=await resolveAddresses(host);
+      budget?.reserve(0,1);
+      const addresses=await abortable(resolveAddresses(host),signal);
       const lookup=makePinnedLookup(host,addresses);
       signal.throwIfAborted();
       const response=await request(parsed.href,{...restInit,headers:new Headers(headers),signal,redirect:'manual'},lookup);
+      if(signal.aborted){void response.body?.cancel().catch(()=>undefined);signal.throwIfAborted();}
 
       if(response.status>=300&&response.status<400){
         const location=response.headers.get('location');

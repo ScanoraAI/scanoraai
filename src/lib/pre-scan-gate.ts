@@ -30,6 +30,7 @@ export type PreScanGateName =
   | 'timeout'              // Server didn't respond within the budget
   | 'http_error'           // 4xx/5xx response on entry-point URL
   | 'oversize'             // decoded public response exceeded the scanner's bound
+  | 'budget'               // cumulative direct-fetch budget exhausted
   | 'access_challenge'     // Verification/interstitial instead of the requested page
   | 'registrar_redirect'   // Final URL is on a known registrar/parking host
   | 'for_sale'             // Page advertises domain for sale
@@ -53,6 +54,7 @@ export interface PreScanGateInput {
     | 'reset'
     | 'http_error'
     | 'oversize'
+    | 'budget'
     | 'unknown'
     | null;
   /** Title parsed from the HTML, if any. */
@@ -373,6 +375,10 @@ export function evaluatePreScanGate(input: PreScanGateInput): PreScanGateResult 
   const host = input.originalHost.toLowerCase();
 
   // ── Network-layer gates (probe failures) ──────────────────────────────────
+
+  if (input.failureReason === 'budget') {
+    return { go: false, gate: 'budget', message: `The audit of "${host}" reached its aggregate direct-fetch resource limit. No scores were generated from unfinished evidence. Try a smaller page or sitemap.` };
+  }
 
   if (input.failureReason === 'oversize') {
     return {

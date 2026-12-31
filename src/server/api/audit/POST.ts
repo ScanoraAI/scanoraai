@@ -10,7 +10,7 @@ import { isValidWebUrl } from '../../../lib/url-validation.js';
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
-import { safeFetch, SsrfError, ResponseTooLargeError } from '../../lib/ssrf-guard.js';
+import { safeFetch, SsrfError, ResponseTooLargeError, AuditResourceBudgetError, withAuditFetchBudget, assertAuditFetchBudget } from '../../lib/ssrf-guard.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -58,7 +58,7 @@ interface RealProbeResult extends RealProbeData {
   /** True when the engine had to fall back to http:// after https:// failed. */
   httpFallbackUsed: boolean;
   /** Specific failure mode when reachable=false. Helps the UI explain *why*. */
-  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'oversize' | 'unknown' | null;
+  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'oversize' | 'budget' | 'unknown' | null;
   /**
    * Raw HTML body captured during the probe. Used ONLY by the pre-scan gate
    * to detect for-sale/placeholder/soft-404/empty-shell pages — never sent
@@ -474,6 +474,7 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
       clearTimeout(t);
       const msg = err instanceof Error ? err.message : String(err);
       const name = err instanceof Error ? err.name : '';
+      if (err instanceof AuditResourceBudgetError) { lastFailure = 'budget'; break; }
       if (err instanceof SsrfError) {
         lastFailure = 'dns';
         break;
@@ -503,6 +504,10 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
 
 // Exported so runner.ts can reuse the probe pipeline without circular imports.
 export async function probeUrl(url: string): Promise<RealProbeResult> {
+  return withAuditFetchBudget(() => probeUrlWithinBudget(url));
+}
+
+async function probeUrlWithinBudget(url: string): Promise<RealProbeResult> {
   const start = Date.now();
   const hasHttps = url.startsWith('https://');
 
@@ -578,13 +583,14 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ECONNREFUSED / ECONNRESET / ENOTFOUND are reported truthfully without
     // retry — the user needs to know their site is misbehaving, not have us
     // paper over it.
+    const groupController = new AbortController();
     const fetchMainPageWithRetry = async (): Promise<Response> => {
       const attempt = async (timeoutMs: number): Promise<Response> => {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
           const r = await safeFetch(targetUrl, {
-            signal: controller.signal,
+            signal: AbortSignal.any([controller.signal, groupController.signal]),
             headers: {
               'User-Agent': PROBE_USER_AGENT,
               'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -626,7 +632,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const auxController = new AbortController();
     const auxTimeout = setTimeout(() => auxController.abort(), PROBE_GET_TIMEOUT_MS);
     const auxOpts = {
-      signal: auxController.signal,
+      signal: AbortSignal.any([auxController.signal, groupController.signal]),
       headers: {
         'User-Agent': PROBE_USER_AGENT,
         'Accept': 'text/plain, text/xml, application/xml;q=0.9, */*;q=0.8',
@@ -637,13 +643,23 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     };
 
     // ── Parallel fetches: main page (with retry) + robots.txt + sitemap.xml ──
-    const [res, robotsRes, sitemapRes] = await Promise.all([
+    const fetches = [
       fetchMainPageWithRetry(),
-      safeFetch(`${origin}/robots.txt`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
-      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
-    ]);
-
-    clearTimeout(auxTimeout);
+      safeFetch(`${origin}/robots.txt`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError || error instanceof AuditResourceBudgetError) throw error; return null; }),
+      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError || error instanceof AuditResourceBudgetError) throw error; return null; }),
+    ] as const;
+    let res: Response, robotsRes: Response | null, sitemapRes: Response | null;
+    try {
+      [res, robotsRes, sitemapRes] = await Promise.all(fetches);
+    } catch (error) {
+      groupController.abort(error);
+      // Dispose any siblings that finished before the failure.
+      const settled = await Promise.allSettled(fetches);
+      for(const item of settled) if(item.status==='fulfilled') void item.value?.body?.cancel().catch(()=>undefined);
+      throw error;
+    } finally {
+      clearTimeout(auxTimeout);
+    }
     const responseTimeMs = Date.now() - start;
 
     // The agent closes after body completion. Early error returns must
@@ -804,6 +820,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
         }
       }
     } catch { /* network failure — skip silently */ }
+    assertAuditFetchBudget();
     const hasBrokenLinks = brokenLinks.length > 0;
     const brokenLinkCount = brokenLinks.length;
     const hasRedirectChains = redirectedLinks.length > 2;
@@ -1102,6 +1119,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
         }
       }
     } catch { /* network failure — skip silently */ }
+    assertAuditFetchBudget();
     const hasExposedFiles = exposedFiles.length > 0;
 
     return {
@@ -1213,7 +1231,8 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const isTls = /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|ERR_TLS|certificate/i.test(msg);
 
     let failureReason: RealProbeResult['failureReason'] = 'unknown';
-    if (err instanceof ResponseTooLargeError) failureReason = 'oversize';
+    if (err instanceof AuditResourceBudgetError) failureReason = 'budget';
+    else if (err instanceof ResponseTooLargeError) failureReason = 'oversize';
     else if (isTimeout || (err instanceof Error && err.name === 'TimeoutError')) failureReason = 'timeout';
     else if (isDns) failureReason = 'dns';
     else if (isRefused) failureReason = 'refused';
@@ -1891,7 +1910,7 @@ export default async function handler(req: Request, res: ExpressResponse): Promi
     // 120s × 2 retries (~245s) plus engine work; anything past 4 min
     // is genuinely stuck and the user is better off retrying.
     const WATCHDOG_MS = 4 * 60_000;
-    const work = runAuditJob(job, normalizedUrl, psiApiKey);
+    const work = withAuditFetchBudget(() => runAuditJob(job, normalizedUrl, psiApiKey));
     const watchdog = new Promise<void>(resolve => setTimeout(() => {
       if (job.status === 'pending') {
          
