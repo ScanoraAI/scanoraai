@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
-import { chromium } from '@playwright/test';
+import { chromium, devices } from '@playwright/test';
 
 const root = new URL('../', import.meta.url);
 const portProbe = createServer();
@@ -84,17 +84,22 @@ try {
 
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
   browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await context.route('**/*', route => {
-    const url = new URL(route.request().url());
-    return url.origin === base || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
-  });
-  const page = await context.newPage();
   let errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error' && /hydration|#418|#423|#425/i.test(message.text())) errors.push(message.text());
-  });
+  async function createDevice(options) {
+    const context = await browser.newContext(options);
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      return url.origin === base || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
+    });
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' && /hydration|#418|#423|#425/i.test(message.text())) errors.push(message.text());
+    });
+    return { context, page };
+  }
+  const mobile = await createDevice({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  let page = mobile.page;
   async function visit(path, status, description = path) {
     errors = [];
     const response = await page.goto(base + path, { waitUntil: 'networkidle' });
@@ -114,7 +119,27 @@ try {
     await visit(path, status);
   }
   await page.setViewportSize({ width: 1366, height: 850 });
+  await visit('/', 200, 'wide mobile context home');
+  await mobile.context.close();
+
+  // A new non-touch desktop context tests a different client device, not just
+  // a wide viewport on the mobile context.
+  const desktop = await createDevice({ ...devices['Desktop Chrome'], viewport: { width: 1366, height: 850 } });
+  page = desktop.page;
+  check('desktop context is non-touch', await page.evaluate(() => navigator.maxTouchPoints === 0));
   await visit('/', 200, 'desktop home');
+  const desktopSkip = page.getByRole('link', { name: 'Skip to main content' });
+  check('desktop skip link points to main target', await desktopSkip.getAttribute('href') === '#page-content');
+  await desktopSkip.focus();
+  await page.keyboard.press('Enter');
+  check('desktop skip link moves focus', await page.locator('#page-content').evaluate(el => document.activeElement === el));
+  check('desktop newsletter accessible name', await page.getByRole('textbox', { name: 'Email address for newsletter' }).count() === 1);
+  await visit('/privacy', 200, 'desktop privacy');
+  check('desktop privacy disclosure visible', await page.getByText(/Google AdSense/i).first().isVisible());
+  for (const [path, status] of [['/blog', 200], ['/pricing', 200], ['/contact', 200], ['/not-a-real-route-smoke-404', 404]]) {
+    await visit(path, status, 'desktop ' + path);
+  }
+  await desktop.context.close();
   console.log('RESULT: ' + count + ' assertions passed');
 } catch (error) {
   console.error(error);
@@ -131,3 +156,4 @@ try {
     if (server.exitCode === null) server.kill('SIGKILL');
   }
 }
+
