@@ -27,6 +27,7 @@ export interface PublishedSelfAudit {
   findings: PublishedFinding[] | null;
   stability: { runCount: number; median: number; min: number; max: number } | null;
   mobileLighthouse: { runCount: number; median: number; min: number; max: number } | null;
+  accessChallenge: { desktop: string; mobile: string; desktopRunsRejected: number; mobileRunsRejected: number } | null;
 }
 function record(value: unknown): RecordValue {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as RecordValue : {};
@@ -121,12 +122,20 @@ export function parsePublishedSelfAudit(input: unknown): PublishedSelfAudit | nu
     }];
   }) : null;
 
+  const access=record(raw.psiAccessChallenge);
+  const allowedStatus = (value:unknown):value is string => ['none','partial','unavailable'].includes(String(value));
+  const desktopRejected=count(access.desktopRunsRejected);
+  const mobileRejected=count(access.mobileRunsRejected);
+  const accessChallenge = allowedStatus(access.desktop) && allowedStatus(access.mobile)
+    && desktopRejected !== null && mobileRejected !== null && desktopRejected + mobileRejected > 0
+    ? {desktop:access.desktop,mobile:access.mobile,desktopRunsRejected:desktopRejected,mobileRunsRejected:mobileRejected}
+    : null;
   return {
     url, scannedAt: publishedTimestamp(raw.scannedAt),
     engineVersion: nonempty(metadata.engineVersion) ?? nonempty(raw.engineVersion),
     fingerprint: nonempty(raw.auditFingerprint) ?? nonempty(raw.fingerprint),
     pagesScanned: count(metadata.pagesScanned), checksRun: count(metadata.signalsAnalyzed),
-    scores, providers, findings,
+    scores, providers, findings, accessChallenge,
     stability: record(dataSources.performance).lighthouse === true ? band(raw.stability) : null,
     mobileLighthouse: dataSources.mobileLighthouse === true ? band(raw.mobilePerfScore, true) : null,
   };

@@ -24,6 +24,7 @@
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 import * as tls from 'node:tls';
+import { createValidatedLookup } from '../../server/lib/ssrf-guard.js';
 
 // ────────────────────────────────────────────────────────────────────────
 // Pure helpers — fully unit-testable
@@ -74,6 +75,9 @@ export async function probeTlsCert(
   port = 443,
   timeoutMs = 5_000,
 ): Promise<CertSummary | null> {
+  if (port !== 443) return null;
+  let lookup;
+  try { lookup = await createValidatedLookup(host); } catch { return null; }
   return new Promise((resolve) => {
     let settled = false;
     const finish = (v: CertSummary | null) => {
@@ -87,8 +91,8 @@ export async function probeTlsCert(
         host,
         port,
         servername: host,
-        // We DON'T set rejectUnauthorized: false — we *want* to know whether
-        // the cert is trusted. But we also handle the error path manually.
+        lookup,
+        // Read an invalid certificate for diagnostics without trusting it.
         rejectUnauthorized: false,
         timeout: timeoutMs,
       },
@@ -111,9 +115,7 @@ export async function probeTlsCert(
 
           // socket.authorized is true if Node's verifier accepted the chain
           // for this servername. authorizationError is a string in Node's node:tls.
-          const authError = socket.authorizationError;
-          const hostnameMatches =
-            socket.authorized || String(authError ?? '').toUpperCase() !== 'ERR_TLS_CERT_ALTNAME_INVALID';
+          const hostnameMatches = tls.checkServerIdentity(host, cert) === undefined;
 
           finish({
             subject,
@@ -132,7 +134,7 @@ export async function probeTlsCert(
       },
     );
 
-    socket.on('error', () => finish(null));
+    socket.on('error', () => { finish(null); socket.destroy(); });
     socket.on('timeout', () => {
       finish(null);
       socket.destroy();

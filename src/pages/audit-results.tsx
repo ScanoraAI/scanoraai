@@ -902,7 +902,7 @@ function SitePreviewMockup({ url, score, reachable, pageTitle
 }
 
 // ─── Web Vitals Table ─────────────────────────────────────────────────────────
-function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['metrics']; lighthouseAvailable?: boolean; }) {
+function VitalsTable({ metrics, lighthouseAvailable, desktopChallenge }: { metrics: AuditReport['metrics']; lighthouseAvailable?: boolean; desktopChallenge?: boolean; }) {
   // Honesty rule: if Lighthouse is unavailable, the LCP/FCP/TBT/CLS numbers
   // are heuristic placeholders, not measurements. Showing them as if they
   // were measured ("LCP: 4.2s") is the kind of thing that makes audit tools
@@ -951,7 +951,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       unit: '',
       desc: 'Measures unexpected layout shifts during page load. High values cause frustrating visual instability.'
     },
-    {
+    ...(metrics.mobileScore !== null ? [{
       name: 'Mobile Score',
       abbr: 'Mobile',
       value: `${metrics.mobileScore}/100`,
@@ -961,7 +961,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       unit: '',
       desc: 'Overall mobile usability score. Affects rankings in mobile search results.',
       higherIsBetter: true
-    },
+    }] : []),
     {
       name: 'Accessibility Score',
       abbr: 'A11y',
@@ -1024,11 +1024,11 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       </div>
       {!showVitals ? (
         <div className="px-5 py-6 text-sm text-muted-foreground leading-relaxed">
-          <p className="mb-2"><strong className="text-foreground">Lighthouse metrics not available for this scan.</strong></p>
+          <p className="mb-2"><strong className="text-foreground">Desktop Lighthouse metrics not available for this scan.</strong></p>
           <p className="mb-2">
             Core Web Vitals (LCP, FCP, TBT, CLS) come from Google PageSpeed Insights. PSI was unreachable or timed out for this URL — common causes include private/staging sites, sites blocking Google's crawler, or PSI rate limits.
           </p>
-          <p>The structural signals below (SEO, accessibility, security headers, etc.) were evaluated directly and remain valid. Re-run the scan to retry Lighthouse, or run <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: '#818cf8' }}>PageSpeed Insights</a> directly for the verified numbers.</p>
+          <p>The structural signals below (SEO, accessibility, security headers, etc.) were evaluated directly and remain valid. {desktopChallenge ? 'Desktop Lighthouse encountered a verification interstitial. Check legitimate access settings before another audit; we do not bypass verification.' : <>Re-run the scan to retry Lighthouse, or run <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: '#818cf8' }}>PageSpeed Insights</a> directly for the verified numbers.</>}</p>
         </div>
       ) : (
         <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
@@ -2472,7 +2472,20 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
             entire performance-vitals dimension, which is misleading.
             The vitals table itself is hidden via lighthouseAvailable=false
             elsewhere; this banner is the top-level "heads up". */}
-        {result.lighthouseAvailable === false && (
+        {result.psiAccessChallenge && (
+          <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-3">
+            <div className="mx-auto max-w-7xl text-sm text-amber-100">
+              <p className="font-semibold">Verification interstitial excluded from Lighthouse evidence</p>
+              <p className="mt-1 text-xs text-slate-200">
+                Desktop: {result.psiAccessChallenge.desktop === 'unavailable' ? 'Unavailable — verification page' : result.psiAccessChallenge.desktop === 'partial' ? 'Valid measurements only; intercepted runs excluded' : 'No detected verification interstitial'}.
+                {' '}Mobile: {result.psiAccessChallenge.mobile === 'unavailable' ? 'Unavailable — verification page' : result.psiAccessChallenge.mobile === 'partial' ? 'Valid measurements only; intercepted runs excluded' : 'No detected verification interstitial'}.
+                {' '}{result.psiAccessChallenge.desktop === 'unavailable' && result.mobilePerfScore && <>Mobile lab median: {result.mobilePerfScore.score}/100 (separate mobile measurement).</>}
+                {' '}No challenged run contributes to a Lighthouse score or field/lab data.
+              </p>
+            </div>
+          </div>
+        )}
+        {result.lighthouseAvailable === false && result.psiAccessChallenge?.desktop !== 'unavailable' && (
           <div className="border-b px-4 py-3"
             style={{
               borderColor: 'rgba(245,158,11,0.25)',
@@ -3706,7 +3719,7 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 </div>
 
                 {/* Web Vitals table */}
-                <VitalsTable metrics={result.metrics} lighthouseAvailable={result.lighthouseAvailable ?? true} />
+                <VitalsTable metrics={result.metrics} lighthouseAvailable={result.lighthouseAvailable ?? true} desktopChallenge={result.psiAccessChallenge?.desktop === 'unavailable'} />
 
                 {/* ── Verify-yourself panel ──
                     The reviewer's #1 critique was "we have no way to know

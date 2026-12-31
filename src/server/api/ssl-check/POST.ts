@@ -8,7 +8,7 @@
 import type { Request, Response } from 'express';
 import tls from 'node:tls';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
-import { assertPublicHostname, safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { assertPublicHostname, createValidatedLookup, safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
 
 function sanitizeHost(input: string): string | null {
   let clean = input.trim().toLowerCase();
@@ -62,7 +62,10 @@ function emptyTlsInfo(protocol: string | null = null): TlsInfo {
   };
 }
 
-function inspectTlsHost(host: string): Promise<TlsInfo> {
+async function inspectTlsHost(host: string): Promise<TlsInfo> {
+  let lookup;
+  try { lookup = await createValidatedLookup(host); }
+  catch { return emptyTlsInfo(); }
   return new Promise((resolve) => {
     let settled = false;
     const finish = (info: TlsInfo) => {
@@ -81,6 +84,7 @@ function inspectTlsHost(host: string): Promise<TlsInfo> {
         host,
         port: 443,
         servername: host,
+        lookup,
         rejectUnauthorized: false,
       },
       () => {
@@ -107,8 +111,7 @@ function inspectTlsHost(host: string): Promise<TlsInfo> {
             ? Math.floor((new Date(validTo).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
             : null;
           const selfSigned = JSON.stringify(cert.subject) === JSON.stringify(cert.issuer);
-          const authError = String(socket.authorizationError ?? '').toUpperCase();
-          const hostnameMatches = socket.authorized || authError !== 'ERR_TLS_CERT_ALTNAME_INVALID';
+          const hostnameMatches = tls.checkServerIdentity(host, cert) === undefined;
           const cipherInfo = socket.getCipher();
           const sans = (cert.subjectaltname ?? '')
             .split(',')
@@ -204,6 +207,7 @@ async function fetchSecurityHeaders(domain: string): Promise<{ reachable: boolea
       r.headers.forEach((v, k) => {
         map[k.toLowerCase()] = v;
       });
+      void r.body?.cancel().catch(() => undefined);
       return { reachable: true, statusCode: r.status, headers: map };
     } catch {
       continue;

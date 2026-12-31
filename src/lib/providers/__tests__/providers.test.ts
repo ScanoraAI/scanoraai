@@ -175,98 +175,27 @@ describe('provider signal contract', () => {
     expect(result).toBeNull();
   });
 
-  it('axe-core provider detects missing image alt text as a violation', async () => {
+  it('does not measure rendered WCAG even on complete HTML or opt-in', async () => {
     const { axeAccessibilityProvider } = await import('../axe-accessibility.js');
-    // Minimal page with an img that has no alt attribute — axe rule: image-alt
-    const rawHtml = `<!DOCTYPE html>
-<html lang="en">
-  <head><meta charset="utf-8"><title>Test</title></head>
-  <body>
-    <main>
-      <img src="/hero.jpg">
-      <p>Some content here for context.</p>
-    </main>
-  </body>
-</html>`;
-    const probe = {
-      reachable: true,
-      responseTimeMs: 100,
-      statusCode: 200,
-      pageTitle: 'Test',
-      metaDescription: null,
-      hasHttps: true,
-      redirected: false,
-      finalUrl: 'https://example.com',
-      rawHtml,
-    };
-    const ac = new AbortController();
-    const result = await axeAccessibilityProvider.run('https://example.com', probe as never, ac.signal);
-    expect(result).not.toBeNull();
-    // Should have at least the summary signal
-    expect(result!.signals.length).toBeGreaterThan(0);
-    const summary = result!.signals.find((s) => s.id === 'axe:summary');
-    expect(summary).toBeDefined();
-    // image-alt violation should be present
-    const imageAlt = result!.signals.find((s) => s.id === 'axe:image-alt');
-    expect(imageAlt).toBeDefined();
-    expect(imageAlt?.severity).toBe('Critical'); // axe rates image-alt as critical
-    expect(imageAlt?.scoreDeduction).toBeGreaterThan(0);
-    expect(imageAlt?.confidence).toBe('verified');
-    expect(imageAlt?.sourceLabel).toBe('axe-core (Deque)');
-    // Grade should reflect the violation
-    expect(result!.grade).toBeDefined();
-    expect(result!.grade!.letter).not.toBe('PASS');
-    // Facts should include violation count
-    const violationFact = result!.facts.find((f) => f.label === 'axe-core WCAG violations');
-    expect(violationFact).toBeDefined();
-    expect(Number(violationFact!.value)).toBeGreaterThan(0);
-  }, 30_000);
-
-  it('axe-core provider emits Pass summary for a clean accessible page', async () => {
-    const { axeAccessibilityProvider } = await import('../axe-accessibility.js');
-    // Minimal but fully accessible page
-    const rawHtml = `<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accessible Test Page</title>
-  </head>
-  <body>
-    <header><nav aria-label="Main navigation"><a href="/">Home</a></nav></header>
-    <main>
-      <h1>Welcome</h1>
-      <img src="/hero.jpg" alt="A scenic mountain landscape">
-      <p>This page is fully accessible.</p>
-      <button type="button">Click me</button>
-      <form>
-        <label for="email">Email address</label>
-        <input type="email" id="email" name="email" autocomplete="email">
-        <button type="submit">Subscribe</button>
-      </form>
-    </main>
-    <footer><p>&copy; 2026 Test</p></footer>
-  </body>
-</html>`;
-    const probe = {
-      reachable: true,
-      responseTimeMs: 100,
-      statusCode: 200,
-      pageTitle: 'Accessible Test Page',
-      metaDescription: null,
-      hasHttps: true,
-      redirected: false,
-      finalUrl: 'https://example.com',
-      rawHtml,
-    };
-    const ac = new AbortController();
-    const result = await axeAccessibilityProvider.run('https://example.com', probe as never, ac.signal);
-    expect(result).not.toBeNull();
-    const summary = result!.signals.find((s) => s.id === 'axe:summary');
-    expect(summary).toBeDefined();
-    expect(summary?.severity).toBe('Pass');
-    expect(result!.grade?.letter).toBe('PASS');
-  }, 30_000);
+    const { isHeadlessAxeEnabled, runHeadlessAxe } = await import('../axe-headless.js');
+    const probe = { rawHtml: '<html><body><img src="image"></body></html>'.repeat(10) };
+    const before = JSON.stringify(probe);
+    const signal = new AbortController().signal;
+    const original = process.env.SCANORA_AXE_HEADLESS;
+    try {
+      for (const flag of ['1', 'true', '0']) {
+        process.env.SCANORA_AXE_HEADLESS = flag;
+        expect(isHeadlessAxeEnabled()).toBe(false);
+        expect(await axeAccessibilityProvider.run('https://example.invalid', probe as never, signal)).toBeNull();
+        expect(await runHeadlessAxe('https://example.invalid', signal, probe as never)).toBeNull();
+      }
+      expect(axeAccessibilityProvider.unavailableReason).toMatch(/unavailable/i);
+      expect(JSON.stringify(probe)).toBe(before);
+    } finally {
+      if (original === undefined) delete process.env.SCANORA_AXE_HEADLESS;
+      else process.env.SCANORA_AXE_HEADLESS = original;
+    }
+  });
 
   it('axe-core grade ladder: 0 violations → PASS, 1-3 → B, 4-8 → C, 9-15 → D, >15 → F', () => {
     // Test the grade calculation logic directly

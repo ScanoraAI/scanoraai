@@ -29,6 +29,7 @@ export type PreScanGateName =
   | 'connection_reset'     // TCP RST mid-request
   | 'timeout'              // Server didn't respond within the budget
   | 'http_error'           // 4xx/5xx response on entry-point URL
+  | 'oversize'             // decoded public response exceeded the scanner's bound
   | 'access_challenge'     // Verification/interstitial instead of the requested page
   | 'registrar_redirect'   // Final URL is on a known registrar/parking host
   | 'for_sale'             // Page advertises domain for sale
@@ -51,6 +52,7 @@ export interface PreScanGateInput {
     | 'tls'
     | 'reset'
     | 'http_error'
+    | 'oversize'
     | 'unknown'
     | null;
   /** Title parsed from the HTML, if any. */
@@ -371,6 +373,14 @@ export function evaluatePreScanGate(input: PreScanGateInput): PreScanGateResult 
   const host = input.originalHost.toLowerCase();
 
   // ── Network-layer gates (probe failures) ──────────────────────────────────
+
+  if (input.failureReason === 'oversize') {
+    return {
+      go: false,
+      gate: 'oversize',
+      message: `"${host}" returned a page, robots file, or sitemap above the 8 MiB decoded response limit. No scores were generated from incomplete content. Try a smaller page or sitemap.`,
+    };
+  }
 
   if (input.failureReason === 'dns') {
     return {

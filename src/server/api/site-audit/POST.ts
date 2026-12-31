@@ -296,12 +296,13 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
-  const normalized = url.trim().startsWith('http') ? url.trim() : `https://${url.trim()}`;
-  if (!isValidWebUrl(normalized)) {
+  const validation = isValidWebUrl(url);
+  if (!validation.valid) {
     res.status(400).json({ success: false, error: 'Invalid URL', code: 'INVALID_URL' });
     return;
   }
 
+  const normalized = validation.normalized;
   let siteAuditUserId: string | null = null;
   let siteAuditIsPaid = false;
   try {

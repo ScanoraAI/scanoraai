@@ -4,14 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateAuditReport } from '../../../lib/ai-engine.js';
 import type { RealProbeData } from '../../../lib/ai-engine.js';
-import type { LighthouseMetrics } from '../../../lib/pagespeed.js';
 import { computeDelta, saveHistory } from '../../../lib/audit-history.js';
 import { isValidWebUrl } from '../../../lib/url-validation.js';
-import { evaluatePreScanGate } from '../../../lib/pre-scan-gate.js';
+
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
-import { safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { safeFetch, SsrfError, ResponseTooLargeError } from '../../lib/ssrf-guard.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -59,7 +58,7 @@ interface RealProbeResult extends RealProbeData {
   /** True when the engine had to fall back to http:// after https:// failed. */
   httpFallbackUsed: boolean;
   /** Specific failure mode when reachable=false. Helps the UI explain *why*. */
-  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'unknown' | null;
+  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'oversize' | 'unknown' | null;
   /**
    * Raw HTML body captured during the probe. Used ONLY by the pre-scan gate
    * to detect for-sale/placeholder/soft-404/empty-shell pages — never sent
@@ -640,15 +639,24 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ── Parallel fetches: main page (with retry) + robots.txt + sitemap.xml ──
     const [res, robotsRes, sitemapRes] = await Promise.all([
       fetchMainPageWithRetry(),
-      safeFetch(`${origin}/robots.txt`, auxOpts).catch(() => null),
-      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch(() => null),
+      safeFetch(`${origin}/robots.txt`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
+      safeFetch(`${origin}/sitemap.xml`, auxOpts).catch((error: unknown) => { if (error instanceof ResponseTooLargeError) throw error; return null; }),
     ]);
 
     clearTimeout(auxTimeout);
     const responseTimeMs = Date.now() - start;
 
+    // The agent closes after body completion. Early error returns must
+    // cancel all responses that will not be consumed.
+    const cancelUnusedResponses = () => {
+      for (const response of [res, robotsRes, sitemapRes]) {
+        void response?.body?.cancel().catch(() => undefined);
+      }
+    };
+
     // 5xx → server error, treat as unreachable
     if (res.status >= 500) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -662,6 +670,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
 
     // 4xx → page exists but blocked/not found — still reachable domain
     if (res.status === 403 || res.status === 401) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -678,6 +687,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // points to a non-existent page. Surfaced separately so the UI can suggest
     // "try the homepage instead" rather than running a useless audit.
     if (res.status === 404 || res.status === 410) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -689,7 +699,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       };
     }
 
-    const html = await res.text().catch(() => '');
+    const html = await res.text();
 
     // ── Extract <title> ──
     const titleMatch = html.match(/<title[^>]*>([^<]{1,300})<\/title>/i);
@@ -775,10 +785,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     try {
       const linkChecks = await Promise.allSettled(
         topInternalPaths.slice(0, 10).map(({ path }) =>
-          fetch(`${origin}${path}`, {
+          safeFetch(`${origin}${path}`, {
             method: 'HEAD',
             signal: AbortSignal.timeout(4000),
-            redirect: 'manual',
+            maxRedirects: 0,
             headers: { 'User-Agent': 'ScanoraAI-LinkChecker/1.0' },
           }).then(r => ({ path, status: r.status }))
         )
@@ -811,6 +821,9 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ── Redirect chain length ──
     // fetch follows redirects automatically; we can only detect if a redirect happened
     const redirectChainLength = res.redirected ? 1 : 0;
+
+    if (robotsRes && !robotsRes.ok) void robotsRes.body?.cancel().catch(() => undefined);
+    if (sitemapRes && !sitemapRes.ok) void sitemapRes.body?.cancel().catch(() => undefined);
 
     // ── robots.txt analysis ──
     let hasRobotsTxt = false;
@@ -1075,9 +1088,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       const origin = new URL(targetUrl).origin;
       const sensitiveChecks = await Promise.allSettled(
         sensitivePathsToCheck.map(({ path, label }) =>
-          fetch(`${origin}${path}`, {
+          safeFetch(`${origin}${path}`, {
             method: 'HEAD',
             signal: AbortSignal.timeout(4000),
+            maxRedirects: 0,
             headers: { 'User-Agent': 'ScanoraAI-SecurityAudit/1.0' },
           }).then(r => ({ status: r.status, label }))
         )
@@ -1199,7 +1213,8 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const isTls = /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|ERR_TLS|certificate/i.test(msg);
 
     let failureReason: RealProbeResult['failureReason'] = 'unknown';
-    if (isTimeout) failureReason = 'timeout';
+    if (err instanceof ResponseTooLargeError) failureReason = 'oversize';
+    else if (isTimeout || (err instanceof Error && err.name === 'TimeoutError')) failureReason = 'timeout';
     else if (isDns) failureReason = 'dns';
     else if (isRefused) failureReason = 'refused';
     else if (isReset) failureReason = 'reset';
@@ -1314,8 +1329,9 @@ export function getJob(id: string): AuditJob | undefined {
 
 // ─── PSI with retry — tries twice before giving up ────────────────────────────
 
-import { fetchLighthouseWithRetry } from './lighthouse-retry.js';
-import { fetchLighthouse } from '../../../lib/pagespeed.js';
+import { fetchLighthouseWithRetryOutcome } from './lighthouse-retry.js';
+import { fetchLighthouseOutcome } from '../../../lib/pagespeed.js';
+import { collectAuditMeasurements, applyPsiChallengeProvenance } from './measurements.js';
 
 // ─── Core audit runner (no timeout — runs until PSI responds) ─────────────────
 
@@ -1323,81 +1339,33 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
   try {
     const startTime = Date.now();
 
-    // Run probe + Lighthouse (with retry) in parallel
-    // Lighthouse has its own 120s timeout per attempt; with retry that's up to ~245s total
-    let probe: RealProbeResult;
-    let lh: LighthouseMetrics | null;
-
-    try {
-      // Desktop and mobile PSI run in parallel but mobile is staggered by 3s.
-      // This halves the simultaneous key-pool pressure: the 5 desktop runs fire
-      // immediately; the 5 mobile runs start after a short delay so they don't
-      // all compete for the same keys at the same instant.
-      const mobileDelayedRun = new Promise<Awaited<ReturnType<typeof fetchLighthouse>> | null>(
-        resolve => setTimeout(
-          () => fetchLighthouse(normalizedUrl, 'mobile', psiApiKey ?? undefined).catch(() => null).then(resolve),
-          3_000,
-        )
-      );
-
-      const results = await Promise.all([
-        probeUrl(normalizedUrl),
-        // Desktop: 5-run median — used for all category scores (SEO, a11y, best-practices, perf)
-        fetchLighthouseWithRetry(normalizedUrl, psiApiKey),
-        // Mobile: 5-run median — staggered 3s to reduce simultaneous key pressure
-        mobileDelayedRun,
-        new Promise<void>(resolve => setTimeout(resolve, 900)),
-      ] as const);
-      probe = results[0];
-      lh = results[1];
-      const lhMobile = results[2];
-      // Attach mobile result to probe so the engine can use it for mobileScore
-      if (lhMobile) {
-        (probe as typeof probe & { lighthouseMobile?: unknown }).lighthouseMobile = {
-          performanceScore: lhMobile.performanceScore,
-          runCount: lhMobile.runCount,
-          allPerformanceScores: lhMobile.allPerformanceScores,
-          scoreMedian: lhMobile.scoreMedian,
-          scoreMin: lhMobile.scoreMin,
-          scoreMax: lhMobile.scoreMax,
-          scoreVariance: lhMobile.scoreVariance,
-          highVariance: lhMobile.highVariance,
-          lcpMs: lhMobile.lcpMs,
-          fcpMs: lhMobile.fcpMs,
-          tbtMs: lhMobile.tbtMs,
-          clsScore: lhMobile.clsScore,
-        };
-      }
-    } catch (parallelErr) {
-      console.error('audit.parallel.error', { error: parallelErr instanceof Error ? parallelErr.message : String(parallelErr) });
-      job.status = 'error';
-      job.error = 'Audit failed while scanning the site. Please try again.';
+    // The raw gate precedes any PSI quota use. Only genuine Lighthouse
+    // measurements are passed into scoring/providers; an interstitial is not a site.
+    const collected = await collectAuditMeasurements(normalizedUrl,{
+      probe:()=>probeUrl(normalizedUrl),
+      desktop:()=>fetchLighthouseWithRetryOutcome(normalizedUrl,psiApiKey),
+      mobile:()=>fetchLighthouseOutcome(normalizedUrl,'mobile',psiApiKey),
+    });
+    if(!collected.go){
+      console.info('audit.gate.reject',{gate:collected.gate});
+      job.status='error';
+      job.error=collected.message;
       return;
     }
-
-    // ── Pre-scan quality gate (single source of truth) ──
-    // The gate runs every reject reason in deterministic order — DNS,
-    // TCP, TLS, HTTP, registrar redirect, for-sale, placeholder, soft-404,
-    // empty shell — and returns the first one that fires. Each rejection
-    // carries a specific user-facing message so the user always knows
-    // exactly why the scan stopped and what to fix before retrying.
-    // See src/lib/pre-scan-gate.ts for the full pipeline + tests.
-    const host = (() => { try { return new URL(normalizedUrl).hostname; } catch { return normalizedUrl; } })();
-    const gate = evaluatePreScanGate({
-      originalHost: host,
-      finalUrl: probe.finalUrl,
-      statusCode: probe.statusCode,
-      failureReason: probe.failureReason,
-      pageTitle: probe.pageTitle,
-      html: probe.rawHtml ?? '',
-      contentLength: probe.contentLength,
-    });
-
-    if (!gate.go) {
-      console.info('audit.gate.reject', { host, gate: gate.gate });
-      job.status = 'error';
-      job.error = gate.message;
-      return;
+    const {probe,lh,lhMobile,challenge}=collected;
+    if(lhMobile){
+      probe.lighthouseMobile = {
+        performanceScore: lhMobile.performanceScore,
+        runCount: lhMobile.runCount,
+        allPerformanceScores: lhMobile.allPerformanceScores,
+        scoreMedian: lhMobile.scoreMedian,
+        scoreMin: lhMobile.scoreMin,
+        scoreMax: lhMobile.scoreMax,
+        scoreVariance: lhMobile.scoreVariance,
+        highVariance: lhMobile.highVariance,
+        lcpMs: lhMobile.lcpMs, fcpMs: lhMobile.fcpMs,
+        tbtMs: lhMobile.tbtMs, clsScore: lhMobile.clsScore,
+      };
     }
 
     // ── PSI unavailable — continue with structural-only data ──────────────────
@@ -1563,6 +1531,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     } as RealProbeData & { rawHtml?: string; responseHeaders?: Record<string, string> };
 
     const report = generateAuditReport(normalizedUrl, processingTimeMs, extendedProbe);
+    applyPsiChallengeProvenance(report,challenge,lh,lhMobile);
 
     // ── Engine 7.0: Third-party providers + device weighting ──────────────
     try {

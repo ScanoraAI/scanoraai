@@ -113,6 +113,9 @@ try {
   check(!serialized.includes('FIXTURE_SECRET_MUST_NOT_SERIALIZE') && !serialized.includes('FIXTURE_PRIVATE_PROVIDER_ERROR') && !serialized.includes('FIXTURE_PRIVATE_API_KEY'), 'serialized seed excludes raw/private provider fields and credential URL');
   check(serialized.match(/<script/g).length===1 && serialized.match(/<\/script>/g).length===1 && serialized.includes('\\u003c'), 'safe non-executable hydration JSON escapes script termination');
   check(serializeSelfAuditHydration(null).includes('"self-audit":null') && serializeSelfAuditHydration(undefined)==='', 'null pending seed distinguished from no route seed');
+  const challengedDoc=await render({...complete, psiAccessChallenge:{desktop:'partial',mobile:'unavailable',desktopRunsRejected:1,mobileRunsRejected:1},mobilePerfScore:undefined,dataSources:{...complete.dataSources,mobileLighthouse:false}});
+  check(challengedDoc.querySelector('[aria-labelledby="current-report-heading"]').textContent.includes('Verification interstitials excluded'), 'current self-audit records filtered PSI evidence');
+  check(challengedDoc.querySelector('[aria-labelledby="current-variance-heading"]').textContent.includes('Run distribution unavailable'), 'blocked mobile does not borrow archived or desktop variance');
   console.log(`\n${checks} self-audit provenance assertions passed. No network or model requests.`);
 } finally {
   await fs.rm(temp, { recursive: true, force: true });
