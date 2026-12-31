@@ -165,9 +165,13 @@ export const routes: RouteObject[] = [
     element: withSuspense(<SelfAuditPage />),
     errorElement: <RouteError />,
     loader: async () => {
-      const res = await fetch('/api/transparency/full');
-      if (!res.ok) return null;
-      return res.json();
+      try {
+        const res = await fetch('/api/transparency/full');
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null; // Keep the explicit unavailable state and historical archive visible.
+      }
     }
   },
   { path: '/dns-check',           element: withSuspense(<DnsCheckPage />),                     errorElement: <RouteError /> },
