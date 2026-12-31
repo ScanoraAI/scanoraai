@@ -18,6 +18,54 @@ export class SsrfError extends Error {
   }
 }
 
+/** Maximum actual decoded body size, independent of compressed Content-Length. */
+export const MAX_DECODED_BODY_BYTES = 8 * 1024 * 1024;
+export class ResponseTooLargeError extends Error {
+  constructor() {
+    super("The website response exceeded ScanoraAI’s 8 MiB decoded response limit.");
+    this.name = 'ResponseTooLargeError';
+  }
+}
+
+/** Fully consume the decoded body before returning any evidence. Never return partial content. */
+export async function boundDecodedResponse(response: Response, signal: AbortSignal, maxBytes = MAX_DECODED_BODY_BYTES): Promise<Response> {
+  if (!response.body) return response;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const cancel = () => { void reader.cancel(signal.reason).catch(() => undefined); };
+  signal.addEventListener('abort', cancel, { once: true });
+  try {
+    signal.throwIfAborted();
+    for (;;) {
+      const { done, value } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) throw new ResponseTooLargeError();
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    const bounded = new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers });
+    // Preserve observed network metadata; constructing a Response would otherwise lose it.
+    Object.defineProperties(bounded, {
+      url: { value: response.url },
+      redirected: { value: response.redirected },
+      type: { value: response.type },
+    });
+    return bounded;
+  } catch (error) {
+    // Never wait indefinitely for an origin's cancellation acknowledgement.
+    void reader.cancel(error).catch(() => undefined);
+    throw error;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    reader.releaseLock();
+  }
+}
+
 type PublicAddress = { address: string; family: 4 | 6 };
 type ResolveAddresses = (host: string) => Promise<PublicAddress[]>;
 const MAX_FETCH_LIFETIME_MS = 40_000; // preserve the existing 33s slow-page retry header budget
@@ -196,7 +244,7 @@ export function createSafeFetcher(resolveAddresses:ResolveAddresses, request:Pin
 
       if(response.status>=300&&response.status<400){
         const location=response.headers.get('location');
-        if(!location||hop>=limit)return response; // HEAD callers with maxRedirects=0 need status/Location
+        if(!location||hop>=limit)return boundDecodedResponse(response,signal); // HEAD callers with maxRedirects=0 need status/Location
         void response.body?.cancel().catch(()=>undefined);
         let next:URL;
         try{next=new URL(location,parsed.href)}catch{throw new SsrfError('Invalid redirect URL.')}
@@ -208,7 +256,7 @@ export function createSafeFetcher(resolveAddresses:ResolveAddresses, request:Pin
         currentUrl=next.href;
         continue;
       }
-      return response;
+      return boundDecodedResponse(response,signal);
     }
     throw new SsrfError('Too many redirects.');
   };
