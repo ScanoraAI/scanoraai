@@ -646,8 +646,17 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     clearTimeout(auxTimeout);
     const responseTimeMs = Date.now() - start;
 
+    // The agent closes after body completion. Early error returns must
+    // cancel all responses that will not be consumed.
+    const cancelUnusedResponses = () => {
+      for (const response of [res, robotsRes, sitemapRes]) {
+        void response?.body?.cancel().catch(() => undefined);
+      }
+    };
+
     // 5xx → server error, treat as unreachable
     if (res.status >= 500) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -661,6 +670,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
 
     // 4xx → page exists but blocked/not found — still reachable domain
     if (res.status === 403 || res.status === 401) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -677,6 +687,7 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // points to a non-existent page. Surfaced separately so the UI can suggest
     // "try the homepage instead" rather than running a useless audit.
     if (res.status === 404 || res.status === 410) {
+      cancelUnusedResponses();
       return {
         ...defaultResult,
         responseTimeMs,
@@ -774,10 +785,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     try {
       const linkChecks = await Promise.allSettled(
         topInternalPaths.slice(0, 10).map(({ path }) =>
-          fetch(`${origin}${path}`, {
+          safeFetch(`${origin}${path}`, {
             method: 'HEAD',
             signal: AbortSignal.timeout(4000),
-            redirect: 'manual',
+            maxRedirects: 0,
             headers: { 'User-Agent': 'ScanoraAI-LinkChecker/1.0' },
           }).then(r => ({ path, status: r.status }))
         )
@@ -810,6 +821,9 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     // ── Redirect chain length ──
     // fetch follows redirects automatically; we can only detect if a redirect happened
     const redirectChainLength = res.redirected ? 1 : 0;
+
+    if (robotsRes && !robotsRes.ok) void robotsRes.body?.cancel().catch(() => undefined);
+    if (sitemapRes && !sitemapRes.ok) void sitemapRes.body?.cancel().catch(() => undefined);
 
     // ── robots.txt analysis ──
     let hasRobotsTxt = false;
@@ -1074,9 +1088,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
       const origin = new URL(targetUrl).origin;
       const sensitiveChecks = await Promise.allSettled(
         sensitivePathsToCheck.map(({ path, label }) =>
-          fetch(`${origin}${path}`, {
+          safeFetch(`${origin}${path}`, {
             method: 'HEAD',
             signal: AbortSignal.timeout(4000),
+            maxRedirects: 0,
             headers: { 'User-Agent': 'ScanoraAI-SecurityAudit/1.0' },
           }).then(r => ({ status: r.status, label }))
         )

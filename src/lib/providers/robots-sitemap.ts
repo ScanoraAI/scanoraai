@@ -39,7 +39,7 @@
  *     reachable" sample for "every URL in the sitemap is reachable".
  */
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
-import { fetchWithProviderTimeout } from './types.js';
+import { safeFetch } from '../../server/lib/ssrf-guard.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 
 // ─── Limits & tunables ────────────────────────────────────────────────────────
@@ -264,12 +264,10 @@ async function headWithStatus(
   signal: AbortSignal,
 ): Promise<{ ok: boolean; status: number | null }> {
   try {
-    const res = await fetchWithProviderTimeout(
-      url,
-      { method: 'HEAD', redirect: 'follow' },
-      HEAD_TIMEOUT_MS,
-      signal,
-    );
+    const res = await safeFetch(url, {
+      method:'HEAD',
+      signal:AbortSignal.any([signal,AbortSignal.timeout(HEAD_TIMEOUT_MS)]),
+    });
     return { ok: res.ok, status: res.status };
   } catch {
     // We never throw; the caller treats this as "unverified" rather
@@ -607,27 +605,16 @@ export const robotsSitemapProvider: Provider = {
 
 async function fetchTextSafely(url: string, signal: AbortSignal): Promise<{ text: string | null }> {
   try {
-    const res = await fetchWithProviderTimeout(
-      url,
-      {
-        // Some hosts (Cloudflare, AWS WAF) gate text/plain fetches with
-        // strict default-deny rules. Sending a normal browser-ish UA
-        // gets us through the bot-mitigation layer without misrepresenting
-        // ourselves as a real browser. The actual UA is a Googlebot-
-        // alternative used by validators and is the lowest-friction
-        // choice for this kind of public-file fetch.
-        headers: { 'user-agent': 'ScanoraAI-Auditor/1.0 (+https://scanoraai.com/methodology)', accept: '*/*' },
-        redirect: 'follow',
-      },
-      8_000,
-      signal,
-    );
-    if (!res.ok) return { text: null };
+    const res = await safeFetch(url, {
+      headers:{'user-agent':'ScanoraAI-Auditor/1.0 (+https://scanoraai.com/methodology)',accept:'*/*'},
+      signal:AbortSignal.any([signal,AbortSignal.timeout(8_000)]),
+    });
+    if (!res.ok) { void res.body?.cancel().catch(() => undefined); return { text: null }; }
     const ct = res.headers.get('content-type') ?? '';
     // Some servers return 200 + an HTML 404 page for missing files (the
     // classic "soft 404"). For robots/sitemap we expect text/plain or
     // application/xml; HTML is a strong signal the file doesn't exist.
-    if (ct.includes('text/html')) return { text: null };
+    if (ct.includes('text/html')) { void res.body?.cancel().catch(() => undefined); return { text: null }; }
     return { text: await res.text() };
   } catch {
     return { text: null };
