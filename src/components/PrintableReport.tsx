@@ -223,7 +223,7 @@ export default function PrintableReport({ report }: Props) {
     { abbr: 'FCP',     name: 'First Contentful Paint',   value: `${report.metrics.fcpSeconds}s`,    raw: parseFloat(report.metrics.fcpSeconds), good: 1.8, poor: 3.0 },
     { abbr: 'TBT',     name: 'Total Blocking Time',      value: `${report.metrics.tbtMs}ms`,        raw: report.metrics.tbtMs,                  good: 200, poor: 600 },
     { abbr: 'CLS',     name: 'Cumulative Layout Shift',  value: report.metrics.clsScore,            raw: parseFloat(report.metrics.clsScore),   good: 0.1, poor: 0.25 },
-    { abbr: 'Mobile',  name: 'Mobile Score',             value: `${report.metrics.mobileScore}/100`,raw: report.metrics.mobileScore,            good: 80,  poor: 50,  higherIsBetter: true },
+    ...(report.metrics.mobileScore !== null ? [{ abbr: 'Mobile', name: 'Mobile Score', value: `${report.metrics.mobileScore}/100`, raw: report.metrics.mobileScore, good: 80, poor: 50, higherIsBetter: true }] : []),
     { abbr: 'A11y',    name: 'Accessibility',            value: `${report.metrics.accessibilityScore}/100`, raw: report.metrics.accessibilityScore, good: 80, poor: 50, higherIsBetter: true },
   ] : [];
 
@@ -508,7 +508,15 @@ export default function PrintableReport({ report }: Props) {
       <div style={{ marginBottom: 24 }}>
         <SectionHeading accent="#d97706">Performance Metrics</SectionHeading>
 
-        {!lighthouseAvailable && (
+        {report.psiAccessChallenge && (
+          <div style={{...S.card, padding:12, marginBottom:12, borderColor:'#fde68a', background:'#fffbeb'}}>
+            <strong style={{color:'#92400e'}}>Verification interstitial excluded from Lighthouse data.</strong>
+            <p style={S.small}>Desktop: {report.psiAccessChallenge.desktop}; Mobile: {report.psiAccessChallenge.mobile}. Only valid measurements contribute to recorded scores.
+              {report.psiAccessChallenge.desktop === 'unavailable' && report.mobilePerfScore && <> Separate mobile lab median: {report.mobilePerfScore.score}/100.</>}
+            </p>
+          </div>
+        )}
+        {!lighthouseAvailable && report.psiAccessChallenge?.desktop !== 'unavailable' && (
           <div style={{
             ...S.card, padding: 14, marginBottom: 12,
             borderColor: '#fde68a', background: '#fffbeb',

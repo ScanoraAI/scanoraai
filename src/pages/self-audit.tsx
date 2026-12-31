@@ -257,6 +257,13 @@ function PublishedReport({ report }: { report: PublishedSelfAudit }) {
           <div><dt className="text-slate-400">Signals analyzed</dt><dd className="text-white">{report.checksRun ?? 'Unavailable'}</dd></div>
         </dl>
         <ScoreGrid report={report} />
+        {report.accessChallenge && (
+          <p className="mt-4 rounded border border-amber-500/30 p-3 text-xs text-amber-100">
+            Verification interstitials excluded. Desktop: {report.accessChallenge.desktop} ({report.accessChallenge.desktopRunsRejected} rejected);
+            {' '}mobile: {report.accessChallenge.mobile} ({report.accessChallenge.mobileRunsRejected} rejected).
+            Only valid Lighthouse measurements contribute to this report.
+          </p>
+        )}
         <p className="mt-4 text-xs text-slate-300">Scores are displayed only when the stored report records verified input. HTTP-probe scores are structural observations, not independent Lighthouse lab results or field data. Missing scores are unavailable, not zero.</p>
       </section>
 

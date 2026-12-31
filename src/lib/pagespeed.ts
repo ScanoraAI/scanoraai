@@ -22,6 +22,7 @@ import {
   reportFailure as breakerReportFailure,
 } from './psi-circuit-breaker.js';
 import { withRetry, parseRetryAfter } from './psi-retry.js';
+import { detectPsiAccessChallenge, type PsiChallengeEvidence } from './psi-access-challenge.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -489,12 +490,20 @@ function resolveApiKey(): string | undefined {
 // ─── Single PSI fetch (with key pool, circuit breaker, retry) ─────────────────
 
 const PSI_BASE = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+type PsiRun =
+  | { kind: 'measurement'; data: PsiResponse; performanceScore: number }
+  | { kind: 'access_challenge'; evidence: PsiChallengeEvidence };
+
+export type LighthouseOutcome =
+  | { kind: 'measured'; metrics: LighthouseMetrics; challengeRunsRejected: number }
+  | { kind: 'access_challenge'; challengeRunsRejected: number }
+  | { kind: 'unavailable' };
 
 async function fetchSingleRun(
   url: string,
   strategy: 'mobile' | 'desktop',
   apiKey?: string,
-): Promise<{ data: PsiResponse; performanceScore: number } | null> {
+): Promise<PsiRun | null> {
   // Circuit breaker check: if PSI has been failing sustained, skip the call
   // entirely. We'll log the rejection so operators can see what's happening.
   const allow = breakerShouldAllow();
@@ -553,8 +562,15 @@ async function fetchSingleRun(
             console.warn(`[pagespeed] No lighthouseResult (attempt ${attempt})`);
             return null;
           }
-          const perfScore = toScore(data.lighthouseResult.categories?.performance?.score);
-          return { data, performanceScore: perfScore };
+          const challenge = detectPsiAccessChallenge(data);
+          if (challenge) {
+            console.warn(`[pagespeed] Verification interstitial observed on ${strategy} run — measurement discarded`);
+            return { kind: 'access_challenge' as const, evidence: challenge };
+          }
+          const rawScore = data.lighthouseResult.categories?.performance?.score;
+          if (typeof rawScore !== 'number' || !Number.isFinite(rawScore) || rawScore < 0 || rawScore > 1) return null;
+          const perfScore = toScore(rawScore);
+          return { kind: 'measurement' as const, data, performanceScore: perfScore };
         }
 
         if (res.status === 429) {
@@ -644,43 +660,30 @@ async function fetchSingleRun(
 
 const NUM_RUNS = 5;
 
-export async function fetchLighthouse(
+export async function fetchLighthouseOutcome(
   url: string,
   strategy: 'mobile' | 'desktop' = 'mobile',
   clientApiKey?: string,
-): Promise<LighthouseMetrics | null> {
+): Promise<LighthouseOutcome> {
   const clientKey = clientApiKey && clientApiKey.length > 10 ? clientApiKey : undefined;
+  console.log(`[pagespeed] Up to ${NUM_RUNS} independent runs → ${url} (${strategy})`);
 
-  console.log(`[pagespeed] Starting ${NUM_RUNS}-run audit → ${url} (${strategy})`);
-
-  // Run all 5 in parallel — PSI is stateless, parallel is fine
-  // Each individual run pulls its own key from the pool for proper rotation
-  const runPromises = Array.from({ length: NUM_RUNS }, (_, i) =>
-    fetchSingleRun(url, strategy, clientKey)
-      .then(r => {
-        if (r) console.log(`[pagespeed] Run ${i + 1}/${NUM_RUNS} → perf:${r.performanceScore}`);
-        return r;
-      })
-      .catch(err => {
-        console.warn(`[pagespeed] Run ${i + 1}/${NUM_RUNS} threw unexpectedly: ${err}`);
-        return null;
-      })
-  );
-
-  let runs: (Awaited<ReturnType<typeof fetchSingleRun>>)[];
-  try {
-    runs = await Promise.all(runPromises);
-  } catch (err) {
-    // Should never reach here due to per-run catch, but guard anyway
-    console.error(`[pagespeed] Promise.all threw: ${err}`);
-    return null;
+  // One sentinel run first. A corroborated access interstitial must not
+  // trigger additional PSI requests or key rotation to work around it.
+  const first = await fetchSingleRun(url, strategy, clientKey);
+  if (first?.kind === 'access_challenge') {
+    return { kind: 'access_challenge', challengeRunsRejected: 1 };
   }
-
-  const successfulRuns = runs.filter((r): r is NonNullable<typeof r> => r !== null);
+  const rest = await Promise.all(Array.from({ length: NUM_RUNS - 1 }, () =>
+    fetchSingleRun(url, strategy, clientKey).catch(() => null)
+  ));
+  const runs = [first, ...rest];
+  const challengeRunsRejected = runs.filter(run => run?.kind === 'access_challenge').length;
+  const successfulRuns = runs.filter((run): run is Extract<PsiRun, {kind:'measurement'}> => run?.kind === 'measurement');
 
   if (successfulRuns.length === 0) {
-    console.warn(`[pagespeed] All ${NUM_RUNS} runs failed for ${url}`);
-    return null;
+    console.warn(`[pagespeed] No valid ${strategy} measurement for ${url}`);
+    return challengeRunsRejected > 0 ? { kind: 'access_challenge', challengeRunsRejected } : { kind: 'unavailable' };
   }
 
   // Select the median-performing run as primaryRun so element extraction & opportunities
@@ -754,7 +757,17 @@ export async function fetchLighthouse(
     ...(renderedMeta !== undefined ? { renderedMeta } : {}),
   };
 
-  return metrics;
+  return { kind: 'measured', metrics, challengeRunsRejected };
+}
+
+/** Legacy consumers receive a measurement or null, never an interstitial score. */
+export async function fetchLighthouse(
+  url: string,
+  strategy: 'mobile' | 'desktop' = 'mobile',
+  clientApiKey?: string,
+): Promise<LighthouseMetrics | null> {
+  const outcome = await fetchLighthouseOutcome(url, strategy, clientApiKey);
+  return outcome.kind === 'measured' ? outcome.metrics : null;
 }
 
 // ─── Legacy retry wrapper (kept for backward compat) ──────────────────────────

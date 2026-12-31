@@ -130,7 +130,7 @@ export interface AuditReport {
     fcpSeconds: string;
     tbtMs: number;
     clsScore: string;
-    mobileScore: number;
+    mobileScore: number | null;
     accessibilityScore: number;
     loadTime: string;
     loadTimeRaw: number;
@@ -199,6 +199,13 @@ export interface AuditReport {
    * Added in engine v8.2.
    */
   psiUnavailable?: true;
+  /** Verification interstitials rejected before Lighthouse scoring/medians. */
+  psiAccessChallenge?: {
+    desktop: 'none' | 'partial' | 'unavailable';
+    mobile: 'none' | 'partial' | 'unavailable';
+    desktopRunsRejected: number;
+    mobileRunsRejected: number;
+  };
 
   /** CrUX field data vs lab data (Layer 1) */
   fieldData?: {
@@ -3140,7 +3147,7 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     }
     // mobileScore: use real mobile Lighthouse score when available, else desktop perf
     const mobileLh = probe?.lighthouseMobile;
-    if (mobileLh && Number.isFinite(mobileLh.performanceScore) && mobileLh.performanceScore > 0) {
+    if (mobileLh && Number.isFinite(mobileLh.performanceScore) && mobileLh.performanceScore >= 0 && mobileLh.performanceScore <= 100) {
       const mobileLab = mobileLh.performanceScore;
       const blendedMobilePerf = cruxScore != null ? (cruxScore * 0.6 + mobileLab * 0.4) : mobileLab;
       metrics.mobileScore = safeScore(blendedMobilePerf);
@@ -3198,10 +3205,10 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     },
     performance: {
       probe: probeRan,
-      lighthouse: !!(lh && Number.isFinite(lh.performanceScore) && lh.performanceScore > 0),
+      lighthouse: !!(lh && Number.isFinite(lh.performanceScore) && lh.performanceScore >= 0 && lh.performanceScore <= 100),
       verified: false,
     },
-    mobileLighthouse: !!(lhMobile && Number.isFinite(lhMobile.performanceScore) && (lhMobile.performanceScore ?? 0) > 0),
+    mobileLighthouse: !!(lhMobile && Number.isFinite(lhMobile.performanceScore) && (lhMobile.performanceScore ?? -1) >= 0 && (lhMobile.performanceScore ?? 101) <= 100),
   };
   for (const k of ['seo', 'design', 'ux', 'performance'] as const) {
     dataSources[k].verified = dataSources[k].probe || dataSources[k].lighthouse;

@@ -4,10 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateAuditReport } from '../../../lib/ai-engine.js';
 import type { RealProbeData } from '../../../lib/ai-engine.js';
-import type { LighthouseMetrics } from '../../../lib/pagespeed.js';
 import { computeDelta, saveHistory } from '../../../lib/audit-history.js';
 import { isValidWebUrl } from '../../../lib/url-validation.js';
-import { evaluatePreScanGate } from '../../../lib/pre-scan-gate.js';
+
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
@@ -1314,8 +1313,9 @@ export function getJob(id: string): AuditJob | undefined {
 
 // ─── PSI with retry — tries twice before giving up ────────────────────────────
 
-import { fetchLighthouseWithRetry } from './lighthouse-retry.js';
-import { fetchLighthouse } from '../../../lib/pagespeed.js';
+import { fetchLighthouseWithRetryOutcome } from './lighthouse-retry.js';
+import { fetchLighthouseOutcome } from '../../../lib/pagespeed.js';
+import { collectAuditMeasurements, applyPsiChallengeProvenance } from './measurements.js';
 
 // ─── Core audit runner (no timeout — runs until PSI responds) ─────────────────
 
@@ -1323,81 +1323,33 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
   try {
     const startTime = Date.now();
 
-    // Run probe + Lighthouse (with retry) in parallel
-    // Lighthouse has its own 120s timeout per attempt; with retry that's up to ~245s total
-    let probe: RealProbeResult;
-    let lh: LighthouseMetrics | null;
-
-    try {
-      // Desktop and mobile PSI run in parallel but mobile is staggered by 3s.
-      // This halves the simultaneous key-pool pressure: the 5 desktop runs fire
-      // immediately; the 5 mobile runs start after a short delay so they don't
-      // all compete for the same keys at the same instant.
-      const mobileDelayedRun = new Promise<Awaited<ReturnType<typeof fetchLighthouse>> | null>(
-        resolve => setTimeout(
-          () => fetchLighthouse(normalizedUrl, 'mobile', psiApiKey ?? undefined).catch(() => null).then(resolve),
-          3_000,
-        )
-      );
-
-      const results = await Promise.all([
-        probeUrl(normalizedUrl),
-        // Desktop: 5-run median — used for all category scores (SEO, a11y, best-practices, perf)
-        fetchLighthouseWithRetry(normalizedUrl, psiApiKey),
-        // Mobile: 5-run median — staggered 3s to reduce simultaneous key pressure
-        mobileDelayedRun,
-        new Promise<void>(resolve => setTimeout(resolve, 900)),
-      ] as const);
-      probe = results[0];
-      lh = results[1];
-      const lhMobile = results[2];
-      // Attach mobile result to probe so the engine can use it for mobileScore
-      if (lhMobile) {
-        (probe as typeof probe & { lighthouseMobile?: unknown }).lighthouseMobile = {
-          performanceScore: lhMobile.performanceScore,
-          runCount: lhMobile.runCount,
-          allPerformanceScores: lhMobile.allPerformanceScores,
-          scoreMedian: lhMobile.scoreMedian,
-          scoreMin: lhMobile.scoreMin,
-          scoreMax: lhMobile.scoreMax,
-          scoreVariance: lhMobile.scoreVariance,
-          highVariance: lhMobile.highVariance,
-          lcpMs: lhMobile.lcpMs,
-          fcpMs: lhMobile.fcpMs,
-          tbtMs: lhMobile.tbtMs,
-          clsScore: lhMobile.clsScore,
-        };
-      }
-    } catch (parallelErr) {
-      console.error('audit.parallel.error', { error: parallelErr instanceof Error ? parallelErr.message : String(parallelErr) });
-      job.status = 'error';
-      job.error = 'Audit failed while scanning the site. Please try again.';
+    // The raw gate precedes any PSI quota use. Only genuine Lighthouse
+    // measurements are passed into scoring/providers; an interstitial is not a site.
+    const collected = await collectAuditMeasurements(normalizedUrl,{
+      probe:()=>probeUrl(normalizedUrl),
+      desktop:()=>fetchLighthouseWithRetryOutcome(normalizedUrl,psiApiKey),
+      mobile:()=>fetchLighthouseOutcome(normalizedUrl,'mobile',psiApiKey),
+    });
+    if(!collected.go){
+      console.info('audit.gate.reject',{gate:collected.gate});
+      job.status='error';
+      job.error=collected.message;
       return;
     }
-
-    // ── Pre-scan quality gate (single source of truth) ──
-    // The gate runs every reject reason in deterministic order — DNS,
-    // TCP, TLS, HTTP, registrar redirect, for-sale, placeholder, soft-404,
-    // empty shell — and returns the first one that fires. Each rejection
-    // carries a specific user-facing message so the user always knows
-    // exactly why the scan stopped and what to fix before retrying.
-    // See src/lib/pre-scan-gate.ts for the full pipeline + tests.
-    const host = (() => { try { return new URL(normalizedUrl).hostname; } catch { return normalizedUrl; } })();
-    const gate = evaluatePreScanGate({
-      originalHost: host,
-      finalUrl: probe.finalUrl,
-      statusCode: probe.statusCode,
-      failureReason: probe.failureReason,
-      pageTitle: probe.pageTitle,
-      html: probe.rawHtml ?? '',
-      contentLength: probe.contentLength,
-    });
-
-    if (!gate.go) {
-      console.info('audit.gate.reject', { host, gate: gate.gate });
-      job.status = 'error';
-      job.error = gate.message;
-      return;
+    const {probe,lh,lhMobile,challenge}=collected;
+    if(lhMobile){
+      probe.lighthouseMobile = {
+        performanceScore: lhMobile.performanceScore,
+        runCount: lhMobile.runCount,
+        allPerformanceScores: lhMobile.allPerformanceScores,
+        scoreMedian: lhMobile.scoreMedian,
+        scoreMin: lhMobile.scoreMin,
+        scoreMax: lhMobile.scoreMax,
+        scoreVariance: lhMobile.scoreVariance,
+        highVariance: lhMobile.highVariance,
+        lcpMs: lhMobile.lcpMs, fcpMs: lhMobile.fcpMs,
+        tbtMs: lhMobile.tbtMs, clsScore: lhMobile.clsScore,
+      };
     }
 
     // ── PSI unavailable — continue with structural-only data ──────────────────
@@ -1563,6 +1515,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
     } as RealProbeData & { rawHtml?: string; responseHeaders?: Record<string, string> };
 
     const report = generateAuditReport(normalizedUrl, processingTimeMs, extendedProbe);
+    applyPsiChallengeProvenance(report,challenge,lh,lhMobile);
 
     // ── Engine 7.0: Third-party providers + device weighting ──────────────
     try {

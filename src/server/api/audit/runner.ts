@@ -22,11 +22,11 @@
 import { generateAuditReport } from '../../../lib/ai-engine.js';
 import type { RealProbeData } from '../../../lib/ai-engine.js';
 import type { AuditReport } from '../../../lib/ai-engine.js';
-import { evaluatePreScanGate } from '../../../lib/pre-scan-gate.js';
 import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { probeUrl } from './POST.js';
-import { fetchLighthouseWithRetry } from './lighthouse-retry.js';
-import { fetchLighthouse } from '../../../lib/pagespeed.js';
+import { fetchLighthouseWithRetryOutcome } from './lighthouse-retry.js';
+import { fetchLighthouseOutcome } from '../../../lib/pagespeed.js';
+import { collectAuditMeasurements, applyPsiChallengeProvenance } from './measurements.js';
 import { runProviders } from '../../../lib/providers/orchestrator.js';
 
 /**
@@ -56,37 +56,13 @@ export async function runSinglePageAuditWithProbe(url: string, sessionContext?: 
 }> {
   const startTime = Date.now();
 
-  // ── Probe + Lighthouse in parallel ────────────────────────────────────────
-  // Desktop: 5-run median — used for all category scores
-  // Mobile: 5-run median — staggered 3s to reduce simultaneous key pressure (engine v8.2)
-  const mobileDelayedRun = new Promise<Awaited<ReturnType<typeof fetchLighthouse>> | null>(
-    resolve => setTimeout(
-      () => fetchLighthouse(url, 'mobile', undefined).catch(() => null).then(resolve),
-      3_000,
-    )
-  );
-
-  const [probe, lh, lhMobile] = await Promise.all([
-    probeUrl(url),
-    fetchLighthouseWithRetry(url, undefined).catch(() => null),
-    mobileDelayedRun,
-  ]);
-
-  // ── Pre-scan gate ──────────────────────────────────────────────────────────
-  const host = (() => { try { return new URL(url).hostname; } catch { return url; } })();
-  const gate = evaluatePreScanGate({
-    originalHost: host,
-    finalUrl: probe.finalUrl,
-    statusCode: probe.statusCode,
-    failureReason: probe.failureReason,
-    pageTitle: probe.pageTitle,
-    html: probe.rawHtml ?? '',
-    contentLength: probe.contentLength,
+  const collected=await collectAuditMeasurements(url,{
+    probe:()=>probeUrl(url),
+    desktop:()=>fetchLighthouseWithRetryOutcome(url),
+    mobile:()=>fetchLighthouseOutcome(url,'mobile'),
   });
-
-  if (!gate.go) {
-    throw new Error(gate.message);
-  }
+  if(!collected.go)throw new Error(collected.message);
+  const {probe,lh,lhMobile,challenge}=collected;
 
   const processingTimeMs = Date.now() - startTime;
 
@@ -236,6 +212,7 @@ export async function runSinglePageAuditWithProbe(url: string, sessionContext?: 
   };
 
   const report = generateAuditReport(url, processingTimeMs, extendedProbe);
+  applyPsiChallengeProvenance(report,challenge,lh,lhMobile);
 
   // ── Engine 7.0: Third-party providers + device weighting ──────────────────
   // Run all providers in parallel (Mozilla Observatory, W3C, SSL Labs,
