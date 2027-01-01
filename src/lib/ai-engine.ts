@@ -680,6 +680,8 @@ export interface RealProbeData {
   // Lighthouse / PageSpeed Insights data (optional — present when API call succeeded)
   lighthouse?: {
     performanceScore: number;
+    /** Post-JS-render DOM signals extracted from the Lighthouse run. */
+    renderedMeta?: import('./pagespeed').LighthouseMetrics['renderedMeta'];
     /** null when Lighthouse did not score the category (unknown, not zero). */
     accessibilityScore: number | null;
     seoScore: number | null;

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "dist/server.bundle.mjs",
-  "description": "ScanoraAI — AI-powered website audit platform. Analyze SEO, performance, and UX in seconds.",
+  "description": "ScanoraAI \u2014 AI-powered website audit platform. Analyze SEO, performance, and UX in seconds.",
   "keywords": [
     "AI website audit",
     "SEO analyzer",
@@ -15,7 +15,7 @@
   "author": "ScanoraAI",
   "scripts": {
     "dev": "node dist/server.bundle.mjs",
-    "build": "echo 'Using prebuilt dist — skipping platform build (esbuild cannot run in sandbox)'",
+    "build": "echo 'Using prebuilt dist \u2014 skipping platform build (esbuild cannot run in sandbox)'",
     "build:local": "npm run test:calibrate && node scripts/build.mjs",
     "build:client": "vite build",
     "build:server": "vite build --ssr src/server/entry.ts",
@@ -135,6 +135,7 @@
   "devDependencies": {
     "@playwright/browser-chromium": "^1.61.1",
     "@playwright/test": "^1.61.1",
+    "@testing-library/jest-dom": "6.6.3",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.5.0",
     "dotenv": "^17.4.2",

@@ -319,20 +319,25 @@ export function extractRenderedMeta(
   const headingAudit = audits['heading-order'];
   const hasH1 = headingAudit == null ? undefined : true; // present = headings exist
 
+  // Every key is added by conditional spread: under exactOptionalPropertyTypes
+  // an explicit `undefined` is not assignable, and an absent key is exactly the
+  // "unknown, let the probe decide" signal this function is meant to return.
+  const seoScore = toScore(cats.seo?.score);
+  const accessibilityScore = toScore(cats.accessibility?.score);
   return {
     ...(pageTitle !== null ? { pageTitle } : {}),
     ...(metaDescription !== null ? { metaDescription } : {}),
-    hasCanonical,
-    hasViewportMeta,
-    robotsNoindex,
-    hasHreflang,
-    hasSchema,
-    hasTapTargetIssues,
-    hasLang,
-    hasImagesWithoutAlt,
-    hasH1,
-    seoScore: toScore(cats.seo?.score),
-    accessibilityScore: toScore(cats.accessibility?.score),
+    ...(hasCanonical !== undefined ? { hasCanonical } : {}),
+    ...(hasViewportMeta !== undefined ? { hasViewportMeta } : {}),
+    ...(robotsNoindex !== undefined ? { robotsNoindex } : {}),
+    ...(hasHreflang !== undefined ? { hasHreflang } : {}),
+    ...(hasSchema !== undefined ? { hasSchema } : {}),
+    ...(hasTapTargetIssues !== undefined ? { hasTapTargetIssues } : {}),
+    ...(hasLang !== undefined ? { hasLang } : {}),
+    ...(hasImagesWithoutAlt !== undefined ? { hasImagesWithoutAlt } : {}),
+    ...(hasH1 !== undefined ? { hasH1 } : {}),
+    ...(seoScore !== null ? { seoScore } : {}),
+    ...(accessibilityScore !== null ? { accessibilityScore } : {}),
   };
 }
 
