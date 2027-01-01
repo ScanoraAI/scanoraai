@@ -48,7 +48,7 @@ function buildSuggestions(result: AuditReport): string[] {
   }
 
   // Accessibility — only ask when we actually measured it via Lighthouse.
-  if (hasVitals && result.metrics.accessibilityScore < 90) {
+  if (hasVitals && result.metrics.accessibilityScore != null && result.metrics.accessibilityScore < 90) {
     suggestions.push(`How do I improve my accessibility score?`);
   }
 
@@ -66,8 +66,10 @@ function buildSuggestions(result: AuditReport): string[] {
     }
   }
 
-  // TBT — only when measured.
-  if (hasVitals && result.metrics.tbtMs > 200) {
+  // TBT — only when measured. A null TBT means Lighthouse never reported it;
+  // `null > 200` is false in JS, but the guard is explicit so a future refactor
+  // cannot turn an unmeasured metric into a suggestion quoting "nullms".
+  if (hasVitals && result.metrics.tbtMs != null && result.metrics.tbtMs > 200) {
     suggestions.push(`How do I reduce my Total Blocking Time of ${result.metrics.tbtMs}ms?`);
   }
 

@@ -25,13 +25,12 @@ export const siteClaims = {
     deliveryWindowRebuild: '10–15 business days',
   },
 
-  // Self-Audit (True historical case study numbers)
-  selfAudit: {
-    beforeScore: 54,
-    afterScore: 81,
-    beforeLcp: '4.2s',
-    afterLcp: '1.8s'
-  },
+  // Self-Audit: no historical figures are published here.
+  // The 54 -> 81 case study and its hardcoded sub-scores were removed on
+  // 1 Jan 2027: /api/transparency reported no completed self-audit, so the
+  // numbers had no stored measurement behind them. The homepage stat and the
+  // case-study section that consumed them are gone until a real self-audit
+  // run is stored and published. Nothing may reintroduce a literal here.
 
   // Engine Checks — sourced from engineConfig
   engine: {

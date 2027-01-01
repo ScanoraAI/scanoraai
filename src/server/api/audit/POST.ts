@@ -1611,13 +1611,16 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
       if (historyDelta) {
         report.history = historyDelta;
       }
-      // Collect CWV from fieldData (CrUX) or mobilePerfScore (Lighthouse mobile)
+      // Collect CWV from fieldData (CrUX) or mobilePerfScore (Lighthouse mobile).
+      // The source tag travels with the numbers so the trend chart can never
+      // present a lab point as a field point or vice versa.
       const cwv = report.fieldData?.available
         ? {
             lcpMs: report.fieldData.lcpMs ?? null,
             fcpMs: report.fieldData.fcpMs ?? null,
             clsScore: report.fieldData.clsScore ?? null,
             inpMs: report.fieldData.inpMs ?? null,
+            source: 'field' as const,
           }
         : report.mobilePerfScore
         ? {
@@ -1625,6 +1628,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
             fcpMs: report.mobilePerfScore.fcpMs ?? null,
             clsScore: report.mobilePerfScore.clsScore ?? null,
             inpMs: null,
+            source: 'lab' as const,
           }
         : undefined;
       saveHistory(

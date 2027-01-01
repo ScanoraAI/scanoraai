@@ -931,7 +931,9 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       unit: 's',
       desc: 'Time until the first text or image is painted. Affects how quickly users see content.'
     },
-    {
+    // Omitted entirely when Lighthouse did not report TBT: an unmeasured
+    // metric must not render as 0ms / Good.
+    ...(metrics.tbtMs != null ? [{
       name: 'Total Blocking Time',
       abbr: 'TBT',
       value: `${metrics.tbtMs}ms`,
@@ -940,7 +942,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       poor: 600,
       unit: 'ms',
       desc: 'Total time the main thread was blocked, preventing user interaction. Affects responsiveness.'
-    },
+    }] : []),
     {
       name: 'Cumulative Layout Shift',
       abbr: 'CLS',
@@ -951,7 +953,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       unit: '',
       desc: 'Measures unexpected layout shifts during page load. High values cause frustrating visual instability.'
     },
-    {
+    ...(metrics.mobileScore != null ? [{
       name: 'Mobile Score',
       abbr: 'Mobile',
       value: `${metrics.mobileScore}/100`,
@@ -959,10 +961,10 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       good: 80,
       poor: 50,
       unit: '',
-      desc: 'Overall mobile usability score. Affects rankings in mobile search results.',
+      desc: 'Mobile Lighthouse performance score (5-run median). Affects rankings in mobile search results.',
       higherIsBetter: true
-    },
-    {
+    }] : []),
+    ...(metrics.accessibilityScore != null ? [{
       name: 'Accessibility Score',
       abbr: 'A11y',
       value: `${metrics.accessibilityScore}/100`,
@@ -972,7 +974,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       unit: '',
       desc: 'How accessible your site is to users with disabilities. Required for legal compliance in many regions.',
       higherIsBetter: true
-    },
+    }] : []),
     ...(metrics.pageSize != null ? [{
       name: 'Page Size',
       abbr: 'Size',
@@ -992,7 +994,9 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       poor: 100,
       unit: '',
       desc: 'Number of network requests made to load the page. More requests = more round trips = slower load.'
-    }] : [])] : [];
+    }] : [])]
+    // Every entry above is added only when it was measured.
+    : [];
 
 
   function getStatus(v: typeof vitals[0]) {
@@ -1032,6 +1036,12 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
         </div>
       ) : (
         <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+          {metrics.mobileScore == null && (
+            <div className="px-5 py-3.5 text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
+              <strong style={{ color: '#e2e8f0' }}>Mobile Lighthouse score: not measured in this run.</strong>{' '}
+              Performance is reported as unverified for this scan. A desktop or structural number is never substituted for it.
+            </div>
+          )}
           {vitals.map((v) => {
             const status = getStatus(v);
             const cfg = statusConfig[status];
@@ -3048,17 +3058,19 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                   {result.history?.cwvHistory && result.history.cwvHistory.length >= 1 && (
                     <LazyPanel>
                       {(() => {
-                        type CwvCurrent = { lcpMs?: number | null; fcpMs?: number | null; clsScore?: number | null; inpMs?: number | null; scannedAt: string };
+                        type CwvCurrent = { lcpMs?: number | null; fcpMs?: number | null; clsScore?: number | null; inpMs?: number | null; source?: 'field' | 'lab'; scannedAt: string };
                         const cwvCurrent: CwvCurrent | undefined = result.fieldData?.available ? {
                           lcpMs: result.fieldData.lcpMs ?? null,
                           fcpMs: result.fieldData.fcpMs ?? null,
                           clsScore: result.fieldData.clsScore ?? null,
                           inpMs: result.fieldData.inpMs ?? null,
+                          source: 'field' as const,
                           scannedAt: result.scannedAt,
                         } : result.mobilePerfScore ? {
                           lcpMs: result.mobilePerfScore.lcpMs ?? null,
                           fcpMs: result.mobilePerfScore.fcpMs ?? null,
                           clsScore: result.mobilePerfScore.clsScore ?? null,
+                          source: 'lab' as const,
                           scannedAt: result.scannedAt,
                         } : undefined;
                         return <CwvHistoryChart cwvHistory={result.history!.cwvHistory!} {...(cwvCurrent ? { current: cwvCurrent } : {})} />;

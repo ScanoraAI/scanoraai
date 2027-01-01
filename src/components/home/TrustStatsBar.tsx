@@ -29,10 +29,14 @@ const STATS = [
     icon: Activity,
   },
   {
-    value: '83',
-    unit: '/100',
+    // No figure here on purpose. The old "83/100" self-audit stat had no
+    // stored measurement behind it (/api/transparency reported no completed
+    // self-audit), so it was removed on 1 Jan 2027. The tile stays for the
+    // layout and links to the page that publishes the real run when one lands.
+    value: '—',
+    unit: '',
     label: 'Self-Audit',
-    sub: 'scanoraai.com · 30 Dec 2026',
+    sub: 'published when a run completes',
     accent: '#fbbf24',
     icon: ShieldCheck,
     href: '/self-audit',

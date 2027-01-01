@@ -125,7 +125,15 @@ export default async function handler(req: Request, res: Response): Promise<void
       return;
     }
 
-    const score = row.overallScore ?? 0;
+    // A row with no stored score is not a 0/100 site. Publish "not scored"
+    // rather than a zero the badge never measured.
+    if (row.overallScore == null) {
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.send(buildBadge('ScanoraAI', 'not scored', '#94a3b8'));
+      return;
+    }
+
+    const score = row.overallScore;
     const color = scoreToColor(score);
     const label = `${score}/100 · ${scoreToLabel(score)}`;
 

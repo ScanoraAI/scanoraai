@@ -9,7 +9,8 @@ import { AlertTriangle, Info } from 'lucide-react';
 interface LabMetrics {
   lcpSeconds: string;
   fcpSeconds: string;
-  tbtMs: number;
+  /** null when Lighthouse never reported TBT for this run. */
+  tbtMs: number | null;
   clsScore: string;
 }
 
@@ -127,7 +128,14 @@ export default function FieldLabToggle({ lab, field }: Props) {
           {[
             { label: 'LCP', value: `${lab.lcpSeconds}s`, note: 'Largest Contentful Paint', confidence: '🟢 VERIFIED' },
             { label: 'FCP', value: `${lab.fcpSeconds}s`, note: 'First Contentful Paint', confidence: '🟢 VERIFIED' },
-            { label: 'TBT', value: `${lab.tbtMs}ms`, note: 'Total Blocking Time', confidence: '🟢 VERIFIED' },
+            {
+              label: 'TBT',
+              value: lab.tbtMs != null ? `${lab.tbtMs}ms` : '—',
+              note: 'Total Blocking Time',
+              // An unmeasured metric is not "verified": say so rather than
+              // stamping a confidence badge on an absent number.
+              confidence: lab.tbtMs != null ? '🟢 VERIFIED' : '∅ NOT MEASURED',
+            },
             { label: 'CLS', value: lab.clsScore, note: 'Cumulative Layout Shift', confidence: '🟢 VERIFIED' },
           ].map(m => (
             <div key={m.label} className="rounded-lg p-3 text-center" style={{
