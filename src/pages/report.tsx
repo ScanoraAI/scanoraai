@@ -175,6 +175,14 @@ function PersistentReportLoader({ id }: { id: string }) {
     ogUrl.searchParams.set('score', String(score));
   }
 
+  // Reports produced before the 1 Jan 2027 measurement change were scored with the
+  // desktop-inclusive Lighthouse fallback and the 8-96 clamp. Their figures are real
+  // for their date but are not comparable with audits run after it, so they are
+  // labelled on the page rather than silently re-presented as current.
+  const MEASUREMENT_CHANGE_AT = Date.parse('2027-01-01T00:00:00Z');
+  const scannedMs = Date.parse(state.data.scannedAt);
+  const isHistoricReport = Number.isFinite(scannedMs) && scannedMs < MEASUREMENT_CHANGE_AT;
+
   return (
     <>
       <Helmet>
@@ -186,7 +194,25 @@ function PersistentReportLoader({ id }: { id: string }) {
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
-      <AuditResultsPage persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
+      {isHistoricReport && (
+        <div
+          role="note"
+          className="mx-auto max-w-7xl px-4 pt-4"
+        >
+          <div
+            className="rounded-xl border px-4 py-3 text-sm"
+            style={{ borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.08)', color: '#fde68a' }}
+          >
+            <strong>Historic report.</strong> Measured on{' '}
+            {new Date(state.data.scannedAt).toISOString().slice(0, 10)} under the previous method —
+            Lighthouse performance could come from the desktop run, and category scores were clamped to
+            8–96. The report is kept exactly as it was published; its figures are the ones recorded on
+            that date and are not comparable with audits run after 1 January 2027, which use the mobile
+            Lighthouse score only. Run a fresh audit for a current score.
+          </div>
+        </div>
+      )}
+      <AuditResultsPage historic={isHistoricReport} persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
     </>
   );
 }

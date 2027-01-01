@@ -29,7 +29,7 @@ const PILLARS = [
     glow: 'rgba(99,102,241,0.22)',
     bg: 'rgba(99,102,241,0.07)',
     border: 'rgba(99,102,241,0.22)',
-    title: '5-run median scoring',
+    title: 'median of up to 5 runs',
     desc: 'Lighthouse scores vary run-to-run by ±5–10 points. We fire 5 independent PSI audits per device and take the median — giving you a stable, reproducible number, not a lucky outlier.',
     badge: 'Stable',
     badgeColor: '#6366F1',

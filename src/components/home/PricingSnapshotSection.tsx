@@ -100,7 +100,7 @@ export default function PricingSnapshotSection({
 
             <ul className="flex flex-col gap-3 flex-1 mb-7">
               {[
-                '5-run median PSI performance score',
+                'PSI performance score, median of up to 5 runs',
                 '4 category gauges (SEO, Perf, UX, Design)',
                 'Top 3 Recommended Fixes with AI code',
                 '18 verified signals (10 APIs + 5 parsers + 3 probes)',

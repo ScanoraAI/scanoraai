@@ -84,7 +84,7 @@ export default function GuaranteePage() {
                   icon: <Shield size={20} />,
                   color: '#10b981',
                   title: 'Which score?',
-                  body: 'Google Lighthouse Performance score on mobile — the same score your audit report shows. Same URL, same device emulation, same conditions before and after. 5-run median, so a single lucky run cannot decide it.',
+                  body: 'Google Lighthouse Performance score on mobile — the same score your audit report shows. Same URL, same device emulation, same conditions before and after. Median of up to 5 runs, so a single lucky run cannot decide it.',
                 },
                 {
                   icon: <RefreshCw size={20} />,
@@ -156,7 +156,7 @@ export default function GuaranteePage() {
                   `Applies exclusively to ScanoraAI managed rebuild services ($${siteClaims.pricing.siteOptimization} Site Optimization, one-time, or $${siteClaims.pricing.fullRebuild.toLocaleString()} Full Rebuild, one-time). The free audit, the $9 Fix Plan and the $29/mo monitoring plan are not covered.`,
                   'The baseline is the Lighthouse Performance score (mobile) recorded on the primary URL at the start of the project, before any work begins, and shared with you in the kickoff report.',
                   `The target is your baseline + ${LIFT} points, capped at ${CAP}, and never below your baseline. A baseline at or above ${CAP} makes the guarantee a no-regression promise.`,
-                  'Measurement uses Google Lighthouse in a controlled environment — same URL, same device emulation, 5-run median — and we publish the before and after reports.',
+                  'Measurement uses Google Lighthouse in a controlled environment — same URL, same device emulation, a median of up to 5 runs — and we publish the before and after reports.',
                   'The 30-day window opens on the date of final delivery. To claim, email admin@scanoraai.com within that window with your order number and a Lighthouse report showing the score.',
                   'The remedy is one full second pass over the same scope at no charge. It sits on top of the revision round(s) included in your plan (one for Site Optimization, two for Full Rebuild).',
                   'The second pass does not extend to new pages, new features, or changes made to the site by you after delivery.',

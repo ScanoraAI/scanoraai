@@ -8,7 +8,7 @@ import { engineConfig } from '@/lib/engine-config';
 const FAQS = [
   {
     q: 'Is this a real audit or just an estimate?',
-    a: "Completely real. When you enter your URL, ScanoraAI makes a live HTTP request to your website and fans out 18 counted checks against verified data sources — Google Lighthouse (PageSpeed Insights), axe-core (WCAG 2.1 AA), Mozilla Observatory (security headers), SSL Labs (TLS), Google Safe Browsing (malware), W3C Validator (HTML), Website Carbon (sustainability), Wappalyzer tech-stack fingerprinting, DNS health (SPF/DMARC/MX/CAA via Cloudflare/Google DoH), Wayback Machine (domain age + change cadence), plus our in-house content-SEO, schema.org JSON-LD validator, robots.txt + sitemap.xml deep audit, image weight/format audit, internal-link graph + orphan detector, and three counted in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every score reflects your site as it exists right now — not a guess or a simulation.",
+    a: "Completely real. When you enter your URL, ScanoraAI makes a live HTTP request to your website and fans out 18 counted checks against verified data sources — Google Lighthouse (PageSpeed Insights), axe-core (WCAG 2.1 AA), Mozilla Observatory (security headers), SSL Labs (TLS), Google Safe Browsing (malware), W3C Validator (HTML), Website Carbon (sustainability), Wappalyzer tech-stack fingerprinting, DNS health (SPF/DMARC/MX/CAA via Cloudflare/Google DoH), Wayback Machine (domain age + change cadence), plus our in-house content-SEO, schema.org JSON-LD validator, robots.txt + sitemap.xml deep audit, image weight/format audit, internal-link graph + orphan detector, and three counted in-process probes (JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection), plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every score reflects your site as it exists right now.",
     accent: '#818cf8',
     tag: 'Authenticity',
   },
@@ -132,7 +132,7 @@ export default function FaqSection({ faqRef, fadeUp, stagger }: FaqSectionProps)
 
             <div className="bx-card p-5 space-y-3.5 max-w-md">
               {[
-                { icon: ShieldCheck, stat: '83/100', label: 'Published self-audit (30 Dec 2026)', color: '#fbbf24' },
+                { icon: ShieldCheck, stat: '18', label: 'Counted signals per audit', color: '#fbbf24' },
                 { icon: Zap, stat: '30s–5m', label: 'Single-page audit runtime', color: '#22d3ee' },
                 { icon: MessageCircle, stat: '$0', label: 'To run your first audit', color: '#34d399' },
               ].map(({ icon: Icon, stat, label, color }) => (

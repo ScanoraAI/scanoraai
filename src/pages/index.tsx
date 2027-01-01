@@ -643,7 +643,7 @@ export default function HomePage() {
             "Website Carbon sustainability score",
             "Tech stack detection (Wappalyzer — 3,000+ technologies)",
             "AI-explained per-issue fixes (Gemini 2.5 Flash + GPT-4o Mini fallback)",
-            "Core Web Vitals (5-run median for stability)",
+            "Core Web Vitals (median of up to 5 Lighthouse runs)",
             "Copy-paste code fixes",
             "Shareable report link",
             "CDN detection and provider identification",
@@ -769,7 +769,7 @@ export default function HomePage() {
 
             {/* Subheadline */}
             <p className="mb-5 leading-relaxed text-[15px]" style={{ color: '#b7c5dd' }}>
-              Paste any URL for real Google Lighthouse scores, 5-run median accuracy, and fixes ranked by impact. Free — no signup, no card.
+              Paste any URL for real Google Lighthouse scores, a median of up to 5 runs, and fixes ranked by impact. Free — no signup, no card.
             </p>
 
             {/* URL Input */}
@@ -1005,12 +1005,12 @@ export default function HomePage() {
                   {siteClaims.engine.sourcesCount} Verified Signals
                 </span>
                 <span className="hidden sm:inline font-medium" style={{ color: '#cbd5e1' }}>
-                  5-run Lighthouse median · Solo-built in India
+                  Mobile Lighthouse · Solo-built in India
                 </span>
               </div>
               <div className="flex items-center gap-5">
                 <Link to="/self-audit" className="font-semibold transition-colors hover:text-cyan-300" style={{ color: '#cbd5e1' }}>
-                  Self-audit: 83/100
+                  Self-audit: published
                 </Link>
                 <Link to="/methodology" className="font-semibold underline underline-offset-4 transition-colors hover:text-cyan-300" style={{ color: '#a5b4fc' }}>
                   Open methodology
@@ -1367,12 +1367,11 @@ export default function HomePage() {
           <div className="bx-marquee-track items-center">
             {[
               '18 VERIFIED SIGNALS',
-              '5-RUN LIGHTHOUSE MEDIAN',
+              'MOBILE LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (
@@ -1391,12 +1390,11 @@ export default function HomePage() {
             ))}
             {[
               '18 VERIFIED SIGNALS',
-              '5-RUN LIGHTHOUSE MEDIAN',
+              'MOBILE LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (

@@ -18,7 +18,7 @@ const STEPS = [
   {
     step: '02',
     icon: Zap,
-    title: 'Live 5-run median scan',
+    title: 'Live audit, median of up to 5 runs',
     desc: 'Hits Google PageSpeed Insights directly plus 18 verified signals across security, SEO, accessibility, DNS, and CWV.',
     color: '#22d3ee',
     meta: 'Never cached',

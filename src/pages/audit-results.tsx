@@ -69,57 +69,13 @@ import { trackAuditComplete, trackAIChatOpen } from '@/lib/analytics';
 import '@/styles/print-report.css';
 
 // ─── Animated counter (RAF-based, runs once) ──────────────────────────────────
-function useCountUp(target: number, inView: boolean, delay = 0, duration = 1.4) {
-  const [count, setCount] = useState(0);
-  const rafRef = useRef<number | null>(null);
-  const startRef = useRef<number | null>(null);
-  const hasRun = useRef(false);
-
-  useEffect(() => {
-    // Always start after a short delay — don't rely solely on IntersectionObserver
-    const autoStart = setTimeout(() => {
-      if (hasRun.current) return;
-      hasRun.current = true;
-      startRef.current = null;
-      function tick(now: number) {
-        if (startRef.current === null) startRef.current = now;
-        const elapsed = now - startRef.current;
-        const progress = Math.min(elapsed / (duration * 1000), 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setCount(Math.round(eased * target));
-        if (progress < 1) rafRef.current = requestAnimationFrame(tick); else
-          setCount(target);
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    }, delay + 400);
-    return () => {
-      clearTimeout(autoStart);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target]);
-
-  // Also trigger immediately if inView fires
-  useEffect(() => {
-    if (!inView || hasRun.current) return;
-    hasRun.current = true;
-    startRef.current = null;
-    const t = setTimeout(() => {
-      function tick(now: number) {
-        if (startRef.current === null) startRef.current = now;
-        const elapsed = now - startRef.current;
-        const progress = Math.min(elapsed / (duration * 1000), 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setCount(Math.round(eased * target));
-        if (progress < 1) rafRef.current = requestAnimationFrame(tick); else
-          setCount(target);
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    }, delay);
-    return () => clearTimeout(t);
-  }, [inView, target, delay, duration]);
-
-  return count;
+function useCountUp(target: number, _inView: boolean, _delay = 0, _duration = 1.4) {
+  // The score is rendered at its final value from the first paint. It used to count up
+  // from 0, which meant anything reading the page without JavaScript - a crawler, a link
+  // preview, a text reader - saw a partial number (39 or 0) instead of the real score.
+  // A number that is only correct after an animation is a number that is sometimes wrong,
+  // so the value is constant and the motion lives in the gauge arcs, which are decorative.
+  return target;
 }
 
 // ─── Score Gauge ──────────────────────────────────────────────────────────────
@@ -961,7 +917,7 @@ function VitalsTable({ metrics, lighthouseAvailable }: { metrics: AuditReport['m
       good: 80,
       poor: 50,
       unit: '',
-      desc: 'Mobile Lighthouse performance score (5-run median). Affects rankings in mobile search results.',
+      desc: 'Mobile Lighthouse performance score (median of up to 5 runs). Affects rankings in mobile search results.',
       higherIsBetter: true
     }] : []),
     ...(metrics.accessibilityScore != null ? [{
@@ -1501,6 +1457,12 @@ type TabId = 'overview' | 'issues' | 'recommendations' | 'metrics';
  */
 interface AuditResultsPageProps {
   persistentReport?: AuditReport | null;
+  /**
+   * Stored report measured under the pre-2027-01-01 method. The page states that
+   * method beside the figures so they are not read as today's rules. Nothing is
+   * suppressed and no figure is replaced.
+   */
+  historic?: boolean;
 }
 
 /**
@@ -1573,7 +1535,7 @@ function NoscriptPoller({
   return null;
 }
 
-export default function AuditResultsPage({ persistentReport }: AuditResultsPageProps = {}) {
+export default function AuditResultsPage({ persistentReport, historic = false }: AuditResultsPageProps = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const isMobile = useMobile();
@@ -2793,7 +2755,18 @@ export default function AuditResultsPage({ persistentReport }: AuditResultsPageP
                 {/* Left: Score hero + site preview */}
                 <div className="lg:col-span-2 space-y-5">
 
-                  {/* Overall score + category gauges */}
+                  {/* Overall score + category gauges. On a historic report the method that
+                      produced these figures is stated, so they are not read as today's rules. */}
+                  {historic && (
+                    <div className="rounded-xl border px-4 py-3 text-[12px] leading-relaxed"
+                      style={{ borderColor: 'rgba(251,191,36,0.3)', background: 'rgba(251,191,36,0.06)', color: '#fde68a' }}>
+                      <strong>Historic report — previous method.</strong> These scores were recorded
+                      under the method in use before 1 January 2027: Lighthouse performance could come
+                      from the desktop run, and category scores were clamped to 8&ndash;96. They are kept
+                      exactly as recorded and are not comparable with audits run after that date, which
+                      use the mobile Lighthouse score only. Run a fresh audit for a current score.
+                    </div>
+                  )}
                   <div ref={scoresRef} className="rounded-xl border p-6"
                     style={{ background: 'rgba(13,15,26,0.7)', borderColor: 'rgba(255,255,255,0.07)' }}>
                     <h1 className="text-base sm:text-lg font-bold text-white mb-4 truncate">

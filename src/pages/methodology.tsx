@@ -709,7 +709,7 @@ export default function MethodologyPage() {
             and shown in the audit results UI.
           </p>
           <pre className="text-xs p-4 rounded-xl border overflow-x-auto mb-4" style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.4)', color: '#a5b4fc' }}>
-{`Performance = mobile Lighthouse 5-run median   ← the category score itself
+{`Performance = mobile Lighthouse, median of up to 5 runs   ← the category score itself
 SEO, Design, UX = desktop Lighthouse + structural signals
 Mobile Performance = same number, surfaced as mobilePerfScore`}
           </pre>

@@ -80,7 +80,7 @@ const BADGES = [
     ),
     label: 'Consent-first analytics',
     sublabel: 'Optional analytics only after Accept',
-    detail: 'No tracking before consent, no personal data collected',
+    detail: 'No tracking before consent, no account needed',
     color: '#00e5ff',
     bg: 'rgba(0,229,255,0.07)',
     border: 'rgba(0,229,255,0.2)',
