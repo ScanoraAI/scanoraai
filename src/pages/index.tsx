@@ -286,22 +286,19 @@ export default function HomePage() {
     }
   }, [location.state]);
 
-  // Handle ?site= or ?url= query param from share links — pre-fill AND auto-trigger
+  // Handle ?site= or ?url= query param from share links — PRE-FILL ONLY.
+  //
+  // Loading a link must never start a scan. A scan spends a PageSpeed Insights
+  // call and asserts a measurement of somebody's site, so it happens when a
+  // person presses the button and at no other time. Both fields carry the
+  // prefill and nothing else.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const site = params.get('site') ?? params.get('url');
     if (site) {
       const decoded = decodeURIComponent(site);
       setUrl(decoded);
-      // Scroll to input, then auto-trigger after scroll settles
-      setTimeout(() => {
-        scrollTo('hero-input');
-        setTimeout(() => {
-          if (!scanningRef.current) {
-            handleRunAudit(decoded);
-          }
-        }, 600);
-      }, 300);
+      setTimeout(() => scrollTo('hero-input'), 300);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -322,20 +319,6 @@ export default function HomePage() {
       setTimeout(() => setDemoOpen(true), 300);
     }
      
-  }, []);
-
-  // Listen for auto-audit trigger from ?site= share links
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{url: string;}>).detail;
-      if (detail?.url && !scanningRef.current) {
-        // Pass URL directly to avoid stale state closure — no need to wait for setUrl to flush
-        handleRunAudit(detail.url);
-      }
-    };
-    window.addEventListener('scanora:auto-audit', handler);
-    return () => window.removeEventListener('scanora:auto-audit', handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleRunAudit(urlOverride?: string) {

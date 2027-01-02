@@ -148,7 +148,10 @@ describe('bundleToSignals', () => {
     expect(signals.find((s) => s.id === 'dns:caa-missing')).toBeUndefined();
     const unavailable = signals.find((s) => s.id === 'dns:lookup-unavailable');
     expect(unavailable).toBeDefined();
-    expect(unavailable!.severity).toBe('Info');
+    // 'Low', not 'Info': the AuditSignal severity union is
+    // Critical|High|Warning|Medium|Low|Pass, so an informational signal with no
+    // deduction is 'Low'. The assertion used to name a value the type rejects.
+    expect(unavailable!.severity).toBe('Low');
     expect(unavailable!.scoreDeduction).toBe(0);
     expect(unavailable!.detail).toContain('ipv6');
     expect(unavailable!.detail).toContain('caa');

@@ -42,6 +42,27 @@ function ScrollToTopOnNavigate() {
   return null;
 }
 
+/**
+ * True when the matched leaf is the catch-all route.
+ *
+ * useMatches only works inside a data router: the SSR path (StaticRouterProvider)
+ * and the browser router both are one, but a test or an embed that renders this
+ * layout under a plain router would throw, and a throw here takes the whole
+ * render with it. Falling back to false keeps those renders working, and the
+ * server-side strip in entry-server still removes the canonical and the
+ * alternates from any 404 response, so the wire stays correct either way.
+ */
+function useIsNotFoundRoute(): boolean {
+  try {
+    const matches = useMatches();
+    return matches.some(
+      (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound === true,
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
   const { pathname } = useLocation();
@@ -49,10 +70,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   // that does not exist. The route table marks the catch-all with
   // handle.notFound so this decision does not depend on the privacy
   // classification, which cannot know every shape an unknown path takes.
-  const matches = useMatches();
-  const isNotFound = matches.some(
-    (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound === true,
-  );
+  const isNotFound = useIsNotFoundRoute();
   const privatePrefixes = ['/admin', '/dashboard', '/credentials', '/profile', '/my-orders', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/report', '/audit-results'];
   // Case, percent-encoding and repeated slashes must not decide whether a page
   // is private: /Report/<token> is the same access token as /report/<token>.
