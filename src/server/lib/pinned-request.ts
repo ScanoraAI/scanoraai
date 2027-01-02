@@ -29,6 +29,7 @@ import dns from 'node:dns/promises';
 import http from 'node:http';
 import net from 'node:net';
 import tls from 'node:tls';
+import { brotliDecompressSync, gunzipSync, inflateSync } from 'node:zlib';
 
 import { isPrivateOrReservedIp, SsrfError } from './ip-rules.js';
 
@@ -255,6 +256,37 @@ interface RawResponse {
 }
 
 
+/**
+ * Decode a response body according to its content-encoding.
+ *
+ * The pinned transport writes the request by hand, so it also owns what the
+ * fetch layer used to do for us. A caller that asks for gzip, deflate or br
+ * gets compressed wire bytes back, and handing those to a caller as text made
+ * every audit of a compressing site parse binary as HTML. Decoding is capped
+ * at the same per-response limit as the wire read, so a compression bomb is a
+ * terminal size error rather than an allocation.
+ */
+export function decodeBody(wire: Buffer, encoding: string, maxDecoded: number): Buffer {
+  const enc = encoding.trim().toLowerCase();
+  if (!enc || enc === 'identity') return wire;
+  const opts = { maxOutputLength: maxDecoded };
+  try {
+    if (enc.includes('br')) return brotliDecompressSync(wire, opts);
+    if (enc.includes('gzip') || enc.includes('x-gzip')) return gunzipSync(wire, opts);
+    if (enc.includes('deflate')) return inflateSync(wire, opts);
+    return wire;
+  } catch (err) {
+    if (err instanceof Error && /maxOutputLength|buffer/i.test(err.message)) {
+      throw new PinnedRequestError('size', `Decoded response exceeded ${maxDecoded} bytes`, {
+        limit: maxDecoded,
+        scope: 'response',
+      });
+    }
+    // Unknown or corrupt encoding: hand back the wire bytes rather than pretend.
+    return wire;
+  }
+}
+
 /** One request over the pinned socket, with the per-response byte cap. */
 function requestOnce(
   target: ResolvedTarget,
@@ -341,11 +373,29 @@ function requestOnce(
               if (value === undefined) continue;
               flat[key] = Array.isArray(value) ? value.join(', ') : String(value);
             }
+            const wire = Buffer.concat(chunks);
+            let body: Buffer;
+            try {
+              body = decodeBody(wire, String(flat['content-encoding'] ?? ''), maxResponse);
+            } catch (err) {
+              reject(err);
+              return;
+            }
+            if (body.length > maxResponse) {
+              reject(
+                new PinnedRequestError('size', `Decoded response exceeded ${maxResponse} bytes`, {
+                  host: target.hostname,
+                  limit: maxResponse,
+                  scope: 'response',
+                }),
+              );
+              return;
+            }
             resolve({
               status: res.statusCode ?? 0,
               statusText: res.statusMessage ?? '',
               headers: flat,
-              body: Buffer.concat(chunks),
+              body,
             });
           });
 
