@@ -28,9 +28,56 @@ export function normalizePathname(pathname: string | null | undefined): string {
   const pathPart = cut === -1 ? raw : raw.slice(0, cut);
   if (!pathPart) return '';
   const withSlash = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
-  return withSlash.length > 1 && withSlash.endsWith('/')
-    ? withSlash.slice(0, -1)
-    : withSlash;
+  // Collapse repeated slashes: "//report//abc" reaches the router as a report
+  // path and must not read as a different route to the privacy check.
+  const collapsed = withSlash.replace(/\/{2,}/g, '/');
+  return collapsed.length > 1 && collapsed.endsWith('/')
+    ? collapsed.slice(0, -1)
+    : collapsed;
+}
+
+/** Percent-decodes once, and only when it can be done without throwing. */
+function decodePathOnce(value: string): string {
+  if (!value.includes('%')) return value;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+/**
+ * The form every privacy decision is made against: decoded once, slashes
+ * collapsed, lower-cased.
+ *
+ * HTTP paths are case-sensitive, so /Report/<token>, /REPORT/<token> and
+ * /Api/Report/<token> reach the router as different routes and 404 — but the
+ * URL is still the access token, so those responses must be just as private as
+ * the lower-case form. The same goes for a percent-encoded first segment
+ * (/%72eport/<token>), which decodes to the real route. Matching is therefore
+ * done on this canonical form, never on the raw path.
+ *
+ * This only widens what counts as private; it never narrows it. The roots stay
+ * exact segments, so /reports, /sample-report and /api/reports stay public.
+ */
+export function canonicalPathname(pathname: string | null | undefined): string {
+  const once = normalizePathname(pathname);
+  if (!once) return '';
+  return normalizePathname(decodePathOnce(once)).toLowerCase();
+}
+
+/**
+ * The private root this path belongs to, in canonical form, or null.
+ * One lookup for every consumer: headers, head policy, analytics, log masking.
+ */
+export function privateRouteRootFor(
+  pathname: string | null | undefined,
+): PrivateRouteRoot | null {
+  const p = canonicalPathname(pathname);
+  if (!p) return null;
+  return (
+    PRIVATE_ROUTE_ROOTS.find((root) => p === root || p.startsWith(`${root}/`)) ?? null
+  );
 }
 
 /**
@@ -39,9 +86,7 @@ export function normalizePathname(pathname: string | null | undefined): string {
  * /sample-report and /api/reports are public pages and stay public.
  */
 export function isPrivatePath(pathname: string | null | undefined): boolean {
-  const p = normalizePathname(pathname);
-  if (!p) return false;
-  return PRIVATE_ROUTE_ROOTS.some((root) => p === root || p.startsWith(`${root}/`));
+  return privateRouteRootFor(pathname) !== null;
 }
 
 /** The only form a report path may take in a log line or an error message. */
@@ -55,10 +100,8 @@ export const REDACTED_SEGMENT = '[redacted]';
 export function maskPathForLogs(value: string | null | undefined): string {
   if (!value) return '';
   const raw = String(value);
-  if (!isPrivatePath(raw)) return raw;
-  const p = normalizePathname(raw);
-  const root =
-    PRIVATE_ROUTE_ROOTS.find((r) => p === r || p.startsWith(`${r}/`)) ?? PRIVATE_ROUTE_ROOTS[0];
+  const root = privateRouteRootFor(raw);
+  if (!root) return raw;
   const hadQuery = /[?#]/.test(raw);
   return `${root}/${REDACTED_SEGMENT}${hadQuery ? '?[redacted]' : ''}`;
 }
@@ -88,13 +131,23 @@ export const PRIVATE_ROUTE_HEADERS: Readonly<Record<string, string>> = {
  * a report page that URI carries the token, so any text on its way to a log
  * goes through here first.
  */
-const REPORT_PATH_IN_TEXT = /\/(api\/)?report\/[^\s"'<>?#]*/g;
+/**
+ * A path in free text, optionally behind a scheme and host, so both
+ * `/report/<token>` and `https://scanoraai.com/report/<token>` are caught.
+ * Whether it is private is decided by isPrivatePath, not by the pattern, so a
+ * percent-encoded or mixed-case variant follows the same rule.
+ */
+const PATH_IN_TEXT = /(?:[a-z][a-z0-9+.-]*:\/\/[^\s"'<>?#/]+)?\/[^\s"'<>?#]*/gi;
+const SCHEME_HOST = /^([a-z][a-z0-9+.-]*:\/\/[^\s"'<>?#/]+)/i;
 
 export function maskReportPathsInText(text: string | null | undefined): string {
   if (!text) return '';
-  return String(text).replace(REPORT_PATH_IN_TEXT, (_match, apiPrefix?: string) =>
-    `/${apiPrefix ?? ''}report/${REDACTED_SEGMENT}`,
-  );
+  return String(text).replace(PATH_IN_TEXT, (match) => {
+    const host = match.match(SCHEME_HOST)?.[1] ?? '';
+    const path = match.slice(host.length);
+    if (!isPrivatePath(path)) return match;
+    return `${host}${maskPathForLogs(path)}`;
+  });
 }
 
 /** Minimal shape of a response object that can take headers. */

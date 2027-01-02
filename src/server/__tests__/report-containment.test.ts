@@ -15,6 +15,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { headPolicyFor, isPrivatePath, shouldSuppressAnalytics } from '../../lib/private-routes';
 
 const read = (relative: string) => readFileSync(new URL(relative, import.meta.url), 'utf8');
 
@@ -141,5 +142,27 @@ describe('the report API contract is retained', () => {
 
   it('still enforces expiry through a 404', () => {
     expect(reportApi).toMatch(/status\(404\)/);
+  });
+});
+
+describe('every casing of a report URL is treated as a report URL', () => {
+  const casings = [`/Report/TOKEN`, `/REPORT/TOKEN`, `/Report/TOKEN/`, `/Api/Report/TOKEN`, `/API/REPORT/TOKEN`];
+
+  it('classifies them as private, head-stripped and analytics-free', () => {
+    for (const path of casings) {
+      expect(isPrivatePath(path)).toBe(true);
+      expect(headPolicyFor(path).socialTags).toBe(false);
+      expect(headPolicyFor(path).robots).toContain('noindex');
+      expect(shouldSuppressAnalytics(path)).toBe(true);
+    }
+  });
+
+  it('normalises the path before the root layout decides', () => {
+    expect(rootLayout).toMatch(/canonicalPathname/);
+    expect(rootLayout).toMatch(/privatePrefixes\.some\(prefix => canonicalPath === prefix/);
+  });
+
+  it('keeps the guard the first thing that sees a report path', () => {
+    expect(entry).toMatch(/if \(!isPrivatePath\(req\.path\)\) return next\(\);/);
   });
 });

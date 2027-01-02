@@ -8,7 +8,7 @@ import Website from '@/layouts/Website';
 import LiveChat from '@/components/LiveChat';
 import { ogImageUrl } from '@/lib/site-url';
 import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
-import { headPolicyFor } from '@/lib/private-routes';
+import { headPolicyFor, canonicalPathname } from '@/lib/private-routes';
 
 /**
  * Root layout component that wraps all pages with consistent header and footer.
@@ -46,7 +46,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
   const { pathname } = useLocation();
   const privatePrefixes = ['/admin', '/dashboard', '/credentials', '/profile', '/my-orders', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/report', '/audit-results'];
-  const noindex = isPreviewHostname(host) || privatePrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+  // Case, percent-encoding and repeated slashes must not decide whether a page
+  // is private: /Report/<token> is the same access token as /report/<token>.
+  const canonicalPath = canonicalPathname(pathname);
+  const noindex = isPreviewHostname(host) || privatePrefixes.some(prefix => canonicalPath === prefix || canonicalPath.startsWith(prefix + '/'));
   const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
   // Report URLs carry an access token, so those routes emit no social tags at
   // all — see src/lib/private-routes.ts.

@@ -85,7 +85,13 @@ function gitHead(): { sha: string; at: string } {
  *  This names the artifact, not the checkout: it is written once, when the
  *  server bundle is produced, and carries that bundle's sha256. Health prefers
  *  it so a commit made after the build cannot rename what is running. */
-function readBuildStamp(): { commitSha: string; buildTime: string; bundleSha256: string | null } | null {
+function readBuildStamp(): {
+  commitSha: string;
+  treeSha: string | null;
+  ref: string | null;
+  buildTime: string;
+  bundleSha256: string | null;
+} | null {
   const here = dirname(fileURLToPath(import.meta.url));
   const candidates = [join(here, 'build-info.json'), join(process.cwd(), 'dist', 'build-info.json')];
   for (const candidate of candidates) {
@@ -95,6 +101,8 @@ function readBuildStamp(): { commitSha: string; buildTime: string; bundleSha256:
       if (!/^[0-9a-f]{7,40}$/i.test(commitSha)) continue;
       return {
         commitSha,
+        treeSha: typeof parsed.treeSha === 'string' && /^[0-9a-f]{7,40}$/i.test(parsed.treeSha) ? parsed.treeSha : null,
+        ref: typeof parsed.ref === 'string' && parsed.ref.trim() ? parsed.ref.trim() : null,
         buildTime: typeof parsed.buildTime === 'string' ? parsed.buildTime : '',
         bundleSha256: typeof parsed.bundleSha256 === 'string' ? parsed.bundleSha256 : null,
       };
@@ -128,6 +136,10 @@ export default async function handler(_req: Request, res: Response): Promise<voi
     artifact: {
       source: stamp ? 'build-stamp' : 'git-head',
       bundleSha256: stamp?.bundleSha256 ?? null,
+      // The tree and the ref the artifact was built from, so the served
+      // response ties itself to a tree and a ref, not only to a bundle hash.
+      treeSha: stamp?.treeSha ?? null,
+      ref: stamp?.ref ?? null,
     },
     timestamp: new Date().toISOString(),
     startedAt,

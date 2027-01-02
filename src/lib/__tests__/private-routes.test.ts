@@ -13,6 +13,7 @@ import {
   applyPrivateRouteHeaders,
   headPolicyFor,
   isPrivatePath,
+  canonicalPathname,
   maskPathForLogs,
   maskReportPathsInText,
   normalizePathname,
@@ -159,5 +160,78 @@ describe('shouldSuppressAnalytics', () => {
     expect(shouldSuppressAnalytics('/pricing')).toBe(false);
     expect(shouldSuppressAnalytics('/audit-results')).toBe(false);
     expect(shouldSuppressAnalytics(undefined)).toBe(false);
+  });
+});
+
+describe('case, encoding and slash variants', () => {
+  const variants = [
+    `/report/${TOKEN}`,
+    `/Report/${TOKEN}`,
+    `/REPORT/${TOKEN}`,
+    `/Report/${TOKEN}/`,
+    `/Report/${TOKEN}?utm_source=telegram`,
+    `/%72eport/${TOKEN}`,
+    `//report//${TOKEN}`,
+  ];
+
+  it('treats every casing of a report path as private', () => {
+    for (const path of variants) {
+      expect(isPrivatePath(path)).toBe(true);
+    }
+  });
+
+  it('treats every casing of the report API as private', () => {
+    for (const path of [`/api/report/${TOKEN}`, `/Api/Report/${TOKEN}`, `/API/REPORT/${TOKEN}`]) {
+      expect(isPrivatePath(path)).toBe(true);
+    }
+  });
+
+  it('emits no social tags or canonical in any casing', () => {
+    for (const path of variants) {
+      expect(headPolicyFor(path).socialTags).toBe(false);
+    }
+    for (const path of [`/Api/Report/${TOKEN}`, `/API/REPORT/${TOKEN}`]) {
+      expect(headPolicyFor(path).socialTags).toBe(false);
+    }
+  });
+
+  it('drops analytics in any casing', () => {
+    for (const path of variants) {
+      expect(shouldSuppressAnalytics(path)).toBe(true);
+    }
+    expect(shouldSuppressAnalytics(`/Api/Report/${TOKEN}`)).toBe(true);
+  });
+
+  it('masks every casing in a log line, and never leaves the token', () => {
+    for (const path of [...variants, `/Api/Report/${TOKEN}`, `/API/REPORT/${TOKEN}`]) {
+      const masked = maskPathForLogs(path);
+      expect(masked).not.toContain(TOKEN);
+      expect(masked).toMatch(/\[redacted\]/);
+    }
+    expect(maskPathForLogs(`/Report/${TOKEN}?a=1`)).toBe('/report/[redacted]?[redacted]');
+  });
+
+  it('masks every casing inside free text', () => {
+    for (const path of [`/Report/${TOKEN}`, `/REPORT/${TOKEN}`, `/Api/Report/${TOKEN}`]) {
+      const masked = maskReportPathsInText(`GET ${path} 404`);
+      expect(masked).not.toContain(TOKEN);
+      expect(masked).toContain('[redacted]');
+    }
+  });
+
+  it('does not widen privacy to public pages that only look similar', () => {
+    for (const path of ['/reports', '/Reports', '/api/reports', '/Api/Reports', '/sample-report', '/Sample-Report', '/audit-results']) {
+      expect(isPrivatePath(path)).toBe(false);
+      expect(shouldSuppressAnalytics(path)).toBe(false);
+    }
+  });
+
+  it('canonicalises a path for every consumer', () => {
+    expect(canonicalPathname('/Report/ABC?x=1')).toBe('/report/abc');
+    expect(canonicalPathname('//REPORT//ABC//')).toBe('/report/abc');
+    expect(canonicalPathname('/%72eport/ABC')).toBe('/report/abc');
+    expect(canonicalPathname('')).toBe('');
+    expect(canonicalPathname(null)).toBe('');
+    expect(canonicalPathname('/%zz')).toBe('/%zz');
   });
 });
