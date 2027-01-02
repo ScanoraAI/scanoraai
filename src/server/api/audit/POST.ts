@@ -12,6 +12,7 @@ import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
 import { safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { PinnedRequestError } from '../../lib/pinned-request.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -478,6 +479,24 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
       if (err instanceof SsrfError) {
         lastFailure = 'dns';
         break;
+      }
+      if (err instanceof PinnedRequestError) {
+        // Typed failures from the pinned connector: a resolver failure is a
+        // DNS failure, a certificate or pin failure is a TLS failure, and an
+        // abort is the caller's own timeout.
+        if (err.code === 'dns') {
+          lastFailure = 'dns';
+          break;
+        }
+        lastFailure =
+          err.code === 'tls' || err.code === 'pin-mismatch'
+            ? 'tls'
+            : err.code === 'aborted'
+              ? 'timeout'
+              : err.code === 'connect'
+                ? 'refused'
+                : 'unknown';
+        continue;
       }
       if (name === 'AbortError') lastFailure = 'timeout';
       else if (msg.includes('ENOTFOUND') || msg.includes('EAI_AGAIN') || msg.includes('getaddrinfo')) lastFailure = 'dns';

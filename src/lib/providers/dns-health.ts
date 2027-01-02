@@ -110,21 +110,21 @@ export interface SpfAnalysis {
  * Count static DNS-lookup-inducing mechanisms in an SPF record (RFC 7208 §4.6.4).
  * Limit is 10; exceeding it triggers a PermError at receiving mail servers.
  */
+/** The mechanism name of an SPF term: the part before ':', '=', '/' or end. */
+function spfMechanism(term: string): string {
+  const withoutQualifier = term.replace(/^[+\-~?]/, '');
+  return withoutQualifier.split(/[:=\/]/, 1)[0]!.toLowerCase();
+}
+
+const LOOKUP_MECHANISMS = new Set(['a', 'mx', 'ptr', 'include', 'exists', 'redirect']);
+
 export function countSpfLookups(spfRecord: string): number {
   const tokens = spfRecord.trim().split(/\s+/).slice(1);
   let count = 0;
   for (const raw of tokens) {
-    const token = raw.replace(/^[+\-~?]/, '').toLowerCase();
-    if (
-      token === 'a' || token.startsWith('a:') || token.startsWith('a/') ||
-      token === 'mx' || token.startsWith('mx:') || token.startsWith('mx/') ||
-      token === 'ptr' || token.startsWith('ptr:') ||
-      token.startsWith('include:') ||
-      token.startsWith('exists:') ||
-      token.startsWith('redirect=')
-    ) {
-      count += 1;
-    }
+    // Exact mechanism names. A domain that merely contains "mx" or "ptr" is
+    // not an mx or ptr mechanism, and a substring test would count it.
+    if (LOOKUP_MECHANISMS.has(spfMechanism(raw))) count += 1;
   }
   return count;
 }
@@ -139,13 +139,20 @@ export function analyzeSpf(txtRecords: DnsAnswer[]): SpfAnalysis {
     return { present: false, policy: 'unknown', rawRecord: null, multipleRecords: false, lookupCount: 0, usesPtr: false };
   }
 
-  // Final mechanism is what determines policy: -all (fail), ~all (softfail),
-  // ?all (neutral), +all (pass = bad — anyone can send)
+  // The `all` mechanism is what determines policy: -all (fail), ~all
+  // (softfail), ?all (neutral), +all (pass = bad — anyone can send). Read the
+  // exact mechanism off the tokens: a record that contains "-all" inside a
+  // domain name ("include:_spf-all.example.com") is not a -all policy.
   let policy: SpfAnalysis['policy'] = 'unknown';
-  if (/-all\b/.test(spfLine)) policy = 'fail';
-  else if (/~all\b/.test(spfLine)) policy = 'softfail';
-  else if (/\?all\b/.test(spfLine)) policy = 'neutral';
-  else if (/\+all\b/.test(spfLine)) policy = 'pass';
+  const terms = spfLine.trim().split(/\s+/).slice(1);
+  for (const term of terms) {
+    if (spfMechanism(term) !== 'all') continue;
+    if (term.startsWith('-')) policy = 'fail';
+    else if (term.startsWith('~')) policy = 'softfail';
+    else if (term.startsWith('?')) policy = 'neutral';
+    else if (term.startsWith('+')) policy = 'pass';
+    break;
+  }
 
   return {
     present: true,
@@ -153,7 +160,7 @@ export function analyzeSpf(txtRecords: DnsAnswer[]): SpfAnalysis {
     rawRecord: spfLine,
     multipleRecords: spfLines.length > 1,
     lookupCount: countSpfLookups(spfLine),
-    usesPtr: /\b([+\-~?]?ptr)(:|\b)/i.test(spfLine),
+    usesPtr: terms.some((term) => spfMechanism(term) === 'ptr'),
   };
 }
 
@@ -191,7 +198,9 @@ export function analyzeDmarc(txtRecords: DnsAnswer[]): DmarcAnalysis {
   };
 }
 
-interface DnsBundle {
+type LookupName = 'ipv4' | 'ipv6' | 'mx' | 'txt' | 'dmarc' | 'caa';
+
+export interface DnsBundle {
   hostname: string;
   hasIpv4: boolean;
   hasIpv6: boolean;
@@ -201,7 +210,16 @@ interface DnsBundle {
   dmarc: DmarcAnalysis;
   ipv4Count: number;
   mxRecords: string[];
+  /**
+   * Which lookups actually answered. Absent means "assume answered", so a
+   * hand-built bundle is never accused of a missing record on the strength of
+   * a query nobody ran. false means the resolver did not answer: unavailable,
+   * which is not the same verdict as an authoritative "no record".
+   */
+  available?: Partial<Record<LookupName, boolean>>;
 }
+
+const answered = (b: DnsBundle, name: LookupName): boolean => b.available?.[name] !== false;
 
 /**
  * Convert a DnsBundle into AuditSignals.
@@ -211,15 +229,24 @@ interface DnsBundle {
  *   - SPF +all (open relay):     −10 Critical
  *   - DMARC missing:             −4 Warning
  *   - DMARC p=none w/ MX:        −2 Info (you have mail but no enforcement)
+ *   - DMARC without rua=:        −1 Info (no aggregate reports)
  *   - No CAA records:            −1 Info (cert issuance not pinned)
  *   - No AAAA (IPv6):            −1 Info (modernization signal)
+ *   - A query that went
+ *     unanswered:                 0 Info (unavailable, not missing)
  *   - All healthy:               +0 Pass signal
+ *
+ * Availability is part of the verdict. A resolver that did not answer is not
+ * an authoritative "no record": an unanswered AAAA query must never render as
+ * "no IPv6", and an unanswered CAA query must never render as "no CAA". Each
+ * signal below fires only on an authoritative negative, and any unanswered
+ * lookup is reported as unavailable instead.
  */
 export function bundleToSignals(b: DnsBundle): AuditSignal[] {
   const signals: AuditSignal[] = [];
 
   // SPF
-  if (!b.spf.present) {
+  if (!b.spf.present && answered(b, 'txt')) {
     signals.push({
       id: 'dns:spf-missing',
       category: 'seo',
@@ -306,7 +333,7 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
   }
 
   // DMARC
-  if (!b.dmarc.present) {
+  if (!b.dmarc.present && answered(b, 'dmarc')) {
     signals.push({
       id: 'dns:dmarc-missing',
       category: 'seo',
@@ -327,7 +354,7 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
       sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
     });
   } else {
-    if (b.dmarc.policy === 'none' && b.hasMx) {
+    if (b.dmarc.policy === 'none' && b.hasMx && answered(b, 'mx')) {
       signals.push({
         id: 'dns:dmarc-monitor-only',
         category: 'seo',
@@ -348,7 +375,7 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
         sourceUrl: `https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a${encodeURIComponent(b.hostname)}`,
       });
     }
-    if (!b.dmarc.hasRua && b.hasMx) {
+    if (!b.dmarc.hasRua && b.hasMx && answered(b, 'mx')) {
       signals.push({
         id: 'dns:dmarc-no-rua',
         category: 'seo',
@@ -372,7 +399,7 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
   }
 
   // CAA
-  if (!b.hasCaa) {
+  if (!b.hasCaa && answered(b, 'caa')) {
     signals.push({
       id: 'dns:caa-missing',
       category: 'seo',
@@ -395,7 +422,7 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
   }
 
   // IPv6 readiness
-  if (!b.hasIpv6) {
+  if (!b.hasIpv6 && answered(b, 'ipv6')) {
     signals.push({
       id: 'dns:ipv6-missing',
       category: 'seo',
@@ -414,6 +441,34 @@ export function bundleToSignals(b: DnsBundle): AuditSignal[] {
       priorityScore: 2,
       sourceLabel: 'Cloudflare DoH',
       sourceUrl: 'https://web.dev/articles/ipv6',
+    });
+  }
+
+  // Unavailable: a query that did not answer. Reported as its own verdict so
+  // an unanswered lookup can never be read as an authoritative absence, and so
+  // the Pass signal cannot fire while part of the picture is missing.
+  const unanswered = (['ipv6', 'mx', 'txt', 'dmarc', 'caa'] as LookupName[]).filter(
+    (name) => !answered(b, name),
+  );
+  if (unanswered.length > 0) {
+    signals.push({
+      id: 'dns:lookup-unavailable',
+      category: 'seo',
+      title: 'Some DNS lookups did not answer',
+      description: `The resolver did not answer for ${unanswered.join(', ')}. Those checks are reported as unavailable rather than as missing records, so nothing here claims a record is absent when the query itself failed. Re-run the audit to try again.`,
+      severity: 'Low',
+      impact: 'Part of the DNS picture is unknown for this run.',
+      detail: `Unanswered lookups: ${unanswered.join(', ')}.`,
+      fixTime: '0 min',
+      scoreDeduction: 0,
+      confidence: 'verified',
+      confidenceLabel: 'VERIFIED',
+      confidenceReason: 'The DNS-over-HTTPS query returned no answer for these record types.',
+      impactScore: 1,
+      effortScore: 1,
+      priorityScore: 0,
+      sourceLabel: 'Cloudflare DoH',
+      sourceUrl: 'https://1.1.1.1/dns/',
     });
   }
 
@@ -487,6 +542,15 @@ export const dnsHealthProvider: Provider = {
       dmarc: analyzeDmarc(txtDmarc ?? []),
       ipv4Count: aRecs.length,
       mxRecords: (mxRecs ?? []).map((r) => r.data),
+      // null means the resolver did not answer; [] means it answered "none".
+      available: {
+        ipv4: true,
+        ipv6: aaaaRecs !== null,
+        mx: mxRecs !== null,
+        txt: txtApex !== null,
+        dmarc: txtDmarc !== null,
+        caa: caaRecs !== null,
+      },
     };
 
     const signals = bundleToSignals(bundle);

@@ -9,6 +9,7 @@ import type { Request, Response } from 'express';
 import tls from 'node:tls';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
 import { assertPublicHostname, safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { PinnedRequestError, resolveValidated } from '../../lib/pinned-request.js';
 
 function sanitizeHost(input: string): string | null {
   let clean = input.trim().toLowerCase();
@@ -62,7 +63,7 @@ function emptyTlsInfo(protocol: string | null = null): TlsInfo {
   };
 }
 
-function inspectTlsHost(host: string): Promise<TlsInfo> {
+function inspectTlsHost(host: string, address: string): Promise<TlsInfo> {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (info: TlsInfo) => {
@@ -78,7 +79,9 @@ function inspectTlsHost(host: string): Promise<TlsInfo> {
 
     const socket = tls.connect(
       {
-        host,
+        // Connect to the address the guard resolved and validated, and check
+        // the chain against the host, not the address.
+        host: address,
         port: 443,
         servername: host,
         rejectUnauthorized: false,
@@ -149,9 +152,12 @@ function inspectTlsHost(host: string): Promise<TlsInfo> {
 }
 
 async function inspectTls(domain: string): Promise<TlsInfo> {
-  const primary = await inspectTlsHost(domain);
+  const primaryTarget = await resolveValidated(domain).catch(() => null);
+  const primary = primaryTarget ? await inspectTlsHost(domain, primaryTarget.address) : emptyTlsInfo();
   if (primary.available || domain.startsWith('www.')) return primary;
-  return inspectTlsHost(`www.${domain}`);
+  const wwwHost = `www.${domain}`;
+  const wwwTarget = await resolveValidated(wwwHost).catch(() => null);
+  return wwwTarget ? inspectTlsHost(wwwHost, wwwTarget.address) : emptyTlsInfo();
 }
 
 async function checkHttpRedirect(domain: string): Promise<{ redirectsToHttps: boolean; statusCode: number | null; location: string | null }> {
@@ -235,6 +241,10 @@ export default async function handler(req: Request, res: Response): Promise<void
     } catch (err) {
       if (err instanceof SsrfError) {
         res.status(400).json({ error: err.message });
+        return;
+      }
+      if (err instanceof PinnedRequestError && err.code === 'dns') {
+        res.status(400).json({ error: 'That domain could not be resolved. Check the spelling and try again.' });
         return;
       }
       throw err;

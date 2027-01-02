@@ -24,6 +24,7 @@
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 import * as tls from 'node:tls';
+import { resolveValidated } from '../../server/lib/pinned-request.js';
 
 // ────────────────────────────────────────────────────────────────────────
 // Pure helpers — fully unit-testable
@@ -74,6 +75,14 @@ export async function probeTlsCert(
   port = 443,
   timeoutMs = 5_000,
 ): Promise<CertSummary | null> {
+  // Resolve and validate once, then connect to that address: the handshake must
+  // not be able to land anywhere the SSRF guard did not approve.
+  let address: string;
+  try {
+    address = (await resolveValidated(host)).address;
+  } catch {
+    return null;
+  }
   return new Promise((resolve) => {
     let settled = false;
     const finish = (v: CertSummary | null) => {
@@ -84,7 +93,7 @@ export async function probeTlsCert(
 
     const socket = tls.connect(
       {
-        host,
+        host: address,
         port,
         servername: host,
         // We DON'T set rejectUnauthorized: false — we *want* to know whether

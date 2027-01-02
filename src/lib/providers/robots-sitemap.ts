@@ -39,7 +39,7 @@
  *     reachable" sample for "every URL in the sitemap is reachable".
  */
 import type { Provider, ProviderResult, ProviderFact } from './types.js';
-import { fetchWithProviderTimeout } from './types.js';
+import { safeFetch } from '../../server/lib/ssrf-guard.js';
 import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 
 // ─── Limits & tunables ────────────────────────────────────────────────────────
@@ -58,7 +58,6 @@ import type { AuditSignal, RealProbeData } from '../ai-engine.js';
 const SITEMAP_URL_SAMPLE_SIZE = 10;
 
 /** Politeness delay between consecutive HEAD requests (ms). */
-const HEAD_POLITENESS_DELAY_MS = 150;
 
 /** Per-HEAD timeout (ms). Short — we just need the status code. */
 const HEAD_TIMEOUT_MS = 4_000;
@@ -264,12 +263,11 @@ async function headWithStatus(
   signal: AbortSignal,
 ): Promise<{ ok: boolean; status: number | null }> {
   try {
-    const res = await fetchWithProviderTimeout(
-      url,
-      { method: 'HEAD', redirect: 'follow' },
-      HEAD_TIMEOUT_MS,
-      signal,
-    );
+    // Pinned: one resolution, connection to the validated address.
+    const res = await safeFetch(url, {
+      method: 'HEAD',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(HEAD_TIMEOUT_MS)]),
+    });
     return { ok: res.ok, status: res.status };
   } catch {
     // We never throw; the caller treats this as "unverified" rather
@@ -607,21 +605,16 @@ export const robotsSitemapProvider: Provider = {
 
 async function fetchTextSafely(url: string, signal: AbortSignal): Promise<{ text: string | null }> {
   try {
-    const res = await fetchWithProviderTimeout(
-      url,
-      {
-        // Some hosts (Cloudflare, AWS WAF) gate text/plain fetches with
-        // strict default-deny rules. Sending a normal browser-ish UA
-        // gets us through the bot-mitigation layer without misrepresenting
-        // ourselves as a real browser. The actual UA is a Googlebot-
-        // alternative used by validators and is the lowest-friction
-        // choice for this kind of public-file fetch.
-        headers: { 'user-agent': 'ScanoraAI-Auditor/1.0 (+https://scanoraai.com/methodology)', accept: '*/*' },
-        redirect: 'follow',
-      },
-      8_000,
-      signal,
-    );
+    const res = await safeFetch(url, {
+      // Some hosts (Cloudflare, AWS WAF) gate text/plain fetches with
+      // strict default-deny rules. Sending a normal browser-ish UA
+      // gets us through the bot-mitigation layer without misrepresenting
+      // ourselves as a real browser. The actual UA is a Googlebot-
+      // alternative used by validators and is the lowest-friction
+      // choice for this kind of public-file fetch.
+      headers: { 'user-agent': 'ScanoraAI-Auditor/1.0 (+https://scanoraai.com/methodology)', accept: '*/*' },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
+    });
     if (!res.ok) return { text: null };
     const ct = res.headers.get('content-type') ?? '';
     // Some servers return 200 + an HTML 404 page for missing files (the
@@ -638,9 +631,6 @@ function dedupe<T>(items: T[]): T[] {
   return Array.from(new Set(items));
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((r) => setTimeout(r, ms));
-}
 
 /**
  * Stable short hash for IDs of repeating signals (e.g. multiple dead
