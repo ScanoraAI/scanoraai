@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { type ReactElement, useEffect } from 'react';
-import { ScrollRestoration, useLocation } from 'react-router-dom';
+import { ScrollRestoration, useLocation, useMatches } from 'react-router-dom';
 
 import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
@@ -8,7 +8,7 @@ import Website from '@/layouts/Website';
 import LiveChat from '@/components/LiveChat';
 import { ogImageUrl } from '@/lib/site-url';
 import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
-import { headPolicyFor, canonicalPathname } from '@/lib/private-routes';
+import { headPolicyFor, canonicalPathname, NOT_FOUND_HEAD_POLICY } from '@/lib/private-routes';
 
 /**
  * Root layout component that wraps all pages with consistent header and footer.
@@ -45,6 +45,14 @@ function ScrollToTopOnNavigate() {
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
   const { pathname } = useLocation();
+  // A 404 must not publish a canonical URL or hreflang alternates for a path
+  // that does not exist. The route table marks the catch-all with
+  // handle.notFound so this decision does not depend on the privacy
+  // classification, which cannot know every shape an unknown path takes.
+  const matches = useMatches();
+  const isNotFound = matches.some(
+    (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound === true,
+  );
   const privatePrefixes = ['/admin', '/dashboard', '/credentials', '/profile', '/my-orders', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/report', '/audit-results'];
   // Case, percent-encoding and repeated slashes must not decide whether a page
   // is private: /Report/<token> is the same access token as /report/<token>.
@@ -53,7 +61,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
   // Report URLs carry an access token, so those routes emit no social tags at
   // all — see src/lib/private-routes.ts.
-  const headPolicy = headPolicyFor(pathname);
+  const headPolicy = isNotFound ? NOT_FOUND_HEAD_POLICY : headPolicyFor(pathname);
 
   const ogImage = ogImageUrl();
   const defaultTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';

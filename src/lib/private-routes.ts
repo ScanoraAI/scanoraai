@@ -31,9 +31,26 @@ export function normalizePathname(pathname: string | null | undefined): string {
   // Collapse repeated slashes: "//report//abc" reaches the router as a report
   // path and must not read as a different route to the privacy check.
   const collapsed = withSlash.replace(/\/{2,}/g, '/');
-  return collapsed.length > 1 && collapsed.endsWith('/')
-    ? collapsed.slice(0, -1)
-    : collapsed;
+  // A trailing dot is not a different resource: "/report/tok." reaches the
+  // same handler as "/report/tok", so it must not read as a different path to
+  // the privacy check either.
+  const dotTrimmed = collapsed.length > 1 && collapsed.endsWith('.') ? collapsed.slice(0, -1) : collapsed;
+  return dotTrimmed.length > 1 && dotTrimmed.endsWith('/')
+    ? dotTrimmed.slice(0, -1)
+    : dotTrimmed;
+}
+
+/**
+ * Percent-decodes up to twice, bounded, and only when it can be done without
+ * throwing. Two rounds because a doubly-encoded root ("/%2572eport") decodes
+ * once to a still-encoded "/%72eport" and only the second round reaches the
+ * real "/report"; a client that encodes a report URL twice must not get a
+ * public response for it.
+ */
+function decodePathBounded(value: string): string {
+  let out = value;
+  for (let round = 0; round < 2; round++) out = decodePathOnce(out);
+  return out;
 }
 
 /** Percent-decodes once, and only when it can be done without throwing. */
@@ -63,7 +80,7 @@ function decodePathOnce(value: string): string {
 export function canonicalPathname(pathname: string | null | undefined): string {
   const once = normalizePathname(pathname);
   if (!once) return '';
-  return normalizePathname(decodePathOnce(once)).toLowerCase();
+  return normalizePathname(decodePathBounded(once)).toLowerCase();
 }
 
 /**
@@ -76,7 +93,14 @@ export function privateRouteRootFor(
   const p = canonicalPathname(pathname);
   if (!p) return null;
   return (
-    PRIVATE_ROUTE_ROOTS.find((root) => p === root || p.startsWith(`${root}/`)) ?? null
+    PRIVATE_ROUTE_ROOTS.find(
+      (root) =>
+        p === root ||
+        p.startsWith(`${root}/`) ||
+        // A dot immediately after the root is a boundary too: "/report.<token>"
+        // is one segment that reaches no route, and it still carries a token.
+        p.startsWith(`${root}.`),
+    ) ?? null
   );
 }
 
@@ -179,6 +203,20 @@ export function headPolicyFor(pathname: string | null | undefined): HeadPolicy {
     ? { socialTags: false, robots: 'noindex, nofollow, noarchive', referrer: 'no-referrer' }
     : { socialTags: true, robots: '', referrer: '' };
 }
+
+/**
+ * Head policy for any response that is a 404, whatever its path.
+ *
+ * The classification above decides whether a path is private. This decides what
+ * a not-found response may say, and it does not depend on classification at
+ * all: an unknown path echoes whatever the request carried, so a canonical URL
+ * or an hreflang alternate on a 404 publishes a URL nobody meant to publish.
+ */
+export const NOT_FOUND_HEAD_POLICY: HeadPolicy = {
+  socialTags: false,
+  robots: 'noindex, nofollow, noarchive',
+  referrer: 'no-referrer',
+};
 
 /**
  * Analytics: an event whose page is a report URL is dropped outright, never

@@ -51,6 +51,27 @@ describe('isPrivatePath', () => {
     }
   });
 
+  it('treats a dot after a private root as a boundary', () => {
+    for (const path of ['/report.TOKEN', '/Report.TOKEN', '/api/report.TOKEN', '/api/audit.TOKEN']) {
+      expect(isPrivatePath(path)).toBe(true);
+    }
+    // Still not a prefix match on ordinary words.
+    expect(isPrivatePath('/reports')).toBe(false);
+    expect(isPrivatePath('/reporting')).toBe(false);
+  });
+
+  it('decodes a doubly-encoded root before deciding', () => {
+    expect(canonicalPathname('/%2572eport/ABC')).toBe('/report/abc');
+    expect(canonicalPathname('/%252572eport/ABC')).toBe('/%72eport/abc');
+    expect(isPrivatePath('/%2572eport/ABC')).toBe(true);
+    expect(isPrivatePath('/%252572eport/ABC')).toBe(false);
+  });
+
+  it('treats a trailing dot as the same path', () => {
+    expect(canonicalPathname('/report/ABC.')).toBe('/report/abc');
+    expect(isPrivatePath('/report/ABC.')).toBe(true);
+  });
+
   it('treats missing values as not private', () => {
     expect(isPrivatePath(null)).toBe(false);
     expect(isPrivatePath(undefined)).toBe(false);
