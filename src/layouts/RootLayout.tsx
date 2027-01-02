@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { type ReactElement, useEffect } from 'react';
-import { ScrollRestoration, useLocation } from 'react-router-dom';
+import { ScrollRestoration, useLocation, useMatches } from 'react-router-dom';
 
 import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
@@ -8,6 +8,7 @@ import Website from '@/layouts/Website';
 import LiveChat from '@/components/LiveChat';
 import { ogImageUrl } from '@/lib/site-url';
 import { useResolvedHost, isPreviewHostname } from '@/lib/ssr-host-context';
+import { headPolicyFor, canonicalPathname, NOT_FOUND_HEAD_POLICY } from '@/lib/private-routes';
 
 /**
  * Root layout component that wraps all pages with consistent header and footer.
@@ -41,12 +42,44 @@ function ScrollToTopOnNavigate() {
   return null;
 }
 
+/**
+ * True when the matched leaf is the catch-all route.
+ *
+ * useMatches only works inside a data router: the SSR path (StaticRouterProvider)
+ * and the browser router both are one, but a test or an embed that renders this
+ * layout under a plain router would throw, and a throw here takes the whole
+ * render with it. Falling back to false keeps those renders working, and the
+ * server-side strip in entry-server still removes the canonical and the
+ * alternates from any 404 response, so the wire stays correct either way.
+ */
+function useIsNotFoundRoute(): boolean {
+  try {
+    const matches = useMatches();
+    return matches.some(
+      (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound === true,
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function RootLayout({ children }: RootLayoutProps) {
   const host = useResolvedHost();
   const { pathname } = useLocation();
+  // A 404 must not publish a canonical URL or hreflang alternates for a path
+  // that does not exist. The route table marks the catch-all with
+  // handle.notFound so this decision does not depend on the privacy
+  // classification, which cannot know every shape an unknown path takes.
+  const isNotFound = useIsNotFoundRoute();
   const privatePrefixes = ['/admin', '/dashboard', '/credentials', '/profile', '/my-orders', '/login', '/signup', '/forgot-password', '/reset-password', '/checkout', '/cart', '/report', '/audit-results'];
-  const noindex = isPreviewHostname(host) || privatePrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+  // Case, percent-encoding and repeated slashes must not decide whether a page
+  // is private: /Report/<token> is the same access token as /report/<token>.
+  const canonicalPath = canonicalPathname(pathname);
+  const noindex = isPreviewHostname(host) || privatePrefixes.some(prefix => canonicalPath === prefix || canonicalPath.startsWith(prefix + '/'));
   const canonicalUrl = `https://scanoraai.com${pathname === '/' ? '/' : pathname}`;
+  // Report URLs carry an access token, so those routes emit no social tags at
+  // all — see src/lib/private-routes.ts.
+  const headPolicy = isNotFound ? NOT_FOUND_HEAD_POLICY : headPolicyFor(pathname);
 
   const ogImage = ogImageUrl();
   const defaultTitle = 'ScanoraAI — Fix Your Website in Seconds with AI';
@@ -63,30 +96,38 @@ export default function RootLayout({ children }: RootLayoutProps) {
         {/* Note: <meta name="keywords"> intentionally omitted — ignored by Google
             since 2009 and treated as a low-quality signal by some other engines. */}
 
-        {/* Open Graph defaults — per-page <Helmet> overrides these */}
-        <meta property="og:site_name" content="ScanoraAI" />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={defaultTitle} />
-        <meta property="og:description" content={defaultDescription} />
-        <meta property="og:image" content={ogImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="ScanoraAI — Fix Your Website in Seconds with AI" />
+        {headPolicy.socialTags && (
+          <>
+          {/* Open Graph defaults — per-page <Helmet> overrides these */}
+          <meta property="og:site_name" content="ScanoraAI" />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={defaultTitle} />
+          <meta property="og:description" content={defaultDescription} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="ScanoraAI — Fix Your Website in Seconds with AI" />
 
-        {/* Twitter defaults — per-page <Helmet> overrides these */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={defaultTitle} />
-        <meta name="twitter:description" content={defaultDescription} />
-        <meta name="twitter:image" content={ogImage} />
+          {/* Twitter defaults — per-page <Helmet> overrides these */}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={defaultTitle} />
+          <meta name="twitter:description" content={defaultDescription} />
+          <meta name="twitter:image" content={ogImage} />
+          </>
+        )}
 
         {/* Region/language signals — tells Google this site serves all regions in English.
             Without this, Google may treat regional variants as missing and rank competitors
             higher in non-US results. x-default catches every other locale. */}
         <meta httpEquiv="content-language" content="en" />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:url" content={canonicalUrl} />
-        <link rel="alternate" hrefLang="en" href={canonicalUrl} />
-        <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+        {headPolicy.socialTags && (
+          <>
+            <link rel="canonical" href={canonicalUrl} />
+            <meta property="og:url" content={canonicalUrl} />
+            <link rel="alternate" hrefLang="en" href={canonicalUrl} />
+            <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+          </>
+        )}
 
         {/* Robots directive — host-aware. RootLayout is the single source of
             truth for the indexing policy of public pages: on production hosts
@@ -100,9 +141,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
             dashboards, credentials, draft reports) still emit their own
             explicit `noindex` — that's correct because page-level overrides
             SHOULD win for those routes regardless of host. */}
-        {noindex
-          ? <meta name="robots" content="noindex,nofollow" />
-          : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
+        {headPolicy.socialTags
+          ? (noindex
+            ? <meta name="robots" content="noindex,nofollow" />
+            : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />)
+          : <meta name="robots" content={headPolicy.robots} />}
+        {!headPolicy.socialTags && <meta name="referrer" content={headPolicy.referrer} />}
       </Helmet>
       <ScrollRestoration />
       <ScrollToTopOnNavigate />

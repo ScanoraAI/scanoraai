@@ -175,7 +175,6 @@ const DFY_FEATURES = [
   { text: 'SEO architecture, schema markup, canonical URLs', highlight: false },
   { text: 'Accessibility WCAG 2.1 AA compliance', highlight: false },
   { text: 'Mobile-first rebuild with real device testing', highlight: false },
-  { text: '+30 pts score lift, capped at 90 — or one free second pass (managed rebuild only)', highlight: true },
 ];
 
 // ─── CopyButton ───────────────────────────────────────────────────────────────
@@ -437,7 +436,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
                 textTransform: 'uppercase',
               }}>
               <Wrench size={11} />
-              Path 1 — Fix it yourself · 100% free · no signup
+              Path 1 — Fix it yourself · Free audit, forever · no signup
             </span>
 
             <h2 className="font-black tracking-tight leading-tight mb-5"
@@ -454,8 +453,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
 
             <p className="text-base max-w-2xl mx-auto leading-relaxed mb-6"
               style={{ color: 'rgba(203,213,225,0.72)', lineHeight: 1.8 }}>
-              These 8 issues are found on{' '}
-              <strong style={{ color: '#e2e8f0' }}>90%+ of sites we audit</strong>.
+              These are the issues we find most often.
               Each one has a copy-paste snippet and step-by-step instructions.
               No developer. No account. No cost. Expand any card to get the exact code.
             </p>
@@ -464,9 +462,7 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
             <div className="flex flex-wrap items-center justify-center gap-3">
               {[
                 { val: '8 fixes', label: 'shown here', color: '#34d399' },
-                { val: '< 45 min', label: 'to apply all 8', color: '#f59e0b' },
-                { val: '+74 pts', label: 'potential score gain', color: '#a5b4fc' },
-                { val: '100% free', label: 'no account needed', color: '#60a5fa' },
+                { val: 'Free, forever', label: 'no account needed', color: '#60a5fa' },
               ].map(s => (
                 <div key={s.label}
                   className="flex items-center gap-2 px-4 py-2 rounded-xl"
@@ -653,7 +649,6 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
                 <div className="flex flex-wrap gap-2.5 mb-6">
                   {[
                     { icon: <Timer size={11} />, text: 'Results in 3–5 days', color: '#a5b4fc' },
-                    { icon: <Shield size={11} />, text: '+30 pt lift guaranteed', color: '#34d399' },
                     { icon: <Users size={11} />, text: 'No dev skills needed', color: '#f59e0b' },
                     { icon: <Star size={11} />, text: 'Free redo if not satisfied', color: '#c084fc' },
                   ].map(chip => (
@@ -784,12 +779,11 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
                 { issue: 'Server config & caching', diy: false, managed: true },
                 { issue: 'Full SEO architecture rebuild', diy: false, managed: true },
                 { issue: 'Mobile UX & real device testing', diy: false, managed: true },
-                { issue: 'Guaranteed +30 pt score lift', diy: false, managed: true },
               ].map((row, i) => (
                 <div key={row.issue}
                   className="grid grid-cols-3 text-center"
                   style={{
-                    borderBottom: i < 9 ? '1px solid rgba(255,255,255,0.04)' : 'none',
+                    borderBottom: i < 8 ? '1px solid rgba(255,255,255,0.04)' : 'none',
                     background: i % 2 === 0 ? 'rgba(255,255,255,0.01)' : 'transparent',
                   }}>
                   <div className="py-3 px-4 text-left">
@@ -851,7 +845,6 @@ export default function InstantFixesIntro({ onAuditClick, onRebuildClick }: {
             {/* Trust strip */}
             <div className="flex flex-wrap items-center justify-center gap-5 mt-6">
               {[
-                { icon: <Shield size={11} />, text: '+30 pt lift guaranteed', color: '#34d399' },
                 { icon: <Timer size={11} />, text: 'Results in 3–5 days', color: '#a5b4fc' },
                 { icon: <Code2 size={11} />, text: 'No developer needed', color: '#f59e0b' },
                 { icon: <Star size={11} />, text: 'Live now — book today', color: '#c084fc' },

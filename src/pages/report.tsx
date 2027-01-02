@@ -25,6 +25,7 @@ import { Helmet } from 'react-helmet-async';
 import { Zap, Globe, ArrowRight, AlertTriangle, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import AuditResultsPage from './audit-results';
+import { classifyReportRevision, revisionLabel } from '@/lib/report-revision';
 
 // 16 chars from our generator's alphabet (A-Z a-z 0-9, no 0/O/1/l/I).
 const PERSISTENT_ID_RE = /^[A-Za-z0-9]{16}$/;
@@ -123,8 +124,9 @@ function PersistentReportLoader({ id }: { id: string }) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <Helmet>
-          <title>Loading audit report — ScanoraAI</title>
-          <meta name="robots" content="noindex" />
+          <title>ScanoraAI</title>
+          <meta name="robots" content="noindex, nofollow, noarchive" />
+          <meta name="referrer" content="no-referrer" />
         </Helmet>
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
           <Loader2 size={28} className="animate-spin" style={{ color: '#818cf8' }} />
@@ -138,8 +140,9 @@ function PersistentReportLoader({ id }: { id: string }) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
         <Helmet>
-          <title>Report not found — ScanoraAI</title>
-          <meta name="robots" content="noindex" />
+          <title>ScanoraAI</title>
+          <meta name="robots" content="noindex, nofollow, noarchive" />
+          <meta name="referrer" content="no-referrer" />
         </Helmet>
         <AlertTriangle size={32} style={{ color: '#f59e0b' }} className="mb-3" />
         <h1 className="text-xl font-bold text-foreground mb-2">
@@ -164,29 +167,43 @@ function PersistentReportLoader({ id }: { id: string }) {
   // the loaded report through a one-shot sessionStorage seed and a flag in
   // location state so the page reads from the seed instead of polling.
   // This keeps the heavy report-rendering logic in one place.
-  const domain = state.data.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const score = (state.data.report as any)?.scores?.performance as number | undefined;
-
-  const ogUrl = new URL('https://scanoraai.com/api/og');
-  ogUrl.searchParams.set('title', `Website Audit for ${domain}`);
-  ogUrl.searchParams.set('description', 'Full website audit report. Performance, SEO, and Accessibility scores.');
-  ogUrl.searchParams.set('url', domain);
-  if (score !== undefined) {
-    ogUrl.searchParams.set('score', String(score));
-  }
+  // What produced this report is read from the report itself, never from its
+  // date: reports written before the revision was persisted carry no marker, and
+  // a date cannot prove which method ran. Those come back 'unknown' and are
+  // labelled as not recorded rather than as historic.
+  const revision = classifyReportRevision(state.data.report);
+  const revisionNote = revisionLabel(revision);
+  const showRevisionNote = revision.revision !== 'post';
 
   return (
     <>
+      {/* The report URL is the access token, so this route carries a generic
+          head only: no report title, no domain, no token, no Open Graph and no
+          Twitter card. A link preview must not describe what was scanned. */}
       <Helmet>
-        <title>Audit Report for {domain} — ScanoraAI</title>
-        <meta property="og:title" content={`Website Audit for ${domain}`} />
-        <meta property="og:description" content="Full website audit report. Performance, SEO, and Accessibility scores." />
-        <meta property="og:image" content={ogUrl.toString()} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
+        <title>ScanoraAI</title>
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+        <meta name="referrer" content="no-referrer" />
       </Helmet>
-      <AuditResultsPage persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
+      {showRevisionNote && (
+        <div
+          role="note"
+          className="mx-auto max-w-7xl px-4 pt-4"
+        >
+          <div
+            className="rounded-xl border px-4 py-3 text-sm"
+            style={{ borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.08)', color: '#fde68a' }}
+          >
+            <strong>
+              {revision.revision === 'pre' ? 'Historic report.' : 'Measurement method not recorded.'}
+            </strong>{' '}
+            {revisionNote} The report is kept exactly as it was published; its figures are the ones recorded on
+            that date and are not comparable with audits run after 1 January 2027, which use the mobile
+            Lighthouse score only. Run a fresh audit for a current score.
+          </div>
+        </div>
+      )}
+      <AuditResultsPage historic={revision.revision === 'pre'} persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
     </>
   );
 }
@@ -227,8 +244,9 @@ function LegacyTokenView({
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: '#0d0f1a' }}>
       <Helmet>
-        <title>Shared Audit Report — ScanoraAI</title>
-        <meta name="robots" content="noindex" />
+        <title>ScanoraAI</title>
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+        <meta name="referrer" content="no-referrer" />
       </Helmet>
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">

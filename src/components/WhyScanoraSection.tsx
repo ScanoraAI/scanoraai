@@ -119,7 +119,7 @@ const FEATURES = [
       </svg>
     ),
     title: 'No PII · 90-Day Report Storage · Consent-First Analytics',
-    body: 'No account required. Audit reports are retained for 90 days so you can share and revisit them. Raw provider payloads are stored only for verification and debugging, then deleted. We do not collect personal data, set tracking cookies, or sell or share data.',
+    body: 'No account required. Audit reports are retained for 90 days so you can share and revisit them. Raw provider payloads are stored only for verification and debugging, then deleted. We do not sell or share your data. Paid services need your name, email and URL; a free audit needs only the URL. Optional analytics load only after you accept.',
     accent: '#6366F1',
     bg: 'rgba(99,102,241,0.05)',
     border: 'rgba(99,102,241,0.15)',

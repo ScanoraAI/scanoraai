@@ -181,7 +181,7 @@ export const routes: RouteObject[] = [
   { path: '/ssl-check',           element: withSuspense(<SslCheckPage />),                     errorElement: <RouteError /> },
   { path: '/blog',          element: <Suspense fallback={null}><BlogIndexPage /></Suspense> },
     { path: '/blog/:slug',   element: <Suspense fallback={null}><BlogPostPage /></Suspense> },
-    { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError /> },
+    { path: '*',                    element: withSuspense(<NotFoundPage />),        errorElement: <RouteError />, handle: { notFound: true } },
 ];
 
 // Types for type-safe navigation

@@ -941,11 +941,11 @@ Cache-Control: public, max-age=3600, stale-while-revalidate=86400
               border: '1px solid rgba(16,185,129,0.15)',
             }}>
               {[
-                { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'Audit results are stored server-side, keyed by a SHA-256 hash of your URL. No personal data is stored alongside audit results.' },
+                { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'Audit results are stored server-side with the URL you scanned, so shareable report links keep working. If you are signed in, the report is also linked to your account so it appears in your history. Nothing else about you is attached to it.' },
                 { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'We do not store the full HTML of your page — only the extracted signals (title, meta, header counts, etc.).' },
                 { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'Audit history is retained for up to 90 days. After that, old records are automatically purged.' },
                 { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'We never sell audit data to third parties. Aggregate, anonymised statistics may be used to improve the engine.' },
-                { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'The "email when done" feature stores your email only until the audit completes, then it is deleted.' },
+                { icon: <CheckCircle size={13} style={{ color: '#10b981' }} />, text: 'If you ask us to email you the report, we send it immediately and keep no copy of the address on our servers after that email goes out.' },
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-2.5">
                   <div className="flex-shrink-0 mt-0.5">{item.icon}</div>

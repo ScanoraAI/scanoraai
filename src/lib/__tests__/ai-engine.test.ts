@@ -240,7 +240,8 @@ describe('generateAuditReport (full pipeline)', () => {
     expect(r.lighthouseAvailable).toBeFalsy();
     expect(r.metrics.lcpSeconds).toBe('');
     expect(r.metrics.fcpSeconds).toBe('');
-    expect(r.metrics.tbtMs).toBe(0);
+    // null, not 0: an unmeasured TBT must not read as a measured zero.
+    expect(r.metrics.tbtMs).toBeNull();
     expect(r.metrics.clsScore).toBe('');
     expect(r.metrics.loadTime).toBe('');
     expect(r.metrics.loadTimeRaw).toBe(0);
@@ -277,7 +278,10 @@ describe('generateAuditReport (full pipeline)', () => {
     expect(r.metrics.tbtMs).toBe(100);
     expect(r.metrics.clsScore).toBe('0.050');
     expect(r.metrics.loadTime).toBe('2.4s');
-    expect(r.dataSources?.performance.verified).toBe(true);
+    // Performance is defined as the mobile Lighthouse score, so a desktop-only
+    // run leaves the category unverified (score-honesty.test.ts covers the
+    // mobile case). The desktop run is still recorded as having scored it.
+    expect(r.dataSources?.performance.verified).toBe(false);
     expect(r.dataSources?.performance.lighthouse).toBe(true);
   });
 });

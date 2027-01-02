@@ -18,7 +18,8 @@ interface AuditContext {
   scores: {
     seo: number;
     performance: number;
-    accessibility: number;
+    /** null when Lighthouse did not score accessibility; never coerced to 0. */
+    accessibility: number | null;
     ux: number;
     design: number;
   };
@@ -38,7 +39,8 @@ interface AuditContext {
   metrics: {
     lcpSeconds: string;
     fcpSeconds: string;
-    tbtMs: number;
+    /** null when Lighthouse never reported TBT; never coerced to 0. */
+    tbtMs: number | null;
     clsScore: string;
     loadTime: string;
   };
@@ -53,6 +55,13 @@ const MAX_MSG_CHARS     = 2000; // max chars per individual message
 const MAX_SUMMARY_CHARS = 800;  // max chars for auditSummary
 const MAX_SYSTEM_CHARS  = 6000; // hard cap on total system prompt length
 
+/** A missing or non-numeric value is unknown, not zero. */
+function nullableNumber(value: unknown): number | null {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** Sanitise and truncate the incoming audit context to safe bounds */
 function sanitiseContext(raw: AuditContext): AuditContext {
   return {
@@ -61,7 +70,7 @@ function sanitiseContext(raw: AuditContext): AuditContext {
     scores: {
       seo:           Number(raw.scores?.seo)           || 0,
       performance:   Number(raw.scores?.performance)   || 0,
-      accessibility: Number(raw.scores?.accessibility) || 0,
+      accessibility: nullableNumber(raw.scores?.accessibility),
       ux:            Number(raw.scores?.ux)            || 0,
       design:        Number(raw.scores?.design)        || 0,
     },
@@ -85,7 +94,7 @@ function sanitiseContext(raw: AuditContext): AuditContext {
     metrics: {
       lcpSeconds: String(raw.metrics?.lcpSeconds ?? '').slice(0, 20),
       fcpSeconds: String(raw.metrics?.fcpSeconds ?? '').slice(0, 20),
-      tbtMs:      Number(raw.metrics?.tbtMs)      || 0,
+      tbtMs:      nullableNumber(raw.metrics?.tbtMs),
       clsScore:   String(raw.metrics?.clsScore    ?? '').slice(0, 20),
       loadTime:   String(raw.metrics?.loadTime    ?? '').slice(0, 20),
     },
@@ -117,16 +126,16 @@ OVERALL SCORE: ${ctx.overallScore}/100
 CATEGORY SCORES:
   • SEO:            ${ctx.scores.seo}/100
   • Performance:    ${ctx.scores.performance}/100
-  • Accessibility:  ${ctx.scores.accessibility}/100
+  • Accessibility:  ${ctx.scores.accessibility != null ? `${ctx.scores.accessibility}/100` : 'not measured'}
   • UX:             ${ctx.scores.ux}/100
   • Design:         ${ctx.scores.design}/100
 
 CORE WEB VITALS (real Lighthouse data):
-  • LCP (Largest Contentful Paint): ${ctx.metrics.lcpSeconds}
-  • FCP (First Contentful Paint):   ${ctx.metrics.fcpSeconds}
-  • TBT (Total Blocking Time):      ${ctx.metrics.tbtMs}ms
-  • CLS (Cumulative Layout Shift):  ${ctx.metrics.clsScore}
-  • Load Time:                      ${ctx.metrics.loadTime}
+  • LCP (Largest Contentful Paint): ${ctx.metrics.lcpSeconds || 'not measured'}
+  • FCP (First Contentful Paint):   ${ctx.metrics.fcpSeconds || 'not measured'}
+  • TBT (Total Blocking Time):      ${ctx.metrics.tbtMs != null ? `${ctx.metrics.tbtMs}ms` : 'not measured'}
+  • CLS (Cumulative Layout Shift):  ${ctx.metrics.clsScore || 'not measured'}
+  • Load Time:                      ${ctx.metrics.loadTime || 'not measured'}
 
 AUDIT SUMMARY:
 ${ctx.auditSummary}
@@ -214,7 +223,7 @@ export default async function handler(req: Request, res: Response) {
         scores: {
           seo:           r.scores.seo,
           performance:   r.scores.performance,
-          accessibility: r.metrics?.accessibilityScore ?? auditContext.scores?.accessibility ?? 0,
+          accessibility: r.metrics?.accessibilityScore ?? auditContext.scores?.accessibility ?? null,
           ux:            r.scores.ux,
           design:        r.scores.design,
         },

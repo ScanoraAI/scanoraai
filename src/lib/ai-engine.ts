@@ -70,6 +70,13 @@ export interface CategoryAnalysis {
 
 export interface AuditMetadata {
   engineVersion: string;
+  /**
+   * The measurement method this report was produced with, persisted into the
+   * report itself so it can be classified later without guessing. Absent on
+   * every report written before this field existed - which is why the
+   * classifier returns 'unknown' for them rather than inferring from a date.
+   */
+  measurementRevision?: string;
   signalsAnalyzed: number;
   pagesScanned: number;
   processingTimeMs: number;
@@ -128,10 +135,10 @@ export interface AuditReport {
   metrics: {
     lcpSeconds: string;
     fcpSeconds: string;
-    tbtMs: number;
+    tbtMs: number | null;
     clsScore: string;
-    mobileScore: number;
-    accessibilityScore: number;
+    mobileScore: number | null;
+    accessibilityScore: number | null;
     loadTime: string;
     loadTimeRaw: number;
     pageSize: string | null;
@@ -251,6 +258,8 @@ export interface AuditReport {
       fcpMs?: number | null;
       clsScore?: number | null;
       inpMs?: number | null;
+      /** Field (CrUX) or lab (Lighthouse). Undefined on records stored before this field existed. */
+      source?: 'field' | 'lab';
     }>;
     /** Signal IDs from the previous audit run — enables new/resolved diff */
     previousSignalIds?: string[];
@@ -652,8 +661,8 @@ export interface RealProbeData {
     hasImagesWithoutAlt?: boolean;
     hasTapTargetIssues?: boolean;
     hasLang?: boolean;
-    seoScore?: number;
-    accessibilityScore?: number;
+    seoScore?: number | null;
+    accessibilityScore?: number | null;
   };
   /**
    * Mobile Lighthouse run (5-run median, strategy='mobile').
@@ -678,9 +687,12 @@ export interface RealProbeData {
   // Lighthouse / PageSpeed Insights data (optional — present when API call succeeded)
   lighthouse?: {
     performanceScore: number;
-    accessibilityScore: number;
-    seoScore: number;
-    bestPracticesScore: number;
+    /** Post-JS-render DOM signals extracted from the Lighthouse run. */
+    renderedMeta?: import('./pagespeed').LighthouseMetrics['renderedMeta'];
+    /** null when Lighthouse did not score the category (unknown, not zero). */
+    accessibilityScore: number | null;
+    seoScore: number | null;
+    bestPracticesScore: number | null;
     lcpMs: number | null;
     fcpMs: number | null;
     tbtMs: number | null;
@@ -2743,12 +2755,18 @@ function deriveMetrics(_url: string, perf: CategoryAnalysis) {
   return {
     lcpSeconds: '',
     fcpSeconds: '',
-    tbtMs: 0,
+    // null, not 0: "no measurement" must never render as a measured zero.
+    tbtMs: null as number | null,
     clsScore: '',
     // Default the score-like fields to the perf score itself — that's a
     // computed value derived from real signals, not an independent guess.
-    mobileScore: perf.score,
-    accessibilityScore: perf.score,
+    // null until a mobile Lighthouse run measures it. A structural or desktop
+    // number must never be published as the mobile score.
+    mobileScore: null as number | null,
+    // Accessibility is only ever measured by Lighthouse. Without a run it is
+    // unknown, so it stays null instead of copying the performance score and
+    // rendering as a measured accessibility number.
+    accessibilityScore: null as number | null,
     loadTime: '',
     loadTimeRaw: 0,
     pageSize: null as string | null,
@@ -3071,51 +3089,39 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   // Use safeScore (NaN/Infinity-safe) as the final defense — any upstream bug
   // that produces a non-finite score gets caught here and replaced with a sane
   // fallback rather than cascading into the overall average and grade calc.
-  seo.score = safeScore(seo.score, 50, 8, 96);
-  design.score = safeScore(design.score, 50, 8, 96);
-  ux.score = safeScore(ux.score, 50, 8, 96);
-  perf.score = safeScore(perf.score, 50, 8, 96);
+  // The clamp is lossless (0–100): the old [8, 96] floor and ceiling made a
+  // genuine 0 report as 8 and a perfect 100 as 96, so the engine could never
+  // publish either end of the scale it claims to measure on.
+  seo.score = safeScore(seo.score, 50);
+  design.score = safeScore(design.score, 50);
+  ux.score = safeScore(ux.score, 50);
+  perf.score = safeScore(perf.score, 50);
 
   // Step 5b: Override with real Lighthouse scores when available
-  // Lighthouse scores are authoritative — blend them in with a 70/30 weight
-  // (70% Lighthouse, 30% probe-derived) so structural signals still contribute.
+  // Lighthouse scores are authoritative. SEO, UX and Design blend them 70/30
+  // with structural signals; Performance is the mobile Lighthouse score with
+  // no blend at all (see the block below).
   const lh = probe?.lighthouse;
   const lighthouseAvailable = !!lh;
   if (lh) {
-    // CrUX 60/40 Weighting (use != null so 0.000 CLS or 0ms is not dropped as falsy)
-    let cruxScore: number | null = null;
-    if (lh.crux?.available) {
-      const lcp = lh.crux.lcpMs != null && Number.isFinite(lh.crux.lcpMs)
-        ? Math.max(0, Math.min(100, 100 - ((lh.crux.lcpMs - 2500) / 15)))
-        : null;
-      const cls = lh.crux.clsScore != null && Number.isFinite(lh.crux.clsScore)
-        ? Math.max(0, Math.min(100, 100 - ((lh.crux.clsScore - 0.1) / 0.0015)))
-        : null;
-      const inp = lh.crux.inpMs != null && Number.isFinite(lh.crux.inpMs)
-        ? Math.max(0, Math.min(100, 100 - ((lh.crux.inpMs - 200) / 3)))
-        : null;
-      
-      const valid = [lcp, cls, inp].filter(s => s !== null) as number[];
-      if (valid.length > 0) {
-        cruxScore = valid.reduce((a, b) => a + b, 0) / valid.length;
-      }
+    // Performance is the mobile Lighthouse score, full stop.
+    //
+    // The old formula blended three things into one number: CrUX at 60/40,
+    // desktop lab at 70/30 with the structural probe, then mobile at 70/30 on
+    // top. The result matched neither Lighthouse nor CrUX, and the guarantee
+    // promises "the same score your audit report shows". Both blends are gone.
+    // When the mobile run is unavailable the category is reported as
+    // unverified (dataSources.performance.verified below, plus the notice it
+    // emits); it never falls back to the desktop score or a heuristic.
+    if (lh.seoScore != null && Number.isFinite(lh.seoScore)) {
+      seo.score = safeScore(lh.seoScore * 0.7 + seo.score * 0.3, seo.score);
     }
-
-    // All Lighthouse fields are validated finite numbers before blending.
-    if (Number.isFinite(lh.performanceScore) && lh.performanceScore >= 0) {
-      const labPerf = lh.performanceScore;
-      const blendedPerf = cruxScore != null ? (cruxScore * 0.6 + labPerf * 0.4) : labPerf;
-      perf.score = safeScore(blendedPerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
-    }
-    if (Number.isFinite(lh.seoScore) && lh.seoScore >= 0) {
-      seo.score = safeScore(lh.seoScore * 0.7 + seo.score * 0.3, seo.score, 8, 96);
-    }
-    if (Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore >= 0) {
-      ux.score = safeScore(lh.accessibilityScore * 0.7 + ux.score * 0.3, ux.score, 8, 96);
+    if (lh.accessibilityScore != null && Number.isFinite(lh.accessibilityScore)) {
+      ux.score = safeScore(lh.accessibilityScore * 0.7 + ux.score * 0.3, ux.score);
     }
     // best-practices influences design score
-    if (Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore >= 0) {
-      design.score = safeScore(lh.bestPracticesScore * 0.5 + design.score * 0.5, design.score, 8, 96);
+    if (lh.bestPracticesScore != null && Number.isFinite(lh.bestPracticesScore)) {
+      design.score = safeScore(lh.bestPracticesScore * 0.5 + design.score * 0.5, design.score);
     }
     // Override Core Web Vitals metrics with real values
     // Note: lcpSeconds / fcpSeconds are plain number strings (no unit suffix) —
@@ -3138,24 +3144,25 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
       metrics.loadTime = ltRaw.toFixed(1) + 's';
       metrics.loadTimeRaw = ltRaw;
     }
-    // mobileScore: use real mobile Lighthouse score when available, else desktop perf
+    // One number, measured on mobile, published as the performance score.
     const mobileLh = probe?.lighthouseMobile;
-    if (mobileLh && Number.isFinite(mobileLh.performanceScore) && mobileLh.performanceScore > 0) {
-      const mobileLab = mobileLh.performanceScore;
-      const blendedMobilePerf = cruxScore != null ? (cruxScore * 0.6 + mobileLab * 0.4) : mobileLab;
-      metrics.mobileScore = safeScore(blendedMobilePerf);
-      
-      // Mobile-first headline: The performance category score is driven by Mobile, not Desktop.
-      perf.score = safeScore(blendedMobilePerf * 0.7 + perf.score * 0.3, perf.score, 8, 96);
-    } else {
-      metrics.mobileScore = safeScore(perf.score, metrics.mobileScore);
+    const mobileLab = mobileLh?.performanceScore;
+    if (mobileLab != null && Number.isFinite(mobileLab)) {
+      perf.score = safeScore(mobileLab);
+      metrics.mobileScore = safeScore(mobileLab);
     }
-    metrics.accessibilityScore = safeScore(lh.accessibilityScore, metrics.accessibilityScore);
-    // Re-clamp after Lighthouse override (defense-in-depth — already done above per-field)
-    perf.score = safeScore(perf.score, 50, 8, 96);
-    seo.score = safeScore(seo.score, 50, 8, 96);
-    ux.score = safeScore(ux.score, 50, 8, 96);
-    design.score = safeScore(design.score, 50, 8, 96);
+    // No mobile run leaves metrics.mobileScore null: the tile renders an
+    // explicit "not measured" state, and the performance category is flagged
+    // unverified below. Nothing structural or desktop-derived is published as
+    // the mobile score.
+    // Accessibility is a Lighthouse-only measurement. When the category is
+    // unscored it stays null rather than inheriting the performance score.
+    metrics.accessibilityScore = lh.accessibilityScore != null ? safeScore(lh.accessibilityScore) : null;
+    // Re-clamp after Lighthouse override (defense-in-depth — lossless 0–100)
+    perf.score = safeScore(perf.score, 50);
+    seo.score = safeScore(seo.score, 50);
+    ux.score = safeScore(ux.score, 50);
+    design.score = safeScore(design.score, 50);
   }
 
   // Step 6 → Step 7: Update grades after all adjustments
@@ -3183,29 +3190,34 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
   const dataSources = {
     seo: {
       probe: probeRan,
-      lighthouse: !!(lh && Number.isFinite(lh.seoScore) && lh.seoScore > 0),
+      lighthouse: !!(lh && lh.seoScore != null && Number.isFinite(lh.seoScore)),
       verified: false, // set below
     },
     design: {
       probe: probeRan,
-      lighthouse: !!(lh && Number.isFinite(lh.bestPracticesScore) && lh.bestPracticesScore > 0),
+      lighthouse: !!(lh && lh.bestPracticesScore != null && Number.isFinite(lh.bestPracticesScore)),
       verified: false,
     },
     ux: {
       probe: probeRan,
-      lighthouse: !!(lh && Number.isFinite(lh.accessibilityScore) && lh.accessibilityScore > 0),
+      lighthouse: !!(lh && lh.accessibilityScore != null && Number.isFinite(lh.accessibilityScore)),
       verified: false,
     },
     performance: {
       probe: probeRan,
-      lighthouse: !!(lh && Number.isFinite(lh.performanceScore) && lh.performanceScore > 0),
+      lighthouse: !!(lh && lh.performanceScore != null && Number.isFinite(lh.performanceScore)),
       verified: false,
     },
-    mobileLighthouse: !!(lhMobile && Number.isFinite(lhMobile.performanceScore) && (lhMobile.performanceScore ?? 0) > 0),
+    mobileLighthouse: !!(lhMobile && lhMobile.performanceScore != null && Number.isFinite(lhMobile.performanceScore)),
   };
-  for (const k of ['seo', 'design', 'ux', 'performance'] as const) {
+  for (const k of ['seo', 'design', 'ux'] as const) {
     dataSources[k].verified = dataSources[k].probe || dataSources[k].lighthouse;
   }
+  // Performance is defined as the mobile Lighthouse score, so the structural
+  // probe cannot stand in for it. Without a mobile run the category is
+  // genuinely unverified and the notice below fires, instead of the old
+  // always-true `probe || lighthouse` that made the notice dead code.
+  dataSources.performance.verified = dataSources.mobileLighthouse;
 
   // ── Unverified category notices ─────────────────────────────────────────
   // For any category we couldn't actually measure, push a single Pass-severity
@@ -3265,6 +3277,7 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     responseTimeMs: probe?.responseTimeMs ?? 0,
     metadata: {
       engineVersion: '6.0.0',
+      measurementRevision: 'mobile-lighthouse-1',
       signalsAnalyzed,
       pagesScanned,
       processingTimeMs,

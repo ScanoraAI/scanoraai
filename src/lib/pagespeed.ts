@@ -62,11 +62,21 @@ export interface CruxFieldData {
 }
 
 export interface LighthouseMetrics {
-  /** 0–100 Lighthouse category scores */
+  /**
+   * 0–100 Lighthouse category scores.
+   *
+   * `performanceScore` is always a real measurement: a run whose
+   * performance category is missing or invalid is rejected as a run
+   * (see fetchSingleRun), so the median is never taken over a placeholder.
+   * The other three categories are nullable: when Lighthouse did not score
+   * one (an errored category, an unrelated failure) it is null here, never
+   * 0, so the report can say "not measured" instead of reporting a zero it
+   * never observed.
+   */
   performanceScore: number;
-  accessibilityScore: number;
-  seoScore: number;
-  bestPracticesScore: number;
+  accessibilityScore: number | null;
+  seoScore: number | null;
+  bestPracticesScore: number | null;
 
   /** Core Web Vitals — raw values (lab data) */
   lcpMs: number | null;
@@ -153,10 +163,10 @@ export interface LighthouseMetrics {
     hasTapTargetIssues?: boolean;
     /** Whether the rendered page has a document lang attribute */
     hasLang?: boolean;
-    /** Lighthouse SEO score (rendered) */
-    seoScore?: number;
-    /** Lighthouse accessibility score (rendered) */
-    accessibilityScore?: number;
+    /** Lighthouse SEO score (rendered), null when unscored */
+    seoScore?: number | null;
+    /** Lighthouse accessibility score (rendered), null when unscored */
+    accessibilityScore?: number | null;
   };
 }
 
@@ -206,6 +216,14 @@ interface PsiResponse {
     };
     audits?: Record<string, PsiAudit>;
     configSettings?: { formFactor?: string };
+    /**
+     * Present when Lighthouse could not complete the run (NO_FCP,
+     * ERRORED_DOCUMENT_REQUEST, page crash). PSI still answers 200 with a
+     * lighthouseResult in that case, so this has to be checked explicitly:
+     * an errored run reports null category scores, and treating those as a
+     * measured zero is exactly the failure this field guards against.
+     */
+    runtimeError?: { code?: string; message?: string };
   };
   loadingExperience?: PsiLoadingExperience;
   originLoadingExperience?: PsiLoadingExperience;
@@ -214,8 +232,12 @@ interface PsiResponse {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function toScore(raw: number | null | undefined): number {
-  if (raw == null) return 0;
+function toScore(raw: number | null | undefined): number | null {
+  // Unknown is not zero. A missing, non-numeric or out-of-range category
+  // score returns null so the caller can report "not measured"; only a real
+  // 0 (raw === 0) becomes 0.
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return null;
+  if (raw < 0 || raw > 1) return null;
   return Math.round(raw * 100);
 }
 
@@ -297,20 +319,25 @@ export function extractRenderedMeta(
   const headingAudit = audits['heading-order'];
   const hasH1 = headingAudit == null ? undefined : true; // present = headings exist
 
+  // Every key is added by conditional spread: under exactOptionalPropertyTypes
+  // an explicit `undefined` is not assignable, and an absent key is exactly the
+  // "unknown, let the probe decide" signal this function is meant to return.
+  const seoScore = toScore(cats.seo?.score);
+  const accessibilityScore = toScore(cats.accessibility?.score);
   return {
     ...(pageTitle !== null ? { pageTitle } : {}),
     ...(metaDescription !== null ? { metaDescription } : {}),
-    hasCanonical,
-    hasViewportMeta,
-    robotsNoindex,
-    hasHreflang,
-    hasSchema,
-    hasTapTargetIssues,
-    hasLang,
-    hasImagesWithoutAlt,
-    hasH1,
-    seoScore: toScore(cats.seo?.score),
-    accessibilityScore: toScore(cats.accessibility?.score),
+    ...(hasCanonical !== undefined ? { hasCanonical } : {}),
+    ...(hasViewportMeta !== undefined ? { hasViewportMeta } : {}),
+    ...(robotsNoindex !== undefined ? { robotsNoindex } : {}),
+    ...(hasHreflang !== undefined ? { hasHreflang } : {}),
+    ...(hasSchema !== undefined ? { hasSchema } : {}),
+    ...(hasTapTargetIssues !== undefined ? { hasTapTargetIssues } : {}),
+    ...(hasLang !== undefined ? { hasLang } : {}),
+    ...(hasImagesWithoutAlt !== undefined ? { hasImagesWithoutAlt } : {}),
+    ...(hasH1 !== undefined ? { hasH1 } : {}),
+    ...(seoScore !== null ? { seoScore } : {}),
+    ...(accessibilityScore !== null ? { accessibilityScore } : {}),
   };
 }
 
@@ -553,7 +580,22 @@ async function fetchSingleRun(
             console.warn(`[pagespeed] No lighthouseResult (attempt ${attempt})`);
             return null;
           }
+          // A run Lighthouse itself could not complete is not a measurement.
+          // PSI returns 200 with a lighthouseResult for these, with null
+          // category scores, so without this check an errored page would be
+          // recorded as a site scoring 0.
+          const runtimeError = data.lighthouseResult.runtimeError;
+          if (runtimeError) {
+            console.warn(
+              `[pagespeed] Lighthouse runtime error (attempt ${attempt}): ${runtimeError.code ?? 'unknown'} ${runtimeError.message ?? ''}`.trim(),
+            );
+            return null;
+          }
           const perfScore = toScore(data.lighthouseResult.categories?.performance?.score);
+          if (perfScore == null) {
+            console.warn(`[pagespeed] No usable performance category (attempt ${attempt})`);
+            return null;
+          }
           return { data, performanceScore: perfScore };
         }
 
@@ -719,9 +761,11 @@ export async function fetchLighthouse(
   const metrics: LighthouseMetrics = {
     // True multi-run medians across all core scores and CWV metrics
     performanceScore: medianPerf,
-    accessibilityScore: median(runCats.map(c => toScore(c.accessibility?.score))),
-    seoScore: median(runCats.map(c => toScore(c.seo?.score))),
-    bestPracticesScore: median(runCats.map(c => toScore(c['best-practices']?.score))),
+    // Nullable medians: an unscored category stays null across the whole
+    // set rather than being averaged in as a zero.
+    accessibilityScore: medianNullable(runCats.map(c => toScore(c.accessibility?.score))),
+    seoScore: medianNullable(runCats.map(c => toScore(c.seo?.score))),
+    bestPracticesScore: medianNullable(runCats.map(c => toScore(c['best-practices']?.score))),
 
     lcpMs: medianNullable(runAudits.map(a => auditNumeric(a, 'largest-contentful-paint'))),
     fcpMs: medianNullable(runAudits.map(a => auditNumeric(a, 'first-contentful-paint'))),

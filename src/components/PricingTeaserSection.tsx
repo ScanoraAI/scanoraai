@@ -38,9 +38,9 @@ const PLANS = [
     accent: '#6366F1',
     accentBorder: 'rgba(99,102,241,0.38)',
     Icon: Zap,
-    tagline: '5-run median Lighthouse & Top 3 Fixes',
+    tagline: 'Lighthouse score, median of up to 5 runs & Top 3 Fixes',
     features: [
-      { icon: BarChart3, text: '5-run median PSI performance score', highlight: false },
+      { icon: BarChart3, text: 'PSI performance score, median of up to 5 runs', highlight: false },
       { icon: Globe, text: '4 category gauges (SEO, Perf, UX, Design)', highlight: false },
       { icon: TrendingUp, text: 'Top 3 Recommended Fixes with AI code', highlight: true },
       { icon: Code2, text: '18 verified signals (10 APIs + 5 parsers + 3 probes)', highlight: false },
@@ -197,7 +197,7 @@ export default function PricingTeaserSection({ onAuditClick }: PricingTeaserSect
             </h2>
 
             <p className="text-base max-w-2xl mx-auto mb-8" style={{ color: '#94a3b8', lineHeight: 1.8 }}>
-              Start with our <strong style={{ color: '#e2e8f0' }}>free 5-run median audit</strong>. Unlock the full fix plan + client-ready PDF export for just $9, set up weekly monitoring, or have us optimize everything.
+              Start with our <strong style={{ color: '#e2e8f0' }}>free audit with a median of up to 5 runs</strong>. Unlock the full fix plan + client-ready PDF export for just $9, set up weekly monitoring, or have us optimize everything.
             </p>
           </motion.div>
 

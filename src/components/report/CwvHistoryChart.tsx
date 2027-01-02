@@ -24,6 +24,8 @@ interface Props {
     fcpMs?: number | null;
     clsScore?: number | null;
     inpMs?: number | null;
+    /** Which evidence this point is. Undefined on records stored before it existed. */
+    source?: 'field' | 'lab';
     scannedAt: string;
   };
 }
@@ -84,10 +86,13 @@ function statusColor(value: number, good: number, poor: number): string {
 // ── Single metric sparkline ───────────────────────────────────────────────────
 function MetricLine({
   points,
+  sources,
   metric,
   dates,
 }: {
   points: (number | null | undefined)[];
+  /** Per-point evidence source, so a lab run cannot be drawn as a field point. */
+  sources: Array<'field' | 'lab' | undefined>;
   metric: typeof METRICS[number] | typeof CLS_METRIC;
   dates: string[];
 }) {
@@ -105,14 +110,15 @@ function MetricLine({
   const range = maxV - minV || 1;
 
   // Build coordinate arrays — skip null points
-  const coords: Array<{ x: number; y: number; v: number; date: string } | null> = points.map(
+  const coords: Array<{ x: number; y: number; v: number; date: string; source?: 'field' | 'lab' } | null> = points.map(
     (v, i) => {
       if (v == null) return null;
       const validIdx = points.slice(0, i + 1).filter((p) => p != null).length - 1;
       const totalValid = valid.length;
       const x = PAD.l + (validIdx / Math.max(totalValid - 1, 1)) * innerW;
       const y = PAD.t + innerH - ((v - minV) / range) * innerH;
-      return { x, y, v, date: dates[i] ?? '' };
+      const src = sources[i];
+      return { x, y, v, date: dates[i] ?? '', ...(src ? { source: src } : {}) };
     },
   );
 
@@ -165,17 +171,23 @@ function MetricLine({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Dots */}
-        {nonNull.map((c, i) => (
-          <circle
-            key={i}
-            cx={c.x}
-            cy={c.y}
-            r={i === nonNull.length - 1 ? 3.5 : 2.5}
-            fill={i === nonNull.length - 1 ? latestColor : metric.color}
-            opacity={i === nonNull.length - 1 ? 1 : 0.6}
-          />
-        ))}
+        {/* Dots — filled = field (CrUX), hollow = lab (Lighthouse) */}
+        {nonNull.map((c, i) => {
+          const isLab = c.source === 'lab';
+          const dotColor = i === nonNull.length - 1 ? latestColor : metric.color;
+          return (
+            <circle
+              key={i}
+              cx={c.x}
+              cy={c.y}
+              r={i === nonNull.length - 1 ? 3.5 : 2.5}
+              fill={isLab ? 'none' : dotColor}
+              stroke={isLab ? dotColor : 'none'}
+              strokeWidth={isLab ? 1.2 : 0}
+              opacity={i === nonNull.length - 1 ? 1 : 0.6}
+            />
+          );
+        })}
         {/* X-axis date labels */}
         {nonNull.map((c, i) => (
           (i === 0 || i === nonNull.length - 1) && (
@@ -210,10 +222,16 @@ export default function CwvHistoryChart({ cwvHistory, current }: Props) {
   if (allPoints.length < 2) return null;
 
   const dates = allPoints.map((p) => p.scannedAt);
+  const sources = allPoints.map((p) => p.source);
   const lcpPts = allPoints.map((p) => p.lcpMs ?? null);
   const fcpPts = allPoints.map((p) => p.fcpMs ?? null);
   const inpPts = allPoints.map((p) => p.inpMs ?? null);
   const clsPts = allPoints.map((p) => p.clsScore ?? null);
+  // Mixed series are the case this chart used to hide: a lab run plotted on
+  // the same line as CrUX field points, with nothing saying which was which.
+  const hasField = sources.includes('field');
+  const hasLab = sources.includes('lab');
+  const mixed = hasField && hasLab;
 
   // Only render if at least one metric has ≥2 valid points
   const hasData = [lcpPts, fcpPts, inpPts, clsPts].some(
@@ -239,6 +257,9 @@ export default function CwvHistoryChart({ cwvHistory, current }: Props) {
           <h3 className="text-sm font-bold text-foreground">Core Web Vitals Trend</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             {allPoints.length} audits · dashed line = Good threshold
+            {mixed ? ' · filled dots are CrUX field data, hollow dots are Lighthouse lab runs' : ''}
+            {!mixed && hasLab ? ' · all points are Lighthouse lab runs' : ''}
+            {!mixed && hasField ? ' · all points are CrUX field data' : ''}
           </p>
         </div>
         <div
@@ -255,10 +276,10 @@ export default function CwvHistoryChart({ cwvHistory, current }: Props) {
 
       {/* 2×2 grid of metric sparklines */}
       <div className="grid grid-cols-2 gap-4">
-        <MetricLine points={lcpPts} metric={METRICS[0]} dates={dates} />
-        <MetricLine points={fcpPts} metric={METRICS[1]} dates={dates} />
-        <MetricLine points={inpPts} metric={METRICS[2]} dates={dates} />
-        <MetricLine points={clsPts} metric={CLS_METRIC} dates={dates} />
+        <MetricLine points={lcpPts} sources={sources} metric={METRICS[0]} dates={dates} />
+        <MetricLine points={fcpPts} sources={sources} metric={METRICS[1]} dates={dates} />
+        <MetricLine points={inpPts} sources={sources} metric={METRICS[2]} dates={dates} />
+        <MetricLine points={clsPts} sources={sources} metric={CLS_METRIC} dates={dates} />
       </div>
 
       {/* Legend */}
@@ -272,6 +293,14 @@ export default function CwvHistoryChart({ cwvHistory, current }: Props) {
         <div className="flex items-center gap-1.5 ml-auto">
           <div className="w-3 h-0.5 rounded-full" style={{ background: '#10b981', opacity: 0.5 }} />
           <span className="text-xs text-muted-foreground">Good threshold</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.9)' }}>●</span>
+          <span className="text-xs text-muted-foreground">CrUX field</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.9)' }}>○</span>
+          <span className="text-xs text-muted-foreground">Lighthouse lab</span>
         </div>
       </div>
     </motion.div>

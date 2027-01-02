@@ -180,5 +180,5 @@ export const routes: RouteObject[] = [
   { path: '/ssl-check',           element: <Suspense fallback={null}><SslCheckPage /></Suspense>,          errorElement: <RouteError /> },
   { path: '/blog',           element: <Suspense fallback={null}><BlogIndexPage /></Suspense>,         errorElement: <RouteError /> },
   { path: '/blog/:slug',     element: <Suspense fallback={null}><BlogPostPage /></Suspense>,          errorElement: <RouteError /> },
-  { path: '*',                    element: <Suspense fallback={null}><NotFoundPage /></Suspense>,          errorElement: <RouteError /> },
+  { path: '*',                    element: <Suspense fallback={null}><NotFoundPage /></Suspense>,          errorElement: <RouteError />, handle: { notFound: true } },
 ];

@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { analyzeSpf, analyzeDmarc, bundleToSignals } from '../dns-health.js';
-import type { DnsAnswer } from '../dns-health.js';
+import type { DnsAnswer, DnsBundle } from '../dns-health.js';
 
 const txt = (data: string): DnsAnswer => ({ name: 'x', type: 16, TTL: 300, data: `"${data}"` });
 
@@ -74,15 +74,55 @@ describe('analyzeDmarc', () => {
   });
 });
 
+describe('analyzeSpf reads exact mechanisms', () => {
+  it('takes the policy from the all mechanism, not from a substring', () => {
+    const r = analyzeSpf([txt('v=spf1 include:_spf-all.example.com -all')]);
+    expect(r.policy).toBe('fail');
+    expect(r.lookupCount).toBe(1);
+  });
+
+  it('reads softfail, neutral and open-relay policies exactly', () => {
+    expect(analyzeSpf([txt('v=spf1 include:a.example.com ~all')]).policy).toBe('softfail');
+    expect(analyzeSpf([txt('v=spf1 mx ?all')]).policy).toBe('neutral');
+    expect(analyzeSpf([txt('v=spf1 +all')]).policy).toBe('pass');
+  });
+
+  it('does not count a domain that merely contains a mechanism name', () => {
+    const r = analyzeSpf([txt('v=spf1 include:mx.example.com include:ptr.example.com -all')]);
+    expect(r.lookupCount).toBe(2);
+  });
+});
+
 describe('bundleToSignals', () => {
-  const healthyBundle = {
+  // Typed as DnsBundle so a fixture cannot drift into shape: a field added to
+  // the bundle later fails here rather than silently defaulting.
+  const healthyBundle: DnsBundle = {
     hostname: 'example.com',
     hasIpv4: true,
     hasIpv6: true,
     hasMx: true,
     hasCaa: true,
-    spf: { present: true, policy: 'fail' as const, rawRecord: 'v=spf1 -all' },
-    dmarc: { present: true, policy: 'reject' as const, pct: 100, rawRecord: 'v=DMARC1; p=reject' },
+    spf: {
+      present: true,
+      policy: 'fail' as const,
+      rawRecord: 'v=spf1 -all',
+      multipleRecords: false,
+      lookupCount: 0,
+      usesPtr: false,
+    },
+    // A DMARC record without rua= is not a healthy bundle: it has no aggregate
+    // reporting, and the code correctly flags that. The fixture used to omit
+    // rua (and hasRua) while calling itself "everything healthy", which is why
+    // the single-Pass assertion failed. Fixture repaired; assertion untouched.
+    dmarc: {
+      present: true,
+      policy: 'reject' as const,
+      pct: 100,
+      rawRecord: 'v=DMARC1; p=reject; rua=mailto:dmarc@example.com',
+      hasRua: true,
+      rua: 'mailto:dmarc@example.com',
+      subdomainPolicy: null,
+    },
     ipv4Count: 4,
     mxRecords: ['10 mail.example.com.'],
   };
@@ -92,6 +132,38 @@ describe('bundleToSignals', () => {
     expect(signals).toHaveLength(1);
     expect(signals[0]!.id).toBe('dns:healthy');
     expect(signals[0]!.severity).toBe('Pass');
+  });
+
+  it('never reads an unanswered lookup as a missing record', () => {
+    // The resolver did not answer for AAAA and CAA. That is not evidence that
+    // the site has no IPv6 or no CAA: it is evidence of nothing.
+    const b: DnsBundle = {
+      ...healthyBundle,
+      hasIpv6: false,
+      hasCaa: false,
+      available: { ipv6: false, caa: false },
+    };
+    const signals = bundleToSignals(b);
+    expect(signals.find((s) => s.id === 'dns:ipv6-missing')).toBeUndefined();
+    expect(signals.find((s) => s.id === 'dns:caa-missing')).toBeUndefined();
+    const unavailable = signals.find((s) => s.id === 'dns:lookup-unavailable');
+    expect(unavailable).toBeDefined();
+    // 'Low', not 'Info': the AuditSignal severity union is
+    // Critical|High|Warning|Medium|Low|Pass, so an informational signal with no
+    // deduction is 'Low'. The assertion used to name a value the type rejects.
+    expect(unavailable!.severity).toBe('Low');
+    expect(unavailable!.scoreDeduction).toBe(0);
+    expect(unavailable!.detail).toContain('ipv6');
+    expect(unavailable!.detail).toContain('caa');
+    // And it cannot also claim the domain is healthy.
+    expect(signals.find((s) => s.id === 'dns:healthy')).toBeUndefined();
+  });
+
+  it('still reports a missing record when the query answered with nothing', () => {
+    const b: DnsBundle = { ...healthyBundle, hasIpv6: false, available: { ipv6: true } };
+    const signals = bundleToSignals(b);
+    expect(signals.find((s) => s.id === 'dns:ipv6-missing')).toBeDefined();
+    expect(signals.find((s) => s.id === 'dns:lookup-unavailable')).toBeUndefined();
   });
 
   it('flags missing SPF as Warning (-6)', () => {

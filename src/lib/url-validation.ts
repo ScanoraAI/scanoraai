@@ -13,7 +13,13 @@
  *   - Adds `https://` when no protocol is present.
  *   - Lower-cases the hostname.
  *   - Strips a trailing `/` from the pathname (so "https://x.com/" → "https://x.com").
- *   - Preserves port, search, and non-root pathnames as given.
+ *   - Rejects any port other than 80 and 443. This is deliberate (see the
+ *     guard commit 4999f3a): the audit fetches user-supplied targets, and a
+ *     restricted port set keeps it from probing arbitrary services. The
+ *     address pin in the pinned connector is what stops SSRF; the port rule is
+ *     a second, independent limit, and this docstring used to claim the
+ *     opposite.
+ *   - Preserves search and non-root pathnames as given.
  */
 
 // Reserved / fake TLDs that must never reach the audit pipeline.

@@ -213,18 +213,16 @@ export default function PrintableReport({ report }: Props) {
     { key: 'design',      label: 'Design',       score: report.scores.design,      grade: report.grades.design,      driver: report.scoreDrivers.design },
   ] as const;
 
-  // Honesty contract: when Lighthouse didn't run, the metric fields are
-  // empty sentinels (lcpSeconds === '', tbtMs === 0, etc.). Don't render
-  // them as "0s" / "NaNs" — show a "Not measured" callout instead. The
-  // dataSources block tells us whether we have anything to render here.
+  // Honesty contract: a metric Lighthouse did not measure is omitted, not
+  // printed as 0. Nullable fields are only added to the list when present.
   const lighthouseAvailable = !!report.lighthouseAvailable;
   const vitals = lighthouseAvailable ? [
     { abbr: 'LCP',     name: 'Largest Contentful Paint', value: `${report.metrics.lcpSeconds}s`,    raw: parseFloat(report.metrics.lcpSeconds), good: 2.5, poor: 4.0 },
     { abbr: 'FCP',     name: 'First Contentful Paint',   value: `${report.metrics.fcpSeconds}s`,    raw: parseFloat(report.metrics.fcpSeconds), good: 1.8, poor: 3.0 },
-    { abbr: 'TBT',     name: 'Total Blocking Time',      value: `${report.metrics.tbtMs}ms`,        raw: report.metrics.tbtMs,                  good: 200, poor: 600 },
+    ...(report.metrics.tbtMs != null ? [{ abbr: 'TBT', name: 'Total Blocking Time', value: `${report.metrics.tbtMs}ms`, raw: report.metrics.tbtMs, good: 200, poor: 600 }] : []),
     { abbr: 'CLS',     name: 'Cumulative Layout Shift',  value: report.metrics.clsScore,            raw: parseFloat(report.metrics.clsScore),   good: 0.1, poor: 0.25 },
-    { abbr: 'Mobile',  name: 'Mobile Score',             value: `${report.metrics.mobileScore}/100`,raw: report.metrics.mobileScore,            good: 80,  poor: 50,  higherIsBetter: true },
-    { abbr: 'A11y',    name: 'Accessibility',            value: `${report.metrics.accessibilityScore}/100`, raw: report.metrics.accessibilityScore, good: 80, poor: 50, higherIsBetter: true },
+    ...(report.metrics.mobileScore != null ? [{ abbr: 'Mobile', name: 'Mobile Score', value: `${report.metrics.mobileScore}/100`, raw: report.metrics.mobileScore, good: 80, poor: 50, higherIsBetter: true }] : []),
+    ...(report.metrics.accessibilityScore != null ? [{ abbr: 'A11y', name: 'Accessibility', value: `${report.metrics.accessibilityScore}/100`, raw: report.metrics.accessibilityScore, good: 80, poor: 50, higherIsBetter: true }] : []),
   ] : [];
 
   const overallColor  = scoreColor(report.scores.overall);
@@ -536,6 +534,11 @@ export default function PrintableReport({ report }: Props) {
               <span key={h} style={S.label}>{h}</span>
             ))}
           </div>
+          {report.metrics.mobileScore == null && lighthouseAvailable && (
+            <div style={{ padding: '7px 14px', fontSize: 10, color: '#4b5563', borderBottom: '1px solid #e5e7eb' }}>
+              Mobile Lighthouse score: not measured in this run. Performance is unverified for this scan.
+            </div>
+          )}
           {vitals.map((v, i) => {
             const st = vitalStatus(v.raw, v.good, v.poor, v.higherIsBetter);
             return (

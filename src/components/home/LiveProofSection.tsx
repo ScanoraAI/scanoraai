@@ -183,7 +183,7 @@ export default function LiveProofSection({ onAuditClick }: Props) {
               Click a site above → wait for the audit → note the Performance score → open{' '}
               <a href="https://pagespeed.web.dev" target="_blank" rel="noopener noreferrer"
                 className="underline" style={{ color: '#818cf8' }}>pagespeed.web.dev</a>{' '}
-              with the same URL → compare. Scores match within ±5 pts (5-run median vs single run).
+              with the same URL → compare. Scores match within ±5 pts (median of up to 5 runs vs single run).
             </p>
           </div>
           <motion.button

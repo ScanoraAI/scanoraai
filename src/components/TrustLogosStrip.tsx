@@ -68,7 +68,7 @@ const LOGOS: LogoItem[] = [
 
   // Compliance
   { name: 'Consent-first analytics', detail: 'EU data privacy', group: 'compliance', svg: <ShieldCheck size={17} strokeWidth={1.9} /> },
-  { name: 'No personal data', detail: 'URLs analyzed, not sold', group: 'compliance', svg: <EyeOff size={17} strokeWidth={1.9} /> },
+  { name: 'No account for free audits', detail: 'URL only · not sold', group: 'compliance', svg: <EyeOff size={17} strokeWidth={1.9} /> },
   { name: 'No tracking before consent', detail: 'Optional analytics only', group: 'compliance', svg: <Database size={17} strokeWidth={1.9} /> },
 ];
 
@@ -103,7 +103,7 @@ function SignalChip({ logo }: { logo: LogoItem }) {
 export default function TrustLogosStrip() {
   return (
     <section
-      aria-label="18 verified data sources and privacy commitments"
+      aria-label="15 verified data sources and privacy commitments"
       className="relative py-12 sm:py-16 overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, #05070f 0%, #080d1c 50%, #05070f 100%)',
@@ -122,7 +122,7 @@ export default function TrustLogosStrip() {
           </h2>
         </div>
         <p className="text-sm max-w-sm" style={{ color: '#94a3b8' }}>
-          10 third-party APIs + 5 HTML parsers + 8 runtime probes — each independently verifiable.
+          10 third-party APIs + 5 HTML parsers + 3 counted in-process probes, plus 5 supplementary probes that report inside those signals — each independently verifiable.
         </p>
       </div>
 

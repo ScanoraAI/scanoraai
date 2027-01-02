@@ -27,7 +27,6 @@ import contact_post_11 from "./api/contact/POST";
 import health_get_12 from "./api/health/GET";
 import lighthouse_status_get_13 from "./api/lighthouse-status/GET";
 import newsletter_subscribe_post_14 from "./api/newsletter/subscribe/POST";
-import notify_when_done_post_15 from "./api/notify-when-done/POST";
 import rebuild_request_post_16 from "./api/rebuild-request/POST";
 import scan_post_17 from "./api/scan/POST";
 import razorpay_create_order_post from "./api/razorpay/create-order/POST";
@@ -80,6 +79,8 @@ import ssl_check_post from "./api/ssl-check/POST";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
+import { isPrivatePath, maskPathForLogs, applyPrivateRouteHeaders } from "../lib/private-routes";
+import { redactCspReport } from "./lib/csp-report";
 
 function normalizeCommerceApiBaseUrlEnv() {
 	if (process.env.GODADDY_API_BASE_URL) return;
@@ -183,6 +184,19 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
 
+  next();
+});
+
+// Private report routes — /report/:token and /api/report/:id.
+//
+// The URL is the access token, so every response on those routes (HTML, JSON,
+// 4xx, 5xx, HEAD) is marked private and uncacheable, kept out of crawler
+// indexes, and stripped of a referrer. The headers are applied here, before
+// any handler runs, so an error path cannot forget them; the SSR send path
+// below re-applies the cache directive because it sets its own Cache-Control.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (!isPrivatePath(req.path)) return next();
+  applyPrivateRouteHeaders(res);
   next();
 });
 
@@ -456,13 +470,19 @@ app.use((req, res, next) => {
   res.redirect(301, `https://${apexHost}${req.originalUrl || req.url}`);
 });
 
-// CSP violation reports (report-uri). Logged and capped, never stored.
+// CSP violation reports (report-uri). Bounded field set only, never the raw
+// body: document-uri carries the report token, and blocked-uri/source-file can
+// carry any URL the page touched. redactCspReport keeps a fixed set of fields
+// and masks paths inside them; anything else is dropped before it can be
+// written. Always 204, and nothing is stored.
 app.post("/api/csp-report", (req, res) => {
   try {
-    const body = JSON.stringify(req.body ?? {});
-    console.error(JSON.stringify({ event: "csp.report", report: body.slice(0, 2000) }));
+    const report = redactCspReport(req.body);
+    if (report !== null) {
+      console.error(JSON.stringify({ event: "csp.report", ...report }));
+    }
   } catch {
-    /* ignore */
+    /* ignore: a malformed report must never affect the response */
   }
   res.status(204).end();
 });
@@ -471,7 +491,6 @@ app.get("/api/health", health_get_12);
 app.get("/api/unlock", unlock_get);
 app.get("/api/lighthouse-status", lighthouse_status_get_13);
 app.post("/api/newsletter/subscribe", newsletter_subscribe_post_14);
-app.post("/api/notify-when-done", notify_when_done_post_15);
 app.post("/api/rebuild-request", rebuild_request_post_16);
 app.post("/api/scan", scan_post_17);
 app.post("/api/razorpay/create-order", razorpay_create_order_post);
@@ -525,7 +544,7 @@ app.use("/api", (err: unknown, req: Request, res: Response, _next: NextFunction)
 	// Always respond JSON on /api so clients parsing response.json() don't
 	// receive Express's default HTML error page for non-Error throws.
 	console.error("ssr.api.error", {
-		url: req.url,
+		url: maskPathForLogs(req.url),
 		error: err instanceof Error ? err.stack : String(err),
 	});
 	res.status(500).json({ error: "Internal server error" });
@@ -689,69 +708,14 @@ app.get("/sample-report", (_req, res) => {
 // Referenced from /methodology page. Must be registered before the SSR catch-all.
 app.get("/.well-known/audit-methodology.json", well_known_methodology_get);
 
-// ─── Social crawler OG tags for shared reports ───────────────────────────────
-// Social platforms (Twitter, LinkedIn, Facebook, Telegram) fetch the URL with
-// their own bot user-agent to extract OG meta tags. Our /report/:id page loads
-// data client-side (shows "Loading..." during SSR), so bots see no OG tags.
-// This middleware intercepts bot requests to /report/:id, fetches the report
-// data from the audit store, and serves a minimal HTML with proper OG tags +
-// a redirect so humans still get the full page.
-const SOCIAL_BOT_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|WhatsApp/i;
-app.get("/report/:id", async (req: Request, res: Response, next: NextFunction) => {
-	const ua = req.headers["user-agent"] ?? "";
-	if (!SOCIAL_BOT_RE.test(ua)) return next(); // not a bot → render SPA normally
-
-	try {
-		// Inline the same fetch the client would make
-		const port = process.env.PORT || "3000";
-		const apiRes = await fetch(`http://127.0.0.1:${port}/api/report/${req.params.id}`, {
-			signal: AbortSignal.timeout(5_000),
-		});
-		if (!apiRes.ok) return next(); // fallback to normal SSR
-
-		const data = await apiRes.json() as {
-			url?: string;
-			report?: { scores?: { overall?: number }; metrics?: { criticalCount?: number }; domain?: string };
-		};
-		const report = data.report;
-		const score = report?.scores?.overall ?? null;
-		const domain = report?.domain ?? data.url ?? "";
-		const displayDomain = domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
-		const title = score !== null
-			? `${displayDomain} scored ${score}/100 — ScanoraAI Audit`
-			: `Audit Report: ${displayDomain} — ScanoraAI`;
-		const desc = score !== null
-			? `AI-powered audit of ${displayDomain}. Score: ${score}/100. ${report?.metrics?.criticalCount ?? 0} critical issues found. Run yours free.`
-			: `AI-powered website audit for ${displayDomain}. Run your own free audit at scanoraai.com.`;
-		const base = baseUrl(req);
-		const ogImage = `${base}/api/og?score=${score ?? ""}&url=${encodeURIComponent(displayDomain)}&title=${encodeURIComponent(title.slice(0, 80))}`;
-		const canonical = `${base}/report/${req.params.id}`;
-
-		// Serve minimal HTML with OG tags — bots don't execute JS anyway
-		res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "public, max-age=300").send(`<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"/>
-<title>${title}</title>
-<meta name="description" content="${desc}"/>
-<meta property="og:type" content="website"/>
-<meta property="og:title" content="${title}"/>
-<meta property="og:description" content="${desc}"/>
-<meta property="og:image" content="${ogImage}"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
-<meta property="og:url" content="${canonical}"/>
-<meta property="og:site_name" content="ScanoraAI"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="${title}"/>
-<meta name="twitter:description" content="${desc}"/>
-<meta name="twitter:image" content="${ogImage}"/>
-<meta name="robots" content="noindex"/>
-<meta http-equiv="refresh" content="0;url=${canonical}"/>
-</head><body><p>Redirecting to <a href="${canonical}">${title}</a>…</p></body></html>`);
-	} catch {
-		next(); // on any failure, fall through to normal SSR
-	}
-});
+// NOTE: the social-crawler preview middleware that used to live here is gone.
+// It answered bot user-agents on /report/:id with a hand-built HTML page that
+// put the scanned domain and the overall score into the page title and into
+// every Open Graph field, plus the report id into the canonical URL, all under
+// "Cache-Control: public, max-age=300". That is the exposure this change
+// removes: bots now receive the ordinary SSR shell, which carries no social
+// tags, no canonical URL and no token. Humans are unaffected - the page still
+// loads the report client-side from /api/report/:id.
 
 // NOTE: Do NOT use `import.meta.env.PROD` here. Vite replaces that constant
 // with `false` during `vite build --ssr`, causing Rollup to tree-shake this
@@ -787,8 +751,10 @@ if (shouldServeStatic) {
 		}),
 	);
 
-	app.use((_req, res, next) => {
-		res.set("Cache-Control", "no-cache");
+	app.use((req, res, next) => {
+		// Report routes must not be cached anywhere, so they keep the private
+		// directive this middleware would otherwise overwrite.
+		res.set("Cache-Control", isPrivatePath(req.path) ? "private, no-store, max-age=0" : "no-cache");
 		next();
 	});
 
@@ -905,7 +871,7 @@ if (shouldServeStatic) {
 				// User-visible 404 / error pages should come from a route
 				// errorElement, not from this fallback path.
 				console.error("ssr.render.error-response", {
-					url: req.url,
+					url: maskPathForLogs(req.url),
 					status: result.status,
 				});
 				res
@@ -925,14 +891,14 @@ if (shouldServeStatic) {
 			res
 				.status(result.status)
 				.set("Content-Type", "text/html; charset=utf-8")
-				.set("Cache-Control", "no-cache")
+				.set("Cache-Control", isPrivatePath(req.path) ? "private, no-store, max-age=0" : "no-cache")
 				.send(out);
 		} catch (err) {
 			// 503 surfaces the failure in CDN/monitoring without caching a broken
 			// page as success. console.error (not warn) puts it at the right log
 			// level for the observability pipeline to alert on.
 			console.error("ssr.render.failed", {
-				url: req.url,
+				url: maskPathForLogs(req.url),
 				// Log the full stack — React's renderToString annotates it with
 				// the failing component's call tree, which the message alone
 				// discards.

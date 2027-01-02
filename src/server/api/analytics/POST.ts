@@ -5,10 +5,19 @@
  */
 import type { Request, Response } from 'express';
 import { recordAnalyticsEvent } from '../../analytics-store.js';
+import { shouldSuppressAnalytics } from '../../../lib/private-routes.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const payload = req.body as Record<string, unknown>;
+    // Defence in depth: the client already refuses to send events fired on a
+    // report route, but a direct POST must not be able to write one either.
+    // Report paths are access tokens, so the event is dropped before it is
+    // logged or persisted rather than stored in a masked form.
+    if (shouldSuppressAnalytics(typeof payload.page === 'string' ? payload.page : undefined)) {
+      res.status(204).end();
+      return;
+    }
     // Sanitise — only log safe fields
     const safe = {
       event: String(payload.event ?? 'unknown').slice(0, 64),

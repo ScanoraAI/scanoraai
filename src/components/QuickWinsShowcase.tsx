@@ -16,7 +16,7 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import {
   Zap, Copy, Check, ChevronDown, ChevronRight,
-  Globe, Gauge, Smartphone, Shield, MousePointer,
+  Globe, Gauge, Smartphone, MousePointer,
   Code2, Image, FileText, Clock,
   TrendingUp, Wrench, Rocket, Star, CheckCircle2,
   Lock, Sparkles, Users,
@@ -285,7 +285,6 @@ const MANAGED_FEATURES = [
   { icon: <Code2 size={14} />, text: 'Modern React/Next.js stack — fast by default', highlight: false },
   { icon: <Smartphone size={14} />, text: 'Mobile-first, pixel-perfect responsive design', highlight: false },
   { icon: <Globe size={14} />, text: 'Full SEO setup: schema, sitemap, meta, OG tags', highlight: false },
-  { icon: <Shield size={14} />, text: '+30 pt lift, capped at 90, on eligible rebuilds or one free second pass (terms apply)', highlight: true },
   { icon: <Sparkles size={14} />, text: 'AI-generated copy improvements included', highlight: false },
   { icon: <Users size={14} />, text: 'Dedicated engineer + AI pair — not a template', highlight: false },
 ];
@@ -788,7 +787,7 @@ export default function QuickWinsShowcase({ onAuditClick, onRebuildClick }: Quic
                 </motion.a>
 
                 <p className="text-center text-[10px] mt-3" style={{ color: 'rgba(148,163,184,0.35)' }}>
-                  100% free · No card · Real Lighthouse data · 30s–5 min
+                  Free audit, forever · No card · Real Lighthouse data · 30s–5 min
                 </p>
               </motion.div>
 
@@ -888,15 +887,6 @@ export default function QuickWinsShowcase({ onAuditClick, onRebuildClick }: Quic
                       </div>
                     ))}
                   </div>
-                </div>
-
-                {/* Guarantee chip */}
-                <div className="flex items-center gap-2 mb-5 px-3 py-2.5 rounded-xl"
-                  style={{ background: 'rgba(16,185,129,0.07)', border: '1px solid rgba(16,185,129,0.22)' }}>
-                  <Shield size={13} style={{ color: '#10b981', filter: 'drop-shadow(0 0 6px rgba(16,185,129,0.8))', flexShrink: 0 }} />
-                  <p className="text-[11px] leading-snug" style={{ color: '#6ee7b7' }}>
-                    <strong>30-day guarantee (managed rebuild):</strong> +30 pts capped at a 90 score, or one free second pass. Terms apply.
-                  </p>
                 </div>
 
                 {/* CTA */}

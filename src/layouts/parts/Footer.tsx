@@ -100,10 +100,6 @@ export default function Footer() {
               <p className="text-sm sm:text-base mb-2" style={{ color: '#c7d2e8' }}>
                 Free AI audit in seconds: Lighthouse plus 18 verified signals, ranked fix list, no account, no card.
               </p>
-              <p className="text-sm flex items-center gap-2" style={{ color: '#93a3bf' }}>
-                <CheckCircle2 size={14} style={{ color: '#22d3ee', flexShrink: 0 }} />
-                +30 pt lift, capped at 90, on eligible managed rebuilds or one free second pass — terms apply
-              </p>
             </div>
             <a
               href="/#hero-input"

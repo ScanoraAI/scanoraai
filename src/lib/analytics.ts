@@ -10,6 +10,8 @@
  *   trackEvent('cta_click', { label: 'hero_audit_button' });
  */
 
+import { shouldSuppressAnalytics } from '@/lib/private-routes';
+
 interface EventPayload {
   event: string;
   page?: string;
@@ -32,6 +34,11 @@ function getSessionId(): string {
 export function trackEvent(event: string, extra: Omit<EventPayload, 'event'> = {}): void {
   try {
     const page = typeof window !== 'undefined' ? window.location.pathname : undefined;
+    // Report URLs are access tokens. An event fired on one is dropped here,
+    // before the outbound data layer or the beacon, so the token never reaches
+    // the sink. Dropping (not masking) is deliberate: there is no analytics
+    // value in a report view that is worth keeping the path for.
+    if (shouldSuppressAnalytics(page)) return;
     const payload: EventPayload = {
       event,
       ...(page !== undefined ? { page } : {}),

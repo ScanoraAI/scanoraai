@@ -1010,7 +1010,6 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
                 { text: 'Core Web Vitals fully optimised', highlight: false },
                 { text: 'SEO + Performance + Accessibility + UX', highlight: false },
                 { text: 'Mobile-first rebuild with real device testing', highlight: false },
-                { text: '+30 pts score lift, capped at 90 — or one free second pass (managed rebuild only)', highlight: true },
               ].map(item => (
                 <div key={item.text} className="flex items-center gap-2.5">
                   <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
@@ -1102,7 +1101,6 @@ function SplitCTA({ onAuditClick }: { onAuditClick: () => void }) {
           style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 0%, rgba(99,102,241,0.06) 0%, transparent 70%)' }} />
         <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           {[
-            { icon: <Shield size={11} />,      text: '+30 pt score lift guaranteed, capped at 90',  color: '#a5b4fc' },
             { icon: <Zap size={11} />,          text: 'Avg. 18-second audit',          color: '#34d399' },
             { icon: <CheckCircle2 size={11} />, text: 'Managed rebuild from $499',     color: '#f59e0b' },
             { icon: <Users size={11} />,        text: 'No developer required',         color: '#60a5fa' },
@@ -1404,7 +1402,7 @@ export default function InstantFixesSection({ onAuditClick }: { onAuditClick: ()
                 textTransform: 'uppercase',
               }}>
               <Zap size={11} fill="currentColor" />
-              Fix in minutes — no developer needed · 100% free
+              Fix in minutes — no developer needed · Free audit, forever
             </span>
           </motion.div>
 
@@ -1433,7 +1431,7 @@ export default function InstantFixesSection({ onAuditClick }: { onAuditClick: ()
           >
             Paste your URL. Get a real Lighthouse audit. Then{' '}
             <span style={{ color: '#e2e8f0', fontWeight: 800 }}>copy-paste the exact code fix</span>
-            {' '}for each issue — or hand it all over for a guaranteed +30 pt lift.
+            {' '}for each issue — or hand it all over to our managed rebuild.
           </motion.p>
 
           {/* Value prop sub-line */}
@@ -1490,7 +1488,7 @@ export default function InstantFixesSection({ onAuditClick }: { onAuditClick: ()
                   Done-For-You — Managed Rebuild
                 </p>
                 <p className="text-xs leading-snug" style={{ color: 'rgba(148,163,184,0.6)' }}>
-                  We fix everything. +30 pt lift guaranteed.
+                  We fix everything.
                 </p>
               </div>
             </div>
@@ -1523,8 +1521,6 @@ export default function InstantFixesSection({ onAuditClick }: { onAuditClick: ()
           <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3 mt-2">
             {[
               { val: '12', label: 'quick wins', color: '#34d399' },
-              { val: `${TOTAL_POSSIBLE} pts`, label: 'total score gain', color: '#a5b4fc' },
-              { val: '< 45 min', label: 'to fix all 12', color: '#f59e0b' },
               { val: '100%', label: 'free to apply', color: '#60a5fa' },
             ].map(s => (
               <div key={s.label} className="flex items-center gap-2 px-4 py-2 rounded-xl"

@@ -34,7 +34,8 @@ export type PreScanGateName =
   | 'for_sale'             // Page advertises domain for sale
   | 'placeholder'          // Server-default / hosting-default / suspended
   | 'soft_404'             // 200 OK but body says "not found" / "404"
-  | 'empty_shell';         // JS-only SPA shell with no rendered content
+  | 'empty_shell'          // JS-only SPA shell with no rendered content
+  | 'decode';              // Response body could not be decoded
 
 export interface PreScanGateInput {
   /** Original hostname the user typed (e.g. "example.com"). */
@@ -51,6 +52,7 @@ export interface PreScanGateInput {
     | 'tls'
     | 'reset'
     | 'http_error'
+    | 'decode'
     | 'unknown'
     | null;
   /** Title parsed from the HTML, if any. */
@@ -409,6 +411,17 @@ export function evaluatePreScanGate(input: PreScanGateInput): PreScanGateResult 
       go: false,
       gate: 'timeout',
       message: `"${host}" took too long to respond. The site may be down or blocking automated requests. Try again in a moment.`,
+    };
+  }
+
+  // The response arrived but its body could not be decoded. Scoring what we
+  // could not read would be a confident answer about nothing, so this stops the
+  // scan and says so rather than reporting a normal audit.
+  if (input.failureReason === 'decode') {
+    return {
+      go: false,
+      gate: 'decode',
+      message: `"${host}" responded with a content encoding we could not decode, so no scores were generated. That is a failure to read the page, not a finding about it. Check the site's compression settings, or try again.`,
     };
   }
 

@@ -553,7 +553,7 @@ export function AuditPreviewPanel() {
               />
             </div>
             <p className="text-[10px]" style={{ color: '#7b8ba8' }}>
-              {isBefore ? '5-run median · sample demo' : 'Illustrative improvement'}
+              {isBefore ? 'median of up to 5 runs · sample demo' : 'Illustrative improvement'}
             </p>
           </div>
         </div>

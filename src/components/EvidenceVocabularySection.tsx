@@ -46,7 +46,7 @@ const ROWS: Row[] = [
   {
     label: 'lab',
     example: 'Mobile performance score median = 64',
-    source: 'Lighthouse, 5-run median + variance',
+    source: 'Lighthouse, median of up to 5 runs + variance',
   },
   {
     label: 'observed',

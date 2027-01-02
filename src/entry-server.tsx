@@ -57,6 +57,24 @@ const routeTree: RouteObject[] = [
 
 const handler = createStaticHandler(routeTree);
 
+/**
+ * Removes <link rel="canonical"> and <link rel="alternate"> tags from a head
+ * block. Used on 404 responses: an unknown path echoes whatever the request
+ * carried, so a report token in a canonical or an hreflang is a public
+ * statement of a private URL. This is the second, independent guard - the first
+ * is the head policy in RootLayout, and this one holds even for a page whose
+ * own <Helmet> adds a link back.
+ */
+function stripCanonicalAndAlternates(head: string): string {
+  return head
+    .split('\n')
+    .filter((line) => {
+      if (!/<link\b/i.test(line)) return true;
+      return !/\brel=["'](?:canonical|alternate)["']/i.test(line);
+    })
+    .join('\n');
+}
+
 export async function render(url: string, host: string | null = null): Promise<RenderResult> {
   // createStaticHandler works off a WHATWG Request. We only need the pathname +
   // search; scheme/host don't affect routing. Using a stable sentinel host
@@ -190,5 +208,6 @@ export async function render(url: string, host: string | null = null): Promise<R
   const headWithData = [head, ssrDataScript, selfAuditRouteScript].filter(Boolean).join('\n');
 
   const isNotFound = context.matches.some((m) => m.route.path === '*');
-  return { html: cleanedHtml, head: headWithData, status: isNotFound ? 404 : (context.statusCode ?? 200) };
+  const finalHead = isNotFound ? stripCanonicalAndAlternates(headWithData) : headWithData;
+  return { html: cleanedHtml, head: finalHead, status: isNotFound ? 404 : (context.statusCode ?? 200) };
 }

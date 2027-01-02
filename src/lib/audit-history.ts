@@ -12,7 +12,12 @@ import crypto from 'crypto';
 
 // Stored in /private/ — NOT web-accessible. Previously was in public assets
 // which exposed score history to anyone who knew the URL hash.
-const HISTORY_DIR = '/private/audit-history';
+// AUDIT_HISTORY_DIR lets the test suite point this at a temp directory; it is
+// unset in production, so the default path is unchanged.
+const DEFAULT_HISTORY_DIR = '/private/audit-history';
+function historyDir(): string {
+  return process.env.AUDIT_HISTORY_DIR || DEFAULT_HISTORY_DIR;
+}
 const MAX_HISTORY_PER_URL = 20;
 
 export interface AuditHistoryEntry {
@@ -25,6 +30,12 @@ export interface AuditHistoryEntry {
     fcpMs?: number | null;
     clsScore?: number | null;
     inpMs?: number | null;
+    /**
+     * Which evidence produced these numbers: CrUX real-user field data or a
+     * Lighthouse lab run. Stored so a trend line cannot silently splice a
+     * field point onto a lab point.
+     */
+    source?: 'field' | 'lab';
   };
   /** Signal IDs from this audit run — used for diff view */
   signalIds?: string[];
@@ -50,6 +61,8 @@ export interface HistoryDelta {
     fcpMs?: number | null;
     clsScore?: number | null;
     inpMs?: number | null;
+    /** Field (CrUX) or lab (Lighthouse). Undefined on entries stored before this field existed. */
+    source?: 'field' | 'lab';
   }>;
   /** Signal IDs from the previous audit — used to compute new/resolved diff */
   previousSignalIds?: string[];
@@ -60,13 +73,14 @@ function urlHash(url: string): string {
 }
 
 function historyPath(hash: string): string {
-  return path.join(HISTORY_DIR, `${hash}.json`);
+  return path.join(historyDir(), `${hash}.json`);
 }
 
 function ensureDir(): void {
   try {
-    if (!fs.existsSync(HISTORY_DIR)) {
-      fs.mkdirSync(HISTORY_DIR, { recursive: true });
+    const dir = historyDir();
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
     }
   } catch {
     // Silently fail — history is non-critical
@@ -90,7 +104,13 @@ export function saveHistory(
   url: string,
   score: number,
   scannedAt: string,
-  cwv?: { lcpMs?: number | null; fcpMs?: number | null; clsScore?: number | null; inpMs?: number | null },
+  cwv?: {
+    lcpMs?: number | null;
+    fcpMs?: number | null;
+    clsScore?: number | null;
+    inpMs?: number | null;
+    source?: 'field' | 'lab';
+  },
   signalIds?: string[],
 ): void {
   try {

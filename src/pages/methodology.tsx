@@ -249,7 +249,7 @@ export default function MethodologyPage() {
           <ol className="space-y-3 text-sm leading-relaxed list-decimal ml-5">
             <li><strong className="text-foreground">Pre-scan gate.</strong> 11 named checks: DNS resolution, TCP reachability, TLS validity, redirect loops, parked-domain detection, soft 404s, placeholder/under-construction pages (including unconfigured WordPress / Ghost / Drupal / Joomla installs), and empty shells. Failures emit <code className="text-[11px]" style={{ color: '#a5b4fc' }}>audit.gate.reject</code> with the named reason.</li>
             <li><strong className="text-foreground">HTTP probe.</strong> A single GET request to the homepage with a real user-agent. We extract: response time, content length, charset, response headers, the parsed DOM (heading hierarchy, image/link/form counts, schema.org JSON-LD, Open Graph tags, viewport meta, canonical, hreflang, robots), and security headers.</li>
-            <li><strong className="text-foreground">PageSpeed Insights (Lighthouse + CrUX).</strong> 5 independent runs per strategy (desktop + mobile), fired in parallel from our server against Google&rsquo;s public PSI REST endpoint. We take the median performance score across runs and flag high variance (&gt;15 points) explicitly. Desktop scores drive the main category scoring formula; the mobile performance score is surfaced separately as <code className="text-[11px]" style={{ color: '#a5b4fc' }}>mobilePerfScore</code> and used for the <code className="text-[11px]" style={{ color: '#a5b4fc' }}>mobileScore</code> metric. CrUX field data is extracted separately when Google has enough Chrome traffic for your site.</li>
+            <li><strong className="text-foreground">PageSpeed Insights (Lighthouse + CrUX).</strong> 5 independent runs per strategy (desktop + mobile), fired in parallel from our server against Google&rsquo;s public PSI REST endpoint. We take the median performance score across runs and flag high variance (&gt;15 points) explicitly. The mobile Performance score is the performance category score; the mobile performance score is surfaced separately as <code className="text-[11px]" style={{ color: '#a5b4fc' }}>mobilePerfScore</code> and used for the <code className="text-[11px]" style={{ color: '#a5b4fc' }}>mobileScore</code> metric. CrUX field data is extracted separately when Google has enough Chrome traffic for your site.</li>
             <li><strong className="text-foreground">Signal evaluation.</strong> Each signal is a pure function over the probe + Lighthouse data. Penalties are deterministic — same inputs always produce the same penalty.</li>
             <li><strong className="text-foreground">Recommendation ranking.</strong> Issues are ranked by a transparent formula (see the Scoring section below). No language model is involved in the ranking.</li>
             <li><strong className="text-foreground">Persistent storage.</strong> The full report and raw PSI response are saved to a database with a 90-day retention. Every report has a SHA-256 fingerprint of (URL, timestamp, scores, signal IDs) — if anyone edits the data, the fingerprint changes.</li>
@@ -274,7 +274,7 @@ export default function MethodologyPage() {
           </p>
           <div className="p-4 rounded-xl border" style={{ borderColor: 'rgba(99,102,241,0.2)', background: 'rgba(99,102,241,0.04)' }}>
             <p className="text-xs leading-relaxed" style={{ color: '#a5b4fc' }}>
-              <strong>Desktop vs mobile scores:</strong> the main category scores (SEO, Performance, UX, Design) are driven by the desktop Lighthouse run. The mobile performance score is surfaced separately as <code className="text-[10px]">mobilePerfScore</code> in the report payload and shown in the audit results as your &ldquo;Mobile Performance&rdquo; score. Google&rsquo;s ranking algorithm uses mobile Core Web Vitals — if your mobile score differs significantly from your desktop score, that gap is worth prioritising.
+              <strong>Desktop vs mobile scores:</strong> Performance is the mobile Lighthouse score, while SEO, UX and Design come from the desktop run. The mobile performance score is surfaced separately as <code className="text-[10px]">mobilePerfScore</code> in the report payload and shown in the audit results as your &ldquo;Mobile Performance&rdquo; score. Google&rsquo;s ranking algorithm uses mobile Core Web Vitals — if your mobile score differs significantly from your desktop score, that gap is worth prioritising.
             </p>
           </div>
         </Section>
@@ -709,16 +709,14 @@ export default function MethodologyPage() {
             and shown in the audit results UI.
           </p>
           <pre className="text-xs p-4 rounded-xl border overflow-x-auto mb-4" style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.4)', color: '#a5b4fc' }}>
-{`Overall = mean(SEO, Design, UX, Performance)   ← all from desktop Lighthouse
-
-Mobile Performance score = separate field (mobilePerfScore)
-                         ← from mobile Lighthouse 5-run median`}
+{`Performance = mobile Lighthouse, median of up to 5 runs   ← the category score itself
+SEO, Design, UX = desktop Lighthouse + structural signals
+Mobile Performance = same number, surfaced as mobilePerfScore`}
           </pre>
           <p className="text-sm leading-relaxed mb-4">
-            Rationale: desktop scores are more stable (lower variance) and are what most site owners compare
-            against their own PageSpeed Insights runs. The mobile score is surfaced prominently because
-            Google&apos;s ranking algorithm uses mobile Core Web Vitals — a large gap between your desktop
-            and mobile scores is a high-priority finding.
+            Rationale: Performance follows mobile because that is the device class Google&apos;s ranking
+            signal is based on, and it is the number the managed-rebuild guarantee is measured on.
+            Desktop Lighthouse scores are shown alongside it for comparison, never blended into it.
           </p>
           <div className="p-4 rounded-xl border" style={{ borderColor: 'rgba(245,158,11,0.2)', background: 'rgba(245,158,11,0.04)' }}>
             <p className="text-xs leading-relaxed" style={{ color: '#fbbf24' }}>
@@ -772,7 +770,7 @@ Mobile Performance score = separate field (mobilePerfScore)
         {/* Scoring */}
         <Section id="scoring" icon={Target} title="Scoring and recommendation ranking">
           <p className="text-sm leading-relaxed mb-4">
-            Each signal carries a penalty (0&ndash;25 points) and lands in a category: SEO, Performance, UX/Accessibility, or Design. Each category starts at 100. The probe and Lighthouse layers populate real findings on top, deducting points per active signal. The final per-category score blends Lighthouse (when available) with the structural signals at the rates below, then clamps to [8, 96]:
+            Each signal carries a penalty (0&ndash;25 points) and lands in a category: SEO, Performance, UX/Accessibility, or Design. Each category starts at 100. The probe and Lighthouse layers populate real findings on top, deducting points per active signal. The final per-category score blends Lighthouse (when available) with the structural signals at the rates below, then clamps to [0, 100]:
           </p>
           <pre className="text-xs p-4 rounded-xl border overflow-x-auto" style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.4)', color: '#a5b4fc' }}>
 {`Performance       = 70% Lighthouse perf      + 30% structural
@@ -926,7 +924,7 @@ priority = 18 × 1.5 × 1.2 ÷ 1.4 = 23.1  ← ranked lower despite higher penal
             <li>
               <strong className="text-foreground">Read our self-audit.</strong> We run the engine on <code className="text-[11px]" style={{ color: '#a5b4fc' }}>scanoraai.com</code> itself and publish the full output — scores, source timestamps, findings, and AI explanations — at{' '}
               <Link to="/self-audit" style={{ color: '#a5b4fc' }} className="underline hover:opacity-80">/self-audit</Link>.
-              We don&apos;t hide our own issues. The homepage currently scores 72 on mobile performance due to a large JS bundle — that&apos;s a known issue we are actively fixing.
+              We don&apos;t hide our own issues. No score is shown on this page until a completed self-audit is stored — that&apos;s a known issue we are actively fixing.
             </li>
           </ol>
         </Section>

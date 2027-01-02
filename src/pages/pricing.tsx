@@ -36,7 +36,7 @@ const plans: Plan[] = [
     name: 'Free Audit',
     price: '$0',
     priceNote: 'forever free',
-    description: 'Instant diagnostic audit with 5-run median Lighthouse scores, Core Web Vitals, and your top 3 highest-priority fixes.',
+    description: 'Instant diagnostic audit with Lighthouse scores taken as the median of up to 5 runs, Core Web Vitals, and your top 3 highest-priority fixes.',
     color: '#60a5fa',
     cardBg: 'linear-gradient(160deg, rgba(37,99,235,0.18) 0%, rgba(29,78,216,0.10) 60%, rgba(15,23,42,0.95) 100%)',
     border: 'rgba(96,165,250,0.35)',
@@ -47,7 +47,7 @@ const plans: Plan[] = [
       '5-run PSI median score',
       '4 category gauges (SEO, Perf, UX, Design)',
       'Top 3 Recommended Fixes with AI code',
-      'Core Web Vitals diagnostic (LCP, CLS, INP)',
+      'Core Web Vitals diagnostic (LCP, CLS, TBT; INP when CrUX field data exists)',
       '18 verified signals (10 APIs + 5 parsers + 3 probes)',
       'Shareable web report link',
     ],
@@ -133,7 +133,7 @@ interface CompareRow {
 }
 
 const compareRows: CompareRow[] = [
-  { feature: '5-run median PSI performance score', free: true, fixPlan: true, shield: true, optimization: true },
+  { feature: 'PSI performance score, median of up to 5 runs', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: '4 Category score gauges (SEO/Perf/UX/Design)', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: 'Top 3 Recommended Fixes with AI code', free: true, fixPlan: true, shield: true, optimization: true },
   { feature: 'Full issue action plan unlocked', free: false, fixPlan: true, shield: true, optimization: true },
@@ -166,7 +166,7 @@ const faqs = [
   },
   {
     q: 'Is the Free Audit really free?',
-    a: 'Yes, 100% free with no credit card required. You get the 5-run median Lighthouse score, all 4 category gauges, and your Top 3 Recommended Fixes forever.',
+    a: 'Yes. The audit is free, forever, with no credit card required. You get the Lighthouse score (median of up to 5 runs), all 4 category gauges, and your Top 3 Recommended Fixes at no cost.',
   },
 ];
 
@@ -660,7 +660,7 @@ export default function PricingPage() {
                 <span className="bx-grad-shimmer">Unlock fixes anytime.</span>
               </h2>
               <p className="text-sm sm:text-base mb-8 leading-relaxed" style={{ color: '#c7d2e8' }}>
-                No signup. No card. See your 5-run median scores first, then unlock the full fix plan for $9 or book $499 Site Optimization.
+                No signup. No card. See your scores (median of up to 5 runs) first, then unlock the full fix plan for $9 or book $499 Site Optimization.
               </p>
               <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
                 <a

@@ -33,7 +33,7 @@ const fadeUp: Variants = {
   }),
 };
 
-/* ── 18 verified data sources cross-checked in every audit ────────────── */
+/* ── 18 counted signals from 15 verified data sources, cross-checked in every audit ────────────── */
 const VERIFIED_SOURCES = [
   { Icon: Gauge,         color: '#00e5ff', label: 'Google Lighthouse',     detail: 'Performance · SEO · A11y · Best Practices — diagnostic engine; Core Web Vitals from CrUX are the actual ranking signal' },
   { Icon: Accessibility, color: '#ec4899', label: 'axe-core',              detail: 'WCAG 2.1 AA accessibility audit — industry-standard a11y engine. Runs on the static (server-rendered) DOM, so JavaScript-rendered ARIA states and dynamic widgets need a manual pass with browser axe DevTools.' },
@@ -56,7 +56,7 @@ const VERIFIED_SOURCES = [
 /* ── What we analyse in every scan — categories rolled up across sources ── */
 const WHAT_WE_SCAN = [
   { Icon: Globe,       color: '#6366F1', label: 'SEO Signals',              detail: 'Meta tags, canonicals, Open Graph, schema.org, robots.txt, sitemap, hreflang, duplicate titles' },
-  { Icon: Gauge,       color: '#00e5ff', label: 'Core Web Vitals',          detail: 'LCP, CLS, INP, FCP, TTFB — CrUX p75 field data + 5-run PSI lab median' },
+  { Icon: Gauge,       color: '#00e5ff', label: 'Core Web Vitals',          detail: 'LCP, CLS, TBT from a median of up to 5 PSI lab runs; INP, FCP, TTFB from CrUX p75 when the site has field data' },
   { Icon: Smartphone,  color: '#a763f1', label: 'Mobile Usability',         detail: 'Viewport config, touch target sizing, font legibility, horizontal scroll, tap spacing' },
   { Icon: ShieldCheck, color: '#10b981', label: 'Security & TLS',           detail: 'Headers (Mozilla Observatory), certificate / chain (SSL Labs), HSTS, CSP, malware screen' },
   { Icon: Eye,         color: '#ec4899', label: 'Accessibility (WCAG)',     detail: 'axe-core 2.1 AA — contrast, alt coverage, ARIA, keyboard nav, focus indicators, form labels' },
@@ -88,9 +88,9 @@ const FEATURES = [
     bg: 'rgba(0,229,255,0.06)',
     border: 'rgba(0,229,255,0.2)',
     title: 'Performance Optimisation',
-    desc: 'Powered by Google PageSpeed Insights — Lighthouse diagnostics plus CrUX field data (real Chrome users, last 28 days) for LCP, CLS, and INP when available. Core Web Vitals and page experience can influence search performance; Lighthouse scores themselves are diagnostic, not direct ranking signals. We take the median of 5 independent PSI runs per device for stability.',
+    desc: 'Powered by Google PageSpeed Insights — Lighthouse diagnostics plus CrUX field data (real Chrome users, last 28 days) for LCP, CLS, and INP when available. Core Web Vitals and page experience can influence search performance; Lighthouse scores themselves are diagnostic, not direct ranking signals. We take the median of up to 5 independent PSI runs per device and show the run count.',
     bullets: [
-      '5-run Lighthouse median — eliminates variance',
+      'Median of up to 5 Lighthouse runs, run count shown',
       'CrUX real-user field data vs lab comparison',
       'LCP element identified: tag, src, size, lazy status',
     ],
@@ -170,7 +170,7 @@ export default function AiFeaturesSection() {
             </span>
           </h2>
           <p className="text-base leading-relaxed mx-auto" style={{ color: 'rgba(148,163,184,0.7)', maxWidth: '56ch' }}>
-            Scanora cross-checks your site against 18 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus three counted in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection — plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every finding is then run through AI for a plain-language fix.
+            Scanora cross-checks your site against 18 counted signals from 15 verified data sources — Lighthouse, axe-core, SSL Labs, Mozilla Observatory, Safe Browsing, W3C, Carbon, Wappalyzer tech detection, DNS health, and Wayback domain age (10 third-party); plus our in-house content-SEO, schema.org, robots/sitemap, image weight/format, and internal-link graph parsers (5 in-house); plus three counted in-process probes that run during every audit — JS-shell detection, rendered-meta extraction, TLS certificate-chain inspection — plus five supplementary probes (CDN detection, cookie security audit, broken link sampling, exposed file detection, mixed content detection) that report inside those signals without being counted. Every finding is then run through AI for a plain-language fix.
           </p>
         </motion.div>
 
@@ -251,7 +251,7 @@ export default function AiFeaturesSection() {
         >
           <p className="text-center text-xs font-bold uppercase tracking-widest mb-2"
             style={{ color: 'rgba(129,140,248,0.7)' }}>
-            18 verified data sources — cross-checked every scan
+            18 counted signals from 15 verified data sources — cross-checked every scan
           </p>
           <p className="text-center text-[11px] mb-6" style={{ color: 'rgba(100,116,139,0.65)', maxWidth: '52ch', margin: '0 auto 1.5rem' }}>
             Every audit row links back to the source provider so you can verify the result independently — see the &ldquo;Verified by&rdquo; panel on every report.

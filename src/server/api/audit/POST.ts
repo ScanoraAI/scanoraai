@@ -12,6 +12,7 @@ import { generateAuditId, saveAudit } from '../../audit-store.js';
 import { getServerLocation } from '../../lib/server-location.js';
 import { checkRateLimit } from '../../lib/rate-limiter.js';
 import { safeFetch, SsrfError } from '../../lib/ssrf-guard.js';
+import { PinnedRequestError } from '../../lib/pinned-request.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -59,7 +60,7 @@ interface RealProbeResult extends RealProbeData {
   /** True when the engine had to fall back to http:// after https:// failed. */
   httpFallbackUsed: boolean;
   /** Specific failure mode when reachable=false. Helps the UI explain *why*. */
-  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'unknown' | null;
+  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'decode' | 'unknown' | null;
   /**
    * Raw HTML body captured during the probe. Used ONLY by the pre-scan gate
    * to detect for-sale/placeholder/soft-404/empty-shell pages — never sent
@@ -478,6 +479,24 @@ async function discoverLiveUrl(rawUrl: string): Promise<{
       if (err instanceof SsrfError) {
         lastFailure = 'dns';
         break;
+      }
+      if (err instanceof PinnedRequestError) {
+        // Typed failures from the pinned connector: a resolver failure is a
+        // DNS failure, a certificate or pin failure is a TLS failure, and an
+        // abort is the caller's own timeout.
+        if (err.code === 'dns') {
+          lastFailure = 'dns';
+          break;
+        }
+        lastFailure =
+          err.code === 'tls' || err.code === 'pin-mismatch'
+            ? 'tls'
+            : err.code === 'aborted'
+              ? 'timeout'
+              : err.code === 'connect'
+                ? 'refused'
+                : 'unknown';
+        continue;
       }
       if (name === 'AbortError') lastFailure = 'timeout';
       else if (msg.includes('ENOTFOUND') || msg.includes('EAI_AGAIN') || msg.includes('getaddrinfo')) lastFailure = 'dns';
@@ -1199,7 +1218,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const isTls = /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|ERR_TLS|certificate/i.test(msg);
 
     let failureReason: RealProbeResult['failureReason'] = 'unknown';
-    if (isTimeout) failureReason = 'timeout';
+    // A response we could not decode is its own failure reason, so the pre-scan
+    // gate rejects the scan instead of scoring bytes it never read.
+    if (err instanceof PinnedRequestError && err.code === 'decode') failureReason = 'decode';
+    else if (isTimeout) failureReason = 'timeout';
     else if (isDns) failureReason = 'dns';
     else if (isRefused) failureReason = 'refused';
     else if (isReset) failureReason = 'reset';
@@ -1611,13 +1633,16 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
       if (historyDelta) {
         report.history = historyDelta;
       }
-      // Collect CWV from fieldData (CrUX) or mobilePerfScore (Lighthouse mobile)
+      // Collect CWV from fieldData (CrUX) or mobilePerfScore (Lighthouse mobile).
+      // The source tag travels with the numbers so the trend chart can never
+      // present a lab point as a field point or vice versa.
       const cwv = report.fieldData?.available
         ? {
             lcpMs: report.fieldData.lcpMs ?? null,
             fcpMs: report.fieldData.fcpMs ?? null,
             clsScore: report.fieldData.clsScore ?? null,
             inpMs: report.fieldData.inpMs ?? null,
+            source: 'field' as const,
           }
         : report.mobilePerfScore
         ? {
@@ -1625,6 +1650,7 @@ async function runAuditJob(job: AuditJob, normalizedUrl: string, psiApiKey?: str
             fcpMs: report.mobilePerfScore.fcpMs ?? null,
             clsScore: report.mobilePerfScore.clsScore ?? null,
             inpMs: null,
+            source: 'lab' as const,
           }
         : undefined;
       saveHistory(

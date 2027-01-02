@@ -286,22 +286,19 @@ export default function HomePage() {
     }
   }, [location.state]);
 
-  // Handle ?site= or ?url= query param from share links — pre-fill AND auto-trigger
+  // Handle ?site= or ?url= query param from share links — PRE-FILL ONLY.
+  //
+  // Loading a link must never start a scan. A scan spends a PageSpeed Insights
+  // call and asserts a measurement of somebody's site, so it happens when a
+  // person presses the button and at no other time. Both fields carry the
+  // prefill and nothing else.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const site = params.get('site') ?? params.get('url');
     if (site) {
       const decoded = decodeURIComponent(site);
       setUrl(decoded);
-      // Scroll to input, then auto-trigger after scroll settles
-      setTimeout(() => {
-        scrollTo('hero-input');
-        setTimeout(() => {
-          if (!scanningRef.current) {
-            handleRunAudit(decoded);
-          }
-        }, 600);
-      }, 300);
+      setTimeout(() => scrollTo('hero-input'), 300);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -322,20 +319,6 @@ export default function HomePage() {
       setTimeout(() => setDemoOpen(true), 300);
     }
      
-  }, []);
-
-  // Listen for auto-audit trigger from ?site= share links
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{url: string;}>).detail;
-      if (detail?.url && !scanningRef.current) {
-        // Pass URL directly to avoid stale state closure — no need to wait for setUrl to flush
-        handleRunAudit(detail.url);
-      }
-    };
-    window.addEventListener('scanora:auto-audit', handler);
-    return () => window.removeEventListener('scanora:auto-audit', handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleRunAudit(urlOverride?: string) {
@@ -643,7 +626,7 @@ export default function HomePage() {
             "Website Carbon sustainability score",
             "Tech stack detection (Wappalyzer — 3,000+ technologies)",
             "AI-explained per-issue fixes (Gemini 2.5 Flash + GPT-4o Mini fallback)",
-            "Core Web Vitals (5-run median for stability)",
+            "Core Web Vitals (median of up to 5 Lighthouse runs)",
             "Copy-paste code fixes",
             "Shareable report link",
             "CDN detection and provider identification",
@@ -769,7 +752,7 @@ export default function HomePage() {
 
             {/* Subheadline */}
             <p className="mb-5 leading-relaxed text-[15px]" style={{ color: '#b7c5dd' }}>
-              Paste any URL for real Google Lighthouse scores, 5-run median accuracy, and fixes ranked by impact. Free — no signup, no card.
+              Paste any URL for real Google Lighthouse scores, a median of up to 5 runs, and fixes ranked by impact. Free — no signup, no card.
             </p>
 
             {/* URL Input */}
@@ -1005,12 +988,12 @@ export default function HomePage() {
                   {siteClaims.engine.sourcesCount} Verified Signals
                 </span>
                 <span className="hidden sm:inline font-medium" style={{ color: '#cbd5e1' }}>
-                  5-run Lighthouse median · Solo-built in India
+                  Mobile Lighthouse · Solo-built in India
                 </span>
               </div>
               <div className="flex items-center gap-5">
                 <Link to="/self-audit" className="font-semibold transition-colors hover:text-cyan-300" style={{ color: '#cbd5e1' }}>
-                  Self-audit: 83/100
+                  Self-audit: published
                 </Link>
                 <Link to="/methodology" className="font-semibold underline underline-offset-4 transition-colors hover:text-cyan-300" style={{ color: '#a5b4fc' }}>
                   Open methodology
@@ -1037,7 +1020,7 @@ export default function HomePage() {
                   style={{ color: '#b7c5dd' }}
                 >
                   Paste any live URL for a real Google Lighthouse audit, Core Web Vitals, and copy-paste fixes ranked by impact.{' '}
-                  <strong style={{ color: '#f1f5ff' }}>100% free — no account, no card.</strong>
+                  <strong style={{ color: '#f1f5ff' }}>Free audit, forever — no account, no card.</strong>
                 </p>
 
                 {/* ── Oversized Glowing Pill URL Input ── */}
@@ -1367,12 +1350,11 @@ export default function HomePage() {
           <div className="bx-marquee-track items-center">
             {[
               '18 VERIFIED SIGNALS',
-              '5-RUN LIGHTHOUSE MEDIAN',
+              'MOBILE LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (
@@ -1391,12 +1373,11 @@ export default function HomePage() {
             ))}
             {[
               '18 VERIFIED SIGNALS',
-              '5-RUN LIGHTHOUSE MEDIAN',
+              'MOBILE LIGHTHOUSE MEDIAN',
               'FREE AUDIT — $0 FOREVER',
               'NO SIGNUP · NO CARD',
               'CRUX FIELD DATA',
               'COPY-PASTE CODE FIXES',
-              'SELF-AUDIT 83/100 PUBLISHED',
               'SOLO-BUILT IN INDIA',
               'OPEN METHODOLOGY',
             ].map((item) => (

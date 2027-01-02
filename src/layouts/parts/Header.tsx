@@ -650,7 +650,7 @@ export default function Header() {
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <span className="w-1.5 h-1.5 rounded-full animate-pulse"
                     style={{ background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
-                  <span className="text-xs" style={{ color: '#64748b' }}>AI engine online · 100% free</span>
+                  <span className="text-xs" style={{ color: '#64748b' }}>AI engine online · Free audit, forever</span>
                 </div>
                 <a
                   href="#hero-input"

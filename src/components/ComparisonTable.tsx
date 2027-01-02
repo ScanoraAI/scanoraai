@@ -43,7 +43,7 @@ const ROWS: Row[] = [
     highlight: true,
   },
   {
-    feature: '5-run median (stable, not a lucky outlier)',
+    feature: 'median of up to 5 runs (stable, not a lucky outlier)',
     category: 'Data Quality',
     scanora: 'yes',
     generic: 'no',
@@ -137,7 +137,7 @@ const ROWS: Row[] = [
     agency: 'yes',
   },
   {
-    feature: 'Privacy-first (no data stored)',
+    feature: 'Privacy-first (URL only, reports kept 90 days)',
     category: 'Privacy',
     scanora: 'yes',
     generic: 'no',
