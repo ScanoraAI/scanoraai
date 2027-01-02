@@ -20,7 +20,7 @@ import {
 
 /* ─── Data ────────────────────────────────────────────────────────────────── */
 const PROOF_PILLS = [
-  { icon: <CheckCircle2 size={11} />, text: '100% Free', color: '#10b981', border: 'rgba(16,185,129,0.28)', bg: 'rgba(16,185,129,0.07)' },
+  { icon: <CheckCircle2 size={11} />, text: 'Free audit, forever', color: '#10b981', border: 'rgba(16,185,129,0.28)', bg: 'rgba(16,185,129,0.07)' },
   { icon: <Shield size={11} />, text: 'No signup required', color: '#10b981', border: 'rgba(16,185,129,0.22)', bg: 'rgba(16,185,129,0.05)' },
   { icon: <Clock size={11} />, text: 'Fast audits', color: '#fbbf24', border: 'rgba(251,191,36,0.28)', bg: 'rgba(251,191,36,0.06)' },
   { icon: <Zap size={11} />, text: '18 verified signals', color: '#67e8f9', border: 'rgba(0,229,255,0.28)', bg: 'rgba(0,229,255,0.06)' },

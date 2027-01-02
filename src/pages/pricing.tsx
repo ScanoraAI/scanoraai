@@ -166,7 +166,7 @@ const faqs = [
   },
   {
     q: 'Is the Free Audit really free?',
-    a: 'Yes, 100% free with no credit card required. You get the Lighthouse score (median of up to 5 runs), all 4 category gauges, and your Top 3 Recommended Fixes forever.',
+    a: 'Yes. The audit is free, forever, with no credit card required. You get the Lighthouse score (median of up to 5 runs), all 4 category gauges, and your Top 3 Recommended Fixes at no cost.',
   },
 ];
 

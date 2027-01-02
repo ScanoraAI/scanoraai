@@ -17,7 +17,7 @@ import { siteClaims } from '@/lib/site-claims';
 import { CheckCircle2, ArrowRight, Sparkles, Users, Zap, Shield, Wrench } from 'lucide-react';
 
 const TRUST_ITEMS = [
-  { Icon: CheckCircle2, text: '100% Free Audit', color: '#22c55e' },
+  { Icon: CheckCircle2, text: 'Free audit, forever', color: '#22c55e' },
   { Icon: Shield, text: 'No Credit Card', color: '#6366F1' },
   { Icon: Zap, text: 'Results in 30s to a few min', color: '#00e5ff' },
   { Icon: Users, text: 'Consent-First', color: '#a763f1' },

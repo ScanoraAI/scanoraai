@@ -1020,7 +1020,7 @@ export default function HomePage() {
                   style={{ color: '#b7c5dd' }}
                 >
                   Paste any live URL for a real Google Lighthouse audit, Core Web Vitals, and copy-paste fixes ranked by impact.{' '}
-                  <strong style={{ color: '#f1f5ff' }}>100% free — no account, no card.</strong>
+                  <strong style={{ color: '#f1f5ff' }}>Free audit, forever — no account, no card.</strong>
                 </p>
 
                 {/* ── Oversized Glowing Pill URL Input ── */}

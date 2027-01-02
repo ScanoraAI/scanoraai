@@ -339,7 +339,6 @@ export default function HeroVariantC({
             className="flex flex-wrap gap-2">
             {[
               { icon: <Zap size={10} fill="currentColor" />, text: '18 verified signals — measured, not guessed', color: '#00e5ff' },
-              { icon: <Shield size={10} />, text: '+30 pt lift guaranteed', color: '#10b981' },
               { icon: <Users size={10} />, text: 'No account required', color: '#a5b4fc' },
             ].map(chip => (
               <span key={chip.text} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold"
@@ -489,9 +488,8 @@ export default function HeroVariantC({
         className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
       >
         {[
-          { icon: <CheckCircle2 size={11} />, text: '100% Free · No Card Required', color: '#10b981' },
+          { icon: <CheckCircle2 size={11} />, text: 'Free audit, forever · No Card Required', color: '#10b981' },
           { icon: <Zap size={11} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff' },
-          { icon: <Shield size={11} />, text: '+30 pt Score Lift Guaranteed', color: '#a5b4fc' },
           { icon: <TrendingUp size={11} />, text: 'Managed Rebuild from $499', color: '#f59e0b' },
         ].map(item => (
           <span key={item.text} className="flex items-center gap-1.5 text-[11px] font-semibold"

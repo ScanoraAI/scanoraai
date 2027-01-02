@@ -124,7 +124,7 @@ const BADGES = [
       </svg>
     ),
     label: '30-Day Guarantee',
-    sublabel: '+30 pts or redo free (managed rebuild)',
+    sublabel: 'One free second pass (managed rebuild)',
     detail: 'Managed rebuild — results guaranteed, no questions',
     color: '#f87171',
     bg: 'rgba(248,113,113,0.08)',

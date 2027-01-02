@@ -19,7 +19,7 @@ import {
   Zap, Shield, ArrowRight,
   TrendingUp, Clock, Gift, Rocket,
   AlertCircle, Lock, CheckCircle2, Users,
-  Timer, Globe,
+  Globe,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { engineConfig, SOURCE_TRUST_STRIP } from '@/lib/engine-config';
@@ -200,29 +200,6 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
         >
 
           {/* ── Trust pill ── */}
-          <motion.div variants={fadeUp} className="mb-8 flex flex-col items-center gap-3">
-            <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl"
-              style={{
-                background: 'linear-gradient(135deg, rgba(16,185,129,0.14), rgba(16,185,129,0.06))',
-                border: '1.5px solid rgba(16,185,129,0.42)',
-                boxShadow: '0 0 60px rgba(16,185,129,0.16), 0 4px 24px rgba(0,0,0,0.3)',
-              }}>
-              <motion.div
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ background: '#10b981', boxShadow: '0 0 16px rgba(16,185,129,1)' }}
-                animate={{ opacity: [1, 0.2, 1], scale: [1, 1.9, 1] }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-              />
-              <Shield size={14} style={{ color: '#34d399' }} />
-              <span className="text-sm font-black" style={{ color: '#a7f3d0', letterSpacing: '-0.02em' }}>
-                +30 pt score lift{' '}
-                <span style={{ color: '#10b981', textShadow: '0 0 20px rgba(16,185,129,0.7)' }}>guaranteed</span>
-                {' '}or one free second pass (capped at 90){' '}
-                <span className="text-[10px] font-medium" style={{ color: 'rgba(148,163,184,0.5)' }}>(managed rebuild)</span>
-              </span>
-            </div>
-          </motion.div>
-
           {/* ── HEADLINE ── */}
           <motion.div variants={fadeUp} className="mb-5">
             {/* Eyebrow */}
@@ -255,8 +232,7 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
           >
             Paste your URL. Get a real Lighthouse audit + AI-ranked fix plan in{' '}
             <strong style={{ color: '#e2e8f0' }}>30 seconds to 5 minutes</strong>.
-            {' '}Fix it yourself with copy-paste code snippets —{' '}
-            <strong style={{ color: '#e2e8f0' }}>or let us handle the full rebuild. +30 pts, capped at 90, or one free second pass.</strong>
+            {' '}Fix it yourself with copy-paste code snippets.
           </motion.p>
 
           {/* ── MAIN URL INPUT ── */}
@@ -412,16 +388,6 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
                 glow: 'rgba(16,185,129,0.22)',
                 badge: 'FREE',
               },
-              {
-                icon: <Shield size={18} />,
-                headline: '+30 pt lift, capped at 90, or one free second pass (managed rebuild)',
-                sub: 'Core Web Vitals improvement guaranteed · 30-day no-questions policy · managed rebuild plans only',
-                color: '#a5b4fc',
-                border: 'rgba(165,180,252,0.42)',
-                bg: 'linear-gradient(135deg, rgba(165,180,252,0.12), rgba(165,180,252,0.05))',
-                glow: 'rgba(165,180,252,0.22)',
-                badge: 'GUARANTEED',
-              },
             ].map(item => (
               <motion.div
                 key={item.headline}
@@ -517,61 +483,6 @@ export default function ConversionSection({ onAuditClick }: ConversionSectionPro
               background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.4), rgba(0,229,255,0.25), transparent)',
               boxShadow: '0 0 12px rgba(99,102,241,0.2)',
             }} />
-          </motion.div>
-
-          {/* ── Risk-reversal guarantee block ── */}
-          <motion.div variants={fadeUp} className="w-full max-w-2xl mb-12">
-            <div className="relative rounded-2xl p-7 overflow-hidden"
-              style={{
-                background: 'linear-gradient(135deg, rgba(16,185,129,0.09) 0%, rgba(6,7,20,0.99) 100%)',
-                border: '1.5px solid rgba(16,185,129,0.32)',
-                boxShadow: '0 0 120px rgba(16,185,129,0.14), 0 0 60px rgba(16,185,129,0.07)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-              }}>
-              <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl"
-                style={{ background: 'linear-gradient(90deg, rgba(16,185,129,0.9), rgba(52,211,153,1), rgba(16,185,129,0.9))', boxShadow: '0 0 24px rgba(16,185,129,0.6)' }} />
-              <div className="absolute inset-0 pointer-events-none"
-                style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(16,185,129,0.14) 0%, transparent 70%)' }} />
-
-              <div className="relative z-10">
-                <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left mb-5">
-                  <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(16,185,129,0.12)', border: '2px solid rgba(16,185,129,0.45)', boxShadow: '0 0 56px rgba(16,185,129,0.4), 0 0 120px rgba(16,185,129,0.14)' }}>
-                    <Shield size={28} style={{ color: '#10b981', filter: 'drop-shadow(0 0 16px rgba(16,185,129,1))' }} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-base font-black mb-1.5" style={{ color: '#6ee7b7', letterSpacing: '-0.02em' }}>
-                      Zero-risk guarantee — +30 pts or one free second pass (capped at 90)
-                    </p>
-                    <p className="text-sm leading-relaxed" style={{ color: 'rgba(148,163,184,0.65)' }}>
-                      If your Lighthouse mobile Performance score hasn't reached your baseline +{' '}
-                      <span style={{ color: '#e2e8f0', fontWeight: 700 }}>30 points, capped at 90</span>,{' '}
-                      within 30 days of delivery, we run one full second pass at no charge. No forms, no hassle.
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    { icon: <TrendingUp size={13} />, stat: '+30 pts', label: 'Target lift, capped at 90', color: '#10b981' },
-                    { icon: <Timer size={13} />,      stat: '30 days', label: 'No-risk window after delivery', color: '#34d399' },
-                    { icon: <CheckCircle2 size={13} />, stat: '100%',  label: 'Free redo if we miss the target', color: '#6ee7b7' },
-                  ].map(g => (
-                    <div key={g.label}
-                      className="flex flex-col items-center text-center p-3.5 rounded-xl"
-                      style={{ background: `${g.color}08`, border: `1.5px solid ${g.color}22` }}>
-                      <div className="flex items-center gap-1.5 mb-1" style={{ color: g.color }}>
-                        {g.icon}
-                        <span className="text-lg font-black tabular-nums" style={{ letterSpacing: '-0.04em', textShadow: `0 0 24px ${g.color}70` }}>
-                          {g.stat}
-                        </span>
-                      </div>
-                      <p className="text-[10px] leading-snug" style={{ color: 'rgba(148,163,184,0.55)' }}>{g.label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
           </motion.div>
 
           {/* ── Secondary links ── */}

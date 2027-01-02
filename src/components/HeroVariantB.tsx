@@ -18,8 +18,8 @@
 import type { } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import {
-  Zap, Shield, ArrowRight, Globe, Loader2,
-  TrendingUp, Clock, CheckCircle2, AlertCircle,
+  Zap, ArrowRight, Globe, Loader2,
+  Clock, CheckCircle2, AlertCircle,
   Star, Rocket, Users, Gift,
 } from 'lucide-react';
 
@@ -118,18 +118,6 @@ function RebuildPricingCard() {
           ))}
         </div>
 
-        {/* Guarantee strip */}
-        <div className="px-5 pb-5">
-          <div className="flex items-center gap-3 p-3.5 rounded-xl"
-            style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.18)' }}>
-            <Shield size={16} style={{ color: '#10b981' }} />
-            <div>
-              <p className="text-xs font-bold" style={{ color: '#6ee7b7' }}>30-day results guarantee</p>
-              <p className="text-[10px]" style={{ color: 'rgba(148,163,184,0.45)' }}>+30 pts (capped at 90) or one free second pass</p>
-            </div>
-          </div>
-        </div>
-
         {/* Social proof row */}
         <div className="px-5 pb-5 flex items-center gap-3">
           <div className="flex -space-x-1.5">
@@ -179,12 +167,6 @@ export default function HeroVariantB({
             <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#00e5ff', boxShadow: '0 0 8px #00e5ff' }} />
           </span>
           Engine online
-        </span>
-        <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
-          style={{ border: '1px solid rgba(16,185,129,0.3)', background: 'rgba(16,185,129,0.07)', color: '#6ee7b7' }}>
-          <Shield size={9} />
-          30-pt score lift (capped at 90) or one free second pass
         </span>
         <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
@@ -254,9 +236,6 @@ export default function HeroVariantB({
             className="flex flex-wrap items-center gap-2 mb-7"
           >
             {[
-              { label: 'Avg. +31 pts score lift',       color: '#34d399', bg: 'rgba(52,211,153,0.06)',   border: 'rgba(52,211,153,0.18)'   },
-              { label: 'Traffic up in 6 weeks',          color: '#67e8f9', bg: 'rgba(0,229,255,0.05)',   border: 'rgba(0,229,255,0.15)'   },
-              { label: 'Conversions +22% avg.',          color: '#a5b4fc', bg: 'rgba(99,102,241,0.06)',  border: 'rgba(99,102,241,0.15)'  },
               { label: 'Done-for-you rebuild option',    color: '#c084fc', bg: 'rgba(192,132,252,0.06)', border: 'rgba(192,132,252,0.15)' },
             ].map(chip => (
               <span key={chip.label} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border"
@@ -439,10 +418,8 @@ export default function HeroVariantB({
             className="mt-2 flex items-center gap-3 flex-wrap"
           >
             {[
-              { icon: <Shield size={13} />,         text: 'Results guaranteed',      color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)' },
-              { icon: <CheckCircle2 size={13} />,   text: 'Audit 100% free',         color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.2)'  },
+              { icon: <CheckCircle2 size={13} />,   text: 'Free audit, forever',         color: '#10b981', bg: 'rgba(16,185,129,0.06)', border: 'rgba(16,185,129,0.2)'  },
               { icon: <Zap size={13} fill="currentColor" />, text: '18 Verified Signals', color: '#00e5ff', bg: 'rgba(0,229,255,0.07)', border: 'rgba(0,229,255,0.25)'  },
-              { icon: <TrendingUp size={13} />,     text: 'Avg. +31 pts lift',       color: '#a5b4fc', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
               { icon: <Clock size={13} />,          text: 'Results in 30s–5 min',    color: '#fcd34d', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.2)'  },
             ].map((item) => (
               <motion.span
@@ -503,32 +480,6 @@ export default function HeroVariantB({
           className="w-full flex flex-col gap-4 relative"
         >
           <RebuildPricingCard />
-
-          {/* Floating badge — score lift */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.1, duration: 0.5 }}
-            className="absolute -top-5 -left-6 z-20 pointer-events-none"
-            style={{ animation: 'badgeDrift 7s ease-in-out infinite' }}
-          >
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl"
-              style={{
-                background: 'rgba(6,8,20,0.95)',
-                border: '1px solid rgba(52,211,153,0.4)',
-                boxShadow: '0 0 24px rgba(52,211,153,0.25), 0 8px 32px rgba(0,0,0,0.5)',
-                backdropFilter: 'blur(12px)',
-              }}>
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(52,211,153,0.15)', border: '1px solid rgba(52,211,153,0.3)' }}>
-                <TrendingUp size={13} style={{ color: '#34d399' }} />
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>Avg. score lift</div>
-                <div className="text-sm font-black" style={{ color: '#34d399' }}>+31 pts</div>
-              </div>
-            </div>
-          </motion.div>
 
           {/* Floating badge — time */}
           <motion.div
