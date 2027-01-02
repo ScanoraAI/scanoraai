@@ -41,7 +41,7 @@ describe('isPrivatePath', () => {
       '/reports',
       '/sample-report',
       '/api/reports',
-      '/api/audit/abc123',
+      '/api/audits',
       '/api/reporting',
       '/blog/report-writing',
       '/pricing',
@@ -49,6 +49,20 @@ describe('isPrivatePath', () => {
     ]) {
       expect(isPrivatePath(path)).toBe(false);
     }
+  });
+
+  it('treats the audit API as private, because the id is the only guard', () => {
+    for (const path of [
+      '/api/audit',
+      '/api/audit/abc123',
+      '/api/audit/abc123/raw',
+      '/API/AUDIT/abc123',
+      '/api/audit/abc123?x=1',
+    ]) {
+      expect(isPrivatePath(path)).toBe(true);
+    }
+    // A lookalike stays public: the root is an exact segment.
+    expect(isPrivatePath('/api/audits')).toBe(false);
   });
 
   it('treats a dot after a private root as a boundary', () => {
@@ -102,7 +116,7 @@ describe('maskPathForLogs', () => {
 
   it('leaves non-report paths untouched, query included', () => {
     expect(maskPathForLogs('/pricing?plan=pro')).toBe('/pricing?plan=pro');
-    expect(maskPathForLogs('/api/audit/abc')).toBe('/api/audit/abc');
+    expect(maskPathForLogs('/api/audit/abc')).toBe('/api/audit/[redacted]');
     expect(maskPathForLogs('')).toBe('');
   });
 });

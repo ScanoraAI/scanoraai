@@ -11,8 +11,17 @@
  * the client, the HTTP layer and the analytics sink cannot drift apart.
  */
 
-/** Path roots that carry report access tokens. */
-export const PRIVATE_ROUTE_ROOTS = ['/report', '/api/report'] as const;
+/**
+ * Path roots that carry private data.
+ *
+ * /report and /api/report carry a report access token. /api/audit carries the
+ * same audit body keyed by a job id: GET /api/audit/:id returns the full
+ * AuditReport for a scanned domain, and /api/audit/:id/raw returns the raw
+ * engine payload, so the id is the only thing guarding the response. It lives
+ * in memory for the process lifetime and is then read from the persisted
+ * store, which is exactly the report exposure under a different name.
+ */
+export const PRIVATE_ROUTE_ROOTS = ['/report', '/api/report', '/api/audit'] as const;
 
 export type PrivateRouteRoot = (typeof PRIVATE_ROUTE_ROOTS)[number];
 
