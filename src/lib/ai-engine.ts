@@ -70,6 +70,13 @@ export interface CategoryAnalysis {
 
 export interface AuditMetadata {
   engineVersion: string;
+  /**
+   * The measurement method this report was produced with, persisted into the
+   * report itself so it can be classified later without guessing. Absent on
+   * every report written before this field existed - which is why the
+   * classifier returns 'unknown' for them rather than inferring from a date.
+   */
+  measurementRevision?: string;
   signalsAnalyzed: number;
   pagesScanned: number;
   processingTimeMs: number;
@@ -3270,6 +3277,7 @@ export function generateAuditReport(url: string, processingTimeMs: number, probe
     responseTimeMs: probe?.responseTimeMs ?? 0,
     metadata: {
       engineVersion: '6.0.0',
+      measurementRevision: 'mobile-lighthouse-1',
       signalsAnalyzed,
       pagesScanned,
       processingTimeMs,

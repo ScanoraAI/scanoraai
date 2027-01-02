@@ -32,6 +32,7 @@
  */
 import type { AuditReport, AuditSignal, RealProbeData } from '../ai-engine.js';
 import { deriveEvidenceLabel } from '../ai-engine.js';
+import { REVISION_MARKERS } from '../report-revision.js';
 import type { Provider } from './types.js';
 import { mozillaObservatoryProvider } from './mozilla-observatory.js';
 import { w3cValidatorProvider } from './w3c-validator.js';
@@ -409,6 +410,9 @@ export async function runProviders(
 
     // ── Update engine version ──────────────────────────────────────────
     report.metadata.engineVersion = '10.0';
+    // The persisted revision: what produced this report, written into the
+    // report itself so a later reader can classify it without a date guess.
+    report.metadata.measurementRevision = REVISION_MARKERS.post;
 
     return report;
   } finally {

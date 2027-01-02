@@ -25,6 +25,7 @@ import { Helmet } from 'react-helmet-async';
 import { Zap, Globe, ArrowRight, AlertTriangle, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import AuditResultsPage from './audit-results';
+import { classifyReportRevision, revisionLabel } from '@/lib/report-revision';
 
 // 16 chars from our generator's alphabet (A-Z a-z 0-9, no 0/O/1/l/I).
 const PERSISTENT_ID_RE = /^[A-Za-z0-9]{16}$/;
@@ -166,13 +167,13 @@ function PersistentReportLoader({ id }: { id: string }) {
   // the loaded report through a one-shot sessionStorage seed and a flag in
   // location state so the page reads from the seed instead of polling.
   // This keeps the heavy report-rendering logic in one place.
-  // Reports produced before the 1 Jan 2027 measurement change were scored with the
-  // desktop-inclusive Lighthouse fallback and the 8-96 clamp. Their figures are real
-  // for their date but are not comparable with audits run after it, so they are
-  // labelled on the page rather than silently re-presented as current.
-  const MEASUREMENT_CHANGE_AT = Date.parse('2027-01-01T00:00:00Z');
-  const scannedMs = Date.parse(state.data.scannedAt);
-  const isHistoricReport = Number.isFinite(scannedMs) && scannedMs < MEASUREMENT_CHANGE_AT;
+  // What produced this report is read from the report itself, never from its
+  // date: reports written before the revision was persisted carry no marker, and
+  // a date cannot prove which method ran. Those come back 'unknown' and are
+  // labelled as not recorded rather than as historic.
+  const revision = classifyReportRevision(state.data.report);
+  const revisionNote = revisionLabel(revision);
+  const showRevisionNote = revision.revision !== 'post';
 
   return (
     <>
@@ -184,7 +185,7 @@ function PersistentReportLoader({ id }: { id: string }) {
         <meta name="robots" content="noindex, nofollow, noarchive" />
         <meta name="referrer" content="no-referrer" />
       </Helmet>
-      {isHistoricReport && (
+      {showRevisionNote && (
         <div
           role="note"
           className="mx-auto max-w-7xl px-4 pt-4"
@@ -193,16 +194,16 @@ function PersistentReportLoader({ id }: { id: string }) {
             className="rounded-xl border px-4 py-3 text-sm"
             style={{ borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.08)', color: '#fde68a' }}
           >
-            <strong>Historic report.</strong> Measured on{' '}
-            {new Date(state.data.scannedAt).toISOString().slice(0, 10)} under the previous method —
-            Lighthouse performance could come from the desktop run, and category scores were clamped to
-            8–96. The report is kept exactly as it was published; its figures are the ones recorded on
+            <strong>
+              {revision.revision === 'pre' ? 'Historic report.' : 'Measurement method not recorded.'}
+            </strong>{' '}
+            {revisionNote} The report is kept exactly as it was published; its figures are the ones recorded on
             that date and are not comparable with audits run after 1 January 2027, which use the mobile
             Lighthouse score only. Run a fresh audit for a current score.
           </div>
         </div>
       )}
-      <AuditResultsPage historic={isHistoricReport} persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
+      <AuditResultsPage historic={revision.revision === 'pre'} persistentReport={state.data.report as unknown as import('@/lib/ai-engine').AuditReport} />
     </>
   );
 }

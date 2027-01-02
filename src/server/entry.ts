@@ -79,7 +79,8 @@ import ssl_check_post from "./api/ssl-check/POST";
 // </api-imports>
 
 import { seoRoutes } from "../lib/seo-routes";
-import { isPrivatePath, maskPathForLogs, maskReportPathsInText, applyPrivateRouteHeaders } from "../lib/private-routes";
+import { isPrivatePath, maskPathForLogs, applyPrivateRouteHeaders } from "../lib/private-routes";
+import { redactCspReport } from "./lib/csp-report";
 
 function normalizeCommerceApiBaseUrlEnv() {
 	if (process.env.GODADDY_API_BASE_URL) return;
@@ -469,15 +470,19 @@ app.use((req, res, next) => {
   res.redirect(301, `https://${apexHost}${req.originalUrl || req.url}`);
 });
 
-// CSP violation reports (report-uri). Logged and capped, never stored.
+// CSP violation reports (report-uri). Bounded field set only, never the raw
+// body: document-uri carries the report token, and blocked-uri/source-file can
+// carry any URL the page touched. redactCspReport keeps a fixed set of fields
+// and masks paths inside them; anything else is dropped before it can be
+// written. Always 204, and nothing is stored.
 app.post("/api/csp-report", (req, res) => {
   try {
-    // The browser's report body carries document-uri / documentURL, so on a
-    // report page it would log the access token verbatim. Mask it first.
-    const body = maskReportPathsInText(JSON.stringify(req.body ?? {}));
-    console.error(JSON.stringify({ event: "csp.report", report: body.slice(0, 2000) }));
+    const report = redactCspReport(req.body);
+    if (report !== null) {
+      console.error(JSON.stringify({ event: "csp.report", ...report }));
+    }
   } catch {
-    /* ignore */
+    /* ignore: a malformed report must never affect the response */
   }
   res.status(204).end();
 });

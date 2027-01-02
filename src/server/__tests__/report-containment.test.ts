@@ -60,13 +60,14 @@ describe('private headers on every report response', () => {
     expect(masked.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('masks the token out of CSP violation reports before logging them', () => {
+  it('redacts CSP violation reports to a bounded field set', () => {
     const csp = entry.slice(entry.indexOf('app.post("/api/csp-report"'));
     const handler = csp.slice(0, csp.indexOf('res.status(204).end();'));
-    // The masking call is applied to the body, and the logged value is that
-    // masked string rather than the raw body.
-    expect(handler).toMatch(/maskReportPathsInText\(JSON\.stringify\(req\.body/);
-    expect(handler).toMatch(/report: body\.slice\(0, 2000\)/);
+    // The body is reduced to a fixed field set before it can be logged.
+    expect(csp).toMatch(/redactCspReport\(req\.body\)/);
+    // The raw body is never stringified into the log.
+    expect(handler).not.toMatch(/JSON\.stringify\(req\.body/);
+    expect(csp).toMatch(/status\(204\)\.end\(\)/);
   });
 });
 

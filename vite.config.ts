@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import fs from "fs";
 import { createRequire } from "module";
+import crypto from "crypto";
+import { execFileSync } from "child_process";
 
 function extractHostname(value: string): string {
 	try {
@@ -91,6 +93,50 @@ if (corsOrigins.length === 0) {
 	corsOrigins.push("*");
 }
 
+/**
+ * Writes dist/build-info.json at the end of the SSR build.
+ *
+ * /api/health used to derive commitSha from the checkout's current HEAD and
+ * buildTime from the ref file's mtime, which meant any commit - including one
+ * that is not deployed - renamed the running artifact, and the "build time" was
+ * really a commit time. The stamp records what was actually built: the commit,
+ * the build time, and the sha256 of the server bundle that came out of it.
+ */
+function buildStampPlugin(): Plugin {
+	return {
+		name: "build-stamp",
+		apply: "build",
+		closeBundle() {
+			try {
+				const dist = path.resolve(__dirname, "dist");
+				const bundlePath = path.join(dist, "server.bundle.mjs");
+				if (!fs.existsSync(bundlePath)) return;
+				const bytes = fs.readFileSync(bundlePath);
+				let commitSha = "unknown";
+				try {
+					commitSha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: __dirname })
+						.toString()
+						.trim();
+				} catch {
+					/* not a git checkout: the stamp still carries the bundle identity */
+				}
+				const stamp = {
+					commitSha,
+					buildTime: new Date().toISOString(),
+					bundleSha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+					bundleBytes: bytes.length,
+				};
+				fs.writeFileSync(path.join(dist, "build-info.json"), `${JSON.stringify(stamp, null, 2)}\n`);
+				console.log(
+					`build-stamp: ${stamp.commitSha.slice(0, 8)} ${stamp.bundleSha256.slice(0, 12)} ${stamp.bundleBytes}B`,
+				);
+			} catch {
+				/* a missing stamp must never fail the build */
+			}
+		},
+	};
+}
+
 export default defineConfig((env) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mode = (env as any).mode as string;
@@ -136,6 +182,7 @@ export default defineConfig((env) => {
 				: { configFile: false, babelrc: false },
 		}),
 		apiDevPlugin(),
+		...(isSsrBuild ? [buildStampPlugin()] : []),
 		{
 			name: 'trace-transform',
 			transform(code, id) {
