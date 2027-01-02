@@ -54,8 +54,16 @@ export default defineConfig({
   },
 
   resolve: {
+    // Vite matches alias keys in order, and a string key only matches when the
+    // importee equals it or starts with `key + "/"`. The old catch-all was
+    // `"@/": path.resolve(__dirname, "./src/")`, which can never match:
+    // "@/contexts/use-cart" does not start with "@//". So every import from a
+    // directory without its own entry - contexts, data, test, fallbacks,
+    // server - failed to resolve under vitest while the app itself built fine,
+    // because vite.config.ts already uses the correct form below. The
+    // directory entries stay first so "@/api" keeps pointing at src/server/api
+    // rather than src/api; the catch-all goes last and mirrors vite.config.ts.
     alias: {
-      "@/": path.resolve(__dirname, "./src/"),
       "@/components": path.resolve(__dirname, "./src/components"),
       "@/lib": path.resolve(__dirname, "./src/lib"),
       "@/api": path.resolve(__dirname, "./src/server/api"),
@@ -65,6 +73,7 @@ export default defineConfig({
       "@/pages": path.resolve(__dirname, "./src/pages"),
       "@/hooks": path.resolve(__dirname, "./src/hooks"),
       "@/styles": path.resolve(__dirname, "./src/styles"),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
 });
