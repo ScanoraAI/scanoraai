@@ -60,7 +60,7 @@ interface RealProbeResult extends RealProbeData {
   /** True when the engine had to fall back to http:// after https:// failed. */
   httpFallbackUsed: boolean;
   /** Specific failure mode when reachable=false. Helps the UI explain *why*. */
-  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'unknown' | null;
+  failureReason: 'dns' | 'timeout' | 'refused' | 'tls' | 'reset' | 'http_error' | 'decode' | 'unknown' | null;
   /**
    * Raw HTML body captured during the probe. Used ONLY by the pre-scan gate
    * to detect for-sale/placeholder/soft-404/empty-shell pages — never sent
@@ -1218,7 +1218,10 @@ export async function probeUrl(url: string): Promise<RealProbeResult> {
     const isTls = /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|ERR_TLS|certificate/i.test(msg);
 
     let failureReason: RealProbeResult['failureReason'] = 'unknown';
-    if (isTimeout) failureReason = 'timeout';
+    // A response we could not decode is its own failure reason, so the pre-scan
+    // gate rejects the scan instead of scoring bytes it never read.
+    if (err instanceof PinnedRequestError && err.code === 'decode') failureReason = 'decode';
+    else if (isTimeout) failureReason = 'timeout';
     else if (isDns) failureReason = 'dns';
     else if (isRefused) failureReason = 'refused';
     else if (isReset) failureReason = 'reset';

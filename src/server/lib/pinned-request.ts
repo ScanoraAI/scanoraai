@@ -43,7 +43,8 @@ export type PinnedErrorCode =
   | 'aborted'
   | 'protocol'
   | 'invalid'
-  | 'blocked';
+  | 'blocked'
+  | 'decode';
 
 export class PinnedRequestError extends Error {
   readonly code: PinnedErrorCode;
@@ -274,7 +275,10 @@ export function decodeBody(wire: Buffer, encoding: string, maxDecoded: number): 
     if (enc.includes('br')) return brotliDecompressSync(wire, opts);
     if (enc.includes('gzip') || enc.includes('x-gzip')) return gunzipSync(wire, opts);
     if (enc.includes('deflate')) return inflateSync(wire, opts);
-    return wire;
+    // An encoding we cannot decode is a terminal failure, not a pass-through:
+    // handing compressed bytes to a caller as if they were the page produces a
+    // confident audit of nothing.
+    throw new PinnedRequestError('decode', 'Unsupported content encoding', { encoding: enc, scope: 'response' });
   } catch (err) {
     if (err instanceof Error && /maxOutputLength|buffer/i.test(err.message)) {
       throw new PinnedRequestError('size', `Decoded response exceeded ${maxDecoded} bytes`, {
@@ -282,8 +286,8 @@ export function decodeBody(wire: Buffer, encoding: string, maxDecoded: number): 
         scope: 'response',
       });
     }
-    // Unknown or corrupt encoding: hand back the wire bytes rather than pretend.
-    return wire;
+    // The body could not be decoded. Same rule: fail, never pretend.
+    throw new PinnedRequestError('decode', 'Response body could not be decoded', { encoding: enc, scope: 'response' });
   }
 }
 
